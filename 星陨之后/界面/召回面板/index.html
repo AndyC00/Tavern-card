@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>魅魔契约·记忆回溯</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css" data-inline>
+</head>
+<body>
+<script type="text/plain" id="rawData">$1</script>
+<div class="context-panel expanded" id="contextPanel">
+<div class="panel-content-inner">
+<div class="user-input-section">
+<div class="section-header">
+<span class="seal">契</span><span class="section-title">契约正文<small>本轮诉求</small></span>
+<div class="action-group">
+<span class="action-btn" id="themeBtn" onclick="toggleTheme()">[ 绯纱 ]</span>
+<span class="action-btn" id="copyBtn" onclick="copyUserInput()">[ 誊写 ]</span>
+</div>
+</div>
+<div class="user-input-content" id="userInputContent"></div>
+</div>
+<div class="recall-section collapsed" id="recallSection">
+<div class="section-header" onclick="toggleSection('recallSection')">
+<span class="seal">忆</span><span class="section-title">魂印回溯<small>旧版 AM 纪要</small></span>
+<span class="badge" id="memoryBadge">唤醒 -</span>
+<span class="toggle-arrow">▼</span>
+</div>
+<div class="list-container" id="memoryList"><div class="loading-text">契约生效中……</div></div>
+</div>
+<div class="supplement-section collapsed" id="supplementSection">
+<div class="section-header" onclick="toggleSection('supplementSection')">
+<span class="seal">注</span><span class="section-title">附加条款<small>背景补遗</small></span>
+<span class="badge" id="supplementBadge">条款 -</span>
+<span class="toggle-arrow">▼</span>
+</div>
+<div class="list-container" id="supplementList"></div>
+</div>
+<div class="stats-section">
+<div class="stats-item"><span>旧版 AM 纪要</span><span class="stats-value" id="statsMemory">-</span></div>
+<div class="stats-item"><span>附加条款</span><span class="stats-value" id="statsSupplement">-</span></div>
+</div>
+</div>
+<div class="sign"><span>立约人</span><span class="line">♡ 星陨之后</span></div>
+</div>
+<script src="./index.js" data-inline></script>
+</body>
+</html>

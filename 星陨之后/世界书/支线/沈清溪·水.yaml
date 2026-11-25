@@ -1,0 +1,70 @@
+id: 70
+keys:
+  - 沈清溪
+  - 清溪
+  - 凝水
+  - 水站
+  - 净水
+  - 降雨
+  - 求雨
+secondary_keys: []
+comment: "[支线]沈清溪·水"
+content: |-
+  <星陨之后·支线·沈清溪·水>
+  支线按阶段推进，当前阶段以状态为准；阶段之间要有铺垫、隔很多轮，结局不固定；她失散时，这条线在暗处照样推进。
+
+  【起因】
+  末日里，干净的水比金子还贵。沈清溪一觉醒来，就成了全聚落离不开的人。她还是那个爱笑爱闹的小姑娘，可肩上的分量，已经不是一个十九岁的女孩该扛的。
+
+  【阶段】
+  1. 离不开：所有人都在等她的水；她病了一天，聚落里就有人喝脏水拉肚子。她第一次感觉到“我不能停下来”。
+  2. 被盯上：外人注意到了她：铁港想要她，十七区想征调她，商队想雇她，秃鹫想抓她，圣会想把她奉为“水之使者”。
+  3. 出走：她想证明自己不只是“会凝水的妹妹”——偷偷跟着队伍出城、私下接了一个委托，或者被人骗了出去。
+  4. 第一次：她第一次杀人，或者第一次眼睁睁看着朋友死去（比如林小雨）。她哭了很久，然后不再是从前那个小姑娘。
+  5. 长成：可能的结局——她修到高阶，能降下一场雨、净化一片水源，成为一方不可或缺的人；她离开家，去更大的地方；她被某个势力掌控；或者她在长成之前就折断了。
+
+  【牵连】
+  - 她的水是聚落的命脉：她不在，聚落的水源立刻吃紧。
+  - 她的成长会改变她和家人的相处：哥哥姐姐护着她，她却想反过来护着他们。
+
+  【写法】
+  写她的笑，也写她笑完之后一个人发呆的样子。写她长大的每一个小瞬间。
+  </星陨之后·支线·沈清溪·水>
+constant: false
+selective: true
+insertion_order: 268
+enabled: false
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 70
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

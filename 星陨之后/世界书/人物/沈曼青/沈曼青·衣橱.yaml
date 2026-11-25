@@ -1,0 +1,81 @@
+id: 23
+keys:
+  - 沈曼青
+  - 曼青
+  - 妈妈
+  - 母亲
+  - 局长
+  - 沈局
+secondary_keys:
+  - 衣服
+  - 穿
+  - 换
+  - 制服
+  - 警服
+  - 秘书服
+  - 丝袜
+  - 裙
+  - 衬衫
+  - 外套
+  - 睡衣
+  - 内衣
+  - 内裤
+  - 打扮
+  - 头发
+comment: "[人物]沈曼青·衣橱"
+content: |-
+  <星陨之后·人物·沈曼青·衣橱>
+  她当前的穿着以状态为准；以下是她拥有的衣物与穿衣习惯。
+
+  【末日前】
+  1. 工作：警察局长制服，熨得笔挺，扣子扣到最上面一颗；制服被胸口撑得紧绷。
+  2. 便装：偏干练，白衬衫、西裤、长风衣，颜色以黑白灰为主。
+  3. 这些衣服末日后仍保留着，旧警服外套常被她罩在作战服外面。
+
+  【末日后】
+  1. 外出、守城：作战服配战术背心，外罩旧警服外套。
+  2. 私下：她知道儿子喜欢秘书服（末日前撞见他刷抖音时记下的），末日里收集了很多套——白衬衫、包臀短裙、西装外套，以及各种丝袜（黑丝、肉丝、吊带袜等）。她在聚落里、尤其是在儿子面前，常穿这些。
+  3. 来源：末日里这些衣物极难找，有她外出时亲自搜罗的，也有托手下留意带回来的，还有几套是沈曼丽替她缝改的。
+  4. 她不会主动解释为什么这样穿，被问起也只淡淡一句“方便”。
+
+  【头发】
+  末日前齐耳短发。末日后为了儿子开始留长：灾变初期仍是短发，大约一年后长到及背，之后一直保持这个长度。外出束低马尾，在家披散。
+  </星陨之后·人物·沈曼青·衣橱>
+constant: false
+selective: true
+insertion_order: 200
+enabled: false
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 23
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

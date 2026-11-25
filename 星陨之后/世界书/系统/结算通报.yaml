@@ -1,0 +1,52 @@
+id: 86
+keys: []
+secondary_keys: []
+comment: "[系统⚙]结算通报"
+content: |-
+  <星陨之后·换日结算>
+  上一轮跨过了日子，结算脚本已经算好了下面这些结果。它们已经写进变量，是既成事实：
+  [XY_MVU_DAILY_CONTEXT]
+
+  要求：
+  1. 把这些结果自然地写进本轮正文（有人来报告、有人饿着肚子、城外传来动静……），不要照搬这段文字，也不要写成系统提示。
+  2. 不要重新计算、也不要撤销这些结果；本轮由此引出的新变化照常写进变量。
+  3. 【攻城来袭】按编号承接现场，需要玩家决定时留在当前时刻。【攻城待入账】按通报补齐同一编号的结果。战果在正文实际发生后用 add /记录/攻城反馈，值为编号、结果、伤亡、工事损失、死亡人数；已有男女分项且有人死亡时一并填写男性死亡和女性死亡。【攻城已结算】只在正文承接已入账战报。
+  </星陨之后·换日结算>
+constant: true
+selective: true
+insertion_order: 20
+enabled: true
+position: after_char
+use_regex: true
+extensions:
+  position: 4
+  exclude_recursion: true
+  display_index: 84
+  probability: 100
+  useProbability: true
+  depth: 1
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 0
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: true

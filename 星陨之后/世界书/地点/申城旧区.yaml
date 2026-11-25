@@ -1,0 +1,55 @@
+id: 109
+keys:
+  - 申城旧区
+  - 老城厢
+  - 人民广场
+  - 南京路
+  - 城隍庙
+  - 营区
+secondary_keys: []
+comment: "[地点]申城旧区"
+content: |-
+  <星陨之后·地点·申城旧区>
+  旧名：上海的老城厢（豫园、城隍庙一带）、人民广场与南京路，以及江湾的军队营区。
+  【地貌】在浦江城西北，隔着苏州河以北的远古沼泽，两到三个月路程；平时靠无线电联络，十七区的探索队一年也来不了几趟。土地嵌入时，营区和半个老城被拼在一起，另外半个老城不知去了哪里。南京路的霓虹招牌还挂着，城隍庙的飞檐成了瞭望哨。
+  【在这里的人】第十七救援区临时指挥部（十七区）：军队残部与地方干部守着这里，想把周边的幸存者收进官方体系。赵德华、沈曼丽的老房子就在老城厢，如今是十七区的地盘。
+  【旧日的痕迹】老字号的招牌、弄堂口的晾衣竿、居委会门口的宣传栏——老上海人走在这里，会一下子红了眼眶。
+  </星陨之后·地点·申城旧区>
+constant: false
+selective: true
+insertion_order: 176
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 109
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 8
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

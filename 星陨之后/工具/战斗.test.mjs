@@ -1,0 +1,710 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Script, runInNewContext } from 'node:vm';
+import _ from 'lodash';
+import { z } from 'zod';
+import { buildCard } from './打包.mjs';
+
+const { data: card } = buildCard();
+const scripts = card.extensions.tavern_helper.scripts;
+const 结算脚本 = scripts.find(item => item.name.endsWith('_结算')).content;
+const 结构脚本 = scripts.find(item => item.name.endsWith('_变量结构')).content;
+let Schema;
+runInNewContext(结构脚本.replace(/^import .*\r?\n/m, '').replace(/^export /gm, ''), {
+  z, $: callback => callback(), registerMvuSchema: value => { Schema = value; },
+});
+
+const testCode = 结算脚本.replace(
+  /  if \(typeof \$ === 'function'\) \$\(\(\) => \{ 挂载\(\); \}\); else 挂载\(\);/,
+  `  globalThis.battle = { 基础战斗动作, 读取战斗单位, 结算单挑, 战斗判定, 查看战斗, 开始战斗,
+    登记战斗技能, 执行战斗回合, 重写战斗正文, 强制终止战斗, 补录实际遭遇, 恢复脚本战斗, 挂战斗服务, 挂装备服务, 战斗装备加成, 保护装备状态, 读快照变量 };`,
+);
+
+function 模拟(路线 = '陆知行') {
+  const 人物资料 = {
+    状态: '同行', 位置: '渡口',
+    能力池: { 生命: 100, 生命上限: 100, 体力: 100, 体力上限: 100, 灵气值: 20, 灵气上限: 20 },
+    实力: { 阶位: 2, 主异能: { 品级: 'D' }, 技能: { 火矢: { 类型: '异能招式' }, 种植: { 类型: '生活技能' } } },
+  };
+  const 状态 = Schema.parse({
+    全局: { 当前路线: 路线 }, 开局: { 已完成: true, 改名: { 陆知行: { 名: '远山' }, 季伯常: { 名: '长川' } } },
+    世界: { 天数: 30, 当前地点: '渡口', 当前世界最高阶: 3, 威胁对比: { 周边最强异兽: 4 } },
+    人物: {
+      陆知行: { ...人物资料, 位置: '未知' }, 季伯常: 人物资料,
+      对练者: { ...人物资料, 状态: '外出' },
+      远处: { ...人物资料, 位置: '森林' },
+      倒地者: { ...人物资料, 能力池: { ...人物资料.能力池, 生命: 0 } },
+    },
+  });
+  const 聊天 = [{ role: 'assistant', message: '渡口。', data: { stat_data: 状态 }, extra: {}, page: 0 }];
+  const 模拟状态 = { 聊天名: 'a', 随机次数: 0, 现有聊天: {}, 选自: new Map(), 请求: [], 回答: async () => '对手退了一步。', 扰动写入: false, 扰动装备: false,
+    处理新助手楼: undefined, 渲染: [] };
+  const 事件 = new Map();
+  const 原型 = {
+    _,
+    Math: Object.create(Math), console: { info: () => {}, warn: () => {} }, crypto: { randomUUID: () => 'test-combat' },
+    $: () => ({ one() {} }), window: {},
+    tavern_events: {
+      GENERATION_STARTED: 'start', GENERATION_ENDED: 'end', GENERATION_STOPPED: 'stop', CHAT_CHANGED: 'changed',
+    },
+    eventOn: (name, handler) => { 事件.set(name, handler); return { stop() {} }; },
+    eventMakeLast: () => ({ stop() {} }),
+    eventEmit: async () => {},
+    initializeGlobal: (name, value) => { 模拟状态.选自.set(name, value); },
+    SillyTavern: { getCurrentChatId: () => 模拟状态.聊天名 },
+    Mvu: {
+      isDuringExtraAnalysis: () => false,
+      getMvuData: ({ message_id }) => structuredClone(聊天[message_id]?.data),
+      replaceMvuData: async (data, { message_id }) => { 聊天[message_id].data = structuredClone(data); },
+    },
+    getLastMessageId: () => 聊天.length - 1,
+    getChatMessages: (id, options) => {
+      if (typeof id === 'string') return 聊天.slice(0, Number(id.split('-').at(-1)) + 1)
+        .map((msg, message_id) => ({ ...structuredClone(msg), message_id, swipe_id: msg.page ?? 0 }))
+        .filter(msg => !options?.role || msg.role === options.role);
+      const index = id < 0 ? 聊天.length + id : id;
+      const msg = 聊天[index];
+      if (!msg) return [];
+      return [{ ...structuredClone(msg), message_id: index, swipe_id: msg.page ?? 0 }];
+    },
+    createChatMessages: async messages => {
+      for (const msg of messages) {
+        const 记录 = structuredClone(msg);
+        if (模拟状态.扰动写入 && 记录.data?.stat_data) delete 记录.data.stat_data.战斗;
+        if (模拟状态.扰动装备) {
+          for (const 物 of Object.values(记录.data?.stat_data?.物资?.库存 ?? {})) 物.耐久 = 100;
+        }
+        const 上楼 = 聊天.at(-1);
+        聊天.push(记录);
+        if (记录.role === 'assistant') 模拟状态.处理新助手楼?.(记录, 上楼);
+      }
+    },
+    setChatMessages: async (changes, options) => {
+      for (const { message_id, ...fields } of changes) {
+        Object.assign(聊天[message_id], structuredClone(fields));
+        if (options?.refresh !== 'none') 模拟状态.渲染.push(structuredClone(聊天[message_id]));
+      }
+    },
+    getVariables: ({ type, message_id }) => structuredClone(type === 'message' ? 聊天[message_id]?.data : 模拟状态.现有聊天),
+    replaceVariables: (data, { type, message_id }) => {
+      if (type === 'message') 聊天[message_id].data = structuredClone(data);
+      else 模拟状态.现有聊天 = structuredClone(data);
+    },
+    generateRaw: config => { 模拟状态.请求.push(config); return 模拟状态.回答(); },
+  };
+  原型.Math.random = () => { 模拟状态.随机次数++; return 0.69; };
+  runInNewContext(testCode, 原型);
+  const 最后 = () => 聊天.at(-1);
+  const 末层 = () => 最后().data.stat_data ?? 原型.battle.读快照变量({ type: 'message', message_id: 聊天.length - 1 }).stat_data;
+  const 票据 = () => 原型.battle.查看战斗(末层(), 聊天.length - 1).票据;
+  return { battle: 原型.battle, 聊天, 模拟状态, 最后, 末层, 票据, 事件 };
+}
+
+test('固定骰序验证普通攻击、反击、防御与资源限制', () => {
+  const { battle, 末层 } = 模拟();
+  const 人 = () => battle.读取战斗单位('陆知行', 末层().人物.陆知行);
+  const 敌 = () => battle.读取战斗单位('对练者', 末层().人物.对练者);
+  const { 攻击, 防御 } = battle.基础战斗动作;
+  const 主角 = 人();
+  const 对手 = 敌();
+  const 结果 = battle.结算单挑(主角, 对手, 攻击, () => 70);
+  assert.equal(结果.结果, '交战中');
+  assert.equal(主角.能力池.体力, 94);
+  assert.equal(主角.能力池.生命, 80);
+  assert.equal(对手.能力池.生命, 80);
+  主角.能力池.体力 = 0;
+  assert.throws(() => battle.结算单挑(主角, 对手, 攻击, () => 70), /无法执行/);
+  const 防 = battle.结算单挑(主角, 对手, 防御, () => 70);
+  assert.equal(主角.能力池.体力, 4);
+  assert.equal(防.战报[1].伤害, 10);
+  const 护 = battle.结算单挑(主角, 对手, { ...防御, 技能: true, 灵气: 4 }, () => 70);
+  assert.equal(护.战报[1].伤害, 5);
+  assert.equal(主角.能力池.灵气值, 16);
+  对手.能力池.体力 = 0;
+  assert.equal(battle.结算单挑(主角, 对手, 防御, () => 70).战报[1].判定, '防御');
+  assert.equal(对手.能力池.体力, 4);
+});
+
+test('手动补录必须有现场正文，继续同一遭遇沿用损耗和附带效果', async () => {
+  const env = 模拟(), { battle } = env;
+  const 资料 = { 名称: '水边丧尸', 类型: '丧尸', 阶位: 2, 品级: 'D', 当前生命: 41, 招式: '咬击' };
+  await assert.rejects(battle.补录实际遭遇(env.票据(), 资料), /正文里没有/);
+  env.最后().message = '一只受伤的水边丧尸扑了出来。';
+  const 键 = await battle.补录实际遭遇(env.票据(), 资料);
+  const 编号 = 键.slice('遭遇:'.length);
+  assert.equal(env.末层().战斗, undefined);
+  assert.equal(env.末层().记录.遭遇[编号].对手.能力池.生命, 41);
+  await battle.开始战斗(env.票据(), 键);
+  await battle.执行战斗回合(env.票据(), '攻击');
+  const 命中 = env.末层(), 残血 = 命中.战斗.对手.能力池.生命;
+  assert.equal(命中.战斗.战报[1].行动, '咬击');
+  assert.equal(命中.战斗.战报[1].感染, 21);
+  assert.equal(命中.人物.陆知行.生存.感染度, 21);
+  assert.ok(Object.values(命中.人物.陆知行.伤势).some(伤 => 伤.等级 === '中伤'));
+  await battle.强制终止战斗(env.票据());
+  await battle.开始战斗(env.票据(), 键);
+  assert.equal(env.末层().战斗.对手.能力池.生命, 残血);
+  await battle.执行战斗回合(env.票据(), '攻击');
+  assert.equal(env.末层().记录.遭遇[编号].状态, '倒地');
+  assert.equal(env.末层().记录.搜刮点, undefined);
+  assert.equal(env.末层().人物.陆知行.生存.感染度, 21);
+});
+
+test('季伯常优势、极值、撤退和双方倒地', () => {
+  const { battle, 末层 } = 模拟('季伯常');
+  const 玩家 = () => battle.读取战斗单位('季伯常', 末层().人物.季伯常);
+  const 敌 = () => battle.读取战斗单位('对练者', 末层().人物.对练者);
+  const { 攻击, 撤退 } = battle.基础战斗动作;
+  assert.equal(battle.战斗判定(2, 60), '大失败');
+  assert.equal(battle.战斗判定(99, -60), '大成功');
+  const 骰 = [10, 73];
+  const 退 = battle.结算单挑(玩家(), 敌(), 撤退, () => 骰.shift());
+  assert.equal(退.结果, '撤退');
+  assert.equal(退.战报.length, 1);
+  assert.deepEqual(Array.from(退.战报[0].骰点), [10, 73]);
+  const 对手 = 敌();
+  对手.能力池.生命 = 10;
+  assert.equal(battle.结算单挑(玩家(), 对手, 攻击, () => 70).结果, '胜利');
+  const 主角 = 玩家();
+  主角.能力池.生命 = 6;
+  assert.equal(battle.结算单挑(主角, 敌(), 撤退, () => 40).结果, '败北');
+  assert.equal(主角.能力池.生命, 0);
+});
+
+test('通过服务开战、登记技能、保存战果并复用一次短请求', async () => {
+  const { battle, 末层, 票据, 最后, 模拟状态, 聊天 } = 模拟();
+  const 初始界面 = battle.查看战斗(末层(), 0);
+  assert.ok(初始界面.对手.some(item => item.键 === '人物:对练者'));
+  assert.ok(!初始界面.对手.some(item => ['人物:远处', '人物:倒地者', '人物:陆知行'].includes(item.键)));
+  assert.equal(初始界面.对手.find(item => item.键 === '预设:异兽').单位.阶位, 3);
+  await assert.rejects(battle.登记战斗技能(票据(), '种植', { 类型: '攻击', 体力: 1, 灵气: 1 }), /已学会/);
+  await battle.登记战斗技能(票据(), '火矢', { 类型: '攻击', 体力: 2, 灵气: 5 });
+  模拟状态.扰动写入 = true;
+  await battle.开始战斗(票据(), '人物:对练者');
+  assert.equal(末层().战斗.回合, 0);
+  assert.equal(模拟状态.请求.length, 0);
+  const 未提交 = 票据();
+  模拟状态.回答 = async () => { throw Error('模型离线'); };
+  const 行动 = battle.执行战斗回合(未提交, '技能:火矢');
+  await assert.rejects(battle.执行战斗回合(未提交, '技能:火矢'), /请稍候/);
+  await 行动;
+  assert.equal(末层().战斗.回合, 1);
+  assert.equal(末层().人物.陆知行.能力池.灵气值, 15);
+  assert.equal(末层().人物.对练者.能力池.生命, 70);
+  assert.equal(聊天.at(-2).data.stat_data.战斗.回合, 1);
+  assert.equal(模拟状态.请求.length, 0);
+  assert.equal(最后().extra.xingyun_combat.续写失败, false);
+  await battle.重写战斗正文(票据());
+  assert.equal(最后().extra.xingyun_combat.续写失败, true);
+  assert.match(最后().message, /生命-30/);
+  assert.equal(模拟状态.随机次数, 2);
+  assert.equal(模拟状态.请求.length, 1);
+  const [请求] = 模拟状态.请求;
+  assert.equal(请求.max_chat_history, 0);
+  assert.equal(请求.ordered_prompts.length, 2);
+  assert.match(请求.user_input, /陆远山.*火矢/);
+  assert.doesNotMatch(请求.user_input, /骰点|修正|骰 70/);
+  assert.notEqual(battle.查看战斗(末层(), 0).票据, 票据());
+  await assert.rejects(battle.执行战斗回合(未提交, '攻击'), /已变化/);
+  模拟状态.回答 = async () => '<think>内部分析</think>对练者踉跄了一步。<UpdateVariable>忽略</UpdateVariable>';
+  await battle.重写战斗正文(票据());
+  assert.match(最后().message, /^对练者踉跄了一步。/);
+  assert.equal(最后().extra.xingyun_combat.续写失败, false);
+  assert.equal(模拟状态.请求.length, 2);
+  assert.equal(模拟状态.随机次数, 2);
+  assert.equal(末层().人物.陆知行.能力池.灵气值, 15);
+  const 模型状态 = structuredClone(末层());
+  模型状态.人物.陆知行.能力池.灵气值 = 99;
+  delete 模型状态.战斗;
+  battle.恢复脚本战斗(模型状态, 末层());
+  assert.equal(模型状态.战斗.回合, 1);
+  assert.equal(模型状态.人物.陆知行.能力池.灵气值, 15);
+});
+
+test('自定义名称开战，临时对手沿用战斗流程', async () => {
+  const { battle, 聊天, 票据, 末层, 最后, 模拟状态 } = 模拟();
+  const 人物名单 = Object.keys(末层().人物);
+  await assert.rejects(battle.开始战斗(票据(), '自定义', '   '), /请输入敌人名称/);
+  assert.equal(聊天.length, 1);
+
+  const 名称 = '陆知行的幻影 <假面> `*';
+  await battle.开始战斗(票据(), '自定义', `  ${名称}  `);
+  assert.equal(末层().战斗.对手.名称, 名称);
+  assert.equal(末层().战斗.对手.人物键, '');
+  assert.equal(末层().战斗.对手.阶位, 末层().人物.陆知行.实力.阶位);
+  assert.match(最后().message, /陆知行的幻影 &lt;假面&gt;/);
+
+  await battle.执行战斗回合(票据(), '攻击');
+  assert.equal(末层().战斗.回合, 1);
+  assert.ok(末层().战斗.对手.能力池.生命 < 100);
+  assert.deepEqual(Object.keys(末层().人物), 人物名单);
+  assert.equal(模拟状态.请求.length, 0);
+  await battle.重写战斗正文(票据());
+  assert.ok(模拟状态.请求[0].user_input.includes(名称));
+});
+
+test('逃脱本地结算并可主动续写，强制终止保留战报', async () => {
+  const { battle, 票据, 末层, 模拟状态 } = 模拟();
+  battle.挂战斗服务();
+  const 服务 = 模拟状态.选自.get('星陨之后_战斗');
+  await 服务.开始(票据(), '人物:对练者');
+  await 服务.行动(票据(), '撤退');
+  assert.equal(末层().战斗.结果, '撤退');
+  assert.equal(模拟状态.请求.length, 0);
+  await 服务.重写(票据());
+  assert.equal(模拟状态.请求.length, 1);
+  assert.match(模拟状态.请求[0].user_input, /尝试逃脱，已经成功/);
+  await 服务.开始(票据(), '人物:对练者');
+  await 服务.行动(票据(), '攻击');
+  const 既有战报 = structuredClone(末层().战斗.战报);
+  const 人物 = structuredClone(末层().人物);
+  const 骰数 = 模拟状态.随机次数;
+  await 服务.终止(票据());
+  assert.equal(末层().战斗.结果, '中断');
+  assert.deepEqual(末层().战斗.战报, 既有战报);
+  assert.deepEqual(末层().人物, 人物);
+  assert.equal(模拟状态.随机次数, 骰数);
+  assert.equal(模拟状态.请求.length, 1);
+});
+
+test('战斗下拉菜单仅列实际遭遇和补录，强制终止后可再次开战', async () => {
+  const { battle, 聊天, 末层, 最后, 模拟状态 } = 模拟();
+  最后().message = '对练者在渡口拦住了去路。';
+  battle.挂战斗服务();
+  const 底栏 = card.extensions.regex_scripts.find(item => item.scriptName.endsWith('底部状态栏'));
+  const js = 底栏.replaceString.match(/<script>([\s\S]+?)<\/script>/)[1];
+  const 事件 = new Map();
+  const 容器 = {
+    addEventListener: (类型, 处理) => 事件.set(类型, 处理),
+    querySelector: () => null,
+    querySelectorAll: () => [],
+  };
+  const 上下文 = {
+    window: { confirm: () => true },
+    document: { querySelector: () => 容器 },
+    getCurrentMessageId: () => 聊天.length - 1,
+    getLastMessageId: () => 聊天.length - 1,
+    waitGlobalInitialized: async () => {},
+    SillyTavern: { getCurrentChatId: () => 模拟状态.聊天名 },
+    retrieveDisplayedMessage: () => ({ get: () => undefined }),
+    星陨之后_战斗: 模拟状态.选自.get('星陨之后_战斗'),
+  };
+  runInNewContext(js.split('  // ---------- 总渲染 ----------')[0] +
+    'let 上次; globalThis.测试战斗页 = { 挂战斗页, 读战斗界面, 战斗页 }; });', 上下文);
+  const { 挂战斗页, 读战斗界面, 战斗页 } = 上下文.测试战斗页;
+  let html;
+  挂战斗页(() => { html = 战斗页(读战斗界面(末层())); });
+  await new Promise(resolve => setImmediate(resolve));
+  const 改 = (事件名, 表单, 字段, value) => 事件.get(事件名)({ target: { dataset: { [表单]: 字段 }, value } });
+  const 点 = (combatAction, combatKey) => 事件.get('click')({ target: { closest: () => ({ dataset: { combatAction, combatKey } }) } });
+  const 对手选项 = () => html.match(/<select data-combat-field="对手"[^>]*>([\s\S]*?)<\/select>/)[1];
+  assert.deepEqual([...对手选项().matchAll(/<option value="([^"]+)"/g)].map(项 => 项[1]), ['补录']);
+  assert.match(对手选项(), /value="补录" selected/);
+  改('input', 'encounterField', '名称', '对练者');
+  改('change', 'encounterField', '类型', '人类');
+  await 点('补录');
+  const 遭遇键 = 对手选项().match(/value="(遭遇:[^"]+)" selected/)[1];
+  assert.match(对手选项(), /对练者 · 实际遭遇/);
+  assert.doesNotMatch(对手选项(), /预设:|人物:|自定义|练习/);
+  await 点('开战');
+  await 点('行动', '攻击');
+  assert.match(html, /回合战报/);
+  await 点('终止');
+  assert.match(html, /选择对手/);
+  assert.doesNotMatch(html, /回合战报|data-combat-action="重写"/);
+  改('change', 'combatField', '对手', 遭遇键);
+  await 点('开战');
+  assert.equal(末层().战斗.对手.名称, '对练者');
+  assert.equal(末层().战斗.回合, 0);
+});
+
+test('底栏刷新保留战斗与修炼按钮，页签渲染中断后可重试', async () => {
+  const { battle, 末层 } = 模拟();
+  const 状态 = 末层();
+  const 事件 = () => ({
+    classList: { toggle() {}, add() {} },
+    addEventListener(类型, 处理) {
+      const 之前 = this[类型];
+      this[类型] = 事件 => { 之前?.(事件); return 处理(事件); };
+    },
+  });
+  const 按钮表 = new Map();
+  const 页签栏 = {
+    ...事件(),
+    set innerHTML(文本) {
+      按钮表.clear();
+      for (const [, 键, 显示] of 文本.matchAll(/data-k="([^"]+)"[^>]*>([^<]*)<\/button>/g)) {
+        按钮表.set(键, { ...事件(), dataset: { k: 键 }, textContent: 显示,
+          setAttribute(属性, 值) { this[属性] = 值; }, closest() { return this; } });
+      }
+    },
+    querySelectorAll: () => [...按钮表.values()],
+  };
+  let 刷新, 预览失败 = false, 渲染失败 = false, 正文, 修炼进度 = 0, 修炼阶位 = 2;
+  const 元素 = {
+    '#bar': 事件(), '#loot': 事件(), '#head': 事件(), '#backpack-notice': 事件(), '#tabs': 页签栏,
+    '#panes': { ...事件(), set innerHTML(文本) {
+      if (渲染失败) { 渲染失败 = false; throw Error('模拟一次更新中断'); }
+      正文 = 文本;
+    } },
+  };
+  const 接口 = {
+    星陨之后_战斗: { 查看: battle.查看战斗 },
+    星陨之后_修炼: {
+      查看: () => ({ 名: '陆知行', 阶: 修炼阶位, 上限: 4, 进度: 修炼进度, 票据: { 楼层: 0 }, 环境: { 建筑: [] }, 物品: [], 契机: [], 成果: [] }),
+      执行: () => { 修炼进度 += 5; return new Promise(() => {}); },
+      预览: (_s, 操作) => {
+        if (预览失败) throw Error('模拟读取中断');
+        return { 目标: 修炼阶位 + 1, 模式: 操作.模式 ?? '强行', 小时: 2, 场地: { 名称: '普通' }, 原因: [] };
+      },
+    },
+  };
+  const 上下文 = {
+    document: { querySelector: 选择 => 元素[选择] },
+    window: { addEventListener() {} },
+    getCurrentMessageId: () => 0, getLastMessageId: () => 0,
+    getVariables: ({ type }) => type === 'message' ? { stat_data: 状态 } : {},
+    waitGlobalInitialized: async 名 => 接口[名],
+    localStorage: { getItem: () => '修炼', setItem() {} },
+    console: { warn() {} },
+    setInterval: 函数 => { 刷新 = 函数; return 1; },
+  };
+  元素['#panes'].ownerDocument = { createTreeWalker: () => ({ nextNode: () => false }) };
+  const 底栏 = card.extensions.regex_scripts.find(item => item.scriptName.endsWith('底部状态栏'));
+  const js = 底栏.replaceString.match(/<script>([\s\S]+?)<\/script>/)[1]
+    .replace(/^  const 停止(衣着|数值)编辑 = .*$/gm, '  const 停止$1编辑 = () => {};')
+    .replace(/^  挂(?:装备区|背包食水|背包交易|物资转移|攻城决定)\(渲染\);$/gm, '');
+  runInNewContext(js, 上下文);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(正文, /修炼进度/);
+  const 修炼按钮 = { matches: () => false, dataset: { cultivationAction: '执行' } };
+  const 点击修炼 = () => 元素['#panes'].click({ target: { closest: 选择 => 选择 === '[data-cultivation-action]' ? 修炼按钮 : null } });
+  点击修炼();
+  assert.match(正文, /进度 5%/);
+  assert.doesNotMatch(正文, /cultivation-form" disabled/);
+  点击修炼();
+  assert.match(正文, /进度 10%/);
+
+  const 已按下的战斗按钮 = 按钮表.get('战斗');
+  状态.世界.时间 = '18:01';
+  刷新();
+  assert.equal(按钮表.get('战斗'), 已按下的战斗按钮);
+  页签栏.click({ target: 已按下的战斗按钮 });
+  assert.match(正文, /选择对手/);
+  assert.equal(已按下的战斗按钮['aria-pressed'], 'true');
+
+  预览失败 = true;
+  页签栏.click({ target: 按钮表.get('修炼') });
+  assert.match(正文, /无法读取修炼状态/);
+  预览失败 = false;
+  渲染失败 = true;
+  刷新();
+  assert.match(正文, /修炼页加载失败/);
+  刷新();
+  assert.match(正文, /修炼进度/);
+
+  const 改修炼 = (键, value) => {
+    const 选项 = { value, dataset: { cultivationField: 键 } };
+    元素['#panes'].change({ target: { closest: 选择 => 选择 === 'select[data-cultivation-field]' ? 选项 : null } });
+  };
+  改修炼('动作', '突破');
+  assert.match(正文, /突破目标 2 阶 → 3 阶/);
+  assert.match(正文, /确认突破至 3 阶/);
+  assert.match(正文, /value="强行" selected/);
+  assert.doesNotMatch(正文, /data-cultivation-field="契机"/);
+  assert.match(正文, /进度 10%/);
+  改修炼('模式', '普通');
+  assert.match(正文, /value="普通" selected/);
+  assert.match(正文, /data-cultivation-field="契机"/);
+  修炼阶位 = 4;
+  刷新();
+  assert.match(正文, /value="突破" selected disabled/);
+  assert.match(正文, /已达当前 4 阶上限/);
+  assert.doesNotMatch(正文, /突破目标|data-cultivation-action="执行"/);
+});
+
+test('冲击前的零威胁和植物人不出现在对手列表，转场会结束交战', async () => {
+  const { battle, 票据, 末层, 最后 } = 模拟();
+  末层().世界.天数 = 1;
+  Object.assign(末层().世界.威胁对比, { 周边最强异兽: 0, 周边最强丧尸: 0 });
+  末层().人物.对练者.身体 = '植物人';
+  末层().人物.季伯常.状态 = '未出现';
+  assert.deepEqual(Array.from(battle.查看战斗(末层(), 0).对手), []);
+  末层().人物.对练者.身体 = '健全';
+  await battle.开始战斗(票据(), '人物:对练者');
+  const 后 = structuredClone(末层());
+  后.世界.当前地点 = '码头';
+  battle.恢复脚本战斗(后, 最后().data.stat_data);
+  assert.equal(后.战斗.结果, '中断');
+});
+
+test('MVU 处理新助手楼时，开战底栏首次渲染就能读取第 0 回合', async () => {
+  const { battle, 聊天, 票据, 末层, 最后, 模拟状态 } = 模拟();
+  const 待写回 = [];
+  模拟状态.处理新助手楼 = (本楼, 上楼) => {
+    if (本楼.message.length < 5) return;
+    const 继承 = structuredClone(上楼.data);
+    待写回.push(() => { 本楼.data = 继承; });
+  };
+
+  await battle.开始战斗(票据(), '预设:丧尸');
+  待写回.forEach(写回 => 写回());
+  assert.equal(聊天.length, 2);
+  assert.match(最后().message, /^与丧尸的战斗开始。\s+<StatusPlaceHolderImpl\/>$/);
+  assert.equal(最后().data.stat_data.战斗.编号, 最后().extra.xingyun_combat.编号);
+  assert.equal(模拟状态.渲染.length, 1);
+  assert.equal(模拟状态.渲染[0].data.stat_data.战斗.回合, 0);
+  const 界面 = battle.查看战斗(末层(), 1);
+  assert.equal(界面.战斗.结果, '交战中');
+  assert.ok(界面.动作.some(动作 => 动作.键 === '攻击'));
+  assert.equal(模拟状态.请求.length, 0);
+});
+
+test('生成跨聊天或切换消息页时，正文不得写到另一条消息', async () => {
+  const { battle, 末层, 票据, 最后, 模拟状态, 事件 } = 模拟();
+  battle.挂战斗服务();
+  assert.ok(模拟状态.选自.has('星陨之后_战斗'));
+  await battle.开始战斗(票据(), '预设:丧尸');
+  模拟状态.回答 = async () => {
+    事件.get('changed')();
+    return '旧聊天的正文。';
+  };
+  await battle.执行战斗回合(票据(), '攻击');
+  assert.doesNotMatch(最后().message, /旧聊天的正文/);
+  assert.equal(末层().战斗.回合, 1);
+  模拟状态.回答 = async () => { 最后().page = 1; return '旧消息页。'; };
+  await battle.重写战斗正文(票据());
+  assert.doesNotMatch(最后().message, /旧消息页/);
+});
+
+function 物品(名称, 分类, 归属, 额外 = {}) {
+  return { 名称, 分类, 归属, 阶位: 2, 品质: '绿', 数量: 1, 耐久: 100, 位置: '随身', ...额外 };
+}
+
+test('双方装备影响战果，耐久保存在操作楼且重写正文不会再扣', async () => {
+  const { battle, 末层, 票据, 聊天, 模拟状态 } = 模拟();
+  const s = 末层();
+  s.人物.陆知行.装备.武器 = '剑';
+  s.人物.对练者.装备.防具 = '甲';
+  s.物资.库存 = {
+    剑: 物品('长剑', '武器', '陆知行', { 数量: 2, 耐久: 2 }),
+    甲: 物品('鳞甲', '防具', '对练者', { 耐久: 3 }),
+  };
+  await battle.开始战斗(票据(), '人物:对练者');
+  模拟状态.扰动装备 = true;
+  await battle.执行战斗回合(票据(), '攻击');
+  模拟状态.扰动装备 = false;
+  const 带装备 = 末层();
+  const 单件键 = 带装备.人物.陆知行.装备.武器;
+  assert.notEqual(单件键, '剑');
+  assert.equal(带装备.物资.库存.剑.数量, 1);
+  assert.equal(带装备.物资.库存.剑.耐久, 2);
+  assert.equal(带装备.物资.库存[单件键].位置, '已装备');
+  assert.equal(带装备.物资.库存[单件键].耐久, 0);
+  assert.equal(带装备.物资.库存.甲.耐久, 0);
+  assert.equal(聊天.at(-2).data.stat_data.物资.库存[单件键].耐久, 0);
+  assert.equal(聊天.at(-1).data.stat_data, undefined);
+  assert.equal(聊天.at(-1).data.xingyun_snapshot_ref.楼层, 聊天.length - 2);
+  assert.equal(带装备.战斗.战报[0].伤害, 21);
+  assert.deepEqual(Schema.parse(带装备).战斗.战报[0].装备.map(项 => [项.槽位, 项.加成, 项.耐久后]), [
+    ['武器', 17, 0], ['防具', 12, 0],
+  ]);
+  assert.equal(模拟状态.请求.length, 0);
+  await battle.重写战斗正文(票据());
+  assert.match(模拟状态.请求[0].user_input, /长剑发挥了效果后损坏.*鳞甲发挥了效果后损坏/);
+  assert.deepEqual(末层().物资.库存, 带装备.物资.库存);
+  assert.equal(模拟状态.随机次数, 2);
+  await battle.执行战斗回合(票据(), '攻击');
+  assert.equal(末层().战斗.战报[0].伤害, 20);
+  assert.equal(末层().战斗.战报[0].装备, undefined);
+});
+
+test('跨阶折扣、防御叠加与饰品判定上限按固定骰序结算', () => {
+  const { battle, 末层 } = 模拟();
+  const 档 = 物品('二阶绿剑', '武器', '陆知行');
+  assert.ok(Math.abs(battle.战斗装备加成('武器', 档, 1) - 10.2) < 1e-10);
+  assert.ok(Math.abs(battle.战斗装备加成('武器', 档, 0) - 5.1) < 1e-10);
+  assert.ok(Math.abs(battle.战斗装备加成('武器', { ...档, 阶位: 3 }, 0) - 1.9) < 1e-10);
+  assert.equal(battle.战斗装备加成('武器', { ...档, 阶位: 11, 品质: '彩' }, 11), 35);
+  assert.equal(battle.战斗装备加成('防具', { ...档, 耐久: undefined }, 2), 12);
+  const 主 = () => battle.读取战斗单位('陆知行', 末层().人物.陆知行);
+  const 敌 = () => battle.读取战斗单位('对练者', 末层().人物.对练者);
+  const 装 = (加成, 键 = '装备') => ({ 键, 名称: 键, 加成, 耐久: 10 });
+  const 主角 = 主();
+  主角.装备 = { 防具: 装(12) };
+  const 守 = battle.结算单挑(主角, 敌(), battle.基础战斗动作.防御, () => 70);
+  assert.equal(守.战报[1].伤害, 9);
+  assert.equal(主角.装备.防具.耐久, 7);
+
+  主角.装备 = { 饰品1: 装(9, '第一件'), 饰品2: 装(5, '第二件'), 武器: 装(20) };
+  const 退 = battle.结算单挑(主角, 敌(), battle.基础战斗动作.撤退, () => 54);
+  assert.equal(退.结果, '撤退');
+  assert.equal(退.战报[0].修正, 8);
+  assert.equal(主角.装备.饰品1.耐久, 9);
+  assert.equal(主角.装备.饰品2.耐久, 10);
+  battle.结算单挑(主角, 敌(), { 名称: '火矢', 类型: '攻击', 技能: true, 体力: 1, 灵气: 1 }, () => 99);
+  assert.equal(主角.装备.饰品1.耐久, 9);
+  assert.equal(主角.装备.武器.耐久, 10);
+});
+
+test('在场队友换装、公共仓库部分维修和过期确认走同一个装备服务', async () => {
+  const { battle, 末层, 最后, 模拟状态, 事件 } = 模拟();
+  battle.挂战斗服务();
+  battle.挂装备服务();
+  const 服务 = 模拟状态.选自.get('星陨之后_装备');
+  const s = 末层();
+  s.聚落.名称 = '山河基地';
+  const 队友 = '季伯常';
+  s.人物[队友].状态 = '在聚落';
+  s.人物[队友].位置 = '山河基地·医务室';
+  s.物资.库存 = {
+    蓝甲: 物品('蓝甲', '防具', 队友, { 品质: '蓝', 耐久: 35, 数量: 2 }),
+    a: 物品('钢材', '材料', '山河基地', { 位置: '仓库', 单位: '块' }),
+    b: 物品('兽皮', '材料', '聚落', { 阶位: 3, 位置: '仓库', 单位: '张' }),
+    低阶: 物品('鳞甲碎片', '材料', '聚落', { 阶位: 1, 位置: '仓库', 数量: 8 }),
+    错料: 物品('灵矿', '材料', '聚落', { 位置: '仓库', 数量: 8 }),
+    仓库_私有: 物品('个人钢材', '材料', '陆知行', { 位置: '仓库', 数量: 8 }),
+    非仓库: 物品('鳞片', '材料', '聚落', { 位置: '随身', 数量: 8 }),
+  };
+  const 查 = (名 = 队友) => 服务.查看(末层(), 0, 名);
+  const 用 = async (操作) => {
+    const { 票据 } = 查(操作.人物);
+    return 服务.执行(票据, 操作, 服务.预览(票据, 操作).确认);
+  };
+  assert.equal(查().人员.includes(队友), false);
+  assert.throws(() => 服务.预览(查('陆知行').票据, { 类型: '维修', 人物: '陆知行', 物品: '蓝甲' }), /回到基地/);
+  s.世界.当前地点 = '山河基地·外围';
+  assert.equal(查('陆知行').在基地, true);
+  s.世界.当前地点 = '山河基地·指挥室';
+  assert.equal(查().在基地, true);
+  assert.equal(查().人员.includes('对练者'), false);
+  事件.get('start')('normal', {}, false);
+  assert.throws(() => 服务.预览(查().票据, { 类型: '维修', 人物: 队友, 物品: '蓝甲' }), /请稍候/);
+  事件.get('end')();
+  await assert.rejects(用({ 类型: '换装', 人物: 队友, 槽位: '武器', 物品: '蓝甲' }), /符合槽位/);
+  await 用({ 类型: '换装', 人物: 队友, 槽位: '防具', 物品: '蓝甲' });
+  const 键 = 末层().人物[队友].装备.防具;
+  assert.notEqual(键, '蓝甲');
+  assert.equal(末层().物资.库存[键].位置, '已装备');
+  const 操作 = { 类型: '维修', 人物: 队友, 物品: 键 };
+  const { 票据 } = 查();
+  const 预览 = 服务.预览(票据, 操作);
+  assert.equal(预览.耐久后, 67);
+  assert.deepEqual(Array.from(预览.扣料, 项 => 项.键), ['a', 'b']);
+  assert.equal(服务.预览(票据, { ...操作, 份数: 1 }).耐久后, 51);
+  末层().物资.库存.a.数量 = 2;
+  await assert.rejects(服务.执行(票据, 操作, 预览.确认), /重新预览/);
+  assert.equal(末层().物资.库存[键].耐久, 35);
+  末层().物资.库存.a.数量 = 1;
+  最后().page = 1;
+  await assert.rejects(服务.执行(票据, 操作, 预览.确认), /已变化/);
+  最后().page = 0;
+  事件.get('changed')();
+  await assert.rejects(服务.执行(票据, 操作, 预览.确认), /已变化/);
+  const 新票 = 查().票据;
+  await assert.rejects(服务.执行(新票, 操作, 预览.确认), /重新预览/);
+  const 新确认 = 服务.预览(新票, 操作).确认;
+  const 提交 = 服务.执行(新票, 操作, 新确认);
+  await assert.rejects(服务.执行(新票, 操作, 新确认), /仓库缺少/);
+  await 提交;
+  assert.equal(末层().物资.库存[键].耐久, 67);
+  assert.equal(末层().物资.库存.a, undefined);
+  assert.equal(末层().物资.库存.b, undefined);
+  assert.equal(末层().物资.库存.低阶.数量, 8);
+  assert.equal(末层().物资.库存.蓝甲.耐久, 35);
+  assert.equal(模拟状态.请求.length, 0);
+  await assert.rejects(服务.执行(新票, 操作, 新确认), /仓库缺少/);
+  await 用({ 类型: '换装', 人物: 队友, 槽位: '防具', 物品: '无' });
+  assert.equal(末层().人物[队友].装备.防具, '无');
+  assert.equal(末层().物资.库存[键].位置, '随身');
+});
+
+test('AI 可改耐久，装备槽由脚本维护并清理遗失的引用', () => {
+  const { battle, 末层 } = 模拟();
+  const 前 = 末层();
+  前.人物.陆知行.装备.武器 = '剑';
+  前.人物.陆知行.装备.防具 = '缺失';
+  前.物资.库存.剑 = 物品('长剑', '武器', '陆知行', { 耐久: 4 });
+  const 今 = structuredClone(前);
+  今.人物.陆知行.装备.武器 = '假的';
+  今.物资.库存.剑.耐久 = 98;
+  battle.保护装备状态(今, 前);
+  assert.equal(今.人物.陆知行.装备.武器, '剑');
+  assert.equal(今.人物.陆知行.装备.防具, '无');
+  assert.equal(今.物资.库存.剑.耐久, 98);
+  assert.equal(今.物资.库存.剑.位置, '已装备');
+  今.物资.库存.剑.位置 = '遗失';
+  battle.保护装备状态(今, 前);
+  assert.equal(今.人物.陆知行.装备.武器, '无');
+  assert.equal(今.物资.库存.剑.位置, '遗失');
+});
+
+test('打包后的底栏从角色选择、穿戴、预览到确认部分维修', async () => {
+  const { battle, 末层, 模拟状态 } = 模拟();
+  battle.挂装备服务();
+  const s = 末层();
+  s.聚落.名称 = '山河基地';
+  s.世界.当前地点 = '山河基地（浦江城）';
+  s.人物.陆知行.位置 = '山河基地二楼小房间';
+  s.人物.季伯常.状态 = '在聚落';
+  s.人物.季伯常.位置 = '山河基地食堂';
+  s.物资.库存 = {
+    甲: 物品('护甲', '防具', '季伯常', { 品质: '蓝', 耐久: 35 }),
+    素材: 物品('兽皮', '材料', '聚落', { 位置: '仓库', 数量: 2, 单位: '张' }),
+  };
+  const 底栏 = card.extensions.regex_scripts.find(item => item.scriptName.endsWith('底部状态栏'));
+  const js = 底栏.replaceString.match(/<script>([\s\S]+?)<\/script>/)[1];
+  const 控件 = new Map();
+  const 上下文 = {
+    document: { querySelector: () => ({ addEventListener: (类型, 处理) => 控件.set(类型, 处理) }) },
+    getCurrentMessageId: () => 0,
+    waitGlobalInitialized: async () => {},
+    星陨之后_装备: 模拟状态.选自.get('星陨之后_装备'),
+  };
+  runInNewContext(js.split('  // ---------- 总渲染 ----------')[0] +
+    'let 上次; globalThis.测试装备区 = { 挂装备区, 装备区, 读装备界面 }; });', 上下文);
+  const { 挂装备区, 装备区, 读装备界面 } = 上下文.测试装备区;
+  let html;
+  挂装备区(() => {
+    const 状态 = 末层();
+    读装备界面(状态);
+    html = 装备区(状态.人物.陆知行, 状态.物资.库存);
+  });
+  const 刷新完成 = () => new Promise(resolve => setImmediate(resolve));
+  await 刷新完成();
+  const 改 = (字段, value, slot) => 控件.get('change')({ target: { dataset: { equipmentField: 字段, slot }, value } });
+  const 点 = 动作 => 控件.get('click')({ target: { closest: () => ({ dataset: { equipmentAction: 动作 } }) } });
+  assert.match(html, /data-equipment-field="人物"\s*>/);
+  assert.match(html, /<option value="季伯常"/);
+  改('人物', '季伯常');
+  assert.match(html, /护甲.*耐久 35\/100/);
+  改('槽位', '甲', '防具');
+  await 刷新完成();
+  assert.equal(末层().人物.季伯常.装备.防具, '甲');
+  点('预览');
+  assert.match(html, /耐久 35 → 67/);
+  改('份数', '1');
+  assert.match(html, /耐久 35 → 51/);
+  点('维修');
+  await 刷新完成();
+  assert.equal(末层().物资.库存.甲.耐久, 51);
+  assert.equal(末层().物资.库存.素材.数量, 1);
+  assert.match(html, /耐久已从 35 修到 51/);
+  末层().世界.当前地点 = '山河基地外围临时房间';
+  末层().人物.陆知行.位置 = '山河基地外围临时房间';
+  改('人物', '陆知行');
+  assert.match(html, /data-equipment-field="人物" disabled/);
+  assert.match(html, /当前没有可换装的在场队友/);
+});
+
+test('底栏和新版世界书随角色卡打包', () => {
+  const 底栏 = card.extensions.regex_scripts.find(item => item.scriptName.endsWith('底部状态栏'));
+  const js = 底栏.replaceString.match(/<script>([\s\S]+?)<\/script>/)[1];
+  new Script(js);
+  assert.match(js, /页签 = \['人物', '战斗', '修炼', '背包'/);
+  assert.match(js, /人物页\(s, 主角, 可编辑, 登记表\)/);
+  assert.match(js, /data-equipment-action="维修"/);
+  assert.equal(card.character_book.entries.some(item => item.id === 47), false);
+  assert.match(card.character_book.entries.find(item => item.id === 46).content, /单挑由底部状态栏/);
+  assert.doesNotMatch([结算脚本, ...card.character_book.entries.map(item => item.content)].join('\n'), /战斗骰|按战斗规则判定|用战斗规则判定/);
+});

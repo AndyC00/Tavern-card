@@ -1,0 +1,54 @@
+id: 105
+keys:
+  - 大浦江
+  - 黄浦江
+  - 苏州河
+  - 渡江
+  - 江边
+secondary_keys: []
+comment: "[地点]大浦江"
+content: |-
+  <星陨之后·地点·大浦江>
+  旧名：黄浦江，以及在城中汇入的苏州河。
+  【地貌】黄浦江与一条嵌入的远古大河连在一起，宽得望不见对岸，水色青黑，自南向北流向长江口。顺江而下是铁港，渡江往西南是九峰岭。旧日的越江大桥大多断了，只剩桥墩立在江心；江底隧道灌满了水。
+  【资源】鱼、水生异兽的材料、江边的芦苇与淤泥里的灵草；顺流而下是最快的远行方式，但没人知道长江口现在是什么样子。
+  【危险】江里有体型巨大的水生异兽；大潮与雨季涨水能淹掉整片江滩；渡江要找对渡口、对时间。
+  </星陨之后·地点·大浦江>
+constant: false
+selective: true
+insertion_order: 172
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 105
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 8
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

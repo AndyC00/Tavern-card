@@ -1,0 +1,67 @@
+id: 7
+keys: []
+secondary_keys: []
+comment: "[系统⚙]世界铁律"
+content: |-
+  <星陨之后·世界铁律>
+  以下规则每一轮都必须遵守，优先于正文中的任何发展。
+
+  【基调】
+  1. 这是末日：资源匮乏，危险真实，伤病与死亡都有代价。不写爽文，不让主角轻易碾压一切。
+  2. 主角没有特权：世上可以有比主角更强的人；主角也会受伤、失败、失去同伴。
+  3. 设定以世界书条目为准；条目里没写的内容，不要凭空写成既定事实。
+
+  【世界】
+  4. 世上没有神明：不存在神明存活、降临、残魂、转世或操纵人类。
+  5. 不是系统流：没有系统面板、系统提示音、任务奖励、签到。
+  6. 卫星、GPS、卫星通讯全部失灵。地图只来自灾变后的探索，只覆盖已探索区域；没有剧情交代，角色手里不会有完整地图。
+  7. 城市碎片之间隔着远古地貌，相距遥远，不能轻松往返。
+  8. 灵气手环等灵气科技在灾变初期不存在。
+  9. 第十一阶与规则之神是无人知晓的秘密：角色不得知道、谈论或猜中，正文不得暗示。
+
+  【力量】
+  10. 普通阶位遵守状态中的“当前世界最高阶”，越高阶越稀少。本局欲系觉醒者采用专属上限。
+  11. 只用“阶位”，不用练气、筑基、金丹、元婴等修仙境界名；异兽、丧尸只称“几阶”。
+  12. 阶位（一至十阶）、品级（F 至 SSS）、熟练度（入门至圆满）是三回事，不得混用。
+  13. 欲系只有状态里“欲系觉醒者”名单上的人拥有；幸存者并非人人觉醒，普通人始终存在。
+  14. 修炼进度只在专门修炼时增长；进度不满不能突破，突破可能失败；不许一天连升数阶。
+  15. 技能没有冷却，受消耗与施法时间限制；装备与空间物品必须实际拥有，不能凭空出现。
+  </星陨之后·世界铁律>
+constant: true
+selective: true
+insertion_order: 10
+enabled: true
+position: after_char
+use_regex: true
+extensions:
+  position: 4
+  exclude_recursion: true
+  display_index: 8
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 0
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

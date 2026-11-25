@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星陨之后·开局档案</title>
+<link rel="stylesheet" href="./style.css" data-inline>
+</head>
+<body>
+<div class="dossier" id="root">
+  <header class="top">
+    <div class="org" id="头-机构">幸存者登记处 · 第 0001 号档案</div>
+    <h1>星陨之后</h1>
+    <div class="sub" id="头-副">请在灯熄灭之前填好这张表。空着的地方，命运会替你填。</div>
+    <div class="stamp" id="头-章">绝密 · 开局</div>
+  </header>
+
+  <div class="done-banner">
+    <div id="开局进度" role="status"></div>
+    <button class="btn small" id="重试第一幕" type="button" hidden>重试第一幕</button>
+  </div>
+
+  <div class="saves">
+    <span class="saves-h">存档</span>
+    <select id="存档-列表"></select>
+    <button class="btn small" type="button" id="存档-读">读取</button>
+    <button class="btn small" type="button" id="存档-删">删除</button>
+    <input type="text" id="存档-名" placeholder="存档名，例如：一年·基地·两人觉醒">
+    <button class="btn small" type="button" id="存档-存">保存当前填写</button>
+    <button class="btn small" type="button" id="存档-导出">导出文件</button>
+    <button class="btn small" type="button" id="存档-导入">导入文件</button>
+    <input type="file" id="存档-文件" accept=".json,application/json" hidden>
+    <div class="saves-msg" id="存档-提示">把整张表（时间点、每个人的设定、同行者、契约、聚落……）存起来，下次开新聊天直接读取。</div>
+  </div>
+
+  <div class="names">
+    <span class="names-h">主角名字</span>
+    <div class="row"><b>陆知行</b><input type="text" id="改名-陆-姓" maxlength="2" placeholder="姓：陆"><input type="text" id="改名-陆-名" maxlength="3" placeholder="名：知行"></div>
+    <div class="row"><b>季伯常</b><input type="text" id="改名-季-姓" maxlength="2" placeholder="姓：季"><input type="text" id="改名-季-名" maxlength="3" placeholder="名：伯常"></div>
+    <div class="hint" id="改名-提示">想换名字就填，只填姓或只填名也行；留空就用原名。其他人（父亲、陆家）不改。开局后不能再改。</div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab on" data-tab="wang">陆知行档案</div>
+    <div class="tab" data-tab="ono">季伯常档案</div>
+  </div>
+
+  <!-- ============ 陆知行档案 ============ -->
+  <div class="page on" id="page-wang">
+    <section class="block">
+      <h2>一、时间点 <small>故事从哪一天开始</small></h2>
+      <div class="times" id="times"></div>
+    </section>
+
+    <section class="block">
+      <h2>欲系觉醒者 <small>谁在灾变那天觉醒欲系</small></h2>
+      <div class="grid">
+        <label class="f"><span>欲系觉醒者</span><select id="欲系-觉醒者"><option value="季伯常">季伯常</option><option value="陆知行">陆知行</option><option value="两人">两人都觉醒</option></select></label>
+      </div>
+      <div class="note">欲系是第七种异能：万能、能帮女性提升品级、能订立契约，详见世界书。选陆知行，他在空间、全元素之外多一个欲系；选季伯常，他是个藏着欲系觉醒身份的人；两人都选，各有一套、互不相通。欲系在灾变那天随灵气冲击觉醒。</div>
+    </section>
+
+    <section class="block">
+      <h2>二、开局地点 <small>空着由 AI 决定</small></h2>
+      <div class="grid">
+        <label class="f wide"><span>主角此刻所在的地方</span><input type="text" id="开局地点" placeholder="例：世纪公园旁的陆家别墅 / 浦江城陆家嘴的高楼顶层 / 聚落的指挥室"></label>
+      </div>
+      <div class="note">一家人是上海人。灾变之后，魔都被撕成了几块碎片：浦江城（外滩与陆家嘴）、申城旧区、铁港、淀湖渡……详见地理条目。</div>
+    </section>
+
+    <section class="block">
+      <h2>三、人员登记 <small>勾选同行；没勾的人就是失散的人</small></h2>
+      <div class="hint">展开卡片可以填写更多设定。所有字段都可以空着，空着的由 AI 按人设与时间点补全。预先填好的婚姻关系也可以改掉、删掉。</div>
+      <div id="cards"></div>
+    </section>
+
+    <section class="block">
+      <h2>四、其他同行者 <small>人设之外、你自己加的人</small></h2>
+      <div class="hint">比如：失散多年后她嫁的那个男人、路上收留的女孩、一路跟着的老部下。与家人的关系写进“身份”，也可以在家人卡片的“心上人”里写上他。</div>
+      <div id="同行者列表"></div>
+      <button class="btn small" id="加同行者" type="button">＋ 添加一位同行者</button>
+    </section>
+
+    <section class="block">
+      <h2>五、聚落 <small>可选的规模随时间点解锁</small></h2>
+      <div class="grid">
+        <label class="f"><span>规模</span><select id="聚落规模"></select></label>
+        <label class="f"><span>名称</span><input type="text" id="聚落名称" placeholder="空着由 AI 起名"></label>
+        <label class="f"><span>控制者</span><input type="text" id="聚落控制者" placeholder="例：陆知行 / 沈曼青 / 其他幸存者"></label>
+        <label class="f"><span>总人口</span><input type="number" id="聚落人口" min="0" placeholder="空着由 AI 定"></label>
+        <label class="f"><span>觉醒者人数</span><input type="number" id="聚落觉醒者" min="0" placeholder="空着由 AI 定"></label>
+        <label class="f"><span>防御工事</span><select id="聚落工事"></select></label>
+        <label class="f wide"><span>特殊建筑</span><textarea id="聚落建筑" placeholder="例：修炼室一间（损坏）、医院、灵能塔……"></textarea></label>
+        <label class="f wide"><span>物资</span><textarea id="聚落物资" placeholder="例：存粮够全城吃半个月，净水充足，一阶晶核两百多枚，缺药品……"></textarea></label>
+      </div>
+      <div class="note" id="聚落说明"></div>
+    </section>
+  </div>
+
+  <!-- ============ 季伯常档案 ============ -->
+  <div class="page" id="page-ono">
+    <div class="ono-head">
+      <div class="eye-wrap" aria-hidden="true">
+        <svg viewBox="0 0 320 200" id="邪眼">
+          <defs>
+            <radialGradient id="g-aura" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ff1f63" stop-opacity=".55"/>
+              <stop offset="55%" stop-color="#7a0030" stop-opacity=".25"/>
+              <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="g-sclera" cx="50%" cy="50%" r="60%">
+              <stop offset="0%" stop-color="#3a0712"/>
+              <stop offset="70%" stop-color="#1a0207"/>
+              <stop offset="100%" stop-color="#050001"/>
+            </radialGradient>
+            <radialGradient id="g-iris" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fff3a8"/>
+              <stop offset="22%" stop-color="#ffb02e"/>
+              <stop offset="55%" stop-color="#e0103f"/>
+              <stop offset="85%" stop-color="#5c0020"/>
+              <stop offset="100%" stop-color="#1a0008"/>
+            </radialGradient>
+            <clipPath id="c-eye"><path d="M30 100 Q160 6 290 100 Q160 194 30 100Z"/></clipPath>
+            <path id="p-rune1" d="M160 100 m-140 0 a140 88 0 1 1 280 0 a140 88 0 1 1 -280 0"/>
+            <path id="p-rune2" d="M160 100 m-118 0 a118 74 0 1 0 236 0 a118 74 0 1 0 -236 0"/>
+          </defs>
+          <ellipse class="eye-aura" cx="160" cy="100" rx="158" ry="98" fill="url(#g-aura)"/>
+          <g class="runes">
+            <text font-size="13" fill="#ff4f86" fill-opacity=".75" letter-spacing="9"><textPath href="#p-rune1">欲 · 契 · 縛 · 堕 · 魂 · 誓 · 渇 · 隷 · 欲 · 契 · 縛 · 堕 · 魂 · 誓 · 渇 · 隷 ·</textPath></text>
+          </g>
+          <g class="runes rev">
+            <use href="#p-rune2" fill="none" stroke="#ff2e6e" stroke-opacity=".35" stroke-dasharray="2 6"/>
+          </g>
+          <g class="eye-ball">
+            <path d="M30 100 Q160 6 290 100 Q160 194 30 100Z" fill="url(#g-sclera)" stroke="#ff2e6e" stroke-width="2"/>
+            <g clip-path="url(#c-eye)">
+              <g class="veins" stroke="#c0103c" stroke-width="1.1" fill="none">
+                <path d="M34 100 C70 92 84 80 108 84 C118 86 122 78 130 76"/>
+                <path d="M40 106 C72 112 88 120 110 116"/>
+                <path d="M286 98 C250 90 236 78 212 84 C204 86 198 80 190 78"/>
+                <path d="M282 106 C252 114 236 122 212 116 C206 115 200 120 194 122"/>
+                <path d="M160 18 C158 34 150 40 152 52"/>
+                <path d="M162 184 C164 168 170 160 168 148"/>
+              </g>
+              <g id="虹膜" transform="translate(0 0)">
+                <circle cx="160" cy="100" r="44" fill="url(#g-iris)"/>
+                <circle cx="160" cy="100" r="44" fill="none" stroke="#2a0010" stroke-width="3"/>
+                <g stroke="#ffcc55" stroke-opacity=".35" stroke-width="1">
+                  <path d="M160 58 L160 72 M160 128 L160 142 M118 100 L132 100 M188 100 L202 100 M131 71 L141 81 M179 119 L189 129 M189 71 L179 81 M131 129 L141 119"/>
+                </g>
+                <g transform="translate(160 100)"><ellipse id="瞳孔" cx="0" cy="0" rx="5" ry="34" fill="#050002"/></g>
+                <circle cx="146" cy="84" r="5" fill="#fff" fill-opacity=".75"/>
+                <circle cx="173" cy="118" r="2.5" fill="#fff" fill-opacity=".4"/>
+              </g>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div class="motto">欲 之 档 案 · 阅 后 即 焚</div>
+      <div class="whisper">“我等了这么久，才等到这样一个世界。”</div>
+    </div>
+
+    <section class="block">
+      <h2>一、立约者 <small>季伯常，三十岁，流落到魔都的苏北人</small></h2>
+      <div class="grid">
+        <label class="f wide"><span>自定义能力（欲系之外，或欲系的具体形态）</span><textarea id="季伯-自定义能力" placeholder="空着则只有欲系条目里的能力"></textarea></label>
+        <label class="f wide"><span>异能（他有欲系时，这是他对外宣称的那张脸；没有欲系时，这就是他真正的异能）</span><input type="text" id="季伯-对外" placeholder="例：土系、风系，全是 B 级；空着由 AI 定"></label>
+        <label class="f"><span>阶位</span><select id="季伯-阶位"></select></label>
+        <label class="f"><span>对陆知行的真实忠心（陆知行开局时）</span><input type="number" min="0" max="100" id="季伯-忠心" placeholder="由 AI 定"></label>
+        <label class="f wide"><span>开局状态</span><textarea id="季伯-开局状态" placeholder="他此刻的处境、心思、身体、手里握着什么、盯上了谁……"></textarea></label>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>二、猎物与巢穴 <small>他与陆知行一家</small></h2>
+      <div class="grid">
+        <label class="f"><span>是否相识</span><select id="季伯-相识">
+          <option value="">由 AI 定</option>
+          <option>素未谋面</option>
+          <option>刚刚接触</option>
+          <option>已经混进他们身边</option>
+        </select></label>
+        <label class="f"><span>他现在在哪（不同行时）</span><select id="季伯-所在">
+          <option value="">由 AI 定</option>
+          <option>和主角一行在同一个聚落</option>
+          <option>就在附近</option>
+          <option>在别处</option>
+        </select></label>
+      </div>
+      <div class="note">陆知行开局时，在“陆知行档案”里勾选他同行，他就在主角身边；不勾选，则按这里的设置。灾变前一天与陨石当天，他还没流落到魔都，不会出现。</div>
+    </section>
+
+    <section class="block">
+      <h2>三、知晓秘密的人 <small>开局时就知道欲系秘密的人</small></h2>
+      <div class="checks" id="知情者"></div>
+    </section>
+
+    <section class="block">
+      <h2>四、已缔结的契约 <small>开局时就已订立</small></h2>
+      <div id="契约列表"></div>
+      <button class="btn small" id="加契约" type="button">＋ 再添一份契约</button>
+    </section>
+
+    <section class="launch">
+      <h2>五、开局</h2>
+      <div class="note" id="开局摘要"></div>
+      <button class="btn go plain-ono" id="开局-王" type="button">以 陆知行 开局</button>
+      <button class="pact" id="开局-季伯" type="button">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M20 14 C16 8 12 7 9 8 C13 10 15 13 16 18" fill="#ff4f86"/>
+          <path d="M44 14 C48 8 52 7 55 8 C51 10 49 13 48 18" fill="#ff4f86"/>
+          <path d="M32 50 C14 38 8 28 12 20 C16 12 27 13 32 21 C37 13 48 12 52 20 C56 28 50 38 32 50Z" fill="#c3104a" stroke="#ff8fb5" stroke-width="1.5"/>
+          <path d="M32 50 C33 55 38 57 42 55 C46 53 46 49 44 47" fill="none" stroke="#ff8fb5" stroke-width="1.6"/>
+          <path d="M44 47 L49 44 L46 50 Z" fill="#ff8fb5"/>
+          <circle cx="32" cy="31" r="3" fill="#ffe1ea"/>
+        </svg>
+        <div class="t1">魅魔契约</div>
+        <div class="t2">以 季伯常 开局</div>
+        <div class="clause">立约者以多年的等待为质，换取这个世界上一切能被欲望打开的门。<br>落笔即生效，此约不可撤回。</div>
+        <div class="sign"><span class="line">季伯常</span><span class="seal">契</span></div>
+      </button>
+      <div class="msg" id="提示" role="status"></div>
+    </section>
+  </div>
+</div>
+
+<script src="./index.js" data-inline></script>
+</body>
+</html>

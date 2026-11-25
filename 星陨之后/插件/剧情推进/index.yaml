@@ -1,0 +1,12 @@
+- name: 星陨之后-剧情推进 V1
+  promptGroup:
+    $include: 提示词/对话组.yaml
+  plotTasks:
+    $include: 任务.yaml
+  finalSystemDirective:
+    $include: 提示词/最终注入指令.txt
+  extractTags: ""
+  minLength: 0
+  contextTurnCount: 0
+  prompts:
+    $include: 提示词/提示词库.yaml

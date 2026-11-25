@@ -1,0 +1,22 @@
+id: 117
+keys: []
+secondary_keys: []
+comment: "[系统⚙]人物与支线"
+content: |-
+  [XY_MVU_CHARACTER_CONTEXT]
+constant: true
+selective: true
+insertion_order: 46
+enabled: true
+position: after_char
+use_regex: true
+extensions:
+  position: 4
+  exclude_recursion: true
+  display_index: 117
+  probability: 100
+  useProbability: true
+  depth: 2
+  prevent_recursion: true
+  role: 0
+  ignore_budget: true

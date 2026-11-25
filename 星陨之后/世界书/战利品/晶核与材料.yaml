@@ -1,0 +1,88 @@
+id: 80
+keys:
+  - 晶核
+  - 属性晶核
+  - 材料
+  - 皮毛
+  - 兽骨
+  - 鳞甲
+  - 爪牙
+  - 蛛丝
+  - 兽血
+  - 腺体
+  - 毒囊
+  - 剥取
+  - 解剖
+  - 价值
+  - 价格
+secondary_keys: []
+comment: "[战利品]晶核与材料"
+content: |-
+  <星陨之后·战利品·晶核与材料>
+  【一、晶核】
+  1. 外观：晶核大多藏在头颅或心脏附近，阶位越高，越大、越透亮、颜色越深。
+  | 阶位 | 外观 | 大致价值（以一枚一阶晶核为 1） |
+  | 一阶 | 黄豆大，灰白浑浊 | 1 |
+  | 二阶 | 指甲盖大，淡色微光 | 5 |
+  | 三阶 | 鸽子蛋大，颜色清晰 | 25 |
+  | 四阶 | 鸡蛋大，内有流光 | 120 |
+  | 五阶 | 拳头大，光华内敛 | 600 |
+  | 六阶及以上 | 有价无市，往往只在势力之间交换 | — |
+  2. 价值只是参考：实际价格看稀缺程度、当地供需、双方关系与时代（灾变初期一枚三阶晶核能换一个人一个月的口粮；十年后高阶晶核的价格会被大势力压低）。
+  3. 属性晶核：元素类异兽、异能尸的晶核往往带有属性（火、水、雷、冰……），颜色偏向对应元素。同系觉醒者吸收效果更好，也是打造属性装备、炼制特定丹药的关键；价值通常是同阶普通晶核的两到三倍。
+  4. 特殊晶核：领主异兽、尸王（如种公）的晶核远超同阶，可能蕴含一丝规则的感悟；欲系契约产出的特殊晶核见“欲系”条目。
+  5. 取出晶核需要时间与工具，并且血腥；赶时间、被追击时可能来不及取。死在野外的晶核会很快被丧尸争抢。
+
+  【二、材料】
+  材料的阶位等于来源生物的阶位，品相越好、越完整越值钱：
+  - 皮毛：防具、衣物、帐篷。
+  - 骨骼：武器柄、箭头、建材加固、研磨入药。
+  - 爪牙：刀刃、箭头、尖刺陷阱。
+  - 鳞甲、甲壳：护甲片、盾牌。
+  - 蛛丝、筋腱：弓弦、绳索、护甲内衬。
+  - 血液：部分异兽的血可入药，也能用来引诱或驱赶其他异兽。
+  - 腺体、毒囊、胆：药剂与丹药的主料，也能做毒药与诱饵；剥取时稍有不慎会伤到自己。
+  - 灵果、灵植、花蜜：食物、药引、丹药主料。
+  材料要有人会处理：剥皮、鞣制、保存、加工都需要手艺与时间；放久了会腐坏、失去灵气。
+
+  【三、写法】
+  战利品必须是实际得到的东西，写清楚是什么、几件、什么品相，并记入状态；不能凭空出现，也不能想要什么就掉什么。
+  </星陨之后·战利品·晶核与材料>
+constant: false
+selective: true
+insertion_order: 560
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 74
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

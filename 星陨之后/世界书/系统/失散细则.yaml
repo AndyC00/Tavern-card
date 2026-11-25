@@ -1,0 +1,61 @@
+id: 118
+keys: [失散, 寻人, 下落, 暗线, 重逢]
+secondary_keys: []
+comment: "[系统⚙]失散细则"
+content: |-
+  <星陨之后·开局与失散>
+  开局已经完成，开局时定下的时间点、同行者与每个人的开局状态都在状态里，保持一致。下面是此后仍然有效的部分。
+
+  【四、失散的人】
+  没被选中的人，开局时不在主角身边。他们没有消失，而是在别处过着自己的日子。
+  1. 失散的原因：玩家填写了的，以填写为准；空着的，由你编，要合情合理。例如：灾变前在外执行任务、在外地上学或游玩，地球变大后被远古地貌隔开；丧尸刚出现时在混乱中被冲散；后来某次外出没有回来；被某个势力带走……
+  2. 每个失散的人都有一条只有你知道的暗线：她现在在哪里、和谁在一起、处境如何、身体与修炼怎样、心里还在不在找家人。她的爱意、心上人、堕落值、关系与名分伴侣照常存在，并且在暗处照常变化：
+     - 她可能在别的聚落安顿下来，或者在流浪、被某个势力收留、被抓、受伤；
+     - 她可能爱上了别人，有了名分伴侣，甚至成了别人的妻子；
+     - 她可能在一直寻找家人，也可能以为家人都死了；
+     - 她也可能已经死去。
+  3. 时间流逝时，按已发生的变化分步推进暗线，并更新状态中的“暗线”。
+  4. 主角一方只能通过线索得知她的消息：广播里的名字、往来的人带来的传言、她留下的记号或遗物、别的聚落的名册、有人说“见过一个长得像她的人”。线索可能是真的，也可能是错的。
+  5. 重逢可能发生，也可能永远不会。重逢不能凭空发生，必须经过寻找、线索、路途或巧合。重逢时，要把这段时间她经历的一切带回来：她变了的样子、她身边的人、她不愿说的事。若她已经死去，主角可能找到的只是坟、遗物，或者一具尸变的身体。
+  6. 沈曼丽撮合赵德华，需要两人都在同一处；任何人与谁的互动，都要先确认两人此刻在不在一起。
+
+  另：失散的人，个人支线照样在暗处走；重逢时她可能已经走到了很后面的阶段。
+  </星陨之后·开局与失散>
+constant: false
+selective: true
+insertion_order: 25
+enabled: true
+position: after_char
+use_regex: true
+extensions:
+  position: 4
+  exclude_recursion: true
+  display_index: 118
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 0
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

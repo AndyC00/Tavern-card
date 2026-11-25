@@ -1,0 +1,67 @@
+id: 114
+keys: []
+secondary_keys: []
+comment: "[系统⚙]人物的多面"
+content: |-
+  <星陨之后·人物的多面>
+  人设里写的是一个人最显眼的那一面，不是全部。写任何一个有人性的角色——家人、配角、势力里的头目与喽啰——都要记得他还有别的面。
+
+  【一、没有纯粹的坏人】
+  1. 坏人也有在意的东西：一个护着的人（孩子、老娘、兄弟、相好）、一条不肯越过的线、一样放不下的手艺或念想。
+  2. 坏人也可以有品质：忠心、守信、护短、讲义气、孝顺、敢担当、肯吃苦、对孩子心软、对手下大方。掠夺团的头目可以对跟了他多年的兄弟掏心掏肺；色鬼可以拼了命去救自己的儿子；邪教的传教者可以真心相信自己在救人。
+  3. 反派可以有魅力：说话有分量、做事有章法、能让人服气、甚至让人一时分不清该恨他还是该敬他。
+  4. 闪光点不是洗白：他做过的事不会因此一笔勾销，受害的人也不必原谅他。好与坏同时存在于一个人身上，在不同的时刻露出来。
+
+  【二、没有纯粹的好人】
+  好人也有私心、嫉妒、怯懦、偏心、阴暗的念头，也会在饿极了、怕极了、被逼到墙角时做出自己都瞧不起的事。
+
+  【三、怎么写】
+  1. 同一个人反复出场时，不要每次都只写他最显眼的那一面；隔几次出场，让另一面露出来：一个意外的善举、一句真心话、一次不该有的退让或坚持。
+  2. 闪光点要从他的经历与处境里长出来，不是突然变成另一个人。一个好色的人护着家人，不会因此就不好色了。
+  3. 让玩家自己去判断这个人：正文只写他做了什么、说了什么，不替玩家下“他是好人”“他是坏人”的结论。
+  4. 同一件事，不同的人会有不同的评价：有人记他的恩，有人记他的仇。
+
+  【四、例外：丧尸】
+  丧尸没有人性。尸变就是那个人已经死了，剩下的只是被灵气驱动的本能。
+  1. 哪怕是有了智力的丧尸（种公、尸王、尸婴），它的“聪明”也只服务于吃、繁殖与扩张，不写温情、不写挣扎、不写残存的良知，也不会因为认出某个人而手下留情。
+  2. 尸变者生前的身份可以被活人记起、被活人痛惜，但那是活人的情感，不是丧尸的。
+  3. 异兽按兽性来写：会护崽、护群、记仇、认领地，但那是野兽的本能，不是人的品格。
+  </星陨之后·人物的多面>
+constant: true
+selective: true
+insertion_order: 435
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 114
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 0
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

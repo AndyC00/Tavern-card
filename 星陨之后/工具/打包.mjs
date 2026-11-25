@@ -1,0 +1,124 @@
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { stripTypeScriptTypes } from 'node:module';
+import { dirname, extname, isAbsolute, relative, resolve, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { crc32 } from 'node:zlib';
+import { parse } from 'yaml';
+
+export const root = resolve(import.meta.dirname, '..');
+const output = resolve(root, '导出');
+
+function load(path, parents = [], raw = false) {
+  const local = relative(root, path);
+  if (local === '..' || local.startsWith(`..${sep}`) || isAbsolute(local)) {
+    throw new Error(`引用超出角色卡目录：${path}`);
+  }
+  if (parents.includes(path)) {
+    throw new Error(`存在循环引用：${[...parents, path].map(file => relative(root, file)).join(' → ')}`);
+  }
+
+  const read = file => load(resolve(dirname(path), file), [...parents, path]);
+  const source = readFileSync(path, 'utf8');
+  if (raw) return source;
+  const extension = extname(path);
+
+  if (extension === '.yaml') {
+    function expand(value) {
+      if (Array.isArray(value)) return value.map(expand);
+      if (value === null || typeof value !== 'object') return value;
+      const keys = Object.keys(value);
+      if (typeof value.$include === 'string' && keys.every(key => key === '$include' || key === '$override')) {
+        const included = read(value.$include);
+        return value.$override === undefined ? included : { ...included, ...expand(value.$override) };
+      }
+      if (keys.length === 1 && typeof value.$text === 'string') {
+        return load(resolve(dirname(path), value.$text), [...parents, path], true);
+      }
+      if (keys.length === 1 && typeof value.$html === 'string') {
+        return '```html\n' + read(value.$html) + '\n```';
+      }
+      return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, expand(item)]));
+    }
+    return expand(parse(source));
+  }
+
+  if (extension === '.html') {
+    return source
+      .replace(/<link rel="stylesheet" href="([^"]+)" data-inline>/g, (_, file) => `<style>${read(file)}</style>`)
+      .replace(/<script src="([^"]+)" data-inline><\/script>/g, (_, file) => `<script>${read(file)}</script>`);
+  }
+
+  if (extension === '.js' || extension === '.ts') {
+    let script = extension === '.ts' ? stripTypeScriptTypes(source) : source;
+    if (local === 'schema.ts') {
+      // 变量结构在酒馆助手中使用 iframe 已提供的 z。
+      script = script.replace(/^import z from ['"]zod['"];?\r?\n/m, '');
+    }
+    return script
+      .replace(/^import (\S+) from '(\.[^'\r\n]+)\?raw';\r?\n/gm, (_, name, file) => {
+        const content = load(resolve(dirname(path), file), [...parents, path], true);
+        return `const ${name} = ${JSON.stringify(content)};\n`;
+      })
+      .replace(/^import \{[^}\r\n]+\} from '(\.[^'\r\n]+)'; \/\/ @inline\r?\n/gm, (_, file) => read(file).replace(/^export (?=const |function )/gm, ''))
+      .replace(/^ *\/\/ @include ([^\r\n]+)\r?\n/gm, (_, file) => read(file));
+  }
+
+  return source;
+}
+
+function embedCard(avatar, card) {
+  // PNG 的最后一个块是零长度的 IEND。角色卡文本块插在它前面。
+  const end = avatar.length - 12;
+  if (avatar.readUInt32BE(end) !== 0 || avatar.toString('ascii', end + 4, end + 8) !== 'IEND') {
+    throw new Error('头像 PNG 缺少 IEND');
+  }
+  const encoded = Buffer.from(JSON.stringify(card), 'utf8').toString('base64');
+  const chunkData = Buffer.from(`tEXtchara\0${encoded}`, 'ascii');
+  const length = Buffer.alloc(4);
+  const checksum = Buffer.alloc(4);
+  length.writeUInt32BE(chunkData.length - 4);
+  checksum.writeUInt32BE(crc32(chunkData));
+  return Buffer.concat([avatar.subarray(0, end), length, chunkData, checksum, avatar.subarray(end)]);
+}
+
+export function buildCard() {
+  const card = load(resolve(root, 'index.yaml'));
+  const ages = {};
+  const digits = '零一二三四五六七八九';
+  for (const entry of card.data.character_book.entries) {
+    const name = entry.comment?.match(/^\[人物\]([^·]+)$/)?.[1];
+    if (!name) continue;
+    const identity = entry.content.match(/^【身份】\r?\n([^\r\n]+)/m)?.[1];
+    if (!identity) continue;
+    const [subject, description] = identity.split(/[，,]/, 2);
+    if (subject.trim() !== name) continue;
+    const age = description?.trim().match(/^(\d+|[一二三四五六七八九]?十[一二三四五六七八九]?|[一二三四五六七八九])\s*岁(?=$|[。；;])/u)?.[1];
+    if (!age) continue;
+    let value = Number(age);
+    if (Number.isNaN(value)) {
+      const [tens, units] = age.split('十');
+      value = units === undefined ? digits.indexOf(tens) : 10 * digits.indexOf(tens || '一') + digits.indexOf(units || '零');
+    }
+    if (Number.isSafeInteger(value) && value > 0) ages[name] = value;
+  }
+  card.data.first_mes = card.data.first_mes.replace('/* @人设年龄 */ {}', () => JSON.stringify(ages));
+  card.first_mes = card.data.first_mes;
+  return card;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const card = buildCard();
+  const plugins = load(resolve(root, '插件', 'index.yaml'));
+  const files = [
+    ['星陨之后.png', embedCard(readFileSync(resolve(root, '头像.png')), card)],
+    ...Object.entries(plugins).map(([name, data]) => [`插件/${name}`, JSON.stringify(data, null, 2) + '\n']),
+  ];
+
+  for (const [name, data] of files) {
+    const path = resolve(output, name);
+    if (!path.startsWith(`${output}${sep}`)) throw new Error(`导出位置超出目录：${name}`);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, data);
+    console.log(`导出/${name}`);
+  }
+}

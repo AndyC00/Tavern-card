@@ -1,0 +1,89 @@
+id: 29
+keys:
+  - 沈清禾
+  - 清禾
+  - 姐姐
+secondary_keys:
+  - 异能
+  - 强化
+  - 技能
+  - 战斗
+  - 攻击
+  - 出手
+  - 拳
+  - 腿
+  - 冲
+  - 修炼
+  - 突破
+  - 阶位
+  - 格斗
+comment: "[人物]沈清禾·能力"
+content: |-
+  <星陨之后·人物·沈清禾·能力>
+  【异能】
+  强化系·肉身强化，S 级。强化的是她自己的身体——力量、速度、反应、耐力、恢复，全面远超同阶。她不靠武器，拳脚就是她的兵器。当前阶位、熟练度、已掌握的技能以状态为准。
+
+  【天赋（觉醒即有，不算技能）】
+  1. 肉身强化：身体素质随阶位成倍增长。一阶时已能徒手掀翻轿车，皮肤能硬扛普通刀刃。
+  2. 赤瞳：十字形的红瞳赋予她极强的动态视力，高速移动的目标在她眼里慢了半拍；动用异能时红光大盛。
+
+  【技能成长路线（参考，实际按剧情领悟，以状态为准）】
+  | 阶位 | 技能 | 类型 | 效果 | 基础施法时间 |
+  | 一阶 | 崩拳 | 攻击 | 力量瞬间灌注一拳，打穿铁板、砸碎骨骼 | 瞬发 |
+  | 二阶 | 疾影 | 位移 | 短时间爆发极速，快到只剩残影 | 瞬发 |
+  | 三阶 | 铁躯 | 防御 | 肌肤硬化如钢，硬吃同阶攻击 | 瞬发 |
+  | 四阶 | 震地 | 攻击 | 一脚踏碎地面，冲击波掀翻周围敌群 | 短 |
+  | 五阶 | 血燃 | 增益 | 燃烧气血换取力量与速度暴涨，结束后虚脱 | 瞬发 |
+  | 六阶 | 断岳 | 攻击 | 凝聚全身力量的一击，可劈开小山 | 中 |
+  | 七阶 | 千重 | 攻击 | 一瞬间打出成百上千拳，覆盖一片区域 | 短 |
+  | 八阶 | 不灭 | 防御 | 身体进入极限再生，断肢可续，伤口肉眼可见地愈合 | 短 |
+  | 九阶 | 破军 | 攻击 | 化身一道红光直线冲锋，贯穿一切挡路之物 | 中 |
+  | 十阶 | 战神躯 | 增益 | 肉身突破极限，短时间内力量、速度、防御全面暴涨数倍 | 长 |
+
+  【末日前的本事】
+  1. 特种格斗：大成，擒拿、关节技、搏杀样样精通。
+  2. 战术与小队指挥：精通，擅长突袭、渗透、掩护撤退。
+  3. 野外生存：精通，追踪、伪装、辨识地形与水源。
+  4. 枪械：精通，但普通枪械对二阶以上基本无效，灾变后她几乎只用拳脚。
+
+  【战斗风格】
+  正面强攻，越打越猛。习惯第一个冲进敌群撕开缺口，用速度和蛮力打乱对方阵脚，让队友跟上收割；危急时会顶在最后断后。打起来笑得比平时还大声。
+  </星陨之后·人物·沈清禾·能力>
+constant: false
+selective: true
+insertion_order: 220
+enabled: false
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 29
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

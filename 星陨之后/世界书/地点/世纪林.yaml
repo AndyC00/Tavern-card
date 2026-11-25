@@ -1,0 +1,54 @@
+id: 104
+keys:
+  - 世纪林
+  - 世纪公园
+  - 张江
+  - 森林
+secondary_keys: []
+comment: "[地点]世纪林"
+content: |-
+  <星陨之后·地点·世纪林>
+  旧名：世纪公园、张江一带。
+  【地貌】世纪公园与嵌入的远古山林连成了一片，从浦江城东面一直铺到南面。树高几十米，林下终日昏暗，只有旧日的园路还在某些地方露出一截石板、一块“世纪公园”的指路牌；张江的几栋研发楼被树冠吞在林子深处。
+  【资源】灵植、草药、异兽材料、木材都是这里出的；林子深处偶有远古遗迹。
+  【危险】黑鬃狼王的狼群把这里当成自家的猎场；还有更大的东西在更深的地方。迷路是常事，没有方位感极强的人带路，进得去出不来。
+  【写法】进林子要写出光线、湿气、声音的变化；离浦江城越远，越安静，也越危险。
+  </星陨之后·地点·世纪林>
+constant: false
+selective: true
+insertion_order: 171
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 104
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 8
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

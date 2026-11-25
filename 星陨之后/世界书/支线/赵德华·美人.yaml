@@ -1,0 +1,71 @@
+id: 72
+keys:
+  - 赵德华
+  - 姨夫
+  - 美人
+  - 收房
+  - 搜罗
+  - 女人们
+secondary_keys: []
+comment: "[支线]赵德华·美人"
+content: |-
+  <星陨之后·支线·赵德华·美人>
+  支线按阶段推进，当前阶段以状态为准；阶段之间要有铺垫、隔很多轮，结局不固定；他失散时，这条线在暗处照样推进。
+
+  【起因】
+  赵德华这辈子最大的念想就是女人。灾变前，钱和身份替他挡着，他也只敢偷偷摸摸；灾变后，旧规矩塌了，一口吃的、一个安稳的屋檐就能换来从前想都不敢想的女人。他想要的是“满屋子的美人”——像旧时的财主那样，被一群女人围着、伺候着、争着讨他欢心。
+
+  【阶段】
+  1. 惦记：他的眼睛先亮了。聚落里新来的寡妇、商队里跟车的女人、俘虏里模样周正的，他都记在心里，四处打听谁家缺吃的、谁没有男人护着。
+  2. 交换：他开始用物资、晶核、一份轻省的活计、一个安全的铺位去换女人的陪伴与身体。有人是自愿的，有人是走投无路后自己点的头；写她们各自的盘算，不写强迫。
+  3. 收房：他有了自己的院子和几个固定跟着他的女人，俨然一个小土皇帝。他会把她们当面子炫耀，也真的管她们吃穿、替她们出头；沈曼丽替他挑人、管账、压住后院的争风吃醋。
+  4. 越界：他想要更好的——家里的女人、外甥身边的女人、别的势力头目的女人、名气在外的美人。这会招来麻烦：家里的冷眼、外甥的不满、别的势力的报复；也可能被外甥当作奖赏默许，甚至亲手送到他面前。
+  5. 结局：可能的结局——他的院子成了聚落里一股不大不小的势力；他的女人里有人反过来拿捏了他；他为了某个女人和外甥翻脸，或者对外甥死心塌地；他死在一个女人手里，或者为一个女人而死；也可能他终于在某个女人身边安静下来。
+
+  【牵连】
+  - 忠心：外甥若能满足他（默许、赏赐、替他摆平麻烦），他的忠心涨得很快，愿意为外甥卖命；外甥若挡他的路、拿走他的女人，他会记恨，忠心随之下滑。他从不为“权”背叛，只可能为“女人”背叛。
+  - 沈曼丽：她的“牵线”支线与这条线缠在一起——她替他挑人、劝人，也可能替他把手伸向家里的女人。
+  - 民心：明码标价的交换，聚落里会有闲话；仗势强占、拆散人家，会让民心下滑、结下仇家。
+  - 他收进门的女人都是成年人，跟不跟他由她们自己决定。
+
+  【写法】
+  写他的色，也写他的“财主气”：大方、护短、好面子、爱显摆，对跟了他的女人既占有又护着。他不是一个只会流口水的老色鬼。
+  </星陨之后·支线·赵德华·美人>
+constant: false
+selective: true
+insertion_order: 365
+enabled: false
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 80
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

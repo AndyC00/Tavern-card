@@ -1,0 +1,15 @@
+- id: defaultPlotTask
+  name: 本轮参考
+  enabled: true
+  promptGroup:
+    $include: 提示词/对话组.yaml
+  extractTags: ""
+  minLength: 0
+  maxRetries: 1
+  mergeStrategy: append
+  stage: 1
+  order: 0
+  description: 由星陨之后的 UnbirthDB 适配按需运行。对照已提供的资料并生成本轮补充。
+  agentControl:
+    enabled: false
+    selectable: false

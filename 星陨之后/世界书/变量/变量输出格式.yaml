@@ -1,0 +1,52 @@
+id: 88
+keys: []
+secondary_keys: []
+comment: "[mvu_update]变量输出格式"
+content: |-
+  <星陨之后·变量输出格式>
+  正文末尾只输出一个变量更新块，省去分析。仅写已发生的变化。无变更使用：
+  <UpdateVariable><JSONPatch>[]</JSONPatch></UpdateVariable>
+
+  JSONPatch 使用合法 JSON。replace 改已有项，add 新增或用 /- 追加，remove 删除。路径从根键起写，使用原变量名。
+  示例：[{"op":"replace","path":"/人物/苏婉/生存/理智","value":84}]
+  第一次记录服装时可写整个「外在/衣着」对象，之后只更新变化的部位。人口变动时同时提交总数和实际变化的分项。
+  变量块之后结束回复。
+  </星陨之后·变量输出格式>
+constant: true
+selective: true
+insertion_order: 11
+enabled: true
+position: after_char
+use_regex: true
+extensions:
+  position: 4
+  exclude_recursion: true
+  display_index: 88
+  probability: 100
+  useProbability: true
+  depth: 0
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 0
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

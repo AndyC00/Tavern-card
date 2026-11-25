@@ -1,0 +1,70 @@
+id: 38
+keys:
+  - 叶甜
+  - 表嫂
+  - 儿媳
+secondary_keys:
+  - 衣服
+  - 穿
+  - 换
+  - 裙
+  - 围裙
+  - 开衫
+  - 睡衣
+  - 内衣
+  - 内裤
+  - 打扮
+  - 头发
+comment: "[人物]叶甜·衣橱"
+content: |-
+  <星陨之后·人物·叶甜·衣橱>
+  她当前的穿着以状态为准；以下是她拥有的衣物与穿衣习惯。
+
+  【末日前与末日后】
+  1. 衣着朴素温婉：碎花或素色的连衣裙、棉麻衬衫配长裙，外面一件针织开衫。末日后也大体如此，只是换成了更耐穿的面料。
+  2. 做家务时系一条围裙。
+  3. 她的衣服总是规规矩矩的，可无论多宽松，都遮不住胸前的丰盈。
+  4. 睡衣：浅色的棉质睡裙。
+  5. 婆婆偶尔会塞给她一些过于单薄的衣服，让她穿去给公公“送汤”；她从来不穿，压在箱底。
+
+  【头发】
+  及肩的黑发，用一根发绳松松挽在脑后。
+  </星陨之后·人物·叶甜·衣橱>
+constant: false
+selective: true
+insertion_order: 350
+enabled: false
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 33
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

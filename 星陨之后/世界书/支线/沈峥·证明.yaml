@@ -1,0 +1,65 @@
+id: 74
+keys:
+  - 沈峥
+  - 表哥
+  - 证明
+  - 探索
+  - 出事
+secondary_keys: []
+comment: "[支线]沈峥·证明"
+content: |-
+  <星陨之后·支线·沈峥·证明>
+  支线按阶段推进，当前阶段以状态为准；阶段之间要有铺垫、隔很多轮，结局不固定；他失散时，这条线在暗处照样推进。
+  本条只在沈峥健全时生效；他卧床时，见叶甜的“唤醒”。
+
+  【起因】
+  沈峥从小受养母沈曼丽疼爱，又常被拿来和表弟比较。灾变后，表弟成了聚落的主心骨，他只是其中一个雷系觉醒者。他想证明自己也能挑起家里的担子，尤其想得到养母的认可。
+
+  【阶段】
+  1. 较劲：他总抢着出城、抢着打头阵，嘴上说“我是哥哥”。
+  2. 冒进：他第一次带队外出探索，带回了好东西，也带回了伤亡。
+  3. 远方：他想去更远的地方——一片没人去过的远古地貌、一座传说中的遗迹。
+  4. 出事：在那次探索中，他出了事：成了植物人、失踪、被困，或者九死一生地回来。
+  5. 结局：可能的结局——他成了植物人（转入叶甜的“唤醒”）；他失踪了，成了失散的人；他带回一份改变一切的东西；他终于被认可；或者他死了。
+
+  【写法】
+  写他的实在、对家人的关心，以及看表弟时那点说不出口的不服气。他想从养母那里得到的认可里，藏着自己也羞于承认的私心。按当前叙事视角写可察觉的举动，外人起初并不知道缘由。
+  </星陨之后·支线·沈峥·证明>
+constant: false
+selective: true
+insertion_order: 375
+enabled: false
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 79
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

@@ -1,0 +1,15 @@
+id: 5f1c2b7e-9a41-4d0e-8c3a-7b2e1f0a9d61
+scriptName: "[星陨]开局页·提示词剔除"
+# 用 HTML 结束标签和独占一行的围栏收尾，跳过内联脚本中的反引号。
+findRegex: /^```html[ \t]*\r?\n[ \t]*<!DOCTYPE html>[ \t]*\r?\n(?:(?!```)[^\r\n]*\r?\n)*?[ \t]*<title>星陨之后·开局档案<\/title>[\s\S]*?^[ \t]*<\/html>[ \t]*\r?\n(?:[ \t]*\r?\n)*```[ \t]*(?=\r?$)/gm
+replaceString: ""
+trimStrings: []
+placement:
+  - 2
+disabled: false
+markdownOnly: false
+promptOnly: true
+runOnEdit: true
+substituteRegex: 0
+minDepth: null
+maxDepth: null

@@ -1,0 +1,15 @@
+id: 8d43f8bc-486d-4644-9dcf-448e5d1954e5
+scriptName: "[星陨]底部状态栏"
+findRegex: /<StatusPlaceHolderImpl\/>/g
+replaceString:
+  $html: ../界面/底部状态栏/index.html
+trimStrings: []
+placement:
+  - 2
+disabled: false
+markdownOnly: true
+promptOnly: false
+runOnEdit: true
+substituteRegex: 0
+minDepth: null
+maxDepth: null

@@ -1,0 +1,81 @@
+uid: sheet_jiyaobiao
+name: 纪要表
+sourceData:
+  note: |-
+    保留已发生的重要转折、明确约定、发现和状态变化。寒暄、查询、推测、未确认承诺和重复事实可跳过。
+    纪要与概览写成简短的客观事实。对白只有在原文确认且影响后续时才摘录，可留空。
+    把连续且相关的小事件合入同一条已经确认的纪要。旧记录和 AM 编码保持可读。
+  initNode: |-
+    第一条纪要等实际发生重要事件后建立。保留已有旧记录。
+  deleteNode: 保留旧记录与编码。
+  updateNode: 同一事件出现确认的新进展时补充原条目，保持原行号和编码。
+  insertNode: |-
+    只有新的已确认事件才插入。使用 MAX(row_id)+1 分配行号，并生成对应 AM 编码。
+    摘要、日期、地点均以实际剧情为准。空回合不写入。
+  ddl: |-
+    CREATE TABLE jiyaobiao ( -- 纪要表
+      row_id INTEGER PRIMARY KEY, -- 行号
+      time_span TEXT NOT NULL, -- 时间跨度
+      location TEXT NOT NULL, -- 地点
+      chronicle_text TEXT NOT NULL, -- 纪要
+      summary TEXT, -- 概览
+      important_words TEXT, -- 重要对白
+      code_index TEXT NOT NULL CHECK(code_index GLOB 'AM[0-9][0-9][0-9][0-9]') -- 编码索引
+    );
+content:
+  - - row_id
+    - 时间跨度
+    - 地点
+    - 纪要
+    - 概览
+    - 重要对白
+    - 编码索引
+updateConfig:
+  uiSentinel: -1
+  contextDepth: -1
+  updateFrequency: -1
+  batchSize: -1
+  skipFloors: -1
+  groupId: -1
+exportConfig:
+  enabled: false
+  splitByRow: true
+  entryName: 纪要
+  entryType: keyword
+  keywords: 编码索引
+  preventRecursion: true
+  injectionTemplate: |-
+    <记忆回溯>
+    $1
+    </记忆回溯>
+  extraIndexEnabled: false
+  extraIndexEntryName: 纪要索引
+  extraIndexColumns:
+    - 时间跨度
+    - 概览
+    - 编码索引
+  extraIndexColumnModes:
+    时间跨度: both
+    概览: index_only
+    编码索引: both
+  extraIndexInjectionTemplate: |-
+    <已发生的事件概览>
+    $1
+    </已发生的事件概览>
+  entryPlacement:
+    position: at_depth_as_system
+    depth: 999
+    order: 10000
+  extraIndexPlacement:
+    position: at_depth_as_system
+    depth: 900
+    order: 1005
+  fixedEntryPlacement:
+    position: at_depth_as_system
+    depth: 9999
+    order: 99987
+  fixedIndexPlacement:
+    position: at_depth_as_system
+    depth: 9999
+    order: 99988
+orderNo: 15

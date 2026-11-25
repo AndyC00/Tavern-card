@@ -1,0 +1,79 @@
+id: 46
+keys:
+  - 战斗
+  - 交手
+  - 开打
+  - 厮杀
+  - 出手
+  - 攻击
+  - 袭击
+  - 伏击
+  - 偷袭
+  - 围攻
+  - 攻城
+  - 守城
+  - 清缴
+  - 迎敌
+  - 拼命
+  - 对决
+  - 杀
+  - 砍
+  - 打
+  - 咬
+  - 扑
+  - 丧尸
+  - 异兽
+  - 敌人
+  - 受伤
+  - 伤口
+  - 流血
+  - 骨折
+secondary_keys: []
+comment: "[战斗]战斗规则"
+content: |-
+  <星陨之后·战斗规则>
+  单挑由底部状态栏的「战斗」页结算。遭遇时可描写威胁，引导玩家选择对手和动作。主角的台词、意图和下一步由玩家提供。
+  实际出现的对手用遭遇反馈登记，沿用已经登记的对手与损耗。区域预设与自定义练习用于练习。已知抓击和咬击由脚本在命中时结算伤势与感染。
+  有战斗页战果时，承接它给出的结果与损耗。交战中由脚本处理双方的行动和数值；写到下一次玩家选择的位置就停。
+  普通回合和结局默认显示战报，玩家点「续写战况」后才补正文。逃脱的成败与代价已由脚本掷骰，正文承接结果。标记为中断的战斗已结束，已经发生的损耗保留。
+  按战报描写实际发挥作用或损坏的装备。武器增伤、防具减伤、饰品加值和耐久损耗已由脚本写入。
+  所有对手生命归零时先倒地。救援或击杀由玩家明确选择，确认处置后的可领取掉落登记在现场。攻城与混战按对应世界书事件描写局势与后果。
+  </星陨之后·战斗规则>
+constant: false
+selective: true
+insertion_order: 115
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 46
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 5
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

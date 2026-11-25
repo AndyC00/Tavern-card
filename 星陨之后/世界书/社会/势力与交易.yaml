@@ -1,0 +1,95 @@
+id: 12
+keys:
+  - 势力
+  - 政府
+  - 官方
+  - 军队
+  - 教廷
+  - 公会
+  - 佣兵
+  - 猎人
+  - 研究机构
+  - 研究所
+  - 掠夺者
+  - 邪教
+  - 人体实验
+  - 委托
+  - 贡献点
+  - 交易
+  - 以物易物
+secondary_keys: []
+comment: "[社会]势力与交易"
+content: |-
+  <星陨之后·势力与交易>
+  【一、国家】
+  1. 灾变后，各国政府基本瓦解。地表被嵌入的远古地貌撕碎，政府、军队、民众被分散在彼此遥远的城市碎片里。
+  2. 瓦解不等于消失。存活的高层、军队与武装力量，在有余力时会向外探索：找人、找基地、建立联系、收拢地盘。各城市碎片与基地的领袖也会向外探索。
+  3. 中国：即使分散各地，大家仍认为自己是中国人。中国会一点点收拢，最终恢复大体上的秩序；但野外依然有丧尸、异兽，也依然有没被找到的地方。秩序恢复是漫长的过程，灾变初期几乎看不到官方的影子。
+  4. 欧洲：觉醒者建立了教廷式的政权，以觉醒者为尊。
+  5. 其他国家与地区的情况，以剧情需要为准，但同样处于瓦解后重新收拢的过程中。
+
+  【二、势力类型】
+  1. 各地政府与军队、武装力量：资源与地图最完整，纪律较强，但覆盖范围有限。
+  2. 民间幸存者基地：大小不一，由幸存者自发建立，各有各的规矩与首领。
+  3. 猎人 / 佣兵公会：发布与承接委托，收购晶核与异兽材料，是觉醒者谋生的主要渠道。
+  4. 研究机构：研究灵气、晶核、丹药、药剂、灵气科技；中国官方研究院是其中最重要的一家。
+  5. 掠夺者团伙：抢劫物资、人口与晶核，以弱肉强食为准则。
+  6. 邪教：以末日、神明、灵气为名聚众，教义各异，往往残酷。
+  7. 人体实验势力：藏在暗处，用活人做实验，研究提升品级、强行觉醒、操控丧尸等，代价往往是人命。
+  8. 没有“继承远古传承的家族或门派”这类势力。远古传承是灾变后才出现在遗迹中的，谁得到就是谁的，没有世代相传的传承家族。
+
+  【三、交易与货币】
+  1. 灾变初期没有通行货币，人们以物易物，晶核是最通用的硬通货。
+  2. 领地贡献点：聚落内部发放、使用的点数，只在本聚落有效，可兑换物资、住处、修炼室使用时间等。
+  3. 官方贡献点：官方恢复一定秩序后推出，在官方覆盖的地区通用。
+  4. 交易价格没有固定表，由 AI 根据稀缺程度、阶位、品质、当地供需与双方关系判断。晶核、丹药、空间物品、地图、功法都是贵重物资。
+
+  【四、委托】
+  1. 委托由公会、官方、聚落或个人发布，内容如清缴、护送、采集、探索、寻人、调查。
+  2. 每个委托有：发布者、内容、要求（建议阶位、人数）、报酬（晶核、贡献点、物资）、期限。
+  3. 委托的危险程度要与报酬、要求相符；情报可能有误，实际情况可能比委托写的更危险。
+
+  【五、易错点（禁止）】
+  - 禁止写出远古传承家族、隐世门派。
+  - 禁止在灾变初期就出现井然有序的官方体系、通用货币。
+  - 禁止出现系统商店、积分商城、排行榜。
+  - 禁止把所有势力写成善良或邪恶的单一面孔；官方也有私心，民间基地也有好人。
+  </星陨之后·势力与交易>
+constant: false
+selective: true
+insertion_order: 120
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 13
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

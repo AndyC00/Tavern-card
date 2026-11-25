@@ -1,0 +1,14 @@
+id: 24beb366-b1b5-4201-8230-5dbd0f365d1b
+scriptName: "[星陨]旧变量块剔除"
+findRegex: /<UpdateVariable>[\s\S]*?<\/UpdateVariable>/g
+replaceString: ""
+trimStrings: []
+placement:
+  - 2
+disabled: false
+markdownOnly: false
+promptOnly: true
+runOnEdit: true
+substituteRegex: 0
+minDepth: 6
+maxDepth: null

@@ -1,0 +1,6 @@
+- $include: 底部状态栏.yaml
+- $include: 提示词剔除状态栏占位.yaml
+- $include: 提示词剔除开局页.yaml
+- $include: 折叠变量块.yaml
+- $include: 剔除旧变量块.yaml
+- $include: 召回面板.yaml

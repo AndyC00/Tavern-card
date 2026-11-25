@@ -1,0 +1,18 @@
+- id: mainPrompt
+  name: 主系统提示词 (通用)
+  role: system
+  content:
+    $include: 主系统提示词.txt
+  deletable: false
+- id: systemPrompt
+  name: 拦截任务详细指令
+  role: user
+  content:
+    $include: 拦截任务详细指令.txt
+  deletable: false
+- id: finalSystemDirective
+  name: 最终注入指令 (Storyteller Directive)
+  role: system
+  content:
+    $include: 最终注入指令.txt
+  deletable: false

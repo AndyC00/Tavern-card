@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星陨之后·状态栏</title>
+<link rel="stylesheet" href="./style.css" data-inline>
+<link rel="stylesheet" href="./勘测手册.css" data-inline>
+<link rel="stylesheet" href="./页签速写.css" data-inline>
+</head>
+<body>
+<details class="bar plot-reference" id="plot-reference" hidden>
+  <summary id="plot-reference-summary">本轮参考</summary>
+  <div id="plot-reference-content"></div>
+</details>
+<section class="bar loot-panel" id="loot" aria-label="搜刮" hidden></section>
+<div class="bar" id="bar">
+  <div class="head" id="head"><span class="day">读取中……</span></div>
+  <div class="backpack-notice" id="backpack-notice" role="status" hidden></div>
+  <div class="tabs" id="tabs"></div>
+  <div id="panes"></div>
+</div>
+<script src="./index.js" data-inline></script>
+</body>
+</html>

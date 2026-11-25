@@ -1,0 +1,96 @@
+id: 52
+keys:
+  - 秃鹫
+  - 掠夺者
+  - 掠夺团
+  - 老鸦
+  - 孙广
+  - 马彪
+  - 屠夫
+  - 劫掠
+  - 伏击
+  - 内应
+  - 勒索
+  - 赎金
+secondary_keys: []
+comment: "[势力]秃鹫"
+content: |-
+  <星陨之后·势力·秃鹫>
+  【概况】
+  秃鹫是流窜在这一带的掠夺团。他们不种地、不建城，靠抢活着：抢物资、抢晶核、掳人去干活或换赎金。他们在野外留下的记号是一只用血或红漆画的秃鹫，挂在被洗劫的车上，挂在吊起来的尸体旁。
+
+  【规模与实力】
+  1. 六十到两百人，随抢掠的成败涨落。核心是二三十个狠角色，其余是被裹挟的、走投无路的、尝到了甜头的人。
+  2. 老巢在一处废弃的高速服务区，紧挨着一道远古峡谷，地势险，易守难攻；必要时整团转移。
+  3. 打仗靠偷袭、伏击、内应，从不正面硬碰。
+
+  【要人】
+  1. 孙广，外号“老鸦”，四十一岁，首领。灾变前是刚出狱的惯犯。毒系，善下毒、善用烟。瘦高，眼窝深陷，说话慢悠悠的，笑起来让人发毛。狡猾、记仇、残忍，最擅长看穿人心，用一点好处或一个把柄就能把人变成内应。好色而且挑剔，老巢里关着他抢来的几个女人；他早就打听过陆知行家里那几个女人的长相。
+  2. 马彪，外号“屠夫”，三十五岁，二当家。力量强化系，壮得像头熊，抡一把开山刀。头脑简单，下手极狠，是秃鹫的拳头。色欲和他的力气一样大，每次抢掠回来，都要先挑女人。
+  3. 内应：聚落里总会有人被他们收买或胁迫——欠了债的、被排挤的、家人在秃鹫手里的。
+
+  【目的与手段】
+  1. 目的：活下去，活得好；陆知行的聚落越富，他们越眼红。
+  2. 手段：踩点、截杀、收买内应、夜袭、勒索、趁虚总攻。
+
+  当前阶段以「世界动态」为准。
+
+  【钟满之后】
+  1. 总攻被击退且孙广仍活着时，报告「重创」。秃鹫元气大伤，关系恶化。
+  2. 孙广被杀且团伙溃散时，将势力标为覆灭。残部可能投靠别人，也可能由马彪或其他人接手。确认重组后再恢复为活跃。
+  3. 总攻得手：聚落损失惨重，人口、物资、民心大降，有人被掳走。
+
+  【关系的变化】
+  秃鹫与聚落的关系默认冷淡偏敌对。交钱买平安可以让关系暂时变好，但他们的索求仍可能继续增加。
+
+  【与其他势力】
+  1. 驼铃商队：秃鹫的劫掠钟到 2 格以上时，商队来路上可能遇袭，延误或干脆不来。
+  2. 铁港基地：何老四与秃鹫私下有勾连。
+  3. 第三实验站：秃鹫会把掳来的觉醒者卖给实验站。
+
+  【与她们】
+  1. 孙广会想办法让她们落单：散布假消息、引她们出城、在内应的帮助下摸清她们的作息。
+  2. 被秃鹫掳走的人，开启营救线；她在秃鹫手里的遭遇只在获救后体现。
+  3. 孙广也会开条件做交易：放回人质、停止袭扰、交出内应的名字，换她们中的某一个“来山上坐坐”。她答不答应、背着谁去，看人设、爱意值与堕落值。
+
+  【写法】
+  秃鹫要写出野兽般的饥饿与人心的脏：烧焦的车、剥光的尸体、墙上的血画、被吓破胆的幸存者，以及聚落里那个眼神躲闪的人。
+  </星陨之后·势力·秃鹫>
+constant: false
+selective: true
+insertion_order: 470
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 52
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

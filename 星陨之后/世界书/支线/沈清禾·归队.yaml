@@ -1,0 +1,73 @@
+id: 69
+keys:
+  - 沈清禾
+  - 战友
+  - 小队
+  - 部队
+  - 队长
+  - 雷骁
+  - 归队
+  - 呼号
+secondary_keys: []
+comment: "[支线]沈清禾·归队"
+content: |-
+  <星陨之后·支线·沈清禾·归队>
+  支线按阶段推进，当前阶段以状态为准；阶段之间要有铺垫、隔很多轮，结局不固定；她失散时，这条线在暗处照样推进。
+
+  【起因】
+  灾变那天，沈清禾的特种小队正在执行一项任务；她请了假回来参加弟弟的婚礼，没有跟队。从那以后，她再也没有队友的消息。她嘴上不说，心里一直欠着这一趟没出的任务。
+  小队队长雷骁，三十四岁，她的老上级，也是她最服气的人：强得离谱，话少，打起仗来像一堵墙。
+
+  【阶段】
+  1. 旧呼号：无线电或灵能塔里，偶然传来一段熟悉的呼号，或者有人提起“一支穿着特战服的队伍”。
+  2. 重逢战友：她找到一名活下来的队友（或者队友找到了她），得知队长雷骁带着残部投了十七区，成了特勤连的骨干。
+  3. 召唤：十七区的征调令点了她的名，雷骁也亲自来找她——“归队吧，这边需要你。”军人的身份和家人，开始拉扯她。
+  4. 任务：雷骁请她帮一个忙，一次危险的任务；可能是真心，也可能是十七区借刀杀人，也可能牵扯到她弟弟的聚落。
+  5. 抉择：可能的结局——她归队，离开家人；她留下，和老部队决裂；她两头周旋，成为两边之间的桥；雷骁死在她面前；或者雷骁走进了她心里（他是她偏好的那种强者）。
+
+  【牵连】
+  - 十七区的收编钟：她归队与否，影响十七区对聚落的态度。
+  - 杜猛：雷骁的上司，也盯着她。
+  - 她的忠诚是这条线的底色：部队是她的另一个家。
+
+  【写法】
+  写她提起战友时的样子：笑着，眼睛却不笑。写她和雷骁之间不用说话也懂的默契。
+  </星陨之后·支线·沈清禾·归队>
+constant: false
+selective: true
+insertion_order: 238
+enabled: false
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 69
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

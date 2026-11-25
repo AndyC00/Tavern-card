@@ -1,0 +1,83 @@
+id: 78
+keys:
+  - 行尸
+  - 奔尸
+  - 巨尸
+  - 尖啸
+  - 潜伏者
+  - 腐毒尸
+  - 水尸
+  - 异能尸
+  - 尸犬
+  - 尸婴
+  - 丧尸种类
+  - 变种
+secondary_keys: []
+comment: "[图鉴]丧尸"
+content: |-
+  <星陨之后·图鉴·丧尸>
+  丧尸并不都一样。下面是常见的变种；阶位、智慧与晶核的规则以“丧尸”条目为准。同一种丧尸，阶位越高越强、越聪明。变种可以叠加、组合，你也可以按这个思路创造新的。
+
+  【行尸】最常见的丧尸，第一天变异的普通人。一阶居多，动作僵硬，靠声音、气味与活人的气息追猎，成群结队。弱点：头部；慢，怕火。一阶没有晶核。
+
+  【奔尸】吞吃过几具尸体或觉醒者后，肌肉异化得格外发达，跑起来比人还快，常在尸群前头冲锋。二阶起常见。弱点：腿；冲得太猛，容易被陷阱和绊索放倒。
+
+  【巨尸】骨骼与肌肉疯狂增生，身高两三米，皮糙肉厚，一拳能砸塌一面墙。三阶起出现，常是尸群的攻城锤。弱点：转身慢，关节是破绽；需要集中火力。
+
+  【尖啸者】喉部异化，能发出刺耳的尖叫，召来方圆几公里的尸群，还能震得人头晕目眩。三阶起出现，躲在尸群后面。优先击杀。
+
+  【潜伏者】瘦长、四肢着地、能爬墙、会伏击，常藏在通风管、天花板、水沟里，专挑落单的人下手。三阶起出现，智慧比同阶丧尸高。弱点：被发现后很脆。
+
+  【腐毒尸】全身溃烂流脓，会喷吐腐蚀性的毒液；被它伤到，感染度上升得比普通伤口快得多。三阶起出现。弱点：远程解决，别让它近身；火能烧掉它的毒囊。
+
+  【水尸】泡在水里变异的丧尸，皮肤发白肿胀，在水下行动迅速，会把人拖进水里。常见于河流、湖泊、洪水后的城区。弱点：离开水就笨重；雷系克制。
+
+  【异能尸】觉醒者尸变而成，保留了一部分生前的异能（会喷火的、会放电的、会凝冰的……）。它们是最危险的丧尸之一，晶核往往带着属性。二阶起都可能出现，阶位越高，异能越完整。
+
+  【尸犬与尸兽】被丧尸咬过的动物也会尸变：尸犬、尸猫、尸鼠群。速度快、嗅觉灵，常在尸群外围游走。
+
+  【尸婴】种公与女人生下的子嗣，长得极快、天生服从种公，约一年长成成人模样（详见“种公”条目）。小时候像畸形的婴孩，在地上爬，脚印小得像孩子、深得像大人。
+
+  【日本丧尸】在最浓的灵气中变异，普遍比同时期其他地方的丧尸强一截，外形更狰狞。只在日本与新陆路附近出现。
+
+  【写法】
+  写丧尸要写出它们生前的痕迹：还挂在身上的工牌、半只高跟鞋、校服、婚纱。它们曾经是人。
+  </星陨之后·图鉴·丧尸>
+constant: false
+selective: true
+insertion_order: 540
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 76
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

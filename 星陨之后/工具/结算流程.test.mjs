@@ -1,0 +1,2478 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { stripTypeScriptTypes } from 'node:module';
+import test from 'node:test';
+import { Script, runInNewContext } from 'node:vm';
+import _ from 'lodash';
+import { z } from 'zod';
+import { buildCard } from './打包.mjs';
+import { 库存分类 } from '../共用/库存.ts';
+import { 读取设施派工, 设施人手比例 } from '../共用/设施派工.ts';
+
+const 卡 = buildCard(), 脚本 = 卡.data.extensions.tavern_helper.scripts;
+let Schema;
+runInNewContext(脚本.find(项 => 项.name.endsWith('_变量结构')).content.replace(/^import .*\r?\n/m, '').replace(/^export /gm, ''), {
+  z, $: fn => fn(), registerMvuSchema: 值 => { Schema = 值; },
+});
+
+const 初值 = (世界 = {}, 聚落 = {}, 其他 = {}) => Schema.parse({
+  全局: { 当前路线: '陆知行' }, 开局: { 已完成: true }, 世界: { 天数: 2, 时间: '12:00', 当前地点: '甲地', ...世界 },
+  聚落, 人物: { 陆知行: { 状态: '同行', 位置: 世界.当前地点 ?? '甲地' } }, ...其他,
+});
+
+test('湖边小楼漏交地点时，主角停在二楼并按一楼铁皮箱和二楼背包分别登记', async () => {
+  const 起点 = '江畔·二楼小房间';
+  const 初 = 初值({ 当前地点: 起点, 时间: '15:50' }, {}, { 人物: {
+    陆知行: { 状态: '同行', 位置: 起点 }, 同行者: { 状态: '同行', 位置: 起点 }, 独行者: { 状态: '外出', 位置: '远处营地' },
+  } });
+  const 环 = 环境(初);
+  const 反馈 = [
+    { 操作: '查看', 来源: '湖边小楼·一楼铁皮箱', 清单: [{ 名称: '活动扳手' }] },
+    { 操作: '查看', 来源: '湖边小楼·二楼背包', 清单: [{ 名称: '旧帆布背包' }] },
+  ];
+  const 后 = await 环.更新('我来到湖边的一栋小楼，在里面搜刮一下，看看有什么能拿的东西', {
+    '/记录/搜刮反馈': 反馈, '/记录/时间推进': { 分钟: 25 },
+  }, `那栋小楼靠着湖岸，两层，底下是个水泥台基。
+陆知行站在门口看了看。楼里静得出奇。
+他踢开地上碎掉的门板，走了进去。
+角落里一个铁皮箱子，锁早就锈死了，他拿钢筋一撬，盖子崩开。
+再往里是通往二楼的楼梯，板子朽了几块。他扶着墙踩上去，木板响了。
+二楼靠湖那间屋子的窗全开着，地上有个床垫，还有一个背包。
+他蹲下来，扯开背包的拉链，里头翻出一些东西。`);
+  const 二楼 = '湖边小楼·二楼靠湖房间';
+  assert.equal(后.世界.当前地点, 二楼);
+  assert.equal(后.人物.陆知行.位置, 二楼);
+  assert.equal(后.人物.同行者.位置, 二楼);
+  assert.equal(后.人物.独行者.位置, '远处营地');
+  assert.equal(后.世界.时间, '16:15');
+  assert.equal(环.楼[0].data.stat_data.世界.当前地点, 起点);
+  assert.deepEqual(Object.values(后.记录.搜刮点).map(点 => 点.地点), ['湖边小楼·一楼', 二楼]);
+  const 服务 = 环.服务.get('星陨之后_搜刮');
+  const 面板 = 服务.查看(后, 环.楼.length - 1);
+  assert.deepEqual(Array.from(面板.点, 点 => 点.名称), ['湖边小楼·二楼背包']);
+  await 服务.执行(面板.票据, 面板.指纹);
+  const 再看 = await 环.更新('搜刮这里的背包', { '/记录/搜刮反馈': 反馈[1] }, '他再次翻开背包。');
+  assert.equal(Object.values(再看.记录.搜刮点).find(点 => 点.地点 === 二楼).物品[0].已取, 1);
+});
+
+test('纯文字地点核对只消费新正文，忽略打算、对话、回忆、暗线和他人到达', async () => {
+  const 环 = 环境(初值({ 当前地点: '旧营地' }, {}, { 人物: {
+    陆知行: { 状态: '同行', 位置: '旧营地' }, 林秋: { 状态: '外出', 位置: '江畔' },
+  } }));
+  await 环.就绪;
+  环.新楼('user', '继续');
+  const 楼层 = 环.新楼('assistant', '<think>陆知行抵达废弃仓库。</think>陆知行打算去医务室。林秋走进湖边会所。他回忆以前走到的仓库。陆知行说：“我到了林地。”');
+  await 环.发事件('消息', 楼层, 'normal');
+  assert.equal(环.末状态().世界.当前地点, '旧营地');
+  await 环.发事件('生成', 'continue', {}, false);
+  环.楼[楼层].message += '\n陆知行走进「青竹·医务室」。';
+  await 环.发事件('消息', 楼层, 'continue');
+  await 环.发事件('消息', 楼层, 'continue');
+  assert.equal(环.末状态().世界.当前地点, '青竹·医务室');
+  assert.equal(环.末状态().人物.陆知行.位置, '青竹·医务室');
+  assert.equal(环.末状态().人物.林秋.位置, '江畔');
+});
+
+test('两处同名房间把人物与搜刮来源分别持久化，补确认旧来源不回退人物', async () => {
+  const 甲 = '青竹·储物间', 乙 = '铁港·储物间';
+  const 环 = 环境(初值({ 当前地点: '营地', 地点别名: { [甲]: ['储物间'], [乙]: ['储物间'] } }));
+  const 后 = await 环.更新('去储物间搜刮', { '/记录/搜刮反馈': { 操作: '查看', 来源: '蓝箱', 清单: [{ 名称: '电池' }] } },
+    '陆知行走进储物间。他撬开蓝箱，找到电池。');
+  assert.equal(后.世界.当前地点, '营地');
+  assert.deepEqual(后.世界.地点待确认.候选, [甲, 乙]);
+  assert.equal(Object.values(后.记录.搜刮地点待确认).length, 1);
+  assert.equal(后.记录.搜刮点, undefined);
+  const 服务 = 环.服务.get('星陨之后_搜刮');
+  const 查 = () => 服务.查看(环.末状态(), 环.楼.length - 1);
+  let 面板 = 查();
+  await 服务.确认地点(面板.票据, 面板.地点指纹, '当前地点', 甲);
+  assert.equal(环.末状态().人物.陆知行.位置, 甲);
+  await 环.更新('接着走', { '/世界/当前地点': '湖岸' }, '陆知行走到湖岸。');
+  面板 = 查();
+  const 编号 = 面板.待确认[0].编号;
+  await 服务.确认地点(面板.票据, 面板.地点指纹, 编号, 甲);
+  await assert.rejects(服务.确认地点(面板.票据, 面板.地点指纹, 编号, 甲), /待确认地点已变化/);
+  const 最后 = 环.末状态();
+  assert.equal(最后.世界.当前地点, '湖岸');
+  assert.equal(Object.values(最后.记录.搜刮点)[0].地点, 甲);
+  assert.equal(最后.物资.库存.电池, undefined);
+  assert.equal(查().点.length, 0);
+});
+
+test('底栏允许直接点候选确认搜刮来源，另一备选无法提交原票据', async () => {
+  const 甲 = '青竹·储物间', 乙 = '铁港·储物间';
+  const 环 = 环境(初值({ 当前地点: '营地', 地点别名: { [甲]: ['储物间'], [乙]: ['储物间'] } }));
+  const 后 = await 环.更新('进屋搜刮', { '/记录/搜刮反馈': [
+    { 操作: '查看', 来源: '蓝箱', 清单: [{ 名称: '电池' }] },
+    { 操作: '查看', 地点: '青竹·医务室', 来源: '药柜', 清单: [{ 名称: '纱布' }] },
+  ] }, '陆知行走进储物间。他撬开蓝箱，找到电池。陆知行走进青竹·医务室。他翻开药柜，找到纱布。');
+  const { 面板, 服务, 查看 } = 搜刮测试面板(环);
+  const { 票据, 地点指纹, 待确认, 点 } = 查看();
+  assert.equal(后.世界.当前地点, '青竹·医务室');
+  assert.deepEqual(Array.from(点, 项 => 项.名称), ['药柜']);
+  assert.match(面板.innerHTML, /formnovalidate data-location-option="青竹·储物间"/);
+  assert.match(面板.innerHTML, /name="地点"[\s\S]*确认地点/);
+  环.楼.at(-1).swipe_id = 1;
+  await assert.rejects(服务.确认地点(票据, 地点指纹, 待确认[0].编号, 甲), /回复|楼层|聊天/);
+  assert.equal(Object.values(环.末状态().记录.搜刮点).length, 1);
+  环.楼.at(-1).swipe_id = 0;
+  await 面板.submit({ preventDefault() {}, target: { closest: () => ({ dataset: { locationConfirm: 待确认[0].编号 } }) },
+    submitter: { dataset: { locationOption: 甲 } } });
+  assert.equal(Object.values(环.末状态().记录.搜刮点).length, 2);
+  assert.doesNotMatch(面板.innerHTML, /地点待确认/);
+});
+
+function 环境(初 = 初值()) {
+  const 楼 = [{ role: 'assistant', message: '开场', swipes: ['开场'], data: { stat_data: 初 }, message_id: 0, swipe_id: 0 }];
+  const 监听 = new Map(), 请求 = [], 服务 = new Map();
+  let 输入框 = '';
+  let 回执序号 = 0;
+  const 注册 = (键, 回调) => {
+    const 表 = 监听.get(键) ?? [];
+    表.push(回调);
+    监听.set(键, 表);
+    return { stop() {} };
+  };
+  const 读消息 = (索引, 筛选) => {
+    const 消息 = typeof 索引 === 'string' ? 楼.slice(0, Number(索引.split('-').at(-1)) + 1) : [楼.at(索引)].filter(Boolean);
+    return 筛选?.role ? 消息.filter(项 => 项.role === 筛选.role) : 消息;
+  };
+  const 读变量 = ({ type, message_id }) => type === 'message' ? structuredClone(楼.at(message_id)?.data ?? {}) : {};
+  const 写变量 = (数据, { message_id }) => { 楼.at(message_id).data = structuredClone(数据); };
+  const ctx = {
+    _, z, window: { parent: { document: { body: { dataset: {} } } } },
+    $: fn => typeof fn === 'function' ? fn() : { one() {}, val: () => 输入框 },
+    crypto: { randomUUID: () => `test-${++回执序号}` },
+    console: { debug() {}, info() {}, warn() {}, error: (...内容) => assert.fail(内容.join(' ')) },
+    eventOn: 注册, eventMakeFirst: 注册, eventMakeLast: 注册, eventEmit: async () => {}, initializeGlobal: (键, 值) => 服务.set(键, 值),
+    setTimeout, clearTimeout, performance,
+    waitGlobalInitialized: async () => {},
+    SillyTavern: { getCurrentChatId: () => '测试存档' },
+    tavern_events: { MESSAGE_RECEIVED: '消息', GENERATION_AFTER_COMMANDS: '生成', CHAT_COMPLETION_PROMPT_READY: '提示词',
+      GENERATION_ENDED: '生成结束', GENERATION_STOPPED: '停止', CHAT_CHANGED: '切换', GENERATE_AFTER_COMBINE_PROMPTS: '纯文本',
+      GENERATION_STARTED: '生成开始', WORLDINFO_ENTRIES_LOADED: '世界书' },
+    Mvu: { events: { VARIABLE_UPDATE_STARTED: '开始', COMMAND_PARSED: '补丁', VARIABLE_UPDATE_ENDED: '结束' },
+      getMvuData: 读变量, replaceMvuData: 写变量, isDuringExtraAnalysis: () => false },
+    getLastMessageId: () => 楼.length - 1, getChatMessages: 读消息, getVariables: 读变量, replaceVariables: 写变量,
+    generateRaw: async 配置 => { 请求.push(配置); return '两份史料的先后顺序可核实。'; },
+    createChatMessages: async 消息 => { for (const { role, message } of 消息) 新楼(role, message); },
+    setChatMessages: async 消息 => { for (const { message_id, ...更改 } of 消息) Object.assign(楼[message_id], 更改); },
+    triggerSlash: async () => {},
+  };
+  runInNewContext(脚本.find(项 => 项.name.endsWith('_结算')).content
+    .replace('globalThis.__星陨结算__ = {', 'globalThis.__星陨结算__ = { 读快照变量, 写快照变量, 压缩快照档案,'), ctx);
+  const 发事件 = async (键, ...参数) => {
+    for (const 回调 of 监听.get(键) ?? []) await 回调(...参数);
+  };
+  const 新楼 = (role, message) => 楼.push({ role, message, swipes: [message], data: {}, message_id: 楼.length, swipe_id: 0 }) - 1;
+  const 末状态 = () => ctx.__星陨结算__.读快照变量({ type: 'message', message_id: 楼.length - 1 }).stat_data;
+  const 就绪 = new Promise(resolve => setImmediate(resolve));
+  const 更新 = async (输入, 变更, 正文 = '本轮正文。') => {
+    await 就绪;
+    const 原 = 末状态();
+    新楼('user', 输入);
+    const id = 新楼('assistant', 正文);
+    const 前 = { stat_data: 原 }, 当前 = structuredClone(前);
+    const 命令 = Object.entries(变更).map(([路径, 值]) => ({ type: 'set', args: [路径, JSON.stringify(值)] }));
+    await 发事件('开始', 当前);
+    await 发事件('补丁', 当前, 命令, 正文);
+    for (const { args: [路径, 值] } of 命令) _.set(当前.stat_data, ctx.__星陨结算__.拆路径(路径), JSON.parse(值));
+    当前.stat_data = Schema.parse(当前.stat_data);
+    await 发事件('结束', 当前, 前);
+    写变量(当前, { message_id: id });
+    return 末状态();
+  };
+  return { 楼, 请求, 服务, 就绪, 新楼, 发事件, 末状态, 更新, ctx, 填输入框: 文本 => { 输入框 = 文本; } };
+}
+
+test('剧情推进按需准备，在正常正文请求中单独注入，并在实际回复上保存纪要与耗时', async () => {
+  const 纪要 = (编号, 摘要) => ({ 编号, 楼层: 0, 页: 0, 类型: '发现', 天数: 2, 地点: '甲地', 摘要, 来源: '第0楼' });
+  const 环 = 环境(初值({}, {}, { 记录: { 纪要: [纪要('XY-0-0-a', '北门放行'), 纪要('XY-0-0-b', '渡船黎明出发')] } }));
+  环.楼[0].message = '北门放行。渡船黎明出发。';
+  await 环.就绪;
+  const 桥 = 环.ctx.window.parent.xingyunPlotBridge;
+  for (const 原文 of ['继续。', '看看状态', '[系统操作] 转移食物', '不用分析两份纪要']) assert.equal(桥.prepare(原文), null);
+  const 原文 = '对照 XY-0-0-a 和 XY-0-0-b。';
+  const 计划 = 桥.prepare(原文);
+  assert.ok(计划);
+  const 资料 = JSON.parse(计划.资料);
+  assert.equal(资料.当前状态.地点, '甲地');
+  assert.equal(资料['XY-0-0-a'].摘要, '北门放行');
+  桥.complete(计划.票据, JSON.stringify([{ 依据: ['XY-0-0-b'], 内容: '出发时点会影响交接。', 待核实: true }]), 108.6, '以当前状态为准。');
+  await 环.发事件('生成', 'normal', {}, false);
+  const 玩家 = 环.新楼('user', 原文);
+  const chat = [{ role: 'system', content: '[XY_MVU_STATE_CONTEXT]' }, { role: 'user', content: 原文 }];
+  await 环.发事件('提示词', { chat, dryRun: false });
+  await 环.发事件('提示词', { chat, dryRun: false });
+  assert.equal(chat.filter(项 => 项.content.startsWith('【星陨之后·本轮参考】')).length, 1);
+  assert.match(chat[1].content, /出发时点会影响交接/);
+  assert.equal(chat[1].role, 'system');
+  assert.equal(chat[2].content, 原文);
+  const 回复 = 环.新楼('assistant', '这是实际回复。');
+  await 环.发事件('消息', 回复);
+  assert.equal(环.楼[玩家].message, 原文);
+  assert.equal(环.楼[回复].message, '这是实际回复。');
+  const 记录 = 环.楼[回复].extra.xingyun_plot_reference;
+  assert.equal(记录.结果, '成功');
+  assert.equal(记录.纪要.length, 2);
+  assert.equal(记录.补充.length, 1);
+  assert.equal(记录.耗时, 109);
+});
+
+test('剧情推进的空结果、失败与旧楼层都不把参考资料当成玩家输入', async () => {
+  for (const [输出, 状态] of [['[]', '成功'], [null, '失败'], ['[{"依据":["未提供"],"内容":"不存在的事实","待核实":false}]', '失败']]) {
+    const 环 = 环境();
+    await 环.就绪;
+    const 桥 = 环.ctx.window.parent.xingyunPlotBridge;
+    const 原文 = '请分析当前处境。';
+    const 计划 = 桥.prepare(原文);
+    桥.complete(计划.票据, 输出, 58);
+    await 环.发事件('生成', 'normal', {}, false);
+    环.新楼('user', 原文);
+    const 旧 = '以下是用户本轮输入与剧情推进助手的分析（仅供正文 AI 参考）：\n<本轮用户输入>\n旧原文\n</本轮用户输入>\n以上是用户本轮输入，以下是剧情推进助手的场景分析结果。\n旧补充';
+    const chat = [{ role: 'system', content: '[XY_MVU_STATE_CONTEXT]' }, { role: 'user', content: 旧 }, { role: 'user', content: 原文 }];
+    await 环.发事件('提示词', { chat, dryRun: false });
+    assert.equal(chat[1].content, '旧原文');
+    assert.equal(chat[2].content, 原文);
+    assert.equal(chat.length, 3);
+    const 回复 = 环.新楼('assistant', '正文照常。');
+    await 环.发事件('消息', 回复);
+    const 参考 = 环.楼[回复].extra.xingyun_plot_reference;
+    assert.equal(参考.结果, 状态);
+    assert.equal(参考.补充.length, 0);
+  }
+});
+
+test('卡内剧情推进优先调用 UnbirthDB 当前 API 并记录连接', async () => {
+  const 环 = 环境();
+  const 调用 = [];
+  环.ctx.window.parent.AutoCardUpdaterAPI = {
+    async callAI(提示, 选项) {
+      调用.push({ 提示, 选项 });
+      return JSON.stringify([{ 依据: ['当前状态'], 内容: '补充应基于已结算状态。', 待核实: false }]);
+    },
+  };
+  await 环.就绪;
+  const 原文 = '请分析当前处境。';
+  环.填输入框(原文);
+  for (const [类型, 选项, 预览] of [['normal', {}, true], ['regenerate', {}, false], ['normal', { automatic_trigger: true }, false]]) {
+    await 环.发事件('生成', 类型, 选项, 预览);
+  }
+  assert.equal(调用.length, 0);
+  await 环.发事件('生成', 'normal', {}, false);
+  await 环.发事件('生成', 'normal', {}, false);
+  assert.equal(调用.length, 1);
+  assert.equal(调用[0].选项, undefined);
+  assert.equal(调用[0].提示[0].role, 'system');
+  assert.match(调用[0].提示[1].content, /当前状态/);
+  assert.match(调用[0].提示[1].content, /请分析当前处境。/);
+  assert.doesNotMatch(调用[0].提示[1].content, /\$XY_CONTEXT|\$8/);
+  assert.equal(环.请求.length, 0);
+
+  const 玩家 = 环.新楼('user', 原文);
+  const chat = [{ role: 'system', content: '[XY_MVU_STATE_CONTEXT]' }, { role: 'user', content: 原文 }];
+  await 环.发事件('提示词', { chat, dryRun: false });
+  assert.match(chat[1].content, /补充应基于已结算状态/);
+  assert.equal(chat[2].content, 原文);
+  const 回复 = 环.新楼('assistant', '正文。');
+  await 环.发事件('消息', 回复);
+  assert.equal(环.楼[玩家].message, 原文);
+  assert.equal(环.楼[回复].extra.xingyun_plot_reference.连接, 'UnbirthDB');
+});
+
+test('UnbirthDB 未返回结果时，卡内剧情推进回退到当前正文连接', async () => {
+  const 环 = 环境();
+  let 独立请求 = 0;
+  环.ctx.window.parent.AutoCardUpdaterAPI = { callAI: async () => { 独立请求 += 1; return null; } };
+  环.ctx.generateRaw = async 配置 => {
+    环.请求.push(配置);
+    await 环.发事件('生成', 'normal', {}, false);
+    return '[]';
+  };
+  await 环.就绪;
+  const 原文 = '请分析这轮。';
+  环.新楼('user', 原文);
+  await 环.发事件('生成', 'normal', {}, false);
+  assert.equal(独立请求, 1);
+  assert.equal(环.请求.length, 1);
+  assert.equal(环.请求[0].should_silence, true);
+  assert.equal(环.请求[0].max_chat_history, 0);
+  assert.equal(环.请求[0].custom_api, undefined);
+
+  const chat = [{ role: 'system', content: '[XY_MVU_STATE_CONTEXT]' }, { role: 'user', content: 原文 }];
+  await 环.发事件('提示词', { chat, dryRun: false });
+  const 回复 = 环.新楼('assistant', '正文。');
+  await 环.发事件('消息', 回复);
+  const 参考 = 环.楼[回复].extra.xingyun_plot_reference;
+  assert.equal(参考.结果, '成功');
+  assert.equal(参考.连接, '正文 AI');
+});
+
+test('卡内剧情推进到期释放正文，超时的 UnbirthDB 结果与补发请求均被丢弃', async () => {
+  const 环 = 环境();
+  let 到期, 回传;
+  环.ctx.window.parent.AutoCardUpdaterAPI = { callAI: () => new Promise(resolve => { 回传 = resolve; }) };
+  环.ctx.setTimeout = (回调, 毫秒) => { assert.equal(毫秒, 15_000); 到期 = 回调; };
+  await 环.就绪;
+  const 原文 = '请分析这轮。';
+  环.新楼('user', 原文);
+  const 生成 = 环.发事件('生成', 'normal', {}, false);
+  await new Promise(resolve => setImmediate(resolve));
+  到期();
+  await 生成;
+  回传(null);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(环.请求.length, 0);
+
+  const chat = [{ role: 'system', content: '[XY_MVU_STATE_CONTEXT]' }, { role: 'user', content: 原文 }];
+  await 环.发事件('提示词', { chat, dryRun: false });
+  assert.equal(chat.length, 2);
+  const 回复 = 环.新楼('assistant', '正文照常。');
+  await 环.发事件('消息', 回复);
+  assert.equal(环.楼[回复].extra.xingyun_plot_reference.结果, '失败');
+});
+
+test('手机保存的聚落规矩下轮直接进入请求，单说规矩也完整展示已登记条目', async () => {
+  const 规矩 = Object.fromEntries(Array.from({ length: 6 }, (_, i) => [
+    'rule-' + (i + 1), { 标题: '配给细则第' + (i + 1) + '项', 正文: '巡检员每一旬带着配给统计表到东楼交接。'.repeat(4) },
+  ]));
+  const 环 = 环境(初值({ 当前地点: '青竹' }, { 名称: '青竹', 规矩 }));
+  await 环.就绪;
+  const 编辑 = 环.服务.get('星陨数值编辑');
+  const 正文 = '夜间外出须到北门岗亭登记，守卫核验蓝牌后才可放行。';
+  const { 会话 } = 编辑.打开({ 组: '聚落规矩', 键: [] }, 0);
+  编辑.保存(会话, { 标题: '蓝牌夜行', 正文 });
+  const 键 = 会话.目标.键[0];
+  assert.equal(环.末状态().聚落.规矩[键].正文, 正文);
+
+  const 切换输入 = 输入 => 环.新楼('user', 输入);
+  const 只状态 = '[XY_MVU_STATE_CONTEXT]';
+  const 旧入口 = '[XY_SETTLEMENT_RULES_CONTEXT]';
+  const 请求 = async (...content) => {
+    const chat = content.map(文本 => ({ role: 'system', content: 文本 }));
+    await 环.发事件('提示词', { chat, dryRun: false });
+    return chat.map(消息 => 消息.content).join('\n');
+  };
+  切换输入('蓝牌夜行怎么执行？');
+  const 点名 = await 请求(只状态);
+  assert.ok(点名.includes(`[${键}] 蓝牌夜行：${正文}`));
+  assert.doesNotMatch(点名, /配给细则/);
+  切换输入('从北门岗亭登记以后，可以立刻出发吗？');
+  assert.ok((await 请求(只状态)).includes(正文));
+  切换输入('我坐下看书。');
+  assert.doesNotMatch(await 请求(只状态), /聚落规矩|蓝牌夜行/);
+
+  for (const 输入 of ['规矩', '聚落规矩']) {
+    切换输入(输入);
+    const 系统 = await 请求(旧入口, 只状态, 旧入口);
+    assert.equal(系统.split(正文).length - 1, 1);
+    assert.equal((系统.match(/配给细则第\d项/g) ?? []).length, 6);
+    assert.doesNotMatch(系统, /XY_SETTLEMENT_/);
+  }
+  const 纯文本 = { prompt: 旧入口 + '\n' + 只状态, dryRun: false };
+  await 环.发事件('纯文本', 纯文本);
+  assert.equal(纯文本.prompt.split(正文).length - 1, 1);
+  assert.equal((纯文本.prompt.match(/配给细则第\d项/g) ?? []).length, 6);
+
+  环.楼.length = 1;
+  const 编辑旧条 = 编辑.打开({ 组: '聚落规矩', 键: [键] }, 0);
+  编辑.保存(编辑旧条.会话, { 标题: '蓝牌夜行', 正文: '改为到南门报备，登记后方可外出。' });
+  切换输入('规矩');
+  const 修改后 = await 请求(只状态);
+  assert.match(修改后, /改为到南门报备/);
+  assert.ok(!修改后.includes(正文));
+});
+
+test('开局逐字段核销，明确的零有效，人口分项可跨两个回复完成', async () => {
+  const 初 = 初值({}, { 名称: '青竹', 总人口: 4 }, { 开局: { 已完成: true,
+    待补全: ['聚落：男女计数；控制者', '陆知行：开局状态；修炼进度', '季伯常：失散原因'] },
+    人物: { 陆知行: { 开局状态: '' }, 季伯常: { 状态: '失散' } } });
+  const { 更新 } = 环境(初);
+  const 首 = await 更新('写第一幕', { '/聚落/男性人数': 0, '/人物/陆知行/开局状态': '刚从仓房出来' });
+  assert.equal(首.人物.陆知行.开局状态, '刚从仓房出来');
+  assert.equal(首.开局.待补全明细.find(项 => 项.路径.at(-1) === '男性人数').已填写, true);
+  assert.ok(首.开局.待补全明细.some(项 => 项.路径.at(-1) === '控制者'));
+  assert.ok(首.开局.待补全明细.some(项 => 项.路径.at(-1) === '修炼进度'));
+  const 后 = await 更新('继续', { '/聚落/女性人数': 4, '/人物/陆知行/开局状态': '不应覆盖', '/人物/季伯常/失散原因': '洪水冲散' });
+  assert.equal(后.人物.陆知行.开局状态, '刚从仓房出来');
+  assert.equal(后.人物.季伯常.失散原因, '洪水冲散');
+  assert.equal(后.聚落.女性人数, 4);
+  assert.ok(!后.开局.待补全明细.some(项 => ['男性人数', '女性人数', '失散原因'].includes(项.路径.at(-1))));
+});
+
+test('女性名分伴侣只接受单人或清空，多人更新保留原值', async () => {
+  const 原 = 初值({}, {}, { 人物: {
+    陆知行: { 状态: '同行', 性别: '男' },
+    苏婉: { 状态: '同行', 性别: '女', 情感: { 名分伴侣: '陆知行' } },
+  } });
+  const 环 = 环境(原);
+  const 写入 = (女, 男 = '苏婉、沈曼丽') => 环.更新('确认关系变化。', {
+    '/人物/苏婉/情感/名分伴侣': 女, '/人物/陆知行/名分伴侣': 男,
+  });
+  assert.equal((await 写入('陆知行、赵德华')).人物.苏婉.情感.名分伴侣, '陆知行');
+  assert.equal((await 写入(['赵德华', '沈峥'])).人物.苏婉.情感.名分伴侣, '陆知行');
+  assert.equal((await 写入('赵德华')).人物.苏婉.情感.名分伴侣, '赵德华');
+  const 清空 = await 写入('');
+  assert.equal(清空.人物.苏婉.情感.名分伴侣, '无');
+  assert.equal(清空.人物.陆知行.名分伴侣, '苏婉、沈曼丽');
+  const 编辑 = [...环.服务.values()].find(项 => typeof 项.打开 === 'function' && typeof 项.保存 === 'function');
+  const { 会话, 字段 } = 编辑.打开({ 组: '情感', 键: ['苏婉'] }, 环.楼.length - 1);
+  const 输入 = Object.fromEntries(字段.map(f => [f.键, f.当前]));
+  assert.throws(() => 编辑.保存(会话, { ...输入, 名分伴侣: '赵德华，沈峥' }), /最多一人/);
+  编辑.保存(会话, { ...输入, 名分伴侣: '沈峥' });
+  assert.equal(环.末状态().人物.苏婉.情感.名分伴侣, '沈峥');
+});
+
+test('空补丁继承上一楼，结算一次且保留源楼层', async () => {
+  const 环 = 环境();
+  await new Promise(resolve => setImmediate(resolve));
+  环.新楼('user', '继续');
+  const id = 环.新楼('assistant', '风吹过窗边。<UpdateVariable><JSONPatch>[]</JSONPatch></UpdateVariable>');
+  await 环.发事件('消息', id, 'normal');
+  assert.equal(环.末状态().开局.已结算首轮, true);
+  assert.equal(环.楼[0].data.stat_data.开局.已结算首轮, false);
+  const 写入 = 环.楼[id].data;
+  await 环.发事件('消息', id, 'normal');
+  assert.equal(环.楼[id].data, 写入);
+});
+
+test('供能先于产出，施工次日投产，缺员先保食水供能', async () => {
+  const 粮 = { 名称: '粮食', 分类: '食物', 数量: 100, 归属: '聚落', 位置: '仓库' };
+  const 初 = 初值({}, {
+    名称: '青竹', 总人口: 2, 分工: { 工匠: 2 }, 设施: {
+      水站: { 状态: '完好', 类型: '净水', 基础日产出: '水+20', 日耗: '燃料+1', 所需人手: 1, 投入人手: 1 },
+      木工坊: { 状态: '完好', 基础日产出: '建材+10', 所需人手: 2, 投入人手: 2 },
+    },
+    建造队列: { 水站: { 操作: '新建', 工期天数: 1, 投入人手: 1, 完工配置: { 基础日产出: '水+100' } } },
+  }, { 物资: { 库存: { 仓库_食物: 粮 } } });
+  const { 更新 } = 环境(初);
+  const 后 = await 更新('过一天', { '/记录/时间推进': { 分钟: 1440 } });
+  assert.equal(后.物资.库存.仓库_水, undefined);
+  assert.equal(后.物资.库存.仓库_建材.数量, 5);
+  assert.equal(后.聚落.设施.水站.基础日产出, '水+20');
+  assert.ok(后.聚落.建造队列.水站);
+  assert.match(后.记录.结算.报告, /水站（缺燃料）/);
+  const 有项目 = 初值({}, { 名称: '青竹', 总人口: 2, 分工: { 工匠: 1 }, 建造队列: {
+    水井: { 工期天数: 1, 投入人手: 1, 完工配置: { 基础日产出: '水+20' } },
+  } }, { 物资: { 库存: { 仓库_食物: 粮 } } });
+  const 项目 = 环境(有项目);
+  const 竣工 = await 项目.更新('过一天', { '/记录/时间推进': { 分钟: 1440 } });
+  assert.ok(竣工.聚落.设施.水井);
+  assert.equal(竣工.物资.库存.仓库_水, undefined);
+  const 投产 = await 项目.更新('又过一天', { '/记录/时间推进': { 分钟: 1440 } });
+  assert.ok(投产.物资.库存.仓库_水.数量 > 0);
+});
+
+test('手机派工逐次保存，实时刷新折算产出和按钮边界，旧回复分支拒绝写入', async () => {
+  const 环 = 环境(初值({}, { 名称: '青竹', 总人口: 2, 设施: {
+    农场: { 基础日产出: '食物+10', 所需人手: 2 },
+    净水站: { 基础日产出: '水+11，药品+11', 所需人手: 3 },
+    发电机: { 基础日产出: '供电+6' },
+  } }));
+  await 环.就绪;
+  const 编辑 = 环.服务.get('星陨数值编辑');
+  const { 会话 } = 编辑.打开({ 组: '设施', 键: ['农场'] }, 0);
+  const 调整 = (名, 步) => 编辑.调设施人手(会话, '青竹', 名, 步);
+  const 手机 = 脚本.find(项 => 项.name.endsWith('·状态栏')).content;
+  assert.doesNotThrow(() => new Script(手机));
+  const 页面 = runInNewContext(手机.slice(手机.indexOf('  const 基地设施卡 ='), 手机.indexOf('  const 基地页 =')) + '\n基地设施卡;', {
+    读取设施派工, 设施人手比例, 数值编辑属性: () => '', esc: String, num: (值, 默认) => 值 ?? 默认,
+  });
+  const 渲染 = () => 页面(环.末状态().聚落, true, true);
+  assert.match(渲染(), /农场" data-staff-delta="-1"[^>]* disabled/);
+  assert.match(渲染(), /人手 0\/0[\s\S]*?data-staff-delta="1"[^>]* disabled[\s\S]*?电力\+6/);
+  assert.throws(() => 调整('农场', -1), /边界/);
+  调整('农场', 1);
+  assert.match(渲染(), /人手 1\/2[\s\S]*?食物\+5/);
+  调整('净水站', 1);
+  const 满员 = 渲染();
+  assert.match(满员, /水\+4，药品\+4/);
+  assert.match(满员, /农场" data-staff-delta="1"[^>]* disabled/);
+  assert.throws(() => 调整('农场', 1), /全部分配/);
+  调整('净水站', -1);
+  assert.doesNotMatch(渲染(), /农场" data-staff-delta="1"[^>]* disabled/);
+  调整('农场', 1);
+  assert.equal(环.末状态().聚落.设施.农场.投入人手, 2);
+  assert.throws(() => 调整('农场', 1), /边界/);
+  assert.throws(() => 调整('发电机', 1), /边界/);
+  assert.equal(环.楼.length, 1);
+  环.ctx.Mvu.isDuringExtraAnalysis = () => true;
+  assert.throws(() => 调整('农场', -1), /生成或结算/);
+  环.ctx.Mvu.isDuringExtraAnalysis = () => false;
+  环.楼[0].swipe_id = 1;
+  assert.throws(() => 调整('农场', -1), /回复分支已变化/);
+  assert.equal(环.末状态().聚落.设施.农场.投入人手, 2);
+});
+
+test('旧档超员和人口减少优先保留食水，设施编辑也遵守人数上限', async () => {
+  const 环 = 环境(初值({}, { 名称: '青竹', 总人口: 4, 设施: {
+    木工坊: { 基础日产出: '建材+10', 所需人手: 3, 投入人手: 3 },
+    农场: { 基础日产出: '食物+10', 所需人手: 2, 投入人手: 7 },
+    水站: { 基础日产出: '水+10', 所需人手: 1, 投入人手: 1 },
+  } }));
+  assert.equal(读取设施派工(环.末状态().聚落).设施.get('木工坊').人手, 1);
+  assert.equal(环.末状态().聚落.设施.木工坊.投入人手, 3);
+  await 环.更新('营地居民离开了一名', { '/聚落/总人口': 3 });
+  const 读 = 名 => 环.末状态().聚落.设施[名].投入人手;
+  assert.deepEqual(['农场', '水站', '木工坊'].map(读), [2, 1, 0]);
+  const 编辑 = 环.服务.get('星陨数值编辑'), 楼层 = 环.楼.length - 1;
+  const 保存 = (键, 修改) => {
+    const { 会话, 字段 } = 编辑.打开({ 组: '设施', 键: [键] }, 楼层);
+    编辑.保存(会话, { ...Object.fromEntries(字段.map(项 => [项.键, 项.当前])), ...修改 });
+  };
+  assert.throws(() => 保存('木工坊', { 投入人手: '1' }), /派工合计/);
+  assert.throws(() => 保存('农场', { 投入人手: '3' }), /所需人手/);
+  保存('农场', { 所需人手: '1' });
+  保存('木工坊', { 投入人手: '1' });
+  assert.deepEqual(['农场', '水站', '木工坊'].map(读), [1, 1, 1]);
+});
+
+test('设施日结直接使用已派人手，施工使用剩余人口，折算值在入库时向下取整', async () => {
+  const 环 = 环境(初值({}, { 名称: '青竹', 总人口: 3, 民心: 60, 分工: { 工匠: 3 }, 设施: {
+    木工坊: { 状态: '完好', 基础日产出: '建材+11', 所需人手: 3, 投入人手: 1, 投入岗位: '农夫' },
+    医务室: { 状态: '损坏', 基础日产出: '药品+6', 所需人手: 1, 投入人手: 1 },
+  }, 建造队列: { 新墙: { 投入人手: 3, 工期天数: 1 } } }));
+  const 新 = await 环.更新('过一天', { '/记录/时间推进': { 分钟: 1440 } });
+  assert.equal(新.物资.库存.仓库_建材.数量, 3);
+  assert.equal(新.物资.库存.仓库_药品, undefined);
+  assert.equal(新.聚落.建造队列.新墙.工期余量, 1 / 3);
+});
+
+test('跨月日结在首场本地攻城停下，战果确认一次，外地按不同日期分别排队', async () => {
+  const 聚落 = { 名称: '青竹', 总人口: 600, 男性人数: 300, 女性人数: 300, 防御工事: '木质围栏',
+    攻城: { 成为基地日: 2, 下次兽潮日: 4, 下次丧尸潮日: 5 } };
+  const 提示环境 = 环境(初值({ 当前地点: '青竹' }, 聚落));
+  await 提示环境.就绪;
+  提示环境.新楼('user', '跳过31天');
+  const chat = [{ role: 'system', content: '[XY_MVU_STATE_CONTEXT]' }];
+  await 提示环境.发事件('提示词', { chat, dryRun: false });
+  assert.match(chat[0].content, /第 4 天有需要玩家决定的攻城/);
+  const 场内 = 环境(初值({ 当前地点: '青竹' }, 聚落));
+  const 停 = await 场内.更新('跳过31天', { '/记录/时间推进': { 分钟: 31 * 1440 }, '/世界/当前地点': '计划终点' });
+  assert.equal(停.世界.天数, 4);
+  assert.equal(停.世界.时间, '00:00');
+  assert.equal(停.世界.当前地点, '青竹');
+  assert.equal(停.聚落.攻城.待处理['4-兽潮'].需玩家, true);
+  assert.equal(停.聚落.攻城.兽潮次数, 0);
+  const 反馈 = { 编号: '4-兽潮', 结果: '守住', 伤亡: '无人阵亡', 工事损失: 5, 死亡人数: 0 };
+  const 未选 = await 场内.更新('我们要守城吗？', { '/记录/攻城反馈': 反馈 });
+  assert.equal(未选.聚落.攻城.兽潮次数, 0);
+  const 收 = await 场内.更新('我们守城，整队撤回城内', { '/记录/攻城反馈': 反馈, '/聚落/工事耐久': 95 });
+  assert.equal(收.聚落.攻城.兽潮次数, 1);
+  assert.equal(收.聚落.工事耐久, 95);
+  const 重复 = await 场内.更新('继续', { '/记录/攻城反馈': 反馈 });
+  assert.equal(重复.聚落.工事耐久, 95);
+  const 场外 = 环境(初值({ 当前地点: '敌方基地' }, 聚落));
+  const 到 = await 场外.更新('跳过31天', { '/记录/时间推进': { 分钟: 31 * 1440 } });
+  assert.equal(到.世界.天数, 33);
+  assert.deepEqual(Object.keys(到.聚落.攻城.待处理), ['4-兽潮', '5-丧尸潮']);
+  assert.equal(到.聚落.攻城.兽潮次数, 1);
+  assert.equal(到.聚落.攻城.丧尸潮次数, 1);
+  assert.equal(到.聚落.攻城.记录['4-兽潮'].已收到, false);
+  assert.doesNotMatch(到.记录.结算.报告, /收到远方战报/);
+  const 返回 = await 场外.更新('回青竹', { '/世界/当前地点': '青竹' });
+  assert.equal(返回.聚落.攻城.记录['4-兽潮'].已收到, true);
+  assert.match(返回.记录.结算.报告, /收到远方战报/);
+});
+
+test('重大远方攻城只在通讯可达时暂停，拒绝不推进同日时间，明确等待后可推进', async () => {
+  const 聚落 = { 名称: '青竹', 总人口: 600, 男性人数: 300, 女性人数: 300, 防御工事: '木质围栏', 工事耐久: 10,
+    攻城: { 成为基地日: 2, 下次兽潮日: 4 } };
+  const 风险 = { 异兽压力: 85 };
+  const 通讯 = { 设备: '高级手环', 联系人: { 青竹守军: { 所在: '青竹', 身份: '守军', 方式: '高级手环' } } };
+  const 地址 = { 当前地点: '外地', 威胁对比: 风险 };
+  const 可达 = 环境(初值(地址, 聚落, { 通讯 }));
+  const 停 = await 可达.更新('快进五天', { '/记录/时间推进': { 分钟: 5 * 1440 } });
+  assert.equal(停.世界.天数, 4);
+  assert.equal(停.世界.时间, '00:00');
+  assert.equal(停.聚落.攻城.待处理['4-兽潮'].远程, true);
+  assert.equal(停.聚落.攻城.兽潮次数, 0);
+  const 拒绝 = await 可达.更新('拒绝迎战。', { '/记录/时间推进': { 分钟: 180 } });
+  assert.equal(拒绝.世界.时间, '00:00');
+  assert.equal(拒绝.聚落.攻城.待处理['4-兽潮'].决定, undefined);
+  const 等待 = await 可达.更新('我选择等待。', { '/记录/时间推进': { 分钟: 180 } });
+  assert.equal(等待.世界.时间, '03:00');
+  assert.equal(等待.聚落.攻城.待处理['4-兽潮'].决定, '等待');
+  const 失联 = 环境(初值(地址, 聚落, { 通讯: { ...通讯, 阻隔: true } }));
+  const 自动 = await 失联.更新('快进五天', { '/记录/时间推进': { 分钟: 5 * 1440 } });
+  assert.equal(自动.世界.天数, 7);
+  assert.match(自动.聚落.攻城.记录['4-兽潮'].结果, /失守/);
+  assert.ok(自动.聚落.总人口 < 600);
+  assert.equal(自动.聚落.男性人数 + 自动.聚落.女性人数, 自动.聚落.总人口);
+  assert.equal(自动.聚落.攻城.记录['4-兽潮'].已收到, false);
+});
+
+test('长跳时新排定的攻城也会截断，并丢弃终点补丁', async () => {
+  const 初 = 初值({ 当前地点: '青竹' }, { 名称: '青竹', 总人口: 600, 防御工事: '木质围栏' });
+  const { 更新 } = 环境(初);
+  const 后 = await 更新('跳过60天', { '/记录/时间推进': { 分钟: 60 * 1440 }, '/世界/当前地点': '原计划目的地' });
+  assert.equal(后.世界.当前地点, '青竹');
+  assert.equal(后.世界.天数, 38);
+  assert.equal(后.聚落.攻城.待处理['38-丧尸潮'].需玩家, true);
+});
+
+test('第 1 天 11:50 才触发冲击，脚本接管世界状态并接受当下的首次觉醒', async () => {
+  const 初 = 初值({ 天数: 1, 时间: '10:30', 灵气浓度: '稀薄', 威胁对比: { 周边最强丧尸: 0, 周边最强异兽: 0 } }, {},
+    { 开局: { 已完成: true, 时间点: '陨石当天', 灵气冲击已发生: false } });
+  const 提示 = 环境(初);
+  await 提示.就绪;
+  提示.新楼('user', '等到下午');
+  const chat = [{ role: 'system', content: '[XY_MVU_STATE_CONTEXT]' }];
+  await 提示.发事件('提示词', { chat, dryRun: false });
+  assert.match(chat[0].content, /第 1 天 11:50 触发，距今 80 分钟/);
+  assert.match(chat[0].content, /取消本轮剩余快进/);
+
+  const { 更新 } = 环境(初);
+  const 前 = await 更新('等一会儿', {
+    '/记录/时间推进': { 分钟: 79 }, '/开局/灵气冲击已发生': true,
+    '/世界/威胁对比/周边最强丧尸': 2, '/世界/灵气浓度': '普通', '/通讯/设备': '无',
+    '/人物/陆知行/实力/阶位': 1, '/人物/陆知行/实力/主异能/名称': '空间',
+  });
+  assert.equal(前.世界.时间, '11:49');
+  assert.equal(前.开局.灵气冲击已发生, false);
+  assert.equal(前.世界.当前世界最高阶, 0);
+  assert.equal(前.世界.威胁对比.周边最强丧尸, 0);
+  assert.equal(前.世界.灵气浓度, '稀薄');
+  assert.equal(前.通讯.设备, '手机');
+  assert.equal(前.人物.陆知行.实力.阶位, 0);
+  assert.equal(前.人物.陆知行.实力.主异能.名称, '无');
+  const 后 = await 更新('等一分钟', {
+    '/记录/时间推进': { 分钟: 1 }, '/人物/陆知行/实力/阶位': 1, '/人物/陆知行/实力/主异能/名称': '空间',
+  });
+  assert.equal(后.世界.时间, '11:50');
+  assert.equal(后.开局.灵气冲击已发生, true);
+  assert.equal(后.世界.威胁对比.周边最强丧尸, 1);
+  assert.equal(后.世界.威胁对比.周边最强异兽, 1);
+  assert.equal(后.世界.灵气浓度, '普通');
+  assert.equal(后.通讯.设备, '无');
+  assert.equal(后.通讯.范围, '仅身边');
+  assert.equal(后.人物.陆知行.实力.阶位, 1);
+  assert.equal(后.人物.陆知行.能力池.灵气值, 50);
+  assert.match(后.记录.结算.报告, /【灵气冲击】第 1 天 11:50/);
+});
+
+test('前一天开局跨午夜仍未灾变，快进跨过冲击会停在现场并丢弃终点补丁', async () => {
+  const 初 = 初值({ 天数: 0, 时间: '23:59', 灵气浓度: '稀薄', 威胁对比: { 周边最强丧尸: 0, 周边最强异兽: 0 } }, {},
+    { 开局: { 已完成: true, 时间点: '灾变前一天' } });
+  const { 更新 } = 环境(初);
+  const 午夜 = await 更新('等一分钟', { '/记录/时间推进': { 分钟: 1 } });
+  assert.equal(午夜.世界.时间, '00:00');
+  assert.equal(午夜.世界.天数, 1);
+  assert.equal(午夜.开局.灵气冲击已发生, false);
+
+  const 现场 = await 更新('等到后天去避难所', {
+    '/记录/时间推进': { 分钟: 2880 }, '/世界/当前地点': '远处避难所', '/人物/陆知行/实力/阶位': 3,
+  });
+  assert.equal(现场.世界.时间, '11:50');
+  assert.equal(现场.世界.天数, 1);
+  assert.equal(现场.世界.当前地点, '甲地');
+  assert.equal(现场.人物.陆知行.实力.阶位, 0);
+  const 续 = await 更新('查看现场', {
+    '/记录/时间推进': { 分钟: 1 }, '/人物/陆知行/实力/阶位': 1, '/人物/陆知行/实力/主异能/名称': '空间',
+  });
+  assert.equal(续.世界.时间, '11:51');
+  assert.equal(续.人物.陆知行.实力.阶位, 1);
+  assert.equal(续.记录.最近事件.filter(项 => 项.includes('第1天 11:50')).length, 1);
+  assert.doesNotMatch(续.记录.结算.报告, /【灵气冲击】/);
+});
+
+test('AI 补开局阶位后，脚本计算实力并保留已受的伤和后续消耗', async () => {
+  const 初 = 初值({ 天数: 90 }, {}, {
+    开局: { 已完成: true, 时间点: '三个月', 脚本初始化实力: true, 待补全: ['陆知行：阶位（不超过 4 阶）'] },
+    人物: { 陆知行: { 能力池: { 生命: 79 }, 实力: { 主异能: { 名称: '空间', 品级: 'A' } } } },
+  });
+  const 环 = 环境(初);
+  const 无效 = await 环.更新('补开局', { '/人物/陆知行/实力/阶位': 8 });
+  assert.equal(无效.人物.陆知行.实力.阶位, 0);
+  assert.ok(无效.开局.待补全明细.some(项 => 项.路径.at(-1) === '阶位'));
+  const 后 = await 环.更新('继续补开局', {
+    '/人物/陆知行/实力/阶位': 2, '/人物/陆知行/实力/五维/体质': 50,
+    '/人物/陆知行/实力/修炼进度': 90, '/人物/陆知行/能力池/灵气上限': 999,
+  });
+  assert.equal(后.人物.陆知行.实力.阶位, 2);
+  assert.equal(后.人物.陆知行.实力.五维.体质, 12);
+  assert.equal(后.人物.陆知行.实力.修炼进度, 0);
+  assert.equal(后.人物.陆知行.能力池.生命, 79);
+  assert.equal(后.人物.陆知行.能力池.生命上限, 121);
+  assert.equal(后.人物.陆知行.能力池.灵气值, 55);
+  assert.equal(后.人物.陆知行.能力池.灵气上限, 55);
+  assert.deepEqual(Object.keys(后.人物.陆知行.实力.技能), ['空间·1阶技', '空间·2阶技']);
+  assert.equal(后.开局.待补全明细.length, 0);
+  const 续 = await 环.更新('消耗五点灵气', { '/人物/陆知行/能力池/灵气值': 50 });
+  assert.equal(续.人物.陆知行.能力池.灵气值, 50);
+  assert.equal(Object.keys(续.人物.陆知行.实力.技能).length, 2);
+});
+
+test('已选阶位在品级补全期间保留，品级相容后才发放阶位技能', async () => {
+  const 初 = 初值({ 天数: 600 }, {}, {
+    开局: { 已完成: true, 时间点: '一年', 脚本初始化实力: true, 待补全: ['林星：主异能品级'] },
+    人物: { 陆知行: {}, 林星: { 实力: { 阶位: 5, 主异能: { 名称: '风', 品级: 'F' } } } },
+  });
+  const { 更新 } = 环境(初);
+  const 不符 = await 更新('补品级', { '/人物/林星/实力/主异能/品级': 'F' });
+  assert.equal(不符.人物.林星.实力.阶位, 5);
+  assert.equal(Object.keys(不符.人物.林星.实力.技能).length, 0);
+  assert.ok(不符.开局.待补全明细.some(项 => 项.路径.at(-1) === '品级'));
+  const 补完 = await 更新('按阶位重填品级', { '/人物/林星/实力/主异能/品级': 'E' });
+  assert.equal(补完.人物.林星.实力.阶位, 5);
+  assert.equal(补完.人物.林星.实力.主异能.品级, 'E');
+  assert.equal(Object.keys(补完.人物.林星.实力.技能).length, 5);
+  assert.equal(补完.开局.待补全明细.length, 0);
+});
+
+function 旅途初值() {
+  return 初值({
+    天数: 90, 当前地点: '浦江城',
+    地图: Object.fromEntries(['浦江城', '九峰岭', '铁港', '淀湖渡'].map(地点 => [地点, { 状态: '已知', 路线: '可通行' }])),
+    路段: { 岭口铁港: { 起: '九峰岭', 到: '铁港', 方式: '地面', 状态: '已确认', 最短天数: 4, 最长天数: 4, 依据: '本队勘测' } },
+  });
+}
+
+test('问路保持时钟与到访记录，确认出发后按中点完成多个路段', async () => {
+  const 环 = 环境(旅途初值()), 路线 = '从浦江城经九峰岭到铁港';
+  const 查 = await 环.更新(路线 + '要多久？', {
+    '/记录/时间推进': { 分钟: 1440 }, '/世界/当前地点': '九峰岭', '/世界/地图/九峰岭/最后到访天数': 91,
+  });
+  assert.equal(查.世界.天数, 90);
+  assert.equal(查.世界.当前地点, '浦江城');
+  assert.equal(查.世界.地图.九峰岭.最后到访天数, 0);
+  assert.equal(查.世界.行程, undefined);
+  const 到 = await 环.更新('那就出发', {
+    '/记录/行程反馈': { 完成路段: 2 }, '/记录/时间推进': { 分钟: 1 },
+  }, '队伍穿过九峰岭，四天后抵达铁港。');
+  assert.equal(到.世界.天数, 103);
+  assert.equal(到.世界.当前地点, '铁港');
+  assert.equal(到.人物.陆知行.位置, '铁港');
+  assert.equal(到.世界.地图.九峰岭.最后到访天数, 99);
+  assert.equal(到.世界.地图.铁港.最后到访天数, 103);
+  assert.equal(到.世界.行程, undefined);
+  assert.equal(到.记录.行程反馈, undefined);
+
+  const 提示 = 环境(旅途初值());
+  await 提示.就绪;
+  提示.新楼('user', '我们' + 路线);
+  const chat = [{ role: 'system', content: '[XY_MVU_STATE_CONTEXT]' }];
+  await 提示.发事件('提示词', { chat, dryRun: false });
+  assert.match(chat[0].content, /已确认出发.*浦江城→九峰岭 9 天.*九峰岭→铁港 4 天/);
+});
+
+test('途中遇到选择会保存已走分钟，玩家继续后只走剩余时间', async () => {
+  const { 更新 } = 环境(旅途初值()), 路线 = '我们从浦江城经九峰岭到铁港';
+  const 停在 = '断桥旁有两条岔路';
+  const 半途 = await 更新(路线, {
+    '/记录/行程反馈': { 完成路段: 1, 本段经过: 1440, 停在 }, '/世界/当前地点': '铁港',
+    '/世界/地图/铁港/最后到访天数': 103,
+  }, `队伍经过九峰岭。一日后，${停在}。`);
+  assert.equal(半途.世界.天数, 100);
+  assert.equal(半途.世界.当前地点, '九峰岭→铁港途中');
+  assert.equal(半途.世界.行程.本段已走, 1440);
+  assert.equal(半途.世界.地图.铁港.最后到访天数, 0);
+  const 等待 = await 更新('停下观察桥下', {});
+  assert.equal(等待.世界.行程.停在, 停在);
+  assert.equal(等待.世界.天数, 100);
+  const 到达 = await 更新('沿岸绕开断桥，继续赶路', { '/记录/行程反馈': { 完成路段: 1 } });
+  assert.equal(到达.世界.天数, 103);
+  assert.equal(到达.世界.当前地点, '铁港');
+  assert.equal(到达.世界.行程, undefined);
+});
+
+test('路段只有耗时下限时，自动行程停在已有完整耗时的最后一点', async () => {
+  const { 更新 } = 环境(旅途初值());
+  const 后 = await 更新('我们从浦江城经九峰岭到淀湖渡', {
+    '/记录/行程反馈': { 完成路段: 1 }, '/世界/当前地点': '淀湖渡',
+    '/世界/地图/淀湖渡/最后到访天数': 99, '/世界/地图/淀湖渡/状态': '已探索',
+  });
+  assert.equal(后.世界.天数, 99);
+  assert.equal(后.世界.当前地点, '九峰岭');
+  assert.equal(后.世界.地图.淀湖渡.最后到访天数, 0);
+  assert.equal(后.世界.地图.淀湖渡.状态, '已知');
+  assert.match(后.记录.结算.报告, /淀湖渡 的完整耗时未确认/);
+});
+
+test('饱食度和水分只沿时钟扣减，拆成多轮跨日不会重复扣减', async () => {
+  const 初 = 初值({ 天数: 90, 时间: '06:00' });
+  const 分开 = 环境(初), 一次 = 环境(初);
+  const 三小时 = await 分开.更新('歇三个小时', {
+    '/记录/时间推进': { 分钟: 180 }, '/人物/陆知行/生存/饱食度': 1, '/人物/陆知行/生存/水分': 1,
+  });
+  assert.equal(三小时.人物.陆知行.生存.饱食度, 97);
+  assert.equal(三小时.人物.陆知行.生存.水分, 97);
+  const 六小时 = await 分开.更新('再过三个小时', { '/记录/时间推进': { 分钟: 180 } });
+  assert.equal(六小时.人物.陆知行.生存.饱食度, 94);
+  assert.equal(六小时.人物.陆知行.生存.水分, 93);
+  const 翌日 = await 分开.更新('再过十八小时', { '/记录/时间推进': { 分钟: 1080 } });
+  const 整日 = await 一次.更新('明天再说', { '/记录/时间推进': { 分钟: 1440 } });
+  assert.deepEqual(翌日.人物.陆知行.生存, 整日.人物.陆知行.生存);
+  assert.equal(翌日.人物.陆知行.生存.饱食度, 75);
+  assert.equal(翌日.人物.陆知行.生存.水分, 70);
+  assert.match(翌日.记录.结算.报告, /【干粮】/);
+});
+
+test('背包能用本人、队伍和在基地可取用的食水，口粮仍独立结算', async () => {
+  const 物 = (名称, 分类, 归属, 位置 = '随身') => ({ 名称, 分类, 归属, 位置, 数量: 2, 单位: '份' });
+  const 初 = 初值({ 天数: 90, 时间: '06:00', 当前地点: '青竹' }, { 名称: '青竹', 总人口: 1 }, {
+    人物: { 陆知行: { 状态: '在聚落', 位置: '青竹', 生存: { 饱食度: 35, 水分: 65 } }, 沈峥: {} },
+    物资: { 库存: { 饼干: 物('饼干', '食物', '陆知行'), 箱水: 物('箱水', '饮水', '队伍'),
+      仓库_食物: 物('公粮', '食物', '聚落', '仓库'), 仓库_水: 物('公用水', '饮水', '聚落', '仓库'),
+      沈峥罐头: 物('罐头', '食物', '沈峥') } },
+  });
+  const 环 = 环境(初);
+  await 环.就绪;
+  const 服务 = 环.服务.get('星陨之后_背包食水');
+  const 票据 = 服务.查看(初, 0).票据;
+  assert.deepEqual([...服务.查看(初, 0).选项.map(项 => 项.键)], ['饼干', '箱水', '仓库_食物', '仓库_水']);
+  const 食用 = await 服务.消耗(票据, '仓库_食物');
+  assert.equal(食用.恢复, 40);
+  const 饮用 = await 服务.消耗(票据, '箱水');
+  assert.equal(饮用.恢复, 35);
+  await assert.rejects(服务.消耗(票据, '箱水'), /水分已满/);
+  await assert.rejects(服务.消耗(票据, '沈峥罐头'), /无法取用/);
+  assert.equal(环.末状态().人物.陆知行.生存.饱食度, 75);
+  assert.equal(环.末状态().人物.陆知行.生存.水分, 100);
+  assert.equal(环.末状态().物资.库存.仓库_食物.数量, 1);
+  assert.equal(环.末状态().物资.库存.箱水.数量, 1);
+  const 翌日 = await 环.更新('待到第二天', { '/记录/时间推进': { 分钟: 1440 } });
+  assert.equal(翌日.物资.库存.仓库_食物.数量, 0);
+  assert.equal(翌日.物资.库存.仓库_水.数量, 1);
+  assert.equal(翌日.物资.库存.箱水.数量, 1);
+  assert.equal(翌日.人物.陆知行.生存.饱食度, 75);
+  assert.equal(翌日.人物.陆知行.生存.水分, 75);
+  const 门外 = await 环.更新('出城门', { '/世界/当前地点': '青竹·城外' });
+  assert.ok(服务.查看(门外, 环.楼.length - 1).选项.some(项 => 项.来源 === '基地仓库'));
+  const 外出 = await 环.更新('去野外', { '/世界/当前地点': '树林' });
+  assert.ok(服务.查看(外出, 环.楼.length - 1).选项.every(项 => 项.来源 !== '基地仓库'));
+});
+
+test('背包选择同场队友后按所选来源扣食水，离队或已满时拒绝消耗', async () => {
+  const 物 = (名称, 归属, 分类 = '食物', 位置 = '随身') => ({ 名称, 归属, 分类, 位置, 数量: 2 });
+  const 环 = 环境(初值({ 当前地点: '青竹' }, { 名称: '青竹' }, {
+    人物: { 陆知行: { 状态: '同行', 位置: '青竹' }, 沈峥: { 状态: '同行', 位置: '青竹', 生存: { 饱食度: 32, 水分: 95 } },
+      远队友: { 状态: '同行', 位置: '远处' }, 居民: { 状态: '在聚落', 位置: '青竹' } },
+    物资: { 库存: { 饼干: 物('饼干', '陆知行'), 罐头: 物('罐头', '沈峥'), 远队粮: 物('远队粮', '远队友'),
+      仓库_水: 物('净水', '聚落', '饮水', '仓库'), 班用水: 物('班用水', '队伍', '饮水') } },
+  }));
+  await 环.就绪;
+  const 服务 = 环.服务.get('星陨之后_背包食水');
+  const 初 = 环.末状态();
+  assert.equal(服务.查看(初, 0).目标, '陆知行');
+  const { 票据, 人员, 选项 } = 服务.查看(初, 0, '沈峥');
+  assert.deepEqual([...人员], ['陆知行', '沈峥']);
+  assert.deepEqual(选项.map(项 => 项.键).join(','), '饼干,罐头,仓库_水,班用水');
+
+  const html = 卡.data.extensions.regex_scripts.find(条目 => 条目.scriptName.endsWith('底部状态栏')).replaceString;
+  const [, js] = /<script>([\s\S]*?)<\/script>/.exec(html);
+  const 控件 = new Map();
+  const 页面 = { document: { querySelector: () => ({ addEventListener: (类型, 回调) => 控件.set(类型, 回调) }) },
+    getCurrentMessageId: () => 0, waitGlobalInitialized: async () => {}, 星陨之后_背包食水: 服务 };
+  runInNewContext(js.split('  // ---------- 总渲染 ----------')[0] +
+    'globalThis.食水界面 = { 挂背包食水, 读背包食水, 背包食水区 }; });', 页面);
+  const 界面 = 页面.食水界面;
+  界面.挂背包食水(() => 界面.读背包食水(环.末状态(), 0));
+  await new Promise(resolve => setImmediate(resolve));
+  控件.get('change')({ target: { closest: () => ({ value: '沈峥' }) } });
+  assert.match(界面.背包食水区(环.末状态()), /value="沈峥" selected.*饱食度 32\/100/);
+  await 控件.get('click')({ target: { closest: () => ({ dataset: { xingyunFood: '罐头' } }) } });
+  assert.equal(环.末状态().人物.沈峥.生存.饱食度, 72);
+  assert.equal(环.末状态().人物.陆知行.生存.饱食度, 100);
+  assert.equal(环.末状态().物资.库存.罐头.数量, 1);
+  assert.equal((await 服务.消耗(票据, '仓库_水', '食水', '沈峥')).恢复, 5);
+  await assert.rejects(服务.消耗(票据, '班用水', '食水', '沈峥'), /水分已满/);
+  assert.equal(环.末状态().物资.库存.班用水.数量, 2);
+  await assert.rejects(服务.消耗(票据, '饼干', '食水', '居民'), /不在场或已离队/);
+
+  const 编辑 = 环.服务.get('星陨数值编辑');
+  const { 会话, 字段 } = 编辑.打开({ 组: '人物资料', 键: ['沈峥'] }, 0);
+  编辑.保存(会话, { ...Object.fromEntries(字段.map(f => [f.键, f.当前])), 状态: '在聚落' });
+  await assert.rejects(服务.消耗(票据, '罐头', '食水', '沈峥'), /不在场或已离队/);
+  assert.equal(服务.查看(环.末状态(), 0, '沈峥').目标, '陆知行');
+  assert.equal(环.末状态().物资.库存.罐头.数量, 1);
+  await 环.更新('继续', {});
+  await assert.rejects(服务.消耗(票据, '饼干'), /聊天或回复分支已变化/);
+});
+
+test('食用一份后实时启用下一次点击，饱食度到 100 才禁用该食物', async () => {
+  const 键 = '随身_仓库_食物';
+  const 初 = 初值({ 当前地点: '江畔' }, { 名称: '江畔' }, {
+    全局: { 当前路线: '季伯常' }, 人物: { 季伯常: { 状态: '在聚落', 位置: '江畔', 生存: { 饱食度: 47 } } },
+    物资: { 库存: { [键]: { 名称: '仓库_食物', 分类: '食物', 归属: '季伯常', 位置: '随身', 数量: 20, 单位: '份' } } },
+  });
+  const 环 = 环境(初);
+  await 环.就绪;
+  let 通知 = 0;
+  环.ctx.eventEmit = () => { 通知++; return new Promise(() => {}); };
+  const 服务 = 环.服务.get('星陨之后_背包食水');
+  const html = 卡.data.extensions.regex_scripts.find(条目 => 条目.scriptName.endsWith('底部状态栏')).replaceString;
+  const [, js] = /<script>([\s\S]*?)<\/script>/.exec(html);
+  const 事件 = new Map();
+  let 按钮, 显示 = '';
+  const 页 = { addEventListener: (名, 函数) => 事件.set(名, 函数), querySelectorAll: () => [按钮] };
+  const 文档 = { querySelector: () => 页, activeElement: undefined };
+  const 上下文 = { document: 文档, waitGlobalInitialized: async () => 服务, 星陨之后_背包食水: 服务 };
+  runInNewContext(js.split('  // ---------- 总渲染 ----------')[0] +
+    'globalThis.食水界面 = { 挂背包食水, 读背包食水, 背包食水区 }; });', 上下文);
+  const 界面 = 上下文.食水界面;
+  const 渲染 = () => {
+    const s = 环.末状态();
+    界面.读背包食水(s, 0);
+    显示 = 界面.背包食水区(s);
+    const 行 = 显示.match(/<button\b[^>]*data-xingyun-food="随身_仓库_食物"[^>]*>/)?.[0] ?? '';
+    按钮 = { dataset: { xingyunFood: 键 }, disabled: !行 || /\sdisabled\b/.test(行), focus() { 文档.activeElement = this; } };
+  };
+  界面.挂背包食水(渲染);
+  await new Promise(resolve => setImmediate(resolve));
+  const 点一下 = () => 事件.get('click')({ target: { closest: () => 按钮 } });
+
+  assert.equal(按钮.disabled, false);
+  按钮.focus();
+  点一下();
+  点一下();
+  assert.match(显示, /饱食度 87\/100/);
+  assert.equal(环.末状态().物资.库存[键].数量, 19);
+  assert.equal(按钮.disabled, false);
+  assert.equal(文档.activeElement, 按钮);
+
+  await 环.发事件('生成开始', 'normal', {}, false);
+  渲染();
+  assert.equal(按钮.disabled, true);
+  assert.match(显示, /role="status">酒馆正在生成聊天回复。/);
+  await 环.发事件('生成结束');
+  渲染();
+  assert.equal(按钮.disabled, false);
+  点一下();
+  assert.match(显示, /饱食度 100\/100/);
+  assert.match(显示, /data-xingyun-food="随身_仓库_食物" disabled title="饱食度已满。"/);
+  assert.equal(环.末状态().物资.库存[键].数量, 18);
+  点一下();
+  assert.equal(环.末状态().物资.库存[键].数量, 18);
+  await Promise.resolve();
+  assert.equal(通知, 2);
+});
+
+test('基地在午夜分别核算食物和水，配给各自补至至少 80', async () => {
+  for (const [食物, 水, 饱食度, 水分] of [[2, 1, 80, 42], [1, 2, 28, 80], [2, 2, 80, 80]]) {
+    const 初 = 初值({ 天数: 90, 时间: '23:59', 当前地点: '青竹' }, { 名称: '青竹', 总人口: 2 }, {
+      人物: { 陆知行: { 状态: '在聚落', 位置: '青竹', 生存: { 饱食度: 28, 水分: 42 } },
+        居民: { 状态: '在聚落', 位置: '青竹', 生存: { 饱食度: 95, 水分: 96 } } },
+      物资: { 库存: { 仓库_食物: { 分类: '食物', 数量: 食物 }, 仓库_水: { 分类: '饮水', 数量: 水 } } },
+    });
+    const 后 = await 环境(初).更新('等到零点', { '/记录/时间推进': { 分钟: 1 } });
+    assert.equal(后.人物.陆知行.生存.饱食度, 饱食度);
+    assert.equal(后.人物.陆知行.生存.水分, 水分);
+    assert.equal(后.人物.居民.生存.饱食度, 95);
+    assert.equal(后.人物.居民.生存.水分, 96);
+  }
+});
+
+test('药品集中显示，连续点击逐份消耗并按生命上限恢复', async () => {
+  const 药 = { 名称: '急救药', 分类: '药品', 单位: '片', 数量: 2, 说明: '开封后密封保存' };
+  const 初 = 初值({ 当前地点: '青竹' }, { 名称: '青竹' }, {
+    人物: { 陆知行: { 状态: '在聚落', 位置: '青竹', 能力池: { 生命: 35, 生命上限: 120 } }, 沈峥: {} },
+    物资: { 库存: {
+      急救药: { ...药, 归属: '陆知行', 位置: '空间储物' },
+      队伍药: { ...药, 归属: '队伍', 位置: '随身' },
+      私人药: { ...药, 归属: '沈峥', 位置: '随身' },
+      仓库_药: { ...药, 归属: '聚落', 位置: '仓库', 数量: 1 },
+      金丹: { ...药, 名称: '金丹', 分类: '丹药', 归属: '陆知行', 位置: '随身' },
+    } },
+  });
+  const 环 = 环境(初);
+  await 环.就绪;
+  const 楼层 = 环.新楼('assistant', '当前回复');
+  Object.assign(环.楼[楼层], { swipe_id: 1, swipes: ['另一回复', '当前回复'] });
+  const 服务 = 环.服务.get('星陨之后_背包食水');
+  const 初票据 = 服务.查看(初, 楼层).票据;
+  assert.equal(初票据.状态来源.楼层, 0);
+  const html = 卡.data.extensions.regex_scripts.find(条目 => 条目.scriptName.endsWith('底部状态栏')).replaceString;
+  const [, js] = /<script>([\s\S]*?)<\/script>/.exec(html);
+  let 处理;
+  const 页面 = {
+    document: { querySelector: () => ({ addEventListener: (_, 回调) => { 处理 = 回调; } }) },
+    getCurrentMessageId: () => 楼层, waitGlobalInitialized: async () => {},
+    星陨之后_背包食水: 服务,
+  };
+  runInNewContext(js.split('  // ---------- 总渲染 ----------')[0] +
+    'let 上次; globalThis.测试药品 = { 挂背包食水, 读背包食水, 背包药品区, 背包食水区, 背包页, 库存页 }; });', 页面);
+  const 界面 = 页面.测试药品, 状态 = () => 环.末状态() ?? 初;
+  assert.match(界面.背包药品区(初), /data-xingyun-medicine="急救药" disabled/);
+  界面.挂背包食水(() => 界面.读背包食水(状态(), 楼层));
+  await new Promise(resolve => setImmediate(resolve));
+  const 药品区 = () => 界面.背包药品区(状态());
+  assert.match(药品区(), /<div class="sec-h">药品<\/div>/);
+  assert.match(药品区(), /生命 35\/120/);
+  assert.match(药品区(), /data-xingyun-medicine="急救药"\s*>使用 1片（\+40 生命）/);
+  assert.match(药品区(), /开封后密封保存/);
+  assert.match(药品区(), /data-xingyun-transfer="入库" data-item-key="急救药"/);
+  assert.doesNotMatch(药品区(), /data-item-key="仓库_药"|data-xingyun-medicine="仓库_药"/);
+  assert.match(界面.库存页(状态(), false), /data-xingyun-transfer="取出" data-item-key="仓库_药"/);
+  assert.match(药品区(), /data-xingyun-medicine="私人药" disabled/);
+  assert.doesNotMatch(界面.背包页(初) + 界面.背包食水区(初), /data-item-key="(?:急救药|队伍药|私人药|仓库_药)"/);
+  assert.match(界面.背包页(初), /data-item-key="金丹"/);
+  await assert.rejects(服务.消耗(初票据, '金丹', '药品'), /无法取用/);
+  await assert.rejects(服务.消耗(初票据, '急救药'), /无法取用/);
+  const 点击 = 键 => 处理({ target: { closest: () => ({ dataset: { xingyunMedicine: 键 } }) } });
+  await Promise.all([点击('急救药'), 点击('急救药')]);
+  assert.equal(状态().人物.陆知行.能力池.生命, 75);
+  assert.equal(状态().物资.库存.急救药.数量, 1);
+  await 点击('急救药');
+  assert.equal(状态().人物.陆知行.能力池.生命, 115);
+  assert.equal(状态().物资.库存.急救药, undefined);
+  assert.match(药品区(), /data-xingyun-medicine="队伍药"\s*>使用 1片（\+5 生命）/);
+  await 点击('队伍药');
+  assert.equal(状态().人物.陆知行.能力池.生命, 120);
+  assert.equal(状态().物资.库存.仓库_药.数量, 1);
+  assert.equal(状态().物资.资源汇总.药品, 4);
+  assert.match(药品区(), /已使用急救药，生命 \+5/);
+  assert.match(药品区(), /data-xingyun-medicine="队伍药" disabled/);
+  await assert.rejects(服务.消耗(初票据, '队伍药', '药品'), /生命已满/);
+  assert.equal(状态().物资.库存.队伍药.数量, 1);
+  环.楼[楼层].swipe_id = 0;
+  await assert.rejects(服务.消耗(初票据, '队伍药', '药品'), /回复分支已变化/);
+  assert.equal(初.人物.陆知行.能力池.生命, 35);
+  assert.equal(环.请求.length, 0);
+});
+
+test('背包和库存的加号同步转一份，字段顺序和未返回的通知不影响点击', async () => {
+  const 水 = { 名称: '净水', 分类: '饮水', 数量: 2, 单位: '瓶', 说明: '标记 "A&B <2>"' };
+  const 环 = 环境(初值({ 当前地点: '青竹' }, { 名称: '青竹' }, { 物资: { 库存: {
+    水: { ...水, 归属: '陆知行', 位置: '随身' }, 仓库_水: { ...水, 归属: '聚落', 位置: '仓库' },
+    队友饼: { 名称: '队友的饼干', 分类: '食物', 归属: '沈峥', 位置: '空间储物' },
+    小刀: { 名称: '小刀', 分类: '武器', 归属: '陆知行', 位置: '随身' },
+  } } }));
+  await 环.就绪;
+  const html = 卡.data.extensions.regex_scripts.find(条目 => 条目.scriptName.endsWith('底部状态栏')).replaceString;
+  const [, js] = /<script>([\s\S]*?)<\/script>/.exec(html);
+  const 控件 = new Map();
+  const 页面 = {
+    document: { querySelector: () => ({ addEventListener: (类型, 处理) => 控件.set(类型, 处理) }) },
+    getCurrentMessageId: () => 0, waitGlobalInitialized: async () => {},
+    星陨之后_物资转移: 环.服务.get('星陨之后_物资转移'), 星陨之后_背包食水: 环.服务.get('星陨之后_背包食水'),
+  };
+  runInNewContext(js.split('  // ---------- 总渲染 ----------')[0] +
+    'let 上次; globalThis.测试转移 = { 挂物资转移, 读物资转移, 物资转移状态, 背包页, 库存页, 挂背包食水, 读背包食水, 背包食水区 }; });', 页面);
+  const 界面 = 页面.测试转移;
+  assert.match(界面.背包食水区(环.末状态()), /净水/);
+  const 刷新 = () => {
+    const s = 环.末状态();
+    界面.读物资转移(s, 0);
+    界面.读背包食水(s, 0);
+  };
+  界面.挂背包食水(刷新);
+  界面.挂物资转移(刷新);
+  await new Promise(resolve => setImmediate(resolve));
+  const 刷新队列 = [], 刷新时禁用 = [];
+  环.ctx.setTimeout = 回调 => 刷新队列.push(回调);
+  环.ctx.eventEmit = () => {
+    刷新时禁用.push(页面.星陨之后_物资转移.查看(环.末状态(), 0).禁用);
+    return new Promise(() => {});
+  };
+  assert.match(界面.物资转移状态(), /role="status"/);
+  const 背包 = 界面.背包页(环.末状态());
+  const 食水 = 界面.背包食水区(环.末状态());
+  assert.match(背包, /data-xingyun-transfer="入库" data-item-key="小刀"[^>]*>＋/);
+  assert.doesNotMatch(背包, /data-item-key="(?:水|队友饼)"/);
+  assert.equal([...食水.matchAll(/data-item-key="水"/g)].length, 1);
+  assert.match(食水, /data-xingyun-transfer="入库" data-item-key="水"[^>]*>＋/);
+  assert.match(食水, /data-xingyun-food="队友饼" disabled/);
+  assert.match(界面.库存页(环.末状态(), true), /data-xingyun-transfer="取出" data-item-key="仓库_水"[^>]*>＋/);
+  assert.match(界面.库存页(环.末状态(), true), /仓库库存汇总.*<b>2<\/b><small>水<\/small>/);
+  assert.doesNotMatch(背包 + 食水, /data-item-key="仓库_水"/);
+  assert.match(食水, /data-xingyun-food="仓库_水" disabled/);
+  const 按钮 = (html, 键, 方向) => {
+    const 标记 = html.match(/<button\b[^>]*>/g).find(项 => 项.includes(`data-item-key="${键}"`) && 项.includes(`data-xingyun-transfer="${方向}"`));
+    assert.ok(标记);
+    const 属性 = Object.fromEntries([...标记.matchAll(/data-([\w-]+)="([^"]*)"/g)].map(([, 名, 值]) => [
+      名.replace(/-([a-z])/g, (_, 字母) => 字母.toUpperCase()),
+      值.replace(/&(quot|amp|lt|gt);/g, (_, 实体) => ({ quot: '"', amp: '&', lt: '<', gt: '>' })[实体]),
+    ]));
+    return { dataset: 属性 };
+  };
+  const 点 = (按钮, transferReason) => 控件.get('click')({ target: { closest: () => ({
+    dataset: { ...按钮.dataset, transferReason },
+  }) } });
+  const 存水 = 按钮(食水, '水', '入库');
+  await 环.发事件('生成开始', 'normal', {}, false);
+  点(存水, '正在生成或结算。');
+  assert.match(界面.物资转移状态(), /正在生成或结算/);
+  assert.equal(环.末状态().物资.库存.水.数量, 2);
+  await 环.发事件('生成结束');
+  const 重排 = 环.末状态();
+  重排.物资.库存.水 = Object.fromEntries(Object.entries(重排.物资.库存.水).reverse());
+  环.ctx.__星陨结算__.写快照变量({ stat_data: 重排 }, { type: 'message', message_id: 0 });
+  assert.equal(点(存水), undefined, '转移的点击处理必须当场完成');
+  assert.match(界面.物资转移状态(), /已存入仓库 净水 ×1瓶/);
+  assert.equal(环.末状态().物资.库存.水.数量, 1);
+  assert.equal(环.末状态().物资.库存.仓库_水.数量, 3);
+  assert.match(界面.库存页(环.末状态(), true), /<b>3<\/b><small>水<\/small>/);
+  const 取水 = 按钮(界面.库存页(环.末状态(), true), '仓库_水', '取出');
+  assert.equal(刷新时禁用.length, 0);
+  刷新队列.shift()();
+  点(取水);
+  assert.equal(环.末状态().物资.库存.水.数量, 2);
+  assert.equal(环.末状态().物资.库存.仓库_水.数量, 2);
+  assert.equal(环.末状态().物资.资源汇总.水, 4);
+  点(取水, '正在生成或结算。');
+  assert.equal(环.末状态().物资.库存.仓库_水.数量, 1);
+  assert.equal(环.末状态().物资.库存.水.数量, 3);
+  assert.match(界面.库存页(环.末状态(), true), /<b>1<\/b><small>水<\/small>/);
+  assert.equal(刷新队列.length, 2);
+  for (const 刷新 of 刷新队列) 刷新();
+  assert.deepEqual(刷新时禁用, ['', '', '']);
+  const 换货 = 环.末状态();
+  换货.物资.库存.仓库_水.说明 = '另一批次';
+  环.ctx.__星陨结算__.写快照变量({ stat_data: 换货 }, { type: 'message', message_id: 0 });
+  点(取水);
+  assert.match(界面.物资转移状态(), /这项物资已经变更/);
+  assert.equal(环.末状态().物资.库存.仓库_水.数量, 1);
+  点(按钮(界面.库存页(环.末状态(), true), '仓库_水', '取出'));
+  assert.equal(环.末状态().物资.库存.仓库_水.数量, 0);
+  const 现行服务 = 页面.星陨之后_物资转移;
+  页面.星陨之后_物资转移 = { 查看: 现行服务.查看, 执行: () => assert.fail('界面调用了旧版异步服务') };
+  点(存水);
+  assert.equal(环.末状态().物资.库存.水.数量, 3);
+  页面.星陨之后_物资转移 = 现行服务;
+  刷新();
+  点(存水);
+  assert.equal(环.末状态().物资.库存.水.数量, 2);
+  assert.equal(环.请求.length, 0);
+});
+
+test('转移保留装备和物资属性，保护不在场队友和旧分支并防止重复取空库存', async () => {
+  const 晶核 = { 名称: '晶核', 分类: '晶核', 阶位: 2, 数量: 1, 归属: '聚落', 位置: '仓库' };
+  const 环 = 环境(初值({ 当前地点: '青竹' }, { 名称: '青竹' }, { 人物: {
+    陆知行: { 位置: '青竹', 状态: '在聚落', 装备: { 武器: '刀' } },
+    沈峥: { 位置: '野外', 状态: '外出' },
+  }, 物资: { 库存: {
+    刀: { 名称: '短刀', 分类: '武器', 归属: '陆知行', 位置: '已装备', 耐久: 35, 品质: '蓝' },
+    仓库_旧刀: { 名称: '短刀', 分类: '武器', 归属: '聚落', 位置: '仓库', 耐久: 35, 品质: '蓝' },
+    远处口粮: { 名称: '口粮', 分类: '食物', 归属: '沈峥', 位置: '随身' },
+    仓库_晶核甲: { ...晶核, 晶核来源: '特殊' },
+    仓库_晶核乙: { ...晶核, 晶核来源: '非人' },
+  } } }));
+  await 环.就绪;
+  const 服务 = 环.服务.get('星陨之后_物资转移');
+  const 票据 = 服务.查看(环.末状态(), 0).票据;
+  assert.throws(() => 服务.转移一份(票据, '远处口粮', '入库'), /在场队友/);
+  服务.转移一份(票据, '刀', '入库');
+  assert.equal(环.末状态().人物.陆知行.装备.武器, '无');
+  assert.equal(环.末状态().物资.库存.刀.归属, '聚落');
+  assert.equal(环.末状态().物资.库存.刀.耐久, 35);
+  服务.转移一份(票据, '刀', '取出');
+  assert.equal(环.末状态().物资.库存.刀.位置, '随身');
+  服务.转移一份(票据, '仓库_旧刀', '取出');
+  assert.equal(环.末状态().物资.库存.仓库_旧刀, undefined);
+  assert.equal(环.末状态().物资.库存.随身_短刀.耐久, 35);
+  assert.equal(环.末状态().物资.库存.刀.数量, 1);
+  assert.equal(环.末状态().人物.陆知行.装备.武器, '无');
+  服务.转移一份(票据, '仓库_晶核甲', '取出');
+  assert.throws(() => 服务.转移一份(票据, '仓库_晶核甲', '取出'), /没有可转移的数量/);
+  服务.转移一份(票据, '仓库_晶核乙', '取出');
+  const 身上 = Object.entries(环.末状态().物资.库存).filter(([, 物]) => 物.分类 === '晶核' && 物.归属 === '陆知行');
+  assert.equal(身上.length, 2);
+  assert.deepEqual(身上.map(([, 物]) => [物.晶核来源, 物.数量]), [['特殊', 1], ['非人', 1]]);
+  assert.equal(环.末状态().物资.库存.仓库_晶核甲.数量, 0);
+  环.楼[0].swipe_id = 1;
+  assert.throws(() => 服务.转移一份(票据, '刀', '入库'), /已变化/);
+  const 外出 = await 环.更新('离开青竹基地', { '/世界/当前地点': '野外' });
+  const 查看 = 服务.查看(外出, 环.楼.length - 1);
+  assert.equal(查看.禁用, '');
+  assert.equal(查看.项目.刀.方向, '放下');
+  assert.throws(() => 服务.转移一份(查看.票据, '刀', '入库'), /回到基地/);
+  服务.转移一份(查看.票据, '刀', '放下');
+  assert.equal(环.末状态().物资.库存.刀, undefined);
+  const 搜刮 = 环.服务.get('星陨之后_搜刮');
+  const 地面 = 搜刮.查看(环.末状态(), 环.楼.length - 1);
+  assert.equal(地面.点[0].名称, '留在这里的物品');
+  await 搜刮.执行(地面.票据, 地面.指纹);
+  assert.equal(环.末状态().物资.库存.刀.位置, '随身');
+  assert.equal(环.末状态().物资.库存.刀.耐久, 35);
+});
+
+test('基地名在地名任意位置时仓库可用，基地外的库存与玩家取用途径只读', async () => {
+  const 仓物 = (名称, 分类, 重量 = 0.5) => ({ 名称, 分类, 重量, 数量: 3, 归属: '聚落', 位置: '仓库' });
+  const 环 = 环境(初值({ 当前地点: '旧公路·青竹城门外', 天数: 90 }, { 名称: '青竹' }, {
+    人物: { 陆知行: { 状态: '同行', 位置: '旧公路·青竹城门外', 能力池: { 生命: 30 } } },
+    物资: { 贡献点: { 官方: 10 }, 库存: {
+      仓库_药: 仓物('绷带', '药品'), 仓库_干粮: 仓物('豆罐头', '食物'), 仓库_水: 仓物('净水', '饮水'),
+      行李: { 名称: '行李', 分类: '其他', 重量: 34.5, 归属: '陆知行', 位置: '随身' },
+    } },
+  }));
+  await 环.就绪;
+  const 楼 = () => 环.楼.length - 1;
+  const 转移 = 环.服务.get('星陨之后_物资转移'), 食水 = 环.服务.get('星陨之后_背包食水');
+  const 查 = () => 转移.查看(环.末状态(), 楼());
+  const 点 = (键, 方向) => 转移.转移一份(查().票据, 键, 方向);
+  assert.equal(查().项目.仓库_药.禁用, '');
+  点('仓库_药', '取出');
+  assert.equal(环.末状态().物资.库存.仓库_药.数量, 2);
+  assert.throws(() => 点('仓库_干粮', '取出'), /负重不足/);
+  const 外出 = await 环.更新('去树林', { '/世界/当前地点': '树林' });
+  assert.equal(查().项目.随身_绷带.方向, '放下');
+  assert.throws(() => 点('仓库_药', '取出'), /回到基地/);
+  const 读食水 = 食水.查看(外出, 楼());
+  assert.ok([...读食水.选项, ...读食水.药品].every(项 => 项.来源 !== '基地仓库'));
+  await assert.rejects(食水.消耗(读食水.票据, '仓库_药', '药品'), /无法取用/);
+  const 编辑 = 环.服务.get('星陨数值编辑');
+  assert.throws(() => 编辑.打开({ 组: '仓库数量', 键: ['仓库_药'] }, 楼()), /回到基地/);
+  const 交易 = 环.服务.get('星陨之后_背包交易');
+  assert.ok(!交易.查看(外出, 楼()).物品.some(项 => 项.键.startsWith('仓库_')));
+  const 条款 = { 类型: '交易', 来源: '路商', 给出: [{ 键: '仓库_药', 名称: '绷带', 数量: 1 }],
+    获得: [], 结算积分: { 账户: '官方', 变化: -2 } };
+  await 环.更新('询问路商报价', { '/记录/物资操作': 条款 });
+  const 拒绝 = await 环.更新('确认交易', {});
+  assert.equal(拒绝.物资.库存.仓库_药.数量, 2);
+  assert.equal(拒绝.物资.贡献点.官方, 10);
+  const 拒绝补丁 = await 环.更新('从仓库拿水', { '/记录/物资转移': [{ 方向: '取出', 库存键: '仓库_水', 数量: 1 }],
+    '/库存/仓库_水/数量': 2, '/背包/净水': { 名称: '净水', 分类: '饮水', 数量: 1, 归属: '陆知行', 位置: '随身' } });
+  assert.equal(拒绝补丁.物资.库存.仓库_水.数量, 3);
+  assert.equal(拒绝补丁.物资.库存.净水, undefined);
+  assert.match(拒绝补丁.记录.结算.报告, /回到基地/);
+  const 旧入库 = await 环.更新('把绷带存入仓库', { '/库存/仓库_药/数量': 3, '/背包/随身_绷带/数量': 0 });
+  assert.equal(旧入库.物资.库存.仓库_药.数量, 2);
+  assert.equal(旧入库.物资.库存.随身_绷带.数量, 1);
+  const 未定位 = 环.末状态();
+  未定位.世界.地点待确认 = { 原文: '市场', 候选: ['青竹·市场', '白石·市场'] };
+  环.ctx.__星陨结算__.写快照变量({ stat_data: 未定位 }, { type: 'message', message_id: 楼() });
+  assert.throws(() => 点('随身_绷带', '放下'), /重新查看地点/);
+  assert.throws(() => 点('仓库_水', '取出'), /回到基地/);
+});
+
+test('野外背包加号放下一件，地面物品跨楼层继承并按原属性捡回', async () => {
+  const 物 = (名称, 重量, 说明, 数量 = 1) => ({ 名称, 分类: '材料', 重量, 说明, 数量, 归属: '陆知行', 位置: '随身' });
+  const 环 = 环境(初值({ 当前地点: '松林', 天数: 90 }, { 名称: '青竹' }, {
+    人物: { 陆知行: { 状态: '同行', 位置: '松林', 装备: { 武器: '旧刀' } } },
+    物资: { 库存: { 零件甲: 物('零件', 1, '甲批', 2), 零件乙: 物('零件', 1, '乙批'),
+      队伍: { ...物('公用物品', 1, ''), 归属: '队伍' },
+      旧刀: { ...物('旧刀', 3, '刀柄有刻痕'), 分类: '武器', 耐久: 32, 品质: '蓝', 位置: '已装备' } } },
+  }));
+  await 环.就绪;
+  const 楼 = () => 环.楼.length - 1;
+  const 转移 = 环.服务.get('星陨之后_物资转移'), 搜刮 = 环.服务.get('星陨之后_搜刮');
+  const 查 = () => 转移.查看(环.末状态(), 楼());
+  const 地面 = () => 搜刮.查看(环.末状态(), 楼());
+  const 放下 = 键 => 转移.转移一份(查().票据, 键, '放下', 查().项目[键].签名, 查().地点);
+  assert.throws(() => 放下('队伍'), /主角自己/);
+  assert.throws(() => 转移.转移一份(查().票据, '零件甲', '放下', 查().项目.零件甲.签名, '另一地点'), /地点已变化/);
+
+  const html = 卡.data.extensions.regex_scripts.find(项 => 项.scriptName.endsWith('底部状态栏')).replaceString;
+  const js = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const 元素 = Object.fromEntries(['#panes', '#loot'].map(键 => [键, {
+    hidden: true, addEventListener(_类型, 处理) { this.点击 = 处理; },
+  }]));
+  const 页面 = { document: { querySelector: 键 => 元素[键] }, 星陨之后_物资转移: 转移, 星陨之后_搜刮: 搜刮, console };
+  runInNewContext(js.split('  // ---------- 总渲染 ----------')[0] +
+    'globalThis.物资界面 = { 挂物资转移, 读物资转移, 物资转移按钮, 渲染搜刮面板 }; });', 页面);
+  const 界面 = 页面.物资界面;
+  const 渲染 = () => { const s = 环.末状态(); 界面.读物资转移(s, 楼()); 界面.渲染搜刮面板(s, 楼()); };
+  界面.挂物资转移(渲染);
+  渲染();
+  assert.match(界面.物资转移按钮('零件甲', '零件', '入库'), /data-xingyun-transfer="放下"/);
+  元素['#panes'].点击({ target: { closest: () => ({ dataset: { itemKey: '零件甲', xingyunTransfer: '放下' } }) } });
+  assert.equal(环.末状态().物资.库存.零件甲.数量, 1);
+  assert.match(元素['#loot'].innerHTML, /留在这里的物品/);
+  assert.equal(地面().负重.当前, 5000);
+  放下('零件甲');
+  放下('零件乙');
+  放下('旧刀');
+  assert.equal(环.末状态().人物.陆知行.装备.武器, '无');
+  assert.deepEqual([...地面().点[0].物品.map(项 => 项.数量)], [2, 1, 1]);
+  const 旧票 = 地面();
+  await 环.更新('离开松林', { '/世界/当前地点': '河边' });
+  assert.equal(地面().点.length, 0);
+  await assert.rejects(搜刮.执行(旧票.票据, 旧票.指纹), /聊天|回复|楼层/);
+  await 环.更新('已经回到松林，背着新捡的重物', { '/世界/当前地点': '松林', '/背包/重物': 物('重物', 34, '') });
+  const 剩余 = 地面();
+  const 选刀 = { 来源: 剩余.点[0].编号, 物品: 剩余.点[0].物品[2].编号 };
+  await assert.rejects(搜刮.执行(剩余.票据, 剩余.指纹, 选刀), /负重不足/);
+  放下('重物');
+  const 新 = 地面();
+  await 搜刮.执行(新.票据, 新.指纹, 选刀);
+  const 刀 = 环.末状态().物资.库存.旧刀;
+  assert.deepEqual([刀.耐久, 刀.说明, 刀.重量, 刀.品质, 刀.位置], [32, '刀柄有刻痕', 3, '蓝', '随身']);
+  const 最后 = 地面();
+  环.楼.at(-1).swipe_id = 1;
+  await assert.rejects(搜刮.执行(最后.票据, 最后.指纹), /聊天|回复|分支/);
+});
+
+test('旧地点和缺少快照的当前备选能转移，前序楼和其他备选保持原库存', async () => {
+  const 初 = 初值({ 当前地点: '江畔（浦江城）' }, { 名称: '江畔' }, { 人物: {
+    陆知行: { 状态: '在聚落', 位置: '江畔二楼小房间' },
+  }, 物资: { 库存: { 仓库_食物: { 名称: '公粮', 分类: '食物', 归属: '聚落', 位置: '仓库', 数量: 3 } } } });
+  const 环 = 环境(初);
+  await 环.就绪;
+  const 服务 = 环.服务.get('星陨之后_物资转移');
+  环.楼[0].data.initialized_lorebooks = { 测试世界书: true };
+  const 玩家楼 = 环.新楼('user', '整理库存。');
+  const 复制状态 = structuredClone(初);
+  复制状态.物资.库存.仓库_食物.数量 = 99;
+  环.楼[玩家楼].data = { stat_data: 复制状态 };
+  const id = 环.新楼('assistant', '<StatusPlaceHolderImpl/>');
+  const 旧备选 = { stat_data: structuredClone(初) };
+  Object.assign(环.楼[id], { swipes: ['旧备选', '<StatusPlaceHolderImpl/>'], swipe_id: 1, swipe_info: [{ variables: 旧备选 }, {}] });
+  const 候选 = 服务.查看(复制状态, id);
+  assert.equal(候选.禁用, '');
+  assert.equal(候选.票据.页, 1);
+  assert.equal(候选.票据.状态来源.楼层, 0);
+  服务.转移一份(候选.票据, '仓库_食物', '取出');
+  assert.equal(环.末状态().物资.库存.仓库_食物.数量, 2);
+  assert.equal(环.末状态().物资.库存.随身_公粮.数量, 1);
+  assert.equal(环.楼[0].data.stat_data.物资.库存.仓库_食物.数量, 3);
+  assert.equal(环.楼[玩家楼].data.stat_data.物资.库存.仓库_食物.数量, 99);
+  assert.deepEqual(环.楼[id].data.initialized_lorebooks, { 测试世界书: true });
+  assert.equal(旧备选.stat_data.物资.库存.仓库_食物.数量, 3);
+  const 新票据 = 服务.查看(环.末状态(), id).票据;
+  assert.equal(新票据.状态来源.楼层, id);
+  // 首次写入当前备选后，仍可用同一楼层和备选上的按钮继续取货。
+  服务.转移一份(候选.票据, '仓库_食物', '取出');
+  assert.equal(环.末状态().物资.库存.仓库_食物.数量, 1);
+  assert.equal(环.末状态().物资.库存.随身_公粮.数量, 2);
+  服务.转移一份(新票据, '随身_公粮', '入库');
+  服务.转移一份(新票据, '随身_公粮', '入库');
+  assert.equal(环.末状态().物资.库存.仓库_食物.数量, 3);
+});
+
+test('医疗点药品取到零再放回原条目，旧数量和不同单位分开处理', async () => {
+  const 药 = { 名称: '简易药品', 分类: '药品', 单位: '盒', 说明: '医疗点配发' };
+  const 初 = 初值({ 当前地点: '青竹' }, { 名称: '青竹' }, { 物资: { 库存: {
+    医疗物资: { ...药, 数量: 1, 归属: '青竹', 位置: '医疗点' },
+    随身药: { ...药, 数量: 2, 单位: '片', 归属: '陆知行', 位置: '随身' },
+    水: { 名称: '水', 分类: '材料', 数量: 2, 单位: '桶', 归属: '陆知行', 位置: '随身' },
+  } } });
+  初.物资.库存.医疗物资.数量 = '1';
+  初.物资.库存.随身药.数量 = '2';
+  const 环 = 环境(初);
+  await 环.就绪;
+  const 服务 = 环.服务.get('星陨之后_物资转移');
+  const 查看 = () => 服务.查看(环.末状态(), 0);
+  const 库存 = () => 环.末状态().物资.库存;
+  const 点 = (键, 方向, 视图 = 查看()) => 服务.转移一份(视图.票据, 键, 方向, 视图.项目[键].签名);
+
+  点('医疗物资', '取出');
+  assert.equal(库存().医疗物资.数量, 0);
+  assert.equal(库存().随身_简易药品.单位, '盒');
+  assert.equal(库存().随身药.数量, '2');
+  点('随身_简易药品', '入库');
+  assert.equal(库存().随身_简易药品, undefined);
+  assert.equal(库存().医疗物资.数量, 1);
+  assert.equal(库存().医疗物资.位置, '医疗点');
+  assert.equal(库存().医疗物资.归属, '青竹');
+  assert.equal(库存().医疗物资.说明, 药.说明);
+
+  const 原按钮 = 查看();
+  const 另一物 = 环.末状态();
+  另一物.物资.库存.随身药.说明 = '另一批次';
+  环.ctx.__星陨结算__.写快照变量({ stat_data: 另一物 }, { type: 'message', message_id: 0 });
+  assert.throws(() => 点('随身药', '入库', 原按钮), /物资已经变更/);
+  assert.equal(库存().随身药.数量, '2');
+  const 新按钮 = 查看();
+  点('随身药', '入库', 新按钮);
+  点('随身药', '入库', 新按钮);
+  assert.equal(库存().随身药, undefined);
+  assert.equal(库存().仓库_简易药品.数量, 2);
+  assert.equal(库存().仓库_简易药品.单位, '片');
+  assert.equal(库存().医疗物资.数量, 1);
+  点('水', '入库');
+  assert.equal(库存().水.数量, 1);
+  assert.equal(库存().仓库_水, undefined);
+  assert.equal(库存().仓库_水_2.数量, 1);
+});
+
+test('长跳按休整、出发和抵达的节点记账，同一人每阶段只用一处日粮', async () => {
+  const 物 = (名称, 分类, 归属, 位置) => ({ 名称, 分类, 归属, 位置, 数量: 10 });
+  const 初 = 初值({ 天数: 90, 时间: '06:00', 当前地点: '青竹' }, { 名称: '青竹', 总人口: 1 }, {
+    物资: { 库存: { 仓库_食物: 物('基地粮', '食物', '聚落', '仓库'), 仓库_水: 物('基地水', '饮水', '聚落', '仓库'),
+      干粮: 物('干粮', '食物', '队伍', '随身'), 净水: 物('净水', '饮水', '队伍', '随身') } },
+  });
+  const { 更新 } = 环境(初);
+  const 到 = await 更新('在青竹休整两天，第三天出发，第五天抵达', {
+    '/记录/时间推进': { 分钟: 7200, 节点: [
+      { 分钟: 2880, 变化: [{ 路径: '/世界/当前地点', 值: '青竹·城门外' }] },
+      { 分钟: 7200, 变化: [{ 路径: '/世界/当前地点', 值: '远处营地' }] },
+    ] },
+  });
+  assert.equal(到.世界.天数, 95);
+  assert.equal(到.世界.当前地点, '远处营地');
+  assert.equal(到.人物.陆知行.位置, '远处营地');
+  assert.equal(到.物资.库存.仓库_食物.数量, 8);
+  assert.equal(到.物资.库存.干粮.数量, 7);
+});
+
+test('晚到的治疗不能倒推解除尸变，跨日缺少发生时点的旧补丁只推进时间', async () => {
+  const 初 = 初值({ 天数: 90, 时间: '06:00' }, {}, { 人物: { 陆知行: { 状态: '同行', 生存: { 感染度: 99 } } } });
+  const 环 = 环境(初);
+  const 后 = await 环.更新('过两天再治疗', {
+    '/记录/时间推进': { 分钟: 2880, 节点: [
+      { 分钟: 2880, 变化: [{ 路径: '/人物/陆知行/生存/感染度', 值: 0 }] },
+    ] },
+  });
+  assert.equal(后.人物.陆知行.身体, '尸变');
+  assert.equal(后.人物.陆知行.生存.感染度, 100);
+  assert.match(后.记录.结算.报告, /跳时节点/);
+  const 旧式 = await 环境(初).更新('过两天', { '/记录/时间推进': { 分钟: 2880 }, '/世界/当前地点': '另一个城市' });
+  assert.equal(旧式.世界.天数, 92);
+  assert.equal(旧式.世界.当前地点, '甲地');
+  assert.match(旧式.记录.结算.报告, /缺少发生时点/);
+});
+
+test('明确的旧地名可对应到同场，基地内不同房间仍分开，重名等待确认', async () => {
+  const 初 = 初值({ 天数: 90, 当前地点: '青竹医务室',
+    地点别名: { '青竹·医务室': ['青竹医务室'], '白石·医务室': [] } }, { 名称: '青竹', 总人口: 7 }, {
+    人物: { 陆知行: { 状态: '在聚落', 位置: '青竹·医务室' }, 沈峥: { 状态: '在聚落', 位置: '青竹医务室' },
+      苏婉: { 状态: '在聚落', 位置: '青竹·市场' } },
+  });
+  const 环 = 环境(初);
+  await 环.就绪;
+  const 战斗 = 环.服务.get('星陨之后_战斗');
+  const 查看 = (s, 楼) => [...战斗.查看(s, 楼).对手.map(项 => 项.键)];
+  assert.ok(查看(初, 0).includes('人物:沈峥'));
+  assert.ok(!查看(初, 0).includes('人物:苏婉'));
+  const 歧义 = await 环.更新('去医务室', { '/世界/当前地点': '医务室' });
+  assert.equal(歧义.世界.当前地点, '青竹医务室');
+  assert.deepEqual(歧义.世界.地点待确认.候选, ['青竹·医务室', '白石·医务室']);
+  const 市场 = await 环.更新('我去青竹·市场', { '/世界/当前地点': '青竹·市场' });
+  assert.equal(市场.人物.陆知行.位置, '青竹·市场');
+  assert.equal(市场.世界.地点待确认, undefined);
+  assert.ok(!查看(市场, 环.楼.length - 1).includes('人物:沈峥'));
+  assert.ok(查看(市场, 环.楼.length - 1).includes('人物:苏婉'));
+});
+
+test('发布包底部状态栏可解析，背包使用按钮和地图路段由实际视图接入', () => {
+  const html = 卡.data.extensions.regex_scripts.find(条目 => 条目.scriptName.endsWith('底部状态栏')).replaceString;
+  const [, js] = /<script>([\s\S]*?)<\/script>/.exec(html);
+  assert.doesNotThrow(() => new Script(js));
+  assert.match(js, /背包:\s*\(\)\s*=>\s*背包负重区\(s\)\s*\+\s*背包食水区\(s\)/);
+  assert.match(html, /id="loot"[^>]*hidden[^>]*><\/section>\s*<div class="bar" id="bar">/);
+  assert.match(js, /data-loot-all[^>]*>一键收取/);
+  assert.doesNotMatch(js, /登记新搜刮点|登记搜刮清单/);
+  assert.match(js, /data-xingyun-trade="确认"/);
+  assert.match(js, /地图页[\s\S]*?地图路段清单\(s\)/);
+});
+
+test('搜刮只登记清单，旧聊天拿取与直接库存写入不能领取', async () => {
+  const 环 = 环境(初值({ 天数: 90 }));
+  const 清单 = { 操作: '查看', 来源: '蓝色木箱', 风险: '卡扣有锈', 清单: [
+    { 键: '瓶装水', 名称: '瓶装水', 分类: '饮水', 数量: 2 },
+  ] };
+  const 问 = await 环.更新('蓝色木箱里有没有水？', { '/记录/搜刮反馈': 清单 });
+  assert.equal(问.记录.搜刮点, undefined);
+  const 预览 = await 环.更新('把蓝色木箱里的东西全部拿走', {
+    '/记录/搜刮反馈': 清单,
+    '/物资/库存/假入账': { 名称: '瓶装水', 分类: '饮水', 数量: 2, 归属: '陆知行', 位置: '随身' },
+  });
+  const [编号] = Object.keys(预览.记录.搜刮点);
+  const [水] = 预览.记录.搜刮点[编号].物品;
+  assert.equal(预览.记录.待确认搜刮, undefined);
+  assert.equal(预览.物资.库存.假入账, undefined);
+  assert.equal(水.已取, 0);
+  assert.equal(水.重量, 0.5);
+  assert.match(预览.记录.结算.报告, /搜刮面板领取/);
+  const 旧回复 = await 环.更新('确认拿取「蓝色木箱」', {
+    '/记录/搜刮反馈': { 操作: '拿取', 来源: '蓝色木箱', 来源编号: 编号, 拿取: [{ 编号: 水.编号, 数量: 1, 库存键: '水一' }] },
+    '/物资/库存/水一': { ...水, 数量: 1, 归属: '陆知行', 位置: '随身' },
+  });
+  assert.equal(旧回复.物资.库存.水一, undefined);
+  assert.equal(旧回复.记录.搜刮点[编号].物品[0].已取, 0);
+  const 服务 = 环.服务.get('星陨之后_搜刮');
+  const { 票据, 指纹, 点 } = 服务.查看(旧回复, 环.楼.length - 1);
+  assert.equal(点[0].风险, '卡扣有锈');
+  const 选 = { 来源: 编号, 物品: 水.编号 };
+  const 回执 = await 服务.执行(票据, 指纹, 选);
+  assert.equal(回执.获得[0].数量, 1);
+  await assert.rejects(服务.执行(票据, 指纹, 选), /剩余物品已变化/);
+  assert.equal(环.末状态().记录.搜刮点[编号].物品[0].已取, 1);
+  assert.equal(环.末状态().物资.资源汇总.水, 1);
+  const 离开 = await 环.更新('离开房间', { '/世界/当前地点': '别处' });
+  assert.equal(服务.查看(离开, 环.楼.length - 1).点.length, 0);
+  await assert.rejects(服务.执行(票据, 指纹, 选), /聊天|分支|回复/);
+  const 返回 = await 环.更新('返回原处', { '/世界/当前地点': '甲地' });
+  const 返回面板 = 服务.查看(返回, 环.楼.length - 1);
+  assert.equal(返回面板.点[0].物品[0].已取, 1);
+  环.楼.at(-1).swipe_id = 1;
+  await assert.rejects(服务.执行(返回面板.票据, 返回面板.指纹), /聊天|分支|回复/);
+  assert.equal(环.末状态().物资.库存.瓶装水.数量, 1);
+});
+
+function 搜刮测试面板(环) {
+  const 正则 = 卡.data.extensions.regex_scripts.find(项 => 项.scriptName.endsWith('底部状态栏'));
+  const 脚本 = 正则.replaceString.match(/<script>([\s\S]*?)<\/script>/)[1].split('  // ---------- 总渲染 ----------')[0];
+  const 面板 = { hidden: true, addEventListener(类型, 回调) { this[类型] = 回调; } };
+  const 服务 = 环.服务.get('星陨之后_搜刮');
+  const 页面 = { document: { querySelector: () => 面板 }, 星陨之后_搜刮: 服务, console };
+  runInNewContext(脚本 + 'globalThis.搜刮 = { 挂搜刮面板, 渲染搜刮面板 }; });', 页面);
+  const 刷新 = () => 页面.搜刮.渲染搜刮面板(环.末状态(), 环.楼.length - 1);
+  页面.搜刮.挂搜刮面板(刷新);
+  刷新();
+  return { 面板, 刷新, 服务, 查看: () => 服务.查看(环.末状态(), 环.楼.length - 1) };
+}
+
+test('实测搜刮补丁缺操作且分类有别名，八类物品仍在导出面板显示', async () => {
+  const 环 = 环境(初值({ 天数: 93, 时间: '15:50' }));
+  const 地点 = '湖边会所·二楼储物间';
+  const 清单 = [
+    ['打火机', '一次性打火机', '杂物', 3, '只', 0.02], ['香烟', '未开封香烟', '杂物', 2, '包', 0.02],
+    ['白酒', '玻璃瓶白酒', '饮品', 4, '瓶', 0.5], ['多功能工具钳', '折叠多功能工具钳', '工具', 1, '把', 0.3],
+    ['旧毛毯', '旧毛毯', '布料', 2, '条', 1.5], ['应急蜡烛', '应急蜡烛', '杂物', 12, '根', 0.05],
+    ['铁皮罐头', '铁皮罐头', '食物', 5, '罐', 0.4], ['防水塑料布', '防水塑料布', '材料', 1, '卷', 1],
+  ].map(([键, 名称, 分类, 数量, 单位, 重量]) => ({ 键, 名称, 分类, 数量, 单位, 重量 }));
+  const 后 = await 环.更新('我来到湖边的一栋小楼，在里面搜刮一下，看看有什么能拿的东西', {
+    '/记录/时间推进': { 分钟: 40 }, '/人物/陆知行/位置': 地点, '/世界/当前地点': 地点,
+    '/记录/搜刮反馈': { 来源: '湖边会所二楼储物间', 风险: '无明显威胁，但楼下传来不明动静', 清单 },
+  });
+  const { 面板, 查看 } = 搜刮测试面板(环), [点] = 查看().点;
+  assert.equal(后.世界.时间, '16:30');
+  assert.equal(点.地点, 地点);
+  assert.equal(点.物品.length, 8);
+  assert.equal(点.物品.filter(物 => 物.分类 === '其他').length, 5);
+  assert.equal([...面板.innerHTML.matchAll(/data-loot-item=/g)].length, 8);
+  assert.deepEqual(后.物资.库存, {});
+});
+
+test('常驻世界书和搜刮当轮提示使用实际库存分类', async () => {
+  const 环 = 环境();
+  await 环.就绪;
+  环.新楼('user', '搜刮木箱。');
+  const chat = [{ role: 'system', content: '[XY_MVU_STATE_CONTEXT]' }];
+  await 环.发事件('提示词', { chat, dryRun: false });
+  const 当轮 = chat[0].content.split('\n').find(行 => 行.startsWith('【搜刮】'));
+  const 常驻 = 卡.data.character_book.entries.find(项 => 项.comment === '[mvu_update]变量更新规则').content;
+  for (const 提示 of [当轮, 常驻]) {
+    assert.ok(提示.includes(库存分类.join('、')));
+    assert.match(提示, /"操作":"查看"/);
+  }
+});
+
+test('搜刮逐项补默认值，失败条目可见，只有其他可改分类', async () => {
+  const 环 = 环境();
+  const 清单 = [{ 名称: '钳子' }, { 键: '螺丝', 数量: 2, 分类: '乱写' }, { 名称: '失效条目', 数量: 0 },
+    { 名称: '纱布', 分类: '药品', 数量: 3 }];
+  await 环.更新('搜刮柜子。屋外有人吗？', { '/记录/搜刮反馈': { 清单 } });
+  const { 面板, 服务, 查看 } = 搜刮测试面板(环);
+  const 初 = 查看(), [来源] = 初.点, [钳子, 螺丝, 纱布] = 来源.物品;
+  const 选择 = 物品 => ({ 来源: 来源.编号, 物品: 物品.编号 });
+  assert.equal(来源.名称, '其他');
+  assert.deepEqual([钳子.键, 钳子.分类, 钳子.数量, 钳子.重量, 钳子.单位], ['钳子', '其他', 1, 0.5, '件']);
+  assert.match(面板.innerHTML, /失效条目未登记/);
+  assert.equal([...面板.innerHTML.matchAll(/<select data-loot-category/g)].length, 2);
+  await assert.rejects(服务.修改分类(初.票据, 初.指纹, 选择(螺丝), '武器'), /数量为 1/);
+  await assert.rejects(服务.修改分类(初.票据, 初.指纹, 选择(纱布), '材料'), /只能更改/);
+  await 面板.change({ target: { closest: () => ({ dataset: { lootOrigin: 来源.编号, lootEntry: 钳子.编号 }, value: '工具' }) } });
+  const 改后 = 查看();
+  assert.equal([...面板.innerHTML.matchAll(/<select data-loot-category/g)].length, 1);
+  assert.equal(改后.点[0].物品[0].分类, '工具');
+  await assert.rejects(服务.修改分类(改后.票据, 改后.指纹, 选择(钳子), '武器'), /只能更改/);
+  await 服务.执行(改后.票据, 改后.指纹, 选择(钳子));
+  assert.equal(环.末状态().物资.库存.钳子.分类, '工具');
+  const 念头 = await 环.更新('我不想搜刮绿箱。', { '/记录/搜刮反馈': { 来源: '绿箱', 清单 } });
+  assert.equal(Object.keys(念头.记录.搜刮点).length, 1);
+  assert.equal(念头.记录.搜刮结果, undefined);
+});
+
+test('纯正文搜刮可手动补单，优先 UnbirthDB，证据不足或楼层切换时不写入', async () => {
+  const 环 = 环境();
+  await 环.就绪;
+  环.新楼('user', '搜刮木箱。');
+  const 楼层 = 环.新楼('assistant', '从木箱里翻出三瓶水和一把钳子。');
+  await 环.发事件('消息', 楼层, 'normal');
+  const { 面板, 服务, 查看 } = 搜刮测试面板(环);
+  assert.match(面板.innerHTML, /本轮缺少搜刮清单/);
+  assert.match(面板.innerHTML, /data-loot-recover/);
+  const 补前 = 环.末状态();
+  const 回复 = JSON.stringify({ 来源: '木箱', 清单: [
+    { 名称: '水', 证据: '三瓶水', 数量: 3, 单位: '瓶', 分类: '饮水', 重量: 99 },
+    { 名称: '钳子', 证据: '一把钳子', 数量: 99, 单位: '把' },
+    { 名称: '晶核', 证据: '两枚晶核', 分类: '晶核' },
+  ] });
+  let 回传;
+  环.ctx.window.parent.AutoCardUpdaterAPI = { callAI: () => new Promise(resolve => { 回传 = resolve; }) };
+  const { 票据, 指纹 } = 查看();
+  const 第一次 = 服务.补单(票据, 指纹);
+  await assert.rejects(服务.补单(票据, 指纹), /正在补清单/);
+  环.楼[楼层].swipe_id = 1;
+  回传(回复);
+  await assert.rejects(第一次, /变化/);
+  assert.deepEqual(环.末状态().物资.库存, 补前.物资.库存);
+  环.楼[楼层].swipe_id = 0;
+  const 重生成前 = 服务.补单(票据, 指纹);
+  await 环.发事件('生成', 'regenerate', {}, false);
+  回传(回复);
+  await assert.rejects(重生成前, /回复已变化/);
+  环.ctx.window.parent.AutoCardUpdaterAPI = { callAI: async () => null };
+  环.ctx.generateRaw = async 配置 => { 环.请求.push(配置); return 回复; };
+  await 面板.click({ target: { closest: () => ({ dataset: { lootRecover: '' } }) } });
+  assert.equal(环.请求[0].should_silence, true);
+  assert.equal(环.请求[0].max_chat_history, 0);
+  assert.equal(环.楼.length, 楼层 + 1);
+  assert.doesNotMatch(面板.innerHTML, /data-loot-recover/);
+  assert.deepEqual(环.末状态().世界, 补前.世界);
+  assert.deepEqual(环.末状态().物资, 补前.物资);
+  const [来源] = 查看().点;
+  assert.deepEqual(Array.from(来源.物品, 物 => [物.名称, 物.数量, 物.重量]), [['水', 3, 0.5], ['钳子', 1, 0.5]]);
+
+  await 环.更新('搜刮旁边的柜子', {}, '柜子里有些物资。');
+  const 无证据 = 查看();
+  await assert.rejects(服务.补单(无证据.票据, 无证据.指纹), /没有可核验的具体物品/);
+  assert.equal(查看().结果.补单.地点, 补前.世界.当前地点);
+  await 环.更新('搜刮墙角的盒子', { '/记录/搜刮反馈': { 操作: '查看', 来源: '盒子', 清单: [] } });
+  assert.match(查看().结果.提示.join(''), /已经搜空/);
+  assert.equal(查看().结果.补单, undefined);
+});
+
+test('跨日和中断行程只在实际执行的节点登记搜刮', async () => {
+  const 环 = 环境(初值({ 天数: 90, 时间: '23:40' }));
+  const 反馈 = (来源, 名称) => ({ 操作: '查看', 来源, 清单: [{ 名称 }] });
+  const 节点 = (分钟, 值) => ({ 分钟, 变化: [{ 路径: '/记录/搜刮反馈', 值 }] });
+  const 箱 = 反馈('通道木箱', '饼干');
+  const 新处 = 节点(15, 箱);
+  新处.变化.push({ 路径: '/世界/当前地点', 值: '北楼储物间' });
+  const 已走 = await 环.更新('去北楼搜刮木箱，然后往南楼找落脚处。', {
+    '/记录/搜刮反馈': 箱,
+    '/记录/时间推进': { 分钟: 50, 节点: [新处, 节点(16, 箱), { 分钟: 45, 变化: [{ 路径: '/世界/当前地点', 值: '南楼' }] }] },
+  });
+  assert.equal(已走.世界.当前地点, '南楼');
+  assert.equal(已走.世界.时间, '00:30');
+  assert.deepEqual(Object.values(已走.记录.搜刮点).map(点 => [点.地点, 点.名称, 点.物品[0].数量]), [['北楼储物间', '通道木箱', 1]]);
+  assert.equal(搜刮测试面板(环).查看().点.length, 0);
+  const 漏节点 = await 环.更新('搜刮南楼到第二天', {
+    '/记录/时间推进': { 分钟: 1440 }, '/记录/搜刮反馈': 反馈('南楼抽屉', '螺丝'),
+  });
+  assert.match(漏节点.记录.搜刮结果.提示.join(''), /缺少发生时点/);
+  assert.equal(漏节点.记录.搜刮结果.补单, undefined);
+
+  const 行程 = 环境(旅途初值());
+  const 半途 = await 行程.更新('我们从浦江城经九峰岭到铁港，途中搜刮物资。', {
+    '/记录/行程反馈': { 完成路段: 1, 本段经过: 1440, 停在: '断桥旁有两条岔路' },
+    '/记录/时间推进': { 分钟: 18720, 节点: [节点(12960, 反馈('路边铁柜', '绳子')), 节点(15840, 反馈('断桥以外', '木料'))] },
+  }, '队伍抵达九峰岭，搜刮了路边铁柜。一日后，断桥旁有两条岔路。');
+  assert.equal(半途.世界.行程.本段已走, 1440);
+  assert.deepEqual(Object.values(半途.记录.搜刮点).map(点 => [点.地点, 点.名称]), [['九峰岭', '路边铁柜']]);
+});
+
+test('剧情按库存补丁顺序入包，负重只计算主角随身和装备，阶位变动即时传递', async () => {
+  const 物 = (名称, 重量, 数量 = 1, 位置 = '随身', 归属 = '陆知行') => ({ 名称, 分类: '材料', 重量, 数量, 归属, 位置 });
+  const 环 = 环境(初值({ 天数: 90 }, {}, { 物资: { 库存: {
+    装甲: { ...物('装甲', 4.5, 1, '已装备'), 分类: '防具' }, 铅块: 物('铅块', 30),
+    空间: 物('空间内材料', 1000, 1, '空间储物·戒指'), 队友: 物('队友的材料', 1000, 1, '随身', '沈峥'),
+    损失: 物('丢失材料', 1000, 1, '遗失'), 仓库_建材: 物('建材', 1000, 1, '仓库', '聚落'),
+  } } }));
+  const 负重 = s => 环.服务.get('星陨之后_搜刮').查看(s, 环.楼.length - 1).负重;
+  await 环.就绪;
+  assert.equal(负重(环.末状态()).当前, 34500);
+  assert.equal(负重(环.末状态()).上限, 35000);
+  const 满载 = await 环.更新('拾到一些零件', {
+    '/背包/太重': 物('太重的零件', 0.501), '/背包/轻件': 物('轻件', undefined), '/背包/一克': 物('一克', 0.001),
+    '/库存/仓库_建材/数量': 12,
+  });
+  assert.equal(满载.物资.库存.太重, undefined);
+  assert.equal(满载.物资.库存.一克, undefined);
+  assert.equal(满载.物资.库存.轻件.重量, 0.5);
+  assert.equal(满载.物资.库存.仓库_建材.数量, 12);
+  assert.equal(负重(满载).当前, 35000);
+  assert.match(满载.记录.结算.报告, /负重不足.*一克/);
+  const 一阶 = await 环.更新('觉醒', { '/主角/阶位': 1 });
+  assert.equal(负重(一阶).上限, 35000);
+  const 二阶 = await 环.更新('升到二阶，接过零件', { '/主角/阶位': 2, '/背包/五公斤': 物('一箱零件', 5) });
+  assert.equal(负重(二阶).上限, 40000);
+  assert.equal(负重(二阶).当前, 40000);
+  const 降阶 = await 环.更新('跌落到一阶，这件先不带', { '/主角/阶位': 1, '/背包/一克': 物('一克', 0.001) });
+  assert.equal(负重(降阶).剩余, 0);
+  assert.equal(降阶.物资.库存.五公斤.数量, 1);
+  assert.equal(降阶.物资.库存.一克, undefined);
+});
+
+test('离队当轮只警告，下一次剧情结算按需丢弃并可在现场拾回', async () => {
+  const 陆 = { 状态: '同行', 位置: '松林', 装备: { 防具: '装甲' } };
+  const 随身 = { 归属: '陆知行', 位置: '随身' };
+  const 环 = 环境(初值({ 天数: 90, 当前地点: '松林' }, {}, {
+    人物: { 陆知行: 陆, 沈峥: { 状态: '在聚落', 位置: '松林' }, 远队友: { 状态: '同行', 位置: '旧址' } },
+    物资: { 库存: { 装甲: { ...随身, 名称: '装甲', 分类: '防具', 重量: 34, 位置: '已装备' },
+      空间件: { ...随身, 名称: '空间件', 重量: 1000, 位置: '空间储物' },
+      他人物: { ...随身, 名称: '他人物', 重量: 1000, 归属: '沈峥' } } },
+  }));
+  await 环.就绪;
+  const 搜刮 = 环.服务.get('星陨之后_搜刮'), 查看 = () => 搜刮.查看(环.末状态(), 环.楼.length - 1);
+  assert.equal(查看().负重.上限, 35000);
+  const 加入 = await 环.更新('沈峥加入队伍', { '/人物/沈峥/状态': '同行',
+    '/背包/零件': { ...随身, 名称: '零件', 分类: '材料', 重量: 1, 数量: 6, 说明: '原厂封条' } });
+  assert.equal(查看().负重.上限, 45000);
+  assert.equal(查看().负重.当前, 40000);
+  assert.equal(加入.物资.库存.零件.数量, 6);
+  const 离队 = await 环.更新('沈峥先去河边', { '/人物/沈峥/位置': '河边' });
+  const 警告楼 = 环.楼.length - 1;
+  assert.equal(离队.记录.结算.背包超重.楼层, 警告楼);
+  assert.equal(离队.物资.库存.零件.数量, 6);
+  assert.equal(查看().负重.上限, 35000);
+  assert.equal(查看().点.length, 0);
+
+  const html = 卡.data.extensions.regex_scripts.find(条目 => 条目.scriptName.endsWith('底部状态栏')).replaceString;
+  const [, js] = /<script>([\s\S]*?)<\/script>/.exec(html);
+  const 页面 = {};
+  runInNewContext(js.split('  // ---------- 总渲染 ----------')[0] + 'globalThis.读警告 = 背包结算提示; });', 页面);
+  assert.match(html, /id="backpack-notice" role="status"/);
+  assert.match(页面.读警告(离队, 警告楼), /离队超重.*40 kg \/ 35 kg.*超出 5 kg/);
+
+  await 环.发事件('生成', 'continue', {}, false);
+  环.楼[警告楼].message += '沈峥转身走开。';
+  await 环.发事件('消息', 警告楼, 'continue');
+  assert.equal(环.末状态().物资.库存.零件.数量, 6);
+  const 查询 = await 环.更新('查看联系人', {});
+  assert.equal(查询.记录.结算.背包超重.楼层, 警告楼);
+  assert.equal(查询.物资.库存.零件.数量, 6);
+  const 查负重 = await 环.更新('查询背包负重', {});
+  assert.equal(查负重.物资.库存.零件.数量, 6);
+
+  const 结果 = await 环.更新('继续', {});
+  const 结果楼 = 环.楼.length - 1;
+  assert.equal(结果.世界.时间, 离队.世界.时间);
+  assert.equal(结果.记录.结算.背包超重, undefined);
+  assert.equal(结果.物资.库存.零件.数量, 1);
+  assert.equal(结果.人物.陆知行.装备.防具, '装甲');
+  assert.equal(查看().负重.当前, 35000);
+  assert.match(页面.读警告(结果, 结果楼), /已在松林丢下零件 ×5/);
+  assert.equal(查看().点[0].物品[0].地面属性.说明, '原厂封条');
+
+  环.楼[结果楼].swipe_id = 1;
+  环.楼[结果楼].data = {};
+  await 环.发事件('生成', 'regenerate', {}, false);
+  await 环.发事件('消息', 结果楼, 'regenerate');
+  await 环.发事件('消息', 结果楼, 'regenerate');
+  assert.equal(环.末状态().物资.库存.零件.数量, 1);
+  assert.deepEqual(环.末状态().记录.搜刮点, 结果.记录.搜刮点);
+
+  const 归队 = await 环.更新('沈峥归队', { '/人物/沈峥/位置': '松林' });
+  const 现场 = 查看();
+  assert.equal(现场.负重.上限, 45000);
+  assert.equal(归队.记录.结算.背包丢弃, undefined);
+  await 搜刮.执行(现场.票据, 现场.指纹);
+  assert.equal(环.末状态().物资.库存.零件.数量, 6);
+  assert.equal(查看().点.length, 0);
+});
+
+test('手动离队超重可通过主动放下或归队解除，旧档超重不会自动丢弃', async () => {
+  const 初 = 初值({ 天数: 90, 当前地点: '松林' }, {}, {
+    人物: { 陆知行: { 状态: '同行', 位置: '松林' }, 沈峥: { 状态: '同行', 位置: '松林' } },
+    物资: { 库存: { 材料: { 名称: '材料', 分类: '材料', 归属: '陆知行', 位置: '随身', 数量: 36, 重量: 1 } } },
+  });
+  const 旧档 = structuredClone(初);
+  旧档.人物.沈峥.状态 = '外出';
+  const 旧档结算 = await 环境(旧档).更新('继续', {});
+  assert.equal(旧档结算.记录.结算.背包超重, undefined);
+  assert.equal(旧档结算.物资.库存.材料.数量, 36);
+
+  for (const 处理 of ['放下', '归队']) {
+    const 环 = 环境(structuredClone(初));
+    await 环.就绪;
+    const 编辑 = 环.服务.get('星陨数值编辑');
+    const 改状态 = 状态 => {
+      const { 会话, 字段 } = 编辑.打开({ 组: '人物资料', 键: ['沈峥'] }, 0);
+      编辑.保存(会话, { ...Object.fromEntries(字段.map(f => [f.键, f.当前])), 状态 });
+    };
+    改状态('外出');
+    assert.equal(环.末状态().记录.结算.背包超重.楼层, 0);
+    if (处理 === '放下') {
+      const 转移 = 环.服务.get('星陨之后_物资转移'), 视图 = 转移.查看(环.末状态(), 0);
+      转移.转移一份(视图.票据, '材料', '放下', 视图.项目.材料.签名, 视图.地点);
+    } else 改状态('同行');
+    assert.equal(环.末状态().记录.结算.背包超重, undefined);
+    const 后 = await 环.更新('继续', {});
+    assert.equal(后.物资.库存.材料.数量, 处理 === '放下' ? 35 : 36);
+    assert.equal(后.记录.结算.背包丢弃, undefined);
+  }
+});
+
+test('离队超重先丢随身物品，仍超重时丢装备并清槽', async () => {
+  const 随身 = { 归属: '陆知行', 位置: '随身', 数量: 1 };
+  const 环 = 环境(初值({ 天数: 90, 当前地点: '松林' }, {}, {
+    人物: { 陆知行: { 状态: '同行', 位置: '松林', 装备: { 防具: '装甲' } }, 沈峥: { 状态: '同行', 位置: '松林' } },
+    物资: { 库存: { 装甲: { ...随身, 名称: '装甲', 分类: '防具', 重量: 40, 耐久: 78, 位置: '已装备' },
+      铆钉: { ...随身, 名称: '铆钉', 分类: '材料', 重量: 0.5 } } },
+  }));
+  await 环.更新('沈峥离队', { '/人物/沈峥/状态': '外出' });
+  const 后 = await 环.更新('继续', {});
+  assert.equal(后.人物.陆知行.装备.防具, '无');
+  assert.equal(后.物资.库存.装甲, undefined);
+  assert.equal(后.物资.库存.铆钉, undefined);
+  assert.deepEqual(后.记录.结算.背包丢弃.物品.map(物 => 物.名称), ['铆钉', '装甲']);
+  assert.equal(Object.values(后.记录.搜刮点)[0].物品[1].地面属性.耐久, 78);
+});
+
+test('丢弃在地点确认后入账，固定种子不受库存条目原顺序影响', async () => {
+  const 一堆 = { 分类: '材料', 归属: '陆知行', 位置: '随身', 数量: 20, 重量: 1 };
+  let 首次结果;
+  for (const 键 of [['硬木', '钢片'], ['钢片', '硬木']]) {
+    const 环 = 环境(初值({ 天数: 90, 当前地点: '松林' }, {}, {
+      人物: { 陆知行: { 状态: '同行', 位置: '松林' }, 沈峥: { 状态: '同行', 位置: '松林' } },
+      物资: { 库存: Object.fromEntries(键.map(名称 => [名称, { ...一堆, 名称 }])) },
+    }));
+    await 环.更新('沈峥离队', { '/人物/沈峥/状态': '外出' });
+    环.楼.at(-1).data.stat_data.世界.地点待确认 = { 原文: '河口', 候选: ['北河口', '南河口'] };
+    const 暂停 = await 环.更新('在原处等待', {});
+    assert.ok(暂停.记录.结算.背包超重);
+    assert.equal(暂停.记录.搜刮点, undefined);
+    const 后 = await 环.更新('确认是北河口', { '/世界/当前地点': '北河口' });
+    assert.equal(后.记录.结算.背包超重, undefined);
+    const 结果 = 后.记录.结算.背包丢弃;
+    assert.equal(结果.地点, '北河口');
+    assert.equal(结果.物品.length, 1);
+    assert.equal(结果.物品[0].数量, 5);
+    if (首次结果) assert.deepEqual(结果, 首次结果);
+    首次结果 = 结果;
+  }
+});
+
+test('搜刮面板跨来源按单重领取，拆数量与异重同名堆，拒绝并发和超重点击', async () => {
+  const 初 = 初值({ 天数: 90 }, {}, { 物资: { 库存: {
+    行囊: { 名称: '行囊', 分类: '材料', 归属: '陆知行', 位置: '随身', 重量: 33.4 },
+  } } });
+  const 环 = 环境(初);
+  const 物 = (键, 名称, 重量, 数量) => ({ 键, 名称, 分类: '材料', 重量, 数量, 单位: '份' });
+  const 找讯 = (来源, 清单) => ({ '/记录/搜刮反馈': { 操作: '查看', 来源, 清单 } });
+  const 箱 = await 环.更新('翻找红箱', 找讯('红箱', [物('大石头', '大石头', 2, 1), 物('零件', '零件', 0.4, 3)]));
+  const 漏写 = await 环.更新('搜刮后屋', { '/背包/误入包': { ...物('误入包', '胶布', 0.1, 1), 归属: '陆知行', 位置: '随身' } });
+  assert.equal(漏写.物资.库存.误入包, undefined);
+  assert.match(漏写.记录.结算.报告, /缺少来源和清单/);
+  const 第二箱 = await 环.更新('搜查蓝箱', 找讯('蓝箱', [物('零件', '零件', 0.2, 4), 物('等重备件', '等重备件', 0.4, 1)]));
+  const 楼层 = 环.楼.length - 1;
+  const 服务 = 环.服务.get('星陨之后_搜刮');
+  const 查看 = () => 服务.查看(环.末状态(), 楼层);
+  const 初次 = 查看(), [红箱, 蓝箱] = 初次.点;
+  assert.equal(红箱.名称, '红箱');
+  assert.equal(蓝箱.名称, '蓝箱');
+  assert.equal(服务.查看(箱, 楼层 - 4).点.length, 0);
+  assert.equal(第二箱.物资.库存.零件, undefined);
+  await assert.rejects(服务.执行(初次.票据, 初次.指纹, { 来源: 红箱.编号, 物品: 红箱.物品[0].编号 }), /负重不足/);
+
+  const html = 卡.data.extensions.regex_scripts.find(项 => 项.scriptName.endsWith('底部状态栏')).replaceString;
+  const js = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const 面板 = { hidden: true, addEventListener(_类型, 处理) { this.点击 = 处理; } };
+  const 页面 = { document: { querySelector: () => 面板 }, 星陨之后_搜刮: 服务, console };
+  runInNewContext(js.split('  // ---------- 总渲染 ----------')[0] +
+    'globalThis.测试搜刮 = { 挂搜刮面板, 渲染搜刮面板 }; });', 页面);
+  const { 挂搜刮面板, 渲染搜刮面板 } = 页面.测试搜刮;
+  const 刷新 = () => 渲染搜刮面板(环.末状态(), 楼层);
+  挂搜刮面板(刷新);
+  刷新();
+  assert.equal(面板.hidden, false);
+  assert.match(面板.innerHTML.replace(/<[^>]+>/g, ''), /剩余负重 1\.6 kg/);
+  assert.match(面板.innerHTML, /aria-label="收取一件零件">\+1<\/button>/);
+  const 一键 = () => 面板.点击({ target: { closest: () => ({ dataset: {} }) } });
+  await Promise.all([一键(), 一键()]);
+  assert.match(面板.innerHTML, /已收取 零件 ×4份、零件 ×2份，放不下的物品留在原处/);
+  assert.match(面板.innerHTML.replace(/<[^>]+>/g, ''), /剩余负重 0 kg/);
+  const s = 环.末状态();
+  assert.deepEqual(Object.values(s.物资.库存).filter(物 => 物.名称 === '零件').map(物 => [物.重量, 物.数量]), [[0.2, 4], [0.4, 2]]);
+  assert.equal(s.物资.库存.大石头, undefined);
+  assert.equal(s.物资.库存.等重备件, undefined);
+  assert.equal(s.记录.搜刮点[红箱.编号].物品[1].已取, 2);
+  const 剩下 = 查看();
+  await assert.rejects(服务.执行(剩下.票据, 剩下.指纹), /负重不足/);
+  渲染搜刮面板(s, -1);
+  assert.equal(面板.hidden, true);
+});
+
+test('仓库取出、交易及委托超重时回滚，跨日节点逐项接纳独立物品', async () => {
+  const 物 = (名称, 重量, 数量 = 1, 归属 = '陆知行', 位置 = '随身') => ({ 名称, 重量, 数量, 归属, 位置, 分类: '材料' });
+  const 货 = { 键: '报酬', 名称: '沉重货物', 分类: '材料', 重量: 2, 数量: 1 };
+  const 初 = 初值({ 天数: 90, 时间: '06:00', 当前地点: '青竹·市场' }, { 名称: '青竹' }, {
+    物资: { 库存: { 行囊: 物('行囊', 34), 付款: 物('票据', 0.5), 仓库_重: 物('沉重货物', 2, 3, '聚落', '仓库') },
+      贡献点: { 官方: 10 } },
+    委托: { 运货: { 状态: '进行中', 地点: '青竹·市场', 发布者: '路商', 交付物资: [{ 键: '付款', 数量: 1 }],
+      报酬物资: [货], 报酬贡献点: { 账户: '官方', 变化: 2 } } },
+  });
+  const 环 = 环境(初);
+  await 环.就绪;
+  const 仓库 = 环.服务.get('星陨之后_物资转移');
+  const 查看 = () => 仓库.查看(环.末状态(), 环.楼.length - 1);
+  const 初查 = 查看();
+  assert.throws(() => 仓库.转移一份(初查.票据, '仓库_重', '取出'), /负重不足/);
+  assert.equal(环.末状态().物资.库存.仓库_重.数量, 3);
+  const 未取 = await 环.更新('从仓库搬货', {
+    '/记录/物资转移': [{ 方向: '取出', 库存键: '仓库_重', 数量: 2 }],
+    '/库存/仓库_重/数量': 1, '/背包/误写': 物('沉重货物', 2, 2),
+  });
+  assert.equal(未取.物资.库存.仓库_重.数量, 3);
+  assert.equal(未取.物资.库存.误写, undefined);
+  assert.match(未取.记录.结算.报告, /物资未转移.*负重不足/);
+  const 旧取出 = await 环.更新('从仓库搬货', { '/库存/仓库_重/数量': 2, '/背包/旧搬运': 物('沉重货物', undefined) });
+  assert.equal(旧取出.物资.库存.仓库_重.数量, 3);
+  assert.equal(旧取出.物资.库存.旧搬运, undefined);
+  await 环.更新('向路商询价', { '/记录/物资操作': { 类型: '交易', 来源: '路商', 给出: [{ 键: '付款', 数量: 1 }], 获得: [货],
+    结算积分: { 账户: '官方', 变化: -3 } } });
+  const 未成交 = await 环.更新('确认交易', {});
+  assert.equal(未成交.物资.库存.付款.数量, 1);
+  assert.equal(未成交.物资.贡献点.官方, 10);
+  assert.equal(未成交.物资.库存.报酬, undefined);
+  const 证据 = '路商确认运货要求已完成';
+  await 环.更新('运货完成', { '/记录/委托反馈': { 编号: '运货', 操作: '完成', 证据 } }, 证据 + '。');
+  const 未交付 = await 环.更新('交付运货委托', { '/记录/委托反馈': { 编号: '运货', 操作: '交付' } });
+  assert.equal(未交付.委托.运货.状态, '待交付');
+  assert.equal(未交付.物资.库存.付款.数量, 1);
+  assert.equal(未交付.物资.贡献点.官方, 10);
+  const 走时 = await 环.更新('过两天再搬运和收材料', { '/记录/时间推进': { 分钟: 2880, 节点: [{ 分钟: 2880, 变化: [
+    { 路径: '/记录/物资转移', 值: [{ 方向: '取出', 库存键: '仓库_重', 数量: 1 }] },
+    { 路径: '/物资/库存/大件', 值: 物('大件', 0.501) },
+    { 路径: '/物资/库存/小件', 值: 物('小件', 0.5) },
+  ] }] } });
+  assert.equal(走时.物资.库存.大件, undefined);
+  assert.equal(走时.物资.库存.小件.重量, 0.5);
+  assert.equal(走时.物资.库存.仓库_重.数量, 3);
+  assert.equal(走时.世界.天数, 92);
+  仓库.转移一份(查看().票据, '行囊', '入库');
+  仓库.转移一份(查看().票据, '仓库_重', '取出');
+  assert.equal(环.末状态().物资.库存.行囊.重量, 34);
+  assert.equal(环.末状态().物资.库存.行囊.位置, '仓库');
+  assert.equal(环.末状态().物资.库存.随身_沉重货物.重量, 2);
+});
+
+test('从空间储物穿戴装备时先校验负重，已经穿戴的装备可照常卸下', async () => {
+  const 环 = 环境(初值({ 天数: 90 }, {}, {
+    人物: { 陆知行: { 状态: '同行', 位置: '甲地', 装备: { 武器: '旧刀' } } },
+    物资: { 库存: {
+      旧刀: { 名称: '旧刀', 分类: '武器', 归属: '陆知行', 位置: '已装备', 重量: 1 },
+      新刀: { 名称: '新刀', 分类: '武器', 归属: '陆知行', 位置: '空间储物·指环', 重量: 0.5 },
+      行囊: { 名称: '行囊', 分类: '材料', 归属: '陆知行', 位置: '随身', 重量: 34 },
+    } },
+  }));
+  await 环.就绪;
+  const 服务 = 环.服务.get('星陨之后_装备');
+  const 票据 = 服务.查看(环.末状态(), 0, '陆知行').票据;
+  const 操作 = { 类型: '换装', 人物: '陆知行', 槽位: '武器', 物品: '新刀' };
+  await assert.rejects(服务.执行(票据, 操作, 服务.预览(票据, 操作).确认), /负重不足/);
+  assert.equal(环.末状态().物资.库存.新刀.位置, '空间储物·指环');
+  assert.equal(环.末状态().人物.陆知行.装备.武器, '旧刀');
+  const 卸下 = { ...操作, 物品: '无' };
+  await 服务.执行(票据, 卸下, 服务.预览(票据, 卸下).确认);
+  assert.equal(环.末状态().物资.库存.旧刀.位置, '随身');
+});
+
+test('正文登记真实遭遇，倒地者等玩家处置后才生成可领取掉落', async () => {
+  const 环 = 环境(初值({ 天数: 90 }));
+  const 证据 = '受伤的黑背犬从围墙后扑出';
+  const 反馈 = { 操作: '登记', 名称: '黑背犬', 类型: '异兽', 阶位: 2, 品级: 'D', 当前生命: 41, 证据 };
+  const 出现 = await 环.更新('查看四周', { '/记录/遭遇反馈': 反馈 }, 证据 + '。');
+  const [编号] = Object.keys(出现.记录.遭遇), 犬 = 出现.记录.遭遇[编号];
+  assert.equal(犬.对手.能力池.生命, 41);
+  assert.equal(犬.对手.能力池.生命上限, 121);
+  const 第一次 = 环.楼.at(-1).data.stat_data.记录.遭遇[编号];
+  第一次.状态 = '倒地';
+  第一次.对手.能力池.生命 = 0;
+  const 处置 = { 操作: '处置', 编号, 证据: '黑背犬已被击杀' };
+  const 等待 = await 环.更新('先别杀黑背犬', { '/记录/遭遇反馈': 处置 }, 处置.证据 + '。');
+  assert.equal(等待.记录.遭遇[编号].状态, '倒地');
+  assert.equal(等待.记录.搜刮点, undefined);
+  const 已处置 = await 环.更新('击杀黑背犬', { '/记录/遭遇反馈': 处置 }, 处置.证据 + '。');
+  assert.equal(已处置.记录.遭遇[编号].状态, '击杀');
+  const 掉落 = 已处置.记录.搜刮点['掉落-' + 编号];
+  assert.equal(掉落.物品[0].晶核来源, '非人');
+  assert.equal(已处置.物资.库存['非人-2阶晶核'], undefined);
+  const 再次 = await 环.更新('击杀黑背犬', { '/记录/遭遇反馈': 处置 }, 处置.证据 + '。');
+  assert.equal(Object.keys(再次.记录.搜刮点).length, 1);
+});
+
+test('建造材料开工一次入账，材料不够时不扣任何一项', async () => {
+  const 料 = { 名称: '建材', 分类: '材料', 数量: 8, 归属: '聚落', 位置: '仓库' };
+  const { 更新 } = 环境(初值({}, { 名称: '青竹', 总人口: 10, 分工: { 工匠: 2 } }, { 物资: { 库存: { 仓库_建材: 料 } } }));
+  const 项 = { 工期天数: 2, 投入人手: 2, 材料: '建材+3，燃料+1' };
+  const 缺 = await 更新('开工', { '/聚落/建造队列/水站': 项 });
+  assert.equal(缺.物资.库存.仓库_建材.数量, 8);
+  assert.equal(缺.聚落.建造队列.水站, undefined);
+  assert.match(缺.记录.结算.报告, /公共库存缺燃料 1/);
+  const 齐 = await 更新('用仓库材料开工', { '/聚落/建造队列/水站': { ...项, 材料: '建材+3', 已进行天数: 1 } });
+  assert.equal(齐.物资.库存.仓库_建材.数量, 5);
+  assert.equal(齐.聚落.建造队列.水站.已进行天数, 0);
+  const 竣工 = await 更新('施工两天', { '/记录/时间推进': { 分钟: 2880 } });
+  assert.ok(竣工.聚落.设施.水站);
+  assert.equal(竣工.物资.库存.仓库_建材.数量, 5);
+});
+
+test('先扣同单位指定木材，再分配通用建材，石材不能补木材缺口', async () => {
+  const 仓库 = (名称, 单位) => ({ 名称, 单位, 数量: 30, 分类: '材料', 归属: '聚落', 位置: '仓库' });
+  const 初 = 初值({}, { 名称: '青竹', 总人口: 10 }, { 物资: { 库存: {
+    石: 仓库('石材', '份'), 木2: 仓库('木材', '根'),
+  } } });
+  const 环 = 环境(初);
+  const 写 = 材料 => ({ '/聚落/建造队列/新墙': { 工期天数: 2, 投入人手: 2, 材料 } });
+  const 缺 = await 环.更新('开工', 写('通用建材 10 份，木材 31 根'));
+  assert.equal(缺.物资.库存.石.数量, 30);
+  assert.equal(缺.物资.库存.木2.数量, 30);
+  assert.match(缺.记录.结算.报告, /公共库存缺木材 1根/);
+  const 齐 = await 环.更新('开工', 写('通用建材 10 份，木2 + 20 根'));
+  assert.equal(齐.物资.库存.石.数量, 20);
+  assert.equal(齐.物资.库存.木2.数量, 10);
+});
+
+test('手机可接取和交付委托，查询保留时钟与原状态，报酬只发一次', async () => {
+  const 初 = 初值({ 天数: 80, 当前地点: '青竹·市场' }, { 名称: '青竹', 总人口: 3 }, {
+    通讯: { 设备: '手机', 联系人: { 路商: { 所在: '青竹·市场', 方式: '手机' }, 远客: { 所在: '远镇', 方式: '手机' } } },
+    委托: { 检查水渠: { 状态: '可接', 地点: '青竹·市场', 发布者: '路商', 内容: '验收水渠', 截止天数: 81,
+      报酬: '两瓶水', 报酬物资: [{ 键: '瓶水', 名称: '瓶水', 分类: '饮水', 数量: 2 }] } },
+  });
+  const 环 = 环境(初);
+  const 查 = await 环.更新('现在能联系谁？', { '/记录/时间推进': { 分钟: 1440 }, '/委托/检查水渠/状态': '已完成' });
+  assert.equal(查.世界.天数, 80);
+  assert.equal(查.委托.检查水渠.状态, '可接');
+  const 服务 = 环.服务.get('星陨之后_通讯委托');
+  const 视图 = 服务.查看(查, 环.楼.length - 1);
+  assert.equal(视图.人.find(项 => 项.名 === '路商').可联系, true);
+  assert.equal(视图.人.find(项 => 项.名 === '远客').可联系, false);
+  const 新增 = 环.ctx.createChatMessages;
+  环.ctx.createChatMessages = async rows => { await 新增(rows); await new Promise(() => {}); };
+  await 服务.执行(视图.票据, '接取', '检查水渠');
+  assert.equal(服务.查看(环.末状态(), 环.楼.length - 1).忙碌, false);
+  assert.equal(环.末状态().委托.检查水渠.状态, '进行中');
+  const 证据 = '路商确认水渠验收完成';
+  const 完成 = await 环.更新('验收水渠', { '/记录/委托反馈': { 编号: '检查水渠', 操作: '完成', 证据 } }, 证据 + '。');
+  assert.equal(完成.委托.检查水渠.状态, '待交付');
+  await 服务.执行(服务.查看(完成, 环.楼.length - 1).票据, '交付', '检查水渠');
+  assert.equal(环.末状态().委托.检查水渠.状态, '已完成');
+  assert.equal(环.末状态().物资.库存.瓶水.数量, 2);
+  const 后 = await 环.更新('交付委托「检查水渠」', { '/记录/委托反馈': { 编号: '检查水渠', 操作: '交付' } });
+  assert.equal(后.物资.库存.瓶水.数量, 2);
+});
+
+test('交易在聊天确认后原子扣付，余额不足时保留原库存', async () => {
+  const 初 = 初值({}, {}, { 物资: { 贡献点: { 官方: 10 } } });
+  const { 更新 } = 环境(初);
+  const 条款 = { 类型: '交易', 来源: '路商', 获得: [{ 键: '瓶装水', 名称: '瓶装水', 分类: '饮水', 数量: 2 }],
+    结算积分: { 账户: '官方', 变化: -5 } };
+  const 提案 = await 更新('问路商多少钱', { '/记录/物资操作': 条款, '/物资/贡献点/官方': 5 });
+  assert.equal(提案.物资.贡献点.官方, 10);
+  assert.ok(提案.记录.待确认交易);
+  const 完成 = await 更新('确认交易', {});
+  assert.equal(完成.物资.贡献点.官方, 5);
+  assert.equal(完成.物资.库存.瓶装水.数量, 2);
+  assert.equal(完成.物资.交易记录.length, 1);
+  const 不够 = await 更新('向路商用6官方买2瓶装水', { '/记录/物资操作': { ...条款, 结算积分: { 账户: '官方', 变化: -6 } } });
+  assert.equal(不够.物资.库存.瓶装水.数量, 2);
+  assert.equal(不够.物资.贡献点.官方, 5);
+  assert.match(不够.记录.结算.报告, /余额不足/);
+  const 直写 = await 更新('这笔还没谈好，我考虑买瓶装水', { '/物资/库存/瓶装水/数量': 999 });
+  assert.equal(直写.物资.库存.瓶装水.数量, 2);
+});
+
+test('报价离场即失效，返场不会复用旧条款，背包确认和聊天共用回执', async () => {
+  const 初 = 初值({ 天数: 90, 当前地点: '青竹·市场' }, { 名称: '青竹', 总人口: 3 }, {
+    物资: { 贡献点: { 官方: 10 } },
+  });
+  const 条款 = { 类型: '交易', 来源: '路商', 获得: [{ 键: '净水', 名称: '净水', 分类: '饮水', 数量: 1 }],
+    结算积分: { 账户: '官方', 变化: -3 } };
+  const 环 = 环境(初);
+  const 首 = await 环.更新('问路商净水的报价', { '/记录/物资操作': 条款 });
+  assert.equal(首.记录.待确认交易.场景.地点, '青竹·市场');
+  const 离开 = await 环.更新('去青竹医务室', { '/世界/当前地点': '青竹·医务室' });
+  assert.equal(离开.记录.待确认交易, undefined);
+  assert.match(离开.记录.结算.报告, /报价失效/);
+  await 环.更新('回青竹市场', { '/世界/当前地点': '青竹·市场' });
+  const 旧 = await 环.更新('确认交易', {});
+  assert.equal(旧.物资.贡献点.官方, 10);
+  assert.equal(旧.物资.库存.净水, undefined);
+  const 新 = await 环.更新('重新问路商报价', { '/记录/物资操作': 条款 });
+  const 交易 = 环.服务.get('星陨之后_背包交易'), 楼 = 环.楼.length - 1;
+  const { 票据, 待 } = 交易.查看(新, 楼);
+  assert.equal(待.场景.楼层, 楼);
+  const 回执 = await 交易.执行(票据, 待.编号, true);
+  assert.equal(await 交易.执行(票据, 待.编号, true), 回执);
+  const 后 = await 环.更新('确认交易', {});
+  assert.equal(后.物资.贡献点.官方, 7);
+  assert.equal(后.物资.库存.净水.数量, 1);
+  assert.equal(后.物资.交易记录.length, 1);
+});
+
+test('报价变更需要重新确认，改写原报价楼层后旧分支不能成交', async () => {
+  const 环 = 环境(初值({ 天数: 90 }, {}, { 物资: { 贡献点: { 官方: 10 } } }));
+  const 条款 = { 类型: '交易', 来源: '路商', 获得: [{ 键: '净水', 名称: '净水', 分类: '饮水', 数量: 1 }],
+    结算积分: { 账户: '官方', 变化: -3 } };
+  await 环.更新('问路商报价', { '/记录/物资操作': 条款 });
+  const 新价 = await 环.更新('确认交易', { '/记录/物资操作': { ...条款, 结算积分: { 账户: '官方', 变化: -4 } } });
+  assert.equal(新价.物资.贡献点.官方, 10);
+  assert.equal(新价.记录.待确认交易.条款.结算积分.变化, -4);
+  const 引用 = 新价.记录.待确认交易.场景.楼层;
+  环.楼[引用].swipe_id = 1;
+  const 旧 = await 环.更新('确认交易', {});
+  assert.equal(旧.记录.待确认交易, undefined);
+  assert.equal(旧.物资.贡献点.官方, 10);
+  assert.match(旧.记录.结算.报告, /分支已变化/);
+});
+
+test('底栏可领取已有搜刮物资并办理交易和攻城，模型未连接时也能操作', async () => {
+  const 环 = 环境(初值({ 天数: 90, 当前地点: '青竹·市场' }, { 名称: '青竹', 总人口: 3, 男性人数: 2, 女性人数: 1,
+    攻城: { 待处理: { 来袭: { 日期: 90, 类型: '兽潮', 规模: '小股', 需玩家: true } } } }, {
+    人物: { 陆知行: { 状态: '同行', 位置: '青竹·市场' }, 路商: { 状态: '在聚落', 位置: '青竹·市场' } },
+    物资: { 贡献点: { 官方: 10 } },
+    记录: { 搜刮点: { 箱子: { 名称: '箱子', 地点: '青竹·市场', 风险: '', 已打开: true, 物品: [
+      { 键: '净水', 编号: '1', 名称: '净水', 分类: '饮水', 数量: 2, 已取: 0 },
+    ] } } },
+  }));
+  await 环.就绪;
+  环.ctx.triggerSlash = () => assert.fail('底栏操作不能自动生成');
+  const 搜刮 = 环.服务.get('星陨之后_搜刮'), 交易 = 环.服务.get('星陨之后_背包交易'), 攻城 = 环.服务.get('星陨之后_攻城');
+  const 查看 = 服务 => 服务.查看(环.末状态(), 环.楼.length - 1);
+  assert.equal(环.末状态().物资.库存.净水, undefined);
+  const { 点: [箱], 票据, 指纹 } = 查看(搜刮);
+  await 搜刮.执行(票据, 指纹, { 来源: 箱.编号, 物品: 箱.物品[0].编号 });
+  assert.equal(环.末状态().物资.库存.净水.数量, 1);
+  const 剩余 = 查看(搜刮);
+  await 搜刮.执行(剩余.票据, 剩余.指纹);
+  assert.equal(环.末状态().物资.库存.净水.数量, 2);
+  await 交易.登记报价(查看(交易).票据, { 来源: '路商', 给出: [{ 键: '净水', 数量: 1 }],
+    获得: [{ 键: '晶核', 名称: '浅蓝晶核', 分类: '晶核', 阶位: 1, 数量: 1, 晶核来源: '非人' }], 结算积分: { 账户: '官方', 变化: -2 } });
+  const 报价 = 查看(交易);
+  await 交易.执行(报价.票据, 报价.待.编号, true);
+  await 交易.执行(报价.票据, 报价.待.编号, true);
+  assert.equal(环.末状态().物资.库存.净水.数量, 1);
+  assert.equal(环.末状态().物资.库存.晶核.晶核来源, '非人');
+  assert.equal(环.末状态().物资.贡献点.官方, 8);
+  await 攻城.执行(查看(攻城).票据, '来袭', '守城');
+  assert.equal(环.末状态().聚落.攻城.待处理.来袭.决定, '守城');
+  const 战果 = { 结果: '击退', 伤亡: '一名守军阵亡', 死亡人数: 1, 工事损失: 10, 男性死亡: 1, 女性死亡: 0 };
+  await assert.rejects(攻城.登记战果(查看(攻城).票据, '来袭', { ...战果, 男性死亡: 0 }), /补齐男性死亡/);
+  await 攻城.登记战果(查看(攻城).票据, '来袭', 战果);
+  await assert.rejects(攻城.登记战果(查看(攻城).票据, '来袭', 战果), /已入账/);
+  assert.equal(环.末状态().聚落.总人口, 2);
+  assert.equal(环.末状态().聚落.工事耐久, 90);
+  assert.equal(环.末状态().聚落.攻城.记录.来袭.结果, '击退');
+  assert.equal(环.请求.length, 0);
+  assert.equal(环.楼.length, 1);
+});
+
+test('MVU 可直接改修炼、背包和库存，阶位升降重算并保护骰点和战报', async () => {
+  const 环 = 环境(初值({ 天数: 97 }, {}, { 人物: { 陆知行: { 位置: '甲地', 实力: { 阶位: 2,
+    主异能: { 名称: '烈焰', 系别: '元素系', 小系: '火系', 品级: 'D' } }, 装备: { 武器: '剑' } } },
+    物资: { 库存: { 剑: { 名称: '剑', 分类: '武器', 位置: '已装备', 归属: '陆知行', 耐久: 30 } } },
+    战斗: { 编号: '旧战斗', 回合: 3, 结果: '胜利', 主角: '陆知行', 对手: { 人物键: '', 名称: '对手', 阶位: 2, 品级: 'F', 能力池: {} } },
+  }));
+  const 实 = '/人物/陆知行/实力';
+  const 升 = await 环.更新('整顿物资并继承火诀', {
+    [实 + '/阶位']: 3, [实 + '/修炼进度']: 26, [实 + '/功法']: '火诀', '/修炼/功法品级': 'C',
+    '/修炼/契机/传承': { 等级: '普通', 名称: '承袭火诀' }, '/修炼/来源': ['伪造'],
+    '/修炼/最近结算': { 编号: '伪造', 主角: '陆知行', 动作: '打坐', 事实: '伪造', 骰点: 1 },
+    '/背包/剑/耐久': 77, '/库存/药/名称': '急救药', '/库存/药/分类': '药品', '/库存/药/数量': 3,
+    '/库存/药/归属': '陆知行', '/库存/药/位置': '随身', '/战斗/回合': 99, '/人物/陆知行/装备/武器': '不存在',
+  });
+  assert.equal(升.人物.陆知行.实力.阶位, 3);
+  assert.equal(升.人物.陆知行.实力.修炼进度, 26);
+  assert.equal(升.修炼.功法品级, 'C');
+  assert.equal(升.修炼.契机.传承.名称, '承袭火诀');
+  assert.equal(升.修炼.最近结算, undefined);
+  assert.equal(升.修炼.来源.length, 0);
+  assert.equal(升.人物.陆知行.实力.技能['烈焰·3阶技'].技能阶位, 3);
+  assert.equal(升.人物.陆知行.能力池.生命上限 > 100, true);
+  assert.equal(升.物资.库存.剑.耐久, 77);
+  assert.equal(升.物资.库存.药.数量, 3);
+  assert.equal(升.人物.陆知行.装备.武器, '剑');
+  assert.equal(升.战斗.回合, 3);
+  const 拒绝 = await 环.更新('核对修为', { [实 + '/阶位']: 11 });
+  assert.equal(拒绝.人物.陆知行.实力.阶位, 3);
+  const 降 = await 环.更新('修为回落并把剑收起来', { [实 + '/阶位']: 2, '/物资/库存/剑/位置': '随身' });
+  assert.equal(降.人物.陆知行.实力.阶位, 2);
+  assert.equal(降.人物.陆知行.能力池.生命上限, 100);
+  assert.equal(降.人物.陆知行.实力.技能['烈焰·3阶技'], undefined);
+  assert.equal(降.人物.陆知行.装备.武器, '无');
+});
+
+test('交易失败保留独立消耗，同键付款只结算一次', async () => {
+  const 初 = 初值({ 天数: 90 }, {}, {
+    物资: { 库存: {
+      净水: { 名称: '净水', 分类: '饮水', 数量: 2, 归属: '陆知行', 位置: '随身' },
+      绷带: { 名称: '绷带', 分类: '药品', 数量: 2, 归属: '陆知行', 位置: '随身' },
+    } },
+  });
+  const 条款 = { 类型: '交易', 来源: '路商', 给出: [{ 键: '净水', 数量: 2 }],
+    获得: [{ 键: '小药瓶', 名称: '小药瓶', 分类: '药品', 数量: 1 }] };
+  const 环 = 环境(初);
+  await 环.更新('问路商怎么换', { '/记录/物资操作': 条款 });
+  const 后 = await 环.更新('确认交易', {
+    '/物资/库存/净水/数量': 1, '/物资/库存/绷带/数量': 1,
+    '/记录/独立物资变动': [{ 键: '净水', 增减: -1, 证据: '队友先用掉了一份净水' }],
+  }, '队友先用掉了一份净水。');
+  assert.equal(后.物资.库存.净水.数量, 1);
+  assert.equal(后.物资.库存.绷带.数量, 1);
+  assert.equal(后.物资.库存.小药瓶, undefined);
+  assert.match(后.记录.结算.报告, /可用库存不足/);
+
+  const 成功 = 环境(初);
+  await 成功.更新('看看路商的条款', { '/记录/物资操作': 条款 });
+  const 完成 = await 成功.更新('确认交易', {
+    '/物资/库存/净水/数量': 0,
+    '/物资/库存/小药瓶': { 名称: '小药瓶', 分类: '药品', 数量: 1, 归属: '陆知行', 位置: '随身' },
+  });
+  assert.equal(完成.物资.库存.净水, undefined);
+  assert.equal(完成.物资.库存.小药瓶.数量, 1);
+  assert.equal(完成.物资.交易记录.length, 1);
+});
+
+test('时钟校正只更新时钟，随后经过已经结算的日期时不重复扣付', async () => {
+  const 水 = { 名称: '饮水', 分类: '饮水', 数量: 20, 归属: '陆知行', 位置: '随身' };
+  const 环 = 环境(初值({ 天数: 5 }, {}, { 物资: { 库存: { 水 } }, 记录: { 结算: { 上次结算天数: 5 } } }));
+  await 环.就绪;
+  const 编辑 = [...环.服务.values()].find(项 => typeof 项.打开 === 'function' && typeof 项.保存 === 'function');
+  const { 会话 } = 编辑.打开({ 组: '校正时钟', 键: [] }, 0);
+  assert.throws(() => 编辑.保存(会话, { 天数: '3', 时间: '25:06' }), /24 小时/);
+  assert.equal(环.末状态().世界.天数, 5);
+  编辑.保存(会话, { 天数: '3', 时间: '9:06' });
+  assert.equal(环.末状态().世界.时间, '09:06');
+  assert.equal(环.末状态().物资.库存.水.数量, 20);
+  const 至旧日 = await 环.更新('两天后', { '/记录/时间推进': { 分钟: 2880 } });
+  assert.equal(至旧日.世界.天数, 5);
+  assert.equal(至旧日.物资.库存.水.数量, 20);
+  const 次日 = await 环.更新('再过一天', { '/记录/时间推进': { 分钟: 1440 } });
+  assert.equal(次日.物资.库存.水.数量, 19);
+});
+
+test('同日生存阈值即时结算，理智恢复会清除脚本异常，尸变不会回退', async () => {
+  const 环 = 环境();
+  const 疯 = await 环.更新('查看情况', { '/人物/陆知行/生存/理智': 0 });
+  assert.equal(疯.人物.陆知行.异常状态.疯狂.来源, '理智归零');
+  const 恢复 = await 环.更新('继续', { '/人物/陆知行/生存/理智': 45 });
+  assert.equal(恢复.人物.陆知行.异常状态.疯狂, undefined);
+  const 尸变 = await 环.更新('继续', { '/人物/陆知行/生存/感染度': 100 });
+  assert.equal(尸变.人物.陆知行.身体, '尸变');
+  assert.match(尸变.记录.结算.报告, /尸变/);
+  const 再写 = await 环.更新('继续', { '/人物/陆知行/身体': '健全', '/人物/陆知行/生存/感染度': 40 });
+  assert.equal(再写.人物.陆知行.身体, '尸变');
+  assert.equal(再写.人物.陆知行.生存.感染度, 100);
+});
+
+test('码头城外算外出，支出只来自本队与实际持有人', async () => {
+  const 水 = { 分类: '饮水', 名称: '水', 数量: 8, 位置: '随身' };
+  const 初 = 初值({ 当前地点: '青竹·城外码头' }, { 名称: '青竹', 总人口: 2 }, {
+    人物: { 陆知行: { 位置: '青竹·城外码头', 状态: '同行' }, 队友: { 位置: '青竹·城外码头', 状态: '同行' },
+      远客: { 位置: '远方', 状态: '外出' } }, 物资: { 库存: {
+      主角水: { ...水, 归属: '陆知行' }, 队伍水: { ...水, 归属: '队伍' }, 远客水: { ...水, 归属: '远客' },
+    } },
+  });
+  const 后 = await 环境(初).更新('扎营一夜', { '/记录/时间推进': { 分钟: 1440 } });
+  assert.equal(后.物资.库存.主角水.数量, 7);
+  assert.equal(后.物资.库存.队伍水.数量, 7);
+  assert.equal(后.物资.库存.远客水.数量, 8);
+});
+
+test('两条已核验纪要随正文各提交一次，跨线索比较用正文连接发起一次分析', async () => {
+  const 纪要 = (编号, 摘要) => ({ 编号, 楼层: 0, 页: 0, 天数: 2, 类型: '约定', 地点: '甲地', 摘要, 来源: '第0楼' });
+  const 初 = 初值({}, {}, { 记录: { 纪要: [纪要('XY-0-0-1', '净水协议允许先使用储水池'), 纪要('XY-0-0-2', '北门约定需要在黄昏交接')] } });
+  const 环 = 环境(初);
+  环.ctx.generateRaw = async 配置 => { 环.请求.push(配置); return '[]'; };
+  环.楼[0].message = '净水协议允许先使用储水池。北门约定需要在黄昏交接。';
+  await 环.就绪;
+  const 提示 = async dryRun => {
+    const chat = [{ role: 'system', content: '[XY_MVU_STATE_CONTEXT]' }];
+    await 环.发事件('提示词', { chat, dryRun });
+    return chat[0].content;
+  };
+  环.新楼('user', '查净水协议');
+  assert.match(await 提示(false), /净水协议允许/);
+  assert.equal(环.请求.length, 0);
+  环.新楼('user', '结合净水协议和北门约定的线索');
+  assert.match(await 提示(true), /北门约定需要/);
+  assert.equal(环.请求.length, 0);
+  await 环.发事件('生成', 'normal', {}, false);
+  for (const 内容 of [await 提示(false), await 提示(false)]) {
+    assert.match(内容, /在正文中对照这些纪要/);
+    assert.equal((内容.match(/净水协议允许/g) ?? []).length, 1);
+    assert.equal((内容.match(/北门约定需要/g) ?? []).length, 1);
+  }
+  assert.equal(环.请求.length, 1);
+  assert.equal(环.请求[0].custom_api, undefined);
+});
+
+test('未核验的 AM 不进入正文，已核验的原句只在当前备选有效', async () => {
+  const 环 = 环境();
+  const 证据 = '北门闸机旁有一道旧划痕';
+  环.楼[0].message = 证据 + '。';
+  环.ctx.window.parent.AutoCardUpdaterAPI = { exportTableAsJson: () => ({
+    历史: { name: '纪要表', content: [['编码索引', '纪要', '概览', '地点'], ['AM0001', 证据, '', '北门']] },
+  }) };
+  await 环.就绪;
+  const 服务 = 环.服务.get('星陨之后_纪要');
+  const 提示 = async () => {
+    const chat = [{ role: 'system', content: '[XY_MVU_STATE_CONTEXT]<记忆回溯>旧世界书中未经核验的内容</记忆回溯>' }];
+    await 环.发事件('提示词', { chat, dryRun: false });
+    return chat[0].content;
+  };
+  const 读 = 服务.查看(环.末状态(), 0);
+  assert.equal(读.条目[0].编号, 'AM0001');
+  assert.equal(读.条目[0].核验, undefined);
+  环.新楼('user', '查 AM0001');
+  assert.doesNotMatch(await 提示(), /旧划痕|未经核验的内容/);
+  环.楼.pop();
+  await 服务.关联(服务.查看(环.末状态(), 0).票据, 'AM0001', 0, 证据);
+  环.新楼('user', '查 AM0001');
+  assert.equal(((await 提示()).match(/AM0001/g) ?? []).length, 1);
+  环.楼[0].swipe_id = 1;
+  环.楼[0].message = '北门经过翻修。';
+  assert.doesNotMatch(await 提示(), /AM0001|旧划痕/);
+});
+
+test('报价确认先存回执，断线、漏补丁和重生成均只成交一次', async () => {
+  const 环 = 环境(初值({}, {}, { 物资: { 贡献点: { 官方: 10 } } }));
+  const 条款 = { 类型: '交易', 来源: '路商', 获得: [{ 键: '清水', 名称: '清水', 分类: '饮水', 数量: 2 }],
+    结算积分: { 账户: '官方', 变化: -3 } };
+  await 环.更新('询价', { '/记录/物资操作': 条款 }, '路商报价。');
+  const 操作楼 = 环.新楼('user', '确认交易');
+  for (const 类型 of ['normal', 'regenerate', 'swipe']) await 环.发事件('生成', 类型, {}, false);
+  assert.equal(环.末状态().物资.贡献点.官方, 7);
+  assert.equal(环.末状态().物资.库存.清水.数量, 2);
+  const 回执 = 环.楼[操作楼].data.xingyun_confirmed_operation;
+  assert.match(回执.结果, /交易已结算/);
+  const 答复楼 = 环.新楼('assistant', '路商把水递过来。');
+  await 环.发事件('消息', 答复楼, 'normal');
+  assert.equal(环.末状态().物资.库存.清水.数量, 2);
+  环.楼[答复楼].swipe_id = 1;
+  环.楼[答复楼].data = {};
+  环.楼[答复楼].message = '拿到水后，路商继续招呼其他顾客。';
+  await 环.发事件('生成', 'regenerate', {}, false);
+  await 环.发事件('消息', 答复楼, 'regenerate');
+  assert.equal(环.末状态().物资.贡献点.官方, 7);
+  assert.equal(环.末状态().物资.库存.清水.数量, 2);
+  assert.equal(环.末状态().物资.交易记录.length, 1);
+});
+
+test('同楼续写只落实追加补丁，已经经过的十五分钟不会重算', async () => {
+  const 环 = 环境();
+  const 块 = (路径, 值) => '<UpdateVariable><JSONPatch>' + JSON.stringify([{ op: 'add', path: 路径, value: 值 }]) + '</JSONPatch></UpdateVariable>';
+  const 原补丁 = 块('/记录/时间推进', { 分钟: 15 });
+  const 前 = await 环.更新('巡视十五分钟', { '/记录/时间推进': { 分钟: 15 } }, '主角走过一段路。' + 原补丁);
+  assert.equal(前.世界.时间, '12:15');
+  await 环.发事件('生成', 'continue', {}, false);
+  const 尾 = 环.楼.at(-1);
+  尾.message += '窗外开始下雨。' + 块('/世界/天气', '小雨');
+  const 当前 = { stat_data: structuredClone(前) };
+  await 环.发事件('开始', 当前);
+  const 命令 = [
+    { type: 'set', args: ['/记录/时间推进', '{"分钟":15}'] },
+    { type: 'set', args: ['/世界/天气', '"小雨"'] },
+  ];
+  await 环.发事件('补丁', 当前, 命令, 尾.message);
+  assert.equal(命令.length, 1);
+  for (const { args: [路径, 值] } of 命令) _.set(当前.stat_data, 环.ctx.__星陨结算__.拆路径(路径), JSON.parse(值));
+  await 环.发事件('结束', 当前, { stat_data: 前 });
+  尾.data = 当前;
+  assert.equal(环.末状态().世界.时间, '12:15');
+  assert.equal(环.末状态().世界.天气, '小雨');
+});
+
+test('长期纪要和物资回执随聊天导出读回，后续普通楼层只保存引用', async () => {
+  const 初 = 初值();
+  const 环 = 环境(初);
+  const { 写快照变量 } = 环.ctx.__星陨结算__;
+  const 选项 = message_id => ({ type: 'message', message_id });
+  const 长文 = '第2天：在石桥找到一张旧地图。';
+  const s = structuredClone(初);
+  s.记录.归档事件 = [长文];
+  s.记录.物资回执 = { 已领: '脚本已发放一份净水。' };
+  写快照变量({ stat_data: s }, 选项(0));
+  const 原记录 = 环.楼[0].data.xingyun_archive;
+  assert.equal(Object.keys(原记录).length, 2);
+  环.新楼('user', '继续');
+  const 后楼 = 环.新楼('assistant', '他们整理装备。');
+  写快照变量({ stat_data: s }, 选项(后楼));
+  assert.equal(Object.keys(环.楼[后楼].data.xingyun_archive).length, 0);
+  assert.equal(环.楼[后楼].data.xingyun_archive_refs.归档事件[0].楼层, 0);
+  const 导出 = 环.楼.map(楼 => JSON.stringify(楼)).join('\n');
+  const 重开 = 环境(初);
+  重开.楼.splice(0, 重开.楼.length, ...导出.split('\n').map(JSON.parse));
+  const 重新读 = 重开.ctx.__星陨结算__.读快照变量;
+  assert.equal(重新读(选项(后楼)).stat_data.记录.归档事件[0], 长文);
+  assert.equal(重新读(选项(后楼)).stat_data.记录.物资回执.已领, s.记录.物资回执.已领);
+  重开.楼[0].swipe_id = 1;
+  assert.equal(重新读(选项(后楼)).stat_data.记录.归档事件.length, 0);
+  assert.equal(重开.末状态().世界.天数, 2);
+});
+
+test('历史折叠到展开才初始化老楼的界面，并保持原正文与请求历史', async () => {
+  const 事件 = new EventTarget();
+  const 类 = () => {
+    const 表 = new Set();
+    return { add: a => 表.add(a), remove: a => 表.delete(a), contains: a => 表.has(a),
+      toggle: (a, v) => { if (v) 表.add(a); else 表.delete(a); } };
+  };
+  const 历史正文 = '北门的巡逻没有换班。';
+  let 按钮, 初始化 = 0, 刷新;
+  const 文本 = { classList: 类(), textContent: 历史正文, before: 元素 => { 按钮 = 元素; } };
+  const 楼 = { dataset: {}, getAttribute: () => '2', querySelector: 选择 => 选择 === '.mes_text' ? 文本 : 按钮 };
+  const 文档 = {
+    ...事件, head: { append() {} },
+    createElement: () => ({ setAttribute(键, 值) { this[键] = 值; }, remove() {}, addEventListener(键, 回调) { this[键] = 回调; } }),
+    querySelectorAll: () => [楼],
+    addEventListener: 事件.addEventListener.bind(事件), removeEventListener: 事件.removeEventListener.bind(事件), dispatchEvent: 事件.dispatchEvent.bind(事件),
+  };
+  const 源 = 名 => stripTypeScriptTypes(readFileSync(new URL(名, import.meta.url), 'utf8')).replace(/^export /gm, '');
+  const ctx = { 宿: 文档, 宿窗: { requestAnimationFrame: fn => { 刷新 = fn; return 1; }, cancelAnimationFrame() {} },
+    CustomEvent, getLastMessageId: () => 7, getCurrentMessageId: () => 2,
+    window: { parent: { document: 文档 }, frameElement: { closest: () => 楼 }, addEventListener() {} },
+    初始化: () => { 初始化++; },
+  };
+  runInNewContext(源('../脚本/状态栏/历史消息折叠.ts') + '\n' + 源('../共用/历史界面.ts') + '\n更新历史折叠(); 挂历史界面(初始化);', ctx);
+  刷新();
+  assert.equal(楼.dataset.xingyunHistory, 'folded');
+  assert.equal(文本.classList.contains('xingyun-history-text-hidden'), true);
+  assert.equal(初始化, 0);
+  const 环 = 环境();
+  await 环.就绪;
+  const 请求 = async () => {
+    const chat = [{ role: 'system', content: '[XY_MVU_STATE_CONTEXT]' }, { role: 'assistant', content: 历史正文 }];
+    await 环.发事件('提示词', { chat, dryRun: false });
+    return chat[1].content;
+  };
+  const 折叠时 = await 请求();
+  按钮.click();
+  assert.equal(按钮['aria-expanded'], 'true');
+  assert.equal(文本.classList.contains('xingyun-history-text-hidden'), false);
+  assert.equal(初始化, 1);
+  assert.equal(文本.textContent, 历史正文);
+  assert.equal(await 请求(), 折叠时);
+  按钮.click();
+  按钮.click();
+  assert.equal(初始化, 1);
+});
+
+test('纪要跳过猜测，连续证据复用编号，旧分支保留原纪要', async () => {
+  const 环 = 环境();
+  const 提案 = 证据 => ({ 类型: '发现', 证据 });
+  const 疑 = await 环.更新('推测水源', { '/记录/纪要提案': 提案('可能是地下涌出的水源') }, '可能是地下涌出的水源。');
+  assert.equal(疑.记录.纪要.length, 0);
+  const 首 = '石碑背面有一条维修记录';
+  const 发现 = await 环.更新('擦去浮尘', { '/记录/纪要提案': 提案(首) }, 首 + '。');
+  assert.equal(发现.记录.纪要.length, 1);
+  const 原 = 发现.记录.纪要[0], 补 = '维修记录标注了北门的水泵';
+  const 继续 = await 环.更新('把石碑翻过来', { '/记录/纪要提案': { ...提案(补), 接续编号: 原.编号 } }, 补 + '。');
+  assert.equal(继续.记录.纪要.length, 1);
+  assert.equal(继续.记录.纪要[0].编号, 原.编号);
+  assert.equal(继续.记录.纪要[0].摘要, `${首}；${补}`);
+  assert.equal(发现.记录.纪要[0].摘要, 首);
+});
+
+test('支线阶段必须匹配在场候选和旧阶段，直接覆盖和传闻不推进', async () => {
+  const 初 = 初值({ 天数: 240, 当前地点: '青竹·医务室' }, { 名称: '青竹' }, { 人物: {
+    陆知行: { 状态: '同行', 位置: '青竹·医务室' },
+    沈曼青: { 状态: '在聚落', 位置: '青竹·医务室', 支线: { 实验站: { 阶段: 2, 备注: '已收到邀请函。' } } },
+  } });
+  const { 更新 } = 环境(初);
+  const 反馈 = { 人物: '沈曼青', 支线: '实验站', 原阶段: 2, 已发生: '沈曼青已经到实验站完成首次交接' };
+  const 直接 = await 更新('继续喝茶', { '/人物/沈曼青/支线/实验站/阶段': 5, '/记录/支线反馈': 反馈 });
+  assert.equal(直接.人物.沈曼青.支线.实验站.阶段, 2);
+  const 错阶段 = await 更新('找沈曼青谈陆文渊的邀请。', { '/记录/支线反馈': { ...反馈, 原阶段: 3 } });
+  assert.equal(错阶段.人物.沈曼青.支线.实验站.阶段, 2);
+  const 进展 = await 更新('找沈曼青谈陆文渊的邀请。', { '/记录/支线反馈': 反馈 }, '沈曼青已经到实验站完成首次交接。');
+  assert.equal(进展.人物.沈曼青.支线.实验站.阶段, 3);
+});
+
+test('开局存档以回读为准，本地新版和删除在重新打开时仍有效', async () => {
+  const 源 = readFileSync(new URL('../界面/开局页/存档.js', import.meta.url), 'utf8');
+  const 本地 = new Map(), 元素 = new Map();
+  let 全局 = { '星陨之后开局存档': { 测试: { 时间: '2025-01-01T00:00:00.000Z', 数据: { 旧: true } } } };
+  let 失败 = true;
+  const 上下文 = {
+    选: 键 => { if (!元素.has(键)) 元素.set(键, {}); return 元素.get(键); },
+    localStorage: { getItem: 键 => 本地.get(键), setItem: (键, 值) => 本地.set(键, 值) },
+    getVariables: () => structuredClone(全局),
+    replaceVariables: 值 => { if (失败) throw Error('模拟拒绝'); 全局 = structuredClone(值); },
+  };
+  const 套件 = '(() => {' + 源 + '\nreturn 存档;})()';
+  const 首 = runInNewContext(套件, 上下文);
+  assert.equal(await 首.写({ 测试: { 数据: { 新: true } } }), '仅浏览器');
+  assert.equal(runInNewContext(套件, 上下文).取().测试.数据.新, true);
+  assert.equal(await 首.写({ 测试: { 已删除: true } }), '仅浏览器');
+  assert.equal(runInNewContext(套件, 上下文).取().测试, undefined);
+  失败 = false;
+  await 首.写({});
+  assert.equal(全局['星陨之后开局存档'].测试.已删除, true);
+});

@@ -1,0 +1,54 @@
+id: 107
+keys:
+  - 铁港
+  - 宝钢
+  - 吴淞
+  - 钢厂
+  - 码头
+secondary_keys: []
+comment: "[地点]铁港"
+content: |-
+  <星陨之后·地点·铁港>
+  旧名：宝钢厂区与吴淞口一带的码头。
+  【地貌】钢厂的一块碎片落在大浦江下游的江边，离浦江城十天到半个月，顺江往北（行船约一周）。厂区被改成了堡垒：高炉当瞭望塔，铁皮和钢板焊成围墙，码头的龙门吊还立着，是唯一能停大船的地方。
+  【旧日的痕迹】厂区里的标语“安全生产，重于泰山”还刷在墙上；码头上锈死的集装箱垒成了一道道矮墙。
+  【在这里的人】铁港基地。详见铁港基地的势力条目。
+  </星陨之后·地点·铁港>
+constant: false
+selective: true
+insertion_order: 174
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 107
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 8
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

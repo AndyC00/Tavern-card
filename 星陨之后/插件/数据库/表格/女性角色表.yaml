@@ -1,0 +1,69 @@
+uid: sheet_xy_women
+name: 女性角色表
+sourceData:
+  note: |-
+    为女性角色保存剧情档案。姓名和别称用于检索；背景故事记录登场之前已确认的来历，目前经历记录登场之后已发生的关键事件。
+    经历按时间顺序写清参与者、具体行动与后果；相近事件可合并。资料不足留空。仅在正文补充了档案事实时更新，只抽取正文中的新材料。
+    同一人物保留一行。记录中可以提到有剧情意义的事件，例如首次加入某队伍，日常位置、装备、属性和关系数值由 MVU 管理。
+  initNode: 已有明确的剧情背景或经历时，按姓名建档。
+  deleteNode: 禁止删除。角色离场、失散或阵亡后保留既有档案。
+  updateNode: 正文确认新的背景事实、重要经历或别称时，更新对应档案。
+  insertNode: 有新的明确档案材料，且表内还没有该人物时插入一行。
+  ddl: |-
+    CREATE TABLE xy_women ( -- 女性角色表
+      row_id INTEGER PRIMARY KEY, -- 行号
+      name TEXT NOT NULL UNIQUE, -- 姓名
+      backstory TEXT, -- 背景故事
+      current_experiences TEXT, -- 目前经历
+      alias TEXT -- 别称
+    );
+content:
+  - - row_id
+    - 姓名
+    - 背景故事
+    - 目前经历
+    - 别称
+updateConfig:
+  uiSentinel: -1
+  contextDepth: -1
+  updateFrequency: -1
+  batchSize: -1
+  skipFloors: 0
+  groupId: -1
+exportConfig:
+  enabled: true
+  splitByRow: true
+  entryName: 女性角色表
+  entryType: keyword
+  keywords: 姓名,别称
+  preventRecursion: true
+  injectionTemplate: ""
+  extraIndexEnabled: true
+  extraIndexEntryName: 女性角色表-索引
+  extraIndexColumns:
+    - 姓名
+    - 别称
+  extraIndexColumnModes:
+    姓名: both
+    别称: index_only
+  extraIndexInjectionTemplate: |-
+    <已存档人物>
+    $1
+    </已存档人物>
+  entryPlacement:
+    position: after_character_definition
+    depth: 10000
+    order: 8400
+  extraIndexPlacement:
+    position: before_character_definition
+    depth: 900
+    order: 1003
+  fixedEntryPlacement:
+    position: at_depth_as_system
+    depth: 10000
+    order: 99983
+  fixedIndexPlacement:
+    position: at_depth_as_system
+    depth: 10000
+    order: 99984
+orderNo: 2

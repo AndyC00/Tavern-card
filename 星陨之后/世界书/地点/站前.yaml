@@ -1,0 +1,55 @@
+id: 111
+keys:
+  - 站前
+  - 虹桥
+  - 火车站
+  - 机场
+  - 铁轨
+  - 洗浴中心
+secondary_keys: []
+comment: "[地点]站前"
+content: |-
+  <星陨之后·地点·站前>
+  旧名：虹桥火车站、虹桥机场一带与城郊。
+  【地貌】浦江城以西五到七天。站房塌了一半，候车厅里还挂着列车时刻表；铁轨出了站不到两公里就断在森林边上，机场跑道上停着烧黑的飞机。站前四周是旅馆、饭店、按摩店与一家洗浴中心。
+  【在这里的人】种公的巢就在那家洗浴中心里——他灾变前就是那里的老板。周围的尸群比别处更密，也更“有规矩”。
+  【危险】这里的丧尸不吃女人。附近一带的人，女人都不敢单独走。
+  </星陨之后·地点·站前>
+constant: false
+selective: true
+insertion_order: 178
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 111
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 8
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

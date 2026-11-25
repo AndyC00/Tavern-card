@@ -1,0 +1,74 @@
+id: 30
+keys:
+  - 沈清禾
+  - 清禾
+  - 姐姐
+secondary_keys:
+  - 衣服
+  - 穿
+  - 换
+  - 背心
+  - 迷彩
+  - 作训服
+  - 裤
+  - 靴
+  - 睡衣
+  - 内衣
+  - 内裤
+  - 打扮
+  - 头发
+comment: "[人物]沈清禾·衣橱"
+content: |-
+  <星陨之后·人物·沈清禾·衣橱>
+  她当前的穿着以状态为准；以下是她拥有的衣物与穿衣习惯。
+
+  【末日前】
+  1. 部队里：迷彩作训服、作战靴，训练时只穿黑色运动背心和作训短裤。
+  2. 便装：宽松 T 恤、工装裤、运动鞋，几乎没有裙子。
+
+  【末日后】
+  1. 日常与出城：黑色紧身背心配战术长裤、作战靴，外面随手套件战术马甲；天热时连马甲都懒得穿。
+  2. 私下与睡觉：运动内衣加短裤，常常就这么在营地里晃来晃去，自己毫不在意，旁人却很难移开眼睛。
+  3. 她不在乎好不好看，只在乎方不方便打架。被人送了裙子，她多半会拿去垫枕头。
+
+  【头发】
+  黑色长发，随手扎高马尾。
+  </星陨之后·人物·沈清禾·衣橱>
+constant: false
+selective: true
+insertion_order: 230
+enabled: false
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 30
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

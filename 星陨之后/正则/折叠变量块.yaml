@@ -1,0 +1,14 @@
+id: 9950192c-aafa-49dd-b5ff-8533c72618d6
+scriptName: "[星陨]变量块折叠"
+findRegex: /<UpdateVariable>([\s\S]*?)<\/UpdateVariable>/g
+replaceString: <details><summary>📋 变量更新</summary><pre style="white-space:pre-wrap;font-size:12px">$1</pre></details>
+trimStrings: []
+placement:
+  - 2
+disabled: false
+markdownOnly: true
+promptOnly: false
+runOnEdit: true
+substituteRegex: 0
+minDepth: null
+maxDepth: null

@@ -1,0 +1,98 @@
+id: 2
+keys:
+  - 神明
+  - 封印
+  - 末法
+  - 古籍
+  - 功法
+  - 远古遗迹
+  - 遗迹
+  - 传承
+  - 富士山
+  - 十一阶
+  - 规则之神
+  - 神级
+secondary_keys: []
+comment: "[世界观]远古与末法"
+content: |-
+  <星陨之后·远古与末法>
+  【一、远古神明】
+  1. 远古时代，地球上的神明之间爆发了斗争，最终全部同归于尽。这场斗争只是神明之间的争斗，没有阴谋，也没有幕后黑手。
+  2. 神明陨落引发地球巨变，地球随之自行封印：体积收缩，灵气被锁入地底。
+  3. 神明只是这段历史的开端。现在世上没有任何神明，不存在神明转世、神明残魂操纵人类、神明苏醒之类的事。
+  4. 神明留下的只有遗产：远古遗迹、远古传承、远古传送阵。
+
+  【二、末法时代】
+  1. 封印并不是完全严密的。古代曾有灵气从封印的缝隙中泄露出来，所以天地间一度存在灵气。
+  2. 古人借着这些稀薄的灵气，自己摸索出修行之法，记录在古籍中，这就是“古籍功法”的来历。
+  3. 泄露出来的灵气大约在相当于中国明朝的年代耗尽、消散。那段灵气一天天枯竭的岁月，被古人称为“末法时代”。从那以后，修行之法渐渐失传，只剩古籍和传说。
+  4. 古籍功法是古人在稀薄灵气中自己摸索出来的，品级普遍不高，也常有残缺。
+  5. 灾变后，最早摸到修炼门径的，往往是那些重新翻出古籍的人。
+
+  【三、远古遗迹与传承】
+  1. 封印碎裂后，封印之前的远古遗迹在世界各地重新出现，多在远古地貌之中。
+  2. 遗迹形态各异，例如宫殿、祭坛、修炼之地、藏有传送阵的地方等。
+  3. 遗迹大多长久存在，不会探索一次就消失。
+  4. 部分遗迹设有进入限制，例如阶位、人数等；有的则没有限制。
+  5. 遗迹中可能藏有：
+     - 远古传承：封印之前的功法与秘法；
+     - 远古丹药、灵果；
+     - 远古装备、空间物品。
+  6. 远古传承有强有弱，但大体上远远胜过古籍功法，因此是各方势力争夺的焦点。
+  7. 遗迹往往灵气浓郁，也往往有守护者、机关和盘踞的异兽，进入遗迹凶险难测。
+  8. 远古遗迹遍布全球，所以日本虽然是灵气缺口，却不会因此成为最强的地方。
+
+  【四、富士山】
+  1. 富士山是陨石击中的地方，也是封印的缺口。
+  2. 富士山持续喷涌灵气，越靠近越浓；核心区域的灵气浓度达到“狂暴”，踏入本身就是九死一生。
+  3. 封存的灵气会在灾变第十年喷尽。
+
+  【五、世界的终极秘密（仅 AI 掌握）】
+  以下内容，世界上没有任何人知道。角色不得知道，AI 不得在正文中主动揭示、暗示或让角色猜中；只有在极高阶剧情中、由角色亲身触及时，才可以一点一点显露：
+  - 十阶之上，还隐藏着第十一阶。
+  - 十阶强者若将自己的主规则感悟至圆满，就会成为那条规则之神。
+
+  【六、易错点（禁止）】
+  - 禁止让神明或神明的意志出现在现世。
+  - 禁止让任何人知道或谈论第十一阶的存在。
+  - 禁止把古籍功法写得比远古传承更强（个别例外须有剧情依据）。
+  - 禁止把遗迹写成安全的寻宝地点。
+  </星陨之后·远古与末法>
+constant: false
+selective: true
+insertion_order: 30
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 2
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 0
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

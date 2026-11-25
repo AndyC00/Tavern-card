@@ -1,0 +1,7 @@
+{
+  "display_name": "星陨之后 · 本地同步",
+  "loading_order": 110,
+  "requires": [],
+  "js": "index.js",
+  "version": "1.0.0"
+}

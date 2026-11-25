@@ -1,0 +1,205 @@
+  // ---------------- 开局 ----------------
+  const 提示 = 文本 => { 选('#提示').textContent = 文本; };
+  const 开局消息键 = 'xingyun_opening';
+  const 开局暂存键 = '星陨之后·开局写入中';
+  const 聊天选项 = { type: 'chat' };
+  const 楼层选项 = message_id => ({ type: 'message', message_id });
+  const 开局聊天 = SillyTavern.getCurrentChatId();
+  const 开局任务 = window.parent.__星陨开局任务__ ??= new Map();
+  let 开局页有效 = true;
+  const 同一开局页 = () => 开局页有效 && 开局聊天 === SillyTavern.getCurrentChatId();
+  const 切换监听 = eventOn(tavern_events.CHAT_CHANGED, () => {
+    if (!同一开局页()) 开局页有效 = false;
+  });
+  const 首幕监听 = eventOn(tavern_events.MESSAGE_RECEIVED, 楼层 => {
+    if (楼层 === 2 && 同一开局页() && 已开局 && !开局任务.has(开局聊天)) 显示开局进度(读开局进度());
+  });
+  window.addEventListener('pagehide', () => {
+    开局页有效 = false;
+    切换监听.stop();
+    首幕监听.stop();
+  }, { once: true });
+
+  const 检查开局页 = () => {
+    if (!同一开局页()) throw Error('聊天已切换，请回到原聊天继续。');
+  };
+  const 刷新开局按钮 = () => {
+    const 正忙 = 开局任务.has(开局聊天);
+    选('#开局-王').disabled = 已开局 || 正忙;
+    选('#开局-季伯').disabled = 已开局 || 正忙 || 时().灾前;
+    选('#重试第一幕').disabled = 正忙;
+  };
+  const 有首幕正文 = 消息 => 消息?.role === 'assistant' && !消息.is_hidden && Boolean(消息.message
+    .replace(/<UpdateVariable\b[^>]*>[\s\S]*?<\/UpdateVariable\s*>|<StatusPlaceHolderImpl\s*\/>/gi, '').trim());
+
+  const 读开局进度 = () => {
+    const 末楼 = getLastMessageId();
+    const 旧档 = 末楼 >= 0 ? getVariables(楼层选项(0)) : {};
+    const 暂存 = getVariables(聊天选项)[开局暂存键];
+    const 玩家楼 = 末楼 > 0 ? getChatMessages(1)[0] : undefined;
+    const 编号 = 玩家楼?.extra?.[开局消息键];
+    const 已有旧档 = 旧档.stat_data?.开局?.已完成 === true;
+    const 开局楼 = 玩家楼?.role === 'user' && !玩家楼.is_hidden &&
+      (编号 || 已有旧档 && /^【开局】(?:陆知行|季伯常)路线｜/.test(玩家楼.message)) ? 玩家楼 : undefined;
+    const 后续楼 = 开局楼 && 末楼 >= 2 ? getChatMessages(2)[0] : undefined;
+    const 可重试 = 开局楼 ? 末楼 === 1 || 末楼 === 2 && 后续楼?.role === 'assistant' && !后续楼.is_hidden && !有首幕正文(后续楼)
+      : 已有旧档 && 末楼 === 0;
+    return { 旧档, 暂存, 末楼, 开局楼, 已保存: 已有旧档 || Boolean(开局楼), 可重试,
+      首幕已写入: Boolean(有首幕正文(后续楼)), 旧档缺开局楼: 已有旧档 && 末楼 === 0 };
+  };
+
+  const 显示开局进度 = (进度, 说明 = '') => {
+    if (进度.已保存 && !已开局) {
+      已开局 = true;
+      选('#root').classList.add('locked');
+      选全('#root :is(.names, .page) :is(input, textarea, select, button)').forEach(控件 => { 控件.disabled = true; });
+    }
+    选('#重试第一幕').hidden = !进度.可重试;
+    if (进度.已保存) {
+      提示('');
+      选('#开局进度').textContent = 进度.首幕已写入 ? '设定已保存，第一幕已写入。'
+        : 说明 || (进度.旧档缺开局楼 ? '已找到保存的开局设定，原开局消息缺失。重试时将从已保存的设定恢复。'
+          : 进度.可重试 ? '设定已保存，第一幕待生成。' : '本档案已归档。');
+    } else if (说明) 提示(说明);
+    刷新开局按钮();
+  };
+
+  const 写入开局楼 = async (数据, 消息) => {
+    检查开局页();
+    if (getLastMessageId() !== 0) throw Error('聊天已出现其他消息，请检查当前开局进度。');
+    const 编号 = crypto.randomUUID();
+    // 在建楼前留存副本。若收到了消息但变量写入被中断，刷新后仍可修复同一楼。
+    updateVariablesWith(变量 => ({ ...变量, [开局暂存键]: { 编号, 数据 } }), 聊天选项);
+    if (getVariables(聊天选项)[开局暂存键]?.编号 !== 编号) throw Error('开局设定未能确认保存。');
+    try {
+      await createChatMessages([{ role: 'user', message: 消息, data: structuredClone(数据), extra: { [开局消息键]: 编号 } }]);
+    } catch (error) {
+      检查开局页();
+      if (getChatMessages(1)[0]?.extra?.[开局消息键] !== 编号) throw error;
+    }
+    检查开局页();
+    const 进度 = 读开局进度();
+    if (进度.开局楼?.extra?.[开局消息键] !== 编号) throw Error('开局消息未能确认写入。');
+    return 进度;
+  };
+
+  const 复核开局楼 = 原楼 => {
+    检查开局页();
+    const 进度 = 读开局进度(), 楼 = 进度.开局楼;
+    if (!楼 || 楼.message !== 原楼.message || 楼.extra?.[开局消息键] !== 原楼.extra?.[开局消息键]) throw Error('开局消息已变化。');
+    return 进度;
+  };
+
+  const 生成第一幕 = async 进度 => {
+    const 楼 = 进度.开局楼, 选项 = 楼层选项(楼.message_id);
+    const 编号 = 楼.extra?.[开局消息键];
+    const 楼变量 = getVariables(选项);
+    const 本次暂存 = 编号 && 进度.暂存?.编号 === 编号 ? 进度.暂存 : undefined;
+    const 数据 = 本次暂存?.数据 ?? (楼变量.stat_data?.开局?.已完成 ? 楼变量 : 进度.旧档);
+    if (!数据?.stat_data?.开局?.已完成) throw Error('没有找到此开局消息的初始变量。');
+    if (!_.isEqual(楼变量.stat_data, 数据.stat_data)) {
+      await Mvu.replaceMvuData(structuredClone(数据), 选项);
+      进度 = 复核开局楼(楼);
+      if (!_.isEqual(getVariables(选项).stat_data, 数据.stat_data)) throw Error('开局变量未能确认写入。');
+    }
+    if (!进度.可重试) return;
+    显示开局进度(进度, '设定已保存，正在生成第一幕……');
+    if (!进度.旧档.stat_data?.开局?.已完成) {
+      await Mvu.replaceMvuData(structuredClone(数据), 楼层选项(0));
+      进度 = 复核开局楼(楼);
+      if (!进度.旧档.stat_data?.开局?.已完成) throw Error('开局页未能确认归档。');
+    }
+    if (!进度.可重试) return;
+    const 年龄 = 开局年龄(数据.stat_data);
+    if (Object.keys(年龄).length) 登记年龄(年龄);
+    if (本次暂存) updateVariablesWith(变量 => {
+      if (变量[开局暂存键]?.编号 === 编号) delete 变量[开局暂存键];
+      return 变量;
+    }, 聊天选项);
+    进度 = 复核开局楼(楼);
+    if (进度.可重试 && !window.parent.document.body.dataset.generating && !Mvu.isDuringExtraAnalysis()) {
+      await triggerSlash(进度.末楼 === 1 ? '/trigger await=true' : '/regenerate await=true');
+    }
+  };
+
+  const 开局年龄 = stat => Object.fromEntries(Object.entries(stat.人物 ?? {}).flatMap(([名, 人]) => {
+    const 岁数 = 标准年龄(人.年龄);
+    return 岁数 ? [[名, 岁数]] : [];
+  }));
+  const 等待开局框架 = async () => {
+    if (typeof waitGlobalInitialized === 'function') await waitGlobalInitialized('Mvu');
+    检查开局页();
+    if (typeof Mvu === 'undefined') throw Error('请先启用酒馆助手与 MVU 脚本。');
+  };
+
+  const 执行开局任务 = async 操作 => {
+    if (!同一开局页() || 开局任务.has(开局聊天)) return;
+    const 任务 = Promise.resolve().then(async () => {
+      await 等待开局框架();
+      if (window.parent.document.body.dataset.generating || Mvu.isDuringExtraAnalysis()) throw Error('请等当前回复和变量更新完成后再试。');
+      await 操作(读开局进度());
+    });
+    开局任务.set(开局聊天, 任务);
+    刷新开局按钮();
+    let 失败 = '';
+    try { await 任务; }
+    catch (error) {
+      if (同一开局页()) console.error('[星陨之后·开局]', error);
+      失败 = '未能完成开局：' + (error?.message || error);
+    } finally {
+      开局任务.delete(开局聊天);
+      if (同一开局页()) {
+        刷新开局按钮();
+        if (typeof Mvu === 'undefined') 提示(失败);
+        else 显示开局进度(读开局进度(), 失败);
+      }
+    }
+  };
+
+  const 初始化开局进度 = async () => {
+    try {
+      await 等待开局框架();
+      await 开局任务.get(开局聊天)?.catch(() => {});
+      if (同一开局页()) 显示开局进度(读开局进度());
+    } catch (error) {
+      if (同一开局页()) 提示(error?.message || error);
+    }
+  };
+
+  const 重试第一幕 = () => 执行开局任务(async 进度 => {
+    if (!进度.可重试) return;
+    if (进度.旧档缺开局楼) {
+      进度 = await 写入开局楼(进度.旧档, 恢复开局消息(进度.旧档.stat_data));
+    }
+    await 生成第一幕(进度);
+  });
+
+  const 开局 = 路线 => {
+    if (已开局 || 开局任务.has(开局聊天)) return;
+    const t = 时();
+    if (路线 === '季伯常' && t.灾前) return 提示(`季伯常开局不能选择${t.名}：那时他还没到魔都。`);
+    const 重名 = 读同行者().map(a => a.姓名).filter(Boolean).find((n, i, arr) => arr.indexOf(n) !== i || 人物表.some(p => p.名 === n));
+    if (重名) return 提示(`同行者“${重名}”与已有角色重名，请改一个名字。`);
+    const 名冲突 = 改名冲突(); if (名冲突) return 提示(名冲突);
+    const 错误年龄 = 选全('.age-entry').find(输入 => !输入.validity.valid || (输入.value && !标准年龄(输入.value)));
+    if (错误年龄) {
+      const 卡 = 错误年龄.closest('details');
+      if (卡) 卡.open = true;
+      错误年龄.focus();
+      return 提示('年龄请填写正整数，未确定可留空。');
+    }
+    let 初始设定;
+    try { 初始设定 = 生成(路线); }
+    catch (error) { return 提示(error?.message || error); }
+    return 执行开局任务(async 进度 => {
+      if (进度.已保存) return;
+      if (进度.末楼 !== 0) throw Error('请在只含开局页的新聊天中写入开局设定。');
+      const { stat, 消息 } = 初始设定;
+      const 已登记 = 已确认年龄();
+      for (const [名, 人] of Object.entries(stat.人物)) 人.年龄 = 标准年龄(已登记[名]) || 人.年龄;
+      提示(路线 === '季伯常' ? '契约已经落笔……' : '正在归档……');
+      const 数据 = { ...Mvu.getMvuData(楼层选项(0)), stat_data: stat };
+      await 生成第一幕(await 写入开局楼(数据, 消息));
+    });
+  };
+

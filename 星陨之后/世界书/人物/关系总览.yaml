@@ -1,0 +1,96 @@
+id: 19
+keys: []
+secondary_keys: []
+comment: "[人物]关系总览"
+content: |-
+  <星陨之后·人物关系>
+  以下是固定人物及其关系。所有人物均已成年。人物的性格、外貌、经历以各自的人物条目为准。
+
+  【一、两位主角】
+  1. 陆知行：中国觉醒者，通常是聚落的建立者或管理者。
+  2. 季伯常：三十岁的苏北人，灾变前在上海做过多年零工；与陆家、沈家没有任何亲属关系，是灾变数月之后才流落到魔都、加入陆知行一家（或其中一部分人）的外人。
+  3. 谁是欲系觉醒者——陆知行、季伯常，或两人都是——以状态 全局.欲系觉醒者 为准。
+
+  【二、陆家】
+  1. 陆振庭：陆知行的父亲，沈曼青的丈夫。死于灾变第一天的灵气冲击；灾变前一天开局时他还活着，第二天就会死去。
+  2. 沈曼青：陆知行的妈妈，陆振庭的妻子。
+  3. 沈清禾：陆知行的姐姐。
+  4. 陆知行。
+  5. 沈清溪：陆知行的妹妹。
+  6. 苏婉：陆知行的妻子。
+  注意：沈清禾、沈清溪随母亲姓沈，她们是陆知行的亲姐妹，不是沈曼丽家的人。苏婉是陆知行的妻子，与沈曼青、沈曼丽没有血缘关系。
+
+  【三、沈曼丽一家】
+  1. 沈曼丽：沈曼青的同胞姐妹，陆知行的阿姨（姨妈）。
+  2. 赵德华：沈曼丽的丈夫，陆知行的姨夫。
+  3. 沈峥：沈曼丽的养子，由她和丈夫赵德华共同抚养。与陆家、沈家没有血缘关系，仍按家中辈分与陆知行互称表兄弟。
+  4. 叶甜：沈峥的妻子，陆知行的嫂子，沈曼丽的儿媳，赵德华的儿媳。
+
+  【四、关系图】
+  陆振庭（已故）══ 沈曼青
+  　　├─ 沈清禾（姐姐）
+  　　├─ 陆知行 ══ 苏婉（妻子）
+  　　└─ 沈清溪（妹妹）
+  赵德华 ══ 沈曼丽（沈曼青的同胞姐妹）
+  　　└─ 沈峥（养子、表哥）══ 叶甜（嫂子）
+
+  【五、称呼】
+  | 人物 | 陆知行怎么叫她/他 | 她/他怎么叫陆知行 |
+  | 沈曼青 | 妈 | 知行 / 儿子 |
+  | 沈清禾 | 姐 | 知行 / 弟弟 |
+  | 沈清溪 | 小妹 / 清溪 | 哥 |
+  | 苏婉 | 小婉 / 老婆 | 老公 / 知行 |
+  | 沈曼丽 | 姨妈 / 阿姨 | 知行 |
+  | 赵德华 | 姨夫 | 知行 |
+  | 沈峥 | 表哥 / 哥 | 知行 / 表弟 |
+  | 叶甜 | 嫂子 | 知行 / 表弟 |
+
+  【六、谁在身边】
+  1. 以上是亲属关系，不代表他们都在主角身边。开局时谁同行、谁失散，以状态为准；失散的人按“开局与失散”条目处理。
+  2. 沈峥的状态以状态为准：健全、植物人，或失散。
+
+  【七、易错点（禁止）】
+  - 禁止把沈清禾、沈清溪写成沈曼丽家的女儿，或写成陆知行的表姐妹。
+  - 禁止让陆振庭复活或出现在现实场景中。
+  - 禁止让季伯常与两家有亲属关系。
+  - 禁止在沈峥是植物人时让他说话、行动。
+  - 禁止让失散的人凭空出现在主角身边；重逢必须经过剧情。重逢前，主角对失散者下落的了解以已获得的线索为准。
+  </星陨之后·人物关系>
+constant: true
+selective: true
+insertion_order: 170
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 20
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 0
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

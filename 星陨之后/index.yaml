@@ -1,0 +1,53 @@
+name: 星陨之后
+description: ""
+personality: ""
+scenario: ""
+first_mes:
+  $include: 第一条消息/0.yaml
+mes_example: ""
+creatorcomment: &creator_notes |-
+  《星陨之后》——灵气复苏 × 丧尸末日 × 魔都碎片求生（MVU 变量卡，成人向，所有角色均为成年人）
+
+  【需要】酒馆助手（JS-Slash-Runner）与 MVU；脚本库里的 4 个脚本都要启用。
+  【角色正则】状态栏、召回面板等正则已随卡内置。首次打开角色时，如果酒馆询问是否允许使用内置正则，请选择允许。
+  【开局】第一条消息是开局页：选路线（陆知行 / 季伯常）、开局时间、同行与失散的人，以及欲系觉醒者（陆知行、季伯常或两人都是）。季伯常灾变数月后才流落到魔都，所以“灾变前一天”“陨石当天”两个开局不能选他。填好后点生成，再发送。开局页支持存档。
+  【剧情推进】已内置，触发分析时优先使用 UnbirthDB 当前配置的 API，连接不可用时沿用正文 AI；手机端只需导入角色卡。
+  【可选配套】数据库表格模板随卡另附。
+  【历史楼层】距离最新楼层五楼及以上时自动折叠，点「展开」查看所选备选的正文和面板。折叠只影响界面。曾安装旧版「星陨之后·[隐藏][不发送]远楼层消息」的玩家，请在全局正则中关闭它。
+  【注意】“重新读取初始变量”会覆盖开局与进度。
+avatar: none
+talkativeness: "0.5"
+fav: false
+tags: []
+spec: chara_card_v3
+spec_version: "3.0"
+data:
+  name: 星陨之后
+  description: ""
+  personality: ""
+  scenario: ""
+  first_mes:
+    $include: 第一条消息/0.yaml
+  mes_example: ""
+  creator_notes: *creator_notes
+  system_prompt: ""
+  post_history_instructions: ""
+  tags: []
+  creator: ""
+  character_version: v1.3
+  alternate_greetings: []
+  extensions:
+    talkativeness: "0.5"
+    fav: false
+    world: -星陨之后
+    depth_prompt:
+      prompt: ""
+      depth: 4
+      role: system
+    tavern_helper:
+      $include: 脚本/index.yaml
+    regex_scripts:
+      $include: 正则/index.yaml
+  character_book:
+    $include: 世界书/index.yaml
+create_date: 2026-10-10T21:11:36.083Z

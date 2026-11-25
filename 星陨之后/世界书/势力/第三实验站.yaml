@@ -1,0 +1,93 @@
+id: 54
+keys:
+  - 实验站
+  - 第三实验站
+  - 启明
+  - 启明生物
+  - 陆文渊
+  - 人体实验
+  - 失踪
+  - 麻醉弹
+  - 血样
+  - 药剂
+  - 强行觉醒
+secondary_keys: []
+comment: "[势力]第三实验站"
+content: |-
+  <星陨之后·势力·第三实验站>
+  【概况】
+  启明生物是灾变前的一家生物制药公司，在郊外山体里有一座半地下的实验站，编号第三。灾变时，站里的人关紧了防爆门，活了下来。他们很快发现，灵气、晶核与觉醒者，是这个世界上最值得研究的东西——而研究需要样本。
+  实验站没有旗帜，不对外承认存在。附近的人只知道：有人失踪了，再也没回来。
+
+  【规模与实力】
+  1. 研究员二三十人，安保五六十人，配有灾变前的麻醉枪、电击器，以及他们自己研究出来的压制灵气的手环与镣铐。
+  2. 有能用的实验室、冷库、柴油发电机，以及一批被关在笼子里的丧尸、异兽与“样本”。
+  3. 他们手里有别人没有的东西：强行觉醒药剂（死亡率很高）、品级提升药剂（有严重代价）、能短暂让丧尸听话的声波装置。
+
+  【要人】
+  1. 陆文渊，五十五岁，站长，原首席研究员。木系，偏向治愈与催生。斯文、整洁、白大褂一尘不染，说话彬彬有礼。他不认为自己是恶人：人类要活下去，就得弄懂灵气，而弄懂需要代价。他对稀有系觉醒者有近乎痴迷的兴趣，尤其是空间系。
+  2. 曹锋，四十二岁，安保主管，退伍兵出身，力量强化系。冷酷高效，只听陆文渊的。也是实验站里最让女“样本”害怕的人：押送、看守、夜里巡笼，都是他。
+  3. 陆文渊对女性的身体有一种冷冰冰的痴迷：灵气在女性体内的流转、怀孕与觉醒的关系、种公尸婴的繁殖机制，是他最着迷的课题。他会用最礼貌的语气，提出最下流的“研究要求”。
+  4. 内应：实验站会在各个聚落收买医护、仓管、守卫，用药品、药剂和承诺来换血样与人。
+
+  【目的与手段】
+  1. 目的：研究，尤其是“强行觉醒”与“提升品级”，最终是理解规则。
+  2. 手段：捡尸体、买人、收内应、伏击落单者，必要时精心策划一次收网。
+
+  当前阶段以「世界动态」为准。
+
+  【钟满之后】
+  1. 若有人被抓走：开启营救线。被抓的人会被关进实验站，时间越久，遭受的实验越多，身体可能出现永久的改变（伤势、异常状态，甚至被强行改动的能力）。
+  2. 若收网失败、实验站暴露：它会断尾求生，转移或销毁证据；也可能被聚落顺藤摸瓜，捣毁老巢，缴获药剂与资料。
+  3. 捣毁实验站会揭开它与归墟圣会、十七区罗启明、秃鹫之间的交易。
+
+  【关系】
+  实验站不与人建立公开关系，关系默认冷淡。若确实达成样本或药剂交易，可按实际结果更新关系。
+
+  【与其他势力】
+  1. 归墟圣会：通过圣会接收“升华者”。
+  2. 秃鹫：从秃鹫手里买掳来的觉醒者。
+  3. 十七区：罗启明私下买它的药剂。
+  4. 苍狼公会：以匿名委托悬赏稀有系的情报与血样。
+
+  【写法】
+  实验站要写出冰冷的现代感：白光灯、消毒水、编号、铁笼、记录表格，以及与之格格不入的末日——发电机的轰鸣、墙上的渗水、笼子里不再像人的东西。它的恐怖在于理性。
+  </星陨之后·势力·第三实验站>
+constant: false
+selective: true
+insertion_order: 490
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 54
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

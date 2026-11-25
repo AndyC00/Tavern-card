@@ -1,0 +1,76 @@
+id: 34
+keys:
+  - 苏婉
+  - 小婉
+  - 老婆
+  - 妻子
+  - 弟媳
+secondary_keys:
+  - 衣服
+  - 穿
+  - 换
+  - 婚纱
+  - 裙
+  - 白大褂
+  - 外套
+  - 睡衣
+  - 内衣
+  - 内裤
+  - 打扮
+  - 头发
+  - 翅膀
+comment: "[人物]苏婉·衣橱"
+content: |-
+  <星陨之后·人物·苏婉·衣橱>
+  她当前的穿着以状态为准；以下是她拥有的衣物与穿衣习惯。
+
+  【婚纱】
+  灵气爆发那天她穿着的婚纱，她一直小心地收着，舍不得扔。若开局在灵气爆发当天，她正穿着这身婚纱。
+
+  【末日后】
+  1. 日常：偏爱白色、米色、浅蓝这些柔和的颜色，常穿及膝的连衣裙或长裙，外面罩一件开衫。
+  2. 在医疗点：套一件洗得发白的白大褂，袖子挽到手肘。
+  3. 她的衣服后背大多改过——开了口子或做成露背的样式，方便展开翅膀，不至于每次都把衣服撑破。
+  4. 睡衣：柔软的白色吊带睡裙。
+
+  【头发】
+  觉醒后的金色长发，平时编成一条侧辫垂在肩前，治疗时会散开。
+  </星陨之后·人物·苏婉·衣橱>
+constant: false
+selective: true
+insertion_order: 290
+enabled: false
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 37
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

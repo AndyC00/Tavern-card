@@ -1,0 +1,56 @@
+<div class="ball" id="ball" title="星陨之后 · 随身手机">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+    <rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10 17.75h4"/>
+  </svg>
+  <i class="dot"></i>
+</div>
+<div class="phone" id="phone"><div class="screen">
+  <div class="notch" aria-hidden="true"></div>
+  <div class="sbar">
+    <span id="clock">--:--</span>
+    <span class="stamina"><span>体力</span><span class="batt" aria-hidden="true"><i id="battery" style="width:80%"></i></span></span>
+  </div>
+  <header class="apphead">
+    <div><h2 id="apptitle">家人</h2><p id="day"></p></div>
+    <button class="x" id="close" type="button" aria-label="收起手机" title="收起手机">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
+    </button>
+  </header>
+  <div class="chips" id="chips">
+    <div class="contact-strip" id="contact-strip" role="group" aria-label="切换家人"></div>
+    <div class="body" id="body"></div>
+    <nav class="app-dock" id="app-dock" aria-label="随身手机" hidden>
+      <button class="app-tab" id="family-app" type="button" aria-current="false" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.5" r="3"/><path d="M3 19v-1a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v1M16 4.7a3 3 0 0 1 0 5.6M17 14.2a4 4 0 0 1 4 3.8v1"/></svg>
+        <span>家人</span>
+      </button>
+      <button class="app-tab chip" id="contacts-app" type="button" data-n="NPC" aria-current="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="15" height="18" rx="2.5"/><path d="M3 7h3m-3 5h3m-3 5h3m4.5-1a2.5 2.5 0 0 1 5 0"/><circle cx="13" cy="9.5" r="1.75"/></svg>
+        <span>通讯录</span>
+      </button>
+      <button class="app-tab chip" id="base-app" type="button" data-n="基地" aria-current="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-7.5 9 7.5M5.5 9v10a1 1 0 0 0 1 1H10v-5h4v5h3.5a1 1 0 0 0 1-1V9"/></svg>
+        <span>基地</span>
+      </button>
+    </nav>
+  </div>
+  <div class="home" aria-hidden="true"><i></i></div>
+  <dialog id="npc-delete-dialog" aria-labelledby="npc-delete-title" aria-describedby="npc-delete-note">
+    <form>
+      <b id="npc-delete-title"></b>
+      <p id="npc-delete-note">将从当前存档移除这名人物的资料、联系人条目和年龄登记。</p>
+      <div id="npc-delete-error" role="status"></div>
+      <div class="npc-delete-actions">
+        <button type="button" id="npc-delete-cancel" autofocus>取消</button>
+        <button type="submit">确认删除</button>
+      </div>
+    </form>
+  </dialog>
+</div></div>
+<dialog id="image-dialog" aria-label="原图预览">
+  <div class="image-actions">
+    <button type="button" id="image-size">原始尺寸</button>
+    <button type="button" id="image-close" autofocus>关闭</button>
+  </div>
+  <div class="image-pan" id="image-pan"><img></div>
+</dialog>

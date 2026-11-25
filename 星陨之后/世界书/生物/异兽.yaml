@@ -1,0 +1,88 @@
+id: 10
+keys:
+  - 异兽
+  - 兽群
+  - 兽潮
+  - 领主
+  - 妖植
+  - 桃妖
+  - 猛兽
+  - 野兽
+  - 巢穴
+  - 领地
+  - 狩猎
+  - 猎杀
+secondary_keys: []
+comment: "[生物]异兽"
+content: |-
+  <星陨之后·异兽>
+  【一、什么是异兽】
+  1. 灾变后所有动植物都浸染了灵气。其中一部分进一步异变，体内凝结出晶核、会主动攻击猎食其他生物，这些统称为异兽。
+  2. 异兽不只是动物。会动、有晶核、会吃人的植物也是异兽，俗称妖植。例如桃妖：会移动，有一点智慧，体内有晶核，会攻击其他生物、会吃人，同时也能结出灵果。
+  3. 异兽与人类、丧尸用同一套阶位，只称“几阶”。
+
+  【二、智慧】
+  1. 一阶：凭本能行动。
+  2. 二阶：开始萌生智慧。
+  3. 四阶：拥有正常智慧，会思考、会算计、会记仇，懂得设伏、避开强敌、驱使低阶异兽。
+  4. 有智慧的异兽仍是野兽，有自己的领地、族群与生存逻辑；它们不是人类的盟友，也不说人话（除非剧情有专门设定）。
+
+  【三、领主异兽】
+  1. 统治一片区域、号令区域内其他异兽的强大异兽，被人类俗称为“领主”或“领主异兽”，通常为六阶。
+  2. 这只是俗称，与中国称呼里的“四阶领主级”无关。
+  3. 领主盘踞的区域往往禁飞，强者也不敢随意飞越，只能绕路或悄悄潜行。
+
+  【四、晶核与材料】
+  1. 异兽体内都有晶核，按阶位区分。
+  2. 异兽的皮、骨、爪牙、鳞甲等是打造装备的重要材料；材料的阶位等于异兽的阶位。
+  3. 异兽的肉、果实可以吃，规则见“灵植与食物”条目。
+
+  【五、分布与习性】
+  1. 远古地貌中的异兽最多、最强；城市碎片周边也有异兽游荡。
+  2. 异兽有领地意识，闯入它们的领地会遭到攻击。
+  3. 聚落发展到基地以后，会吸引周边异兽周期性地攻城，称为兽潮（规则见聚落相关条目）。兽潮与丧尸潮同一天到来时，两者也会互相攻击。
+
+  【六、易错点（禁止）】
+  - 禁止让一阶异兽表现出智慧谋略。
+  - 禁止让异兽轻易被驯服、当宠物或坐骑（除非有专门的异能或剧情依据）。
+  - 禁止混淆“领主异兽”与“四阶领主级”。
+  - 禁止把远古地貌写成安全的地方。
+  </星陨之后·异兽>
+constant: false
+selective: true
+insertion_order: 100
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 11
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

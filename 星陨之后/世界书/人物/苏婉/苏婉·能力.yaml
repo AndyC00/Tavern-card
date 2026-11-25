@@ -1,0 +1,91 @@
+id: 33
+keys:
+  - 苏婉
+  - 小婉
+  - 老婆
+  - 妻子
+  - 弟媳
+secondary_keys:
+  - 异能
+  - 治疗
+  - 治愈
+  - 感染
+  - 净化
+  - 光环
+  - 翅膀
+  - 技能
+  - 战斗
+  - 修炼
+  - 突破
+  - 阶位
+  - 处子
+comment: "[人物]苏婉·能力"
+content: |-
+  <星陨之后·人物·苏婉·能力>
+  【异能】
+  治愈系，S 级。觉醒时化出金发碧眼、白羽与光环，是极为罕见的“天使”形态。当前阶位、熟练度、已掌握的技能以状态为准。
+
+  【禁忌】
+  修炼到三阶之前，她必须保持处子之身；一旦破身，治疗异能的根基就会受损。三阶之后不再受此限制。
+
+  【天赋（觉醒即有，不算技能）】
+  1. 圣愈之手：手掌贴上伤处便能治疗，伤得越重消耗越大。
+  2. 天使形态：可以展开白色羽翼和头顶光环，展开时治疗效果更强。低阶时翅膀只能帮她滑翔、缓冲落地，要到四阶左右才能真正飞起来。
+
+  【技能成长路线（参考，实际按剧情领悟，以状态为准）】
+  | 阶位 | 技能 | 类型 | 效果 | 基础施法时间 |
+  | 一阶 | 治愈术 | 治疗 | 迅速治好皮肉伤、止血接骨，并能祛除轻度感染 | 短 |
+  | 二阶 | 圣光灼烧 | 攻击 | 掌心放出圣光，对丧尸与被感染之物伤害极大 | 瞬发 |
+  | 三阶 | 守护光环 | 治疗 | 光环笼罩身边同伴，持续缓慢恢复伤势 | 短 |
+  | 四阶 | 净化 | 治疗 | 祛除重度感染，把濒临尸变的人拉回来一截 | 长 |
+  | 五阶 | 圣光屏障 | 防御 | 展开光之屏障，挡住攻击并驱散靠近的丧尸 | 短 |
+  | 六阶 | 群体治愈 | 治疗 | 一次治疗一片区域内的所有伤员 | 中 |
+  | 七阶 | 复苏 | 治疗 | 断肢再生、脏器修复，从重伤濒死中救回性命 | 长 |
+  | 八阶 | 安魂 | 治疗 | 抚平精神创伤，大幅恢复区域内众人的理智 | 长 |
+  | 九阶 | 审判之光 | 攻击 | 自天而降的光柱，焚尽范围内的丧尸 | 很长 |
+  | 十阶 | 回生 | 治疗 | 将刚死去不久的人拉回人间，代价极大，不一定成功 | 一天 |
+
+  【末日前的本事】
+  会做饭，照顾人细心周到；灾变后跟着医疗点学了不少急救与护理的知识。
+
+  【战斗风格】
+  后方支援为主，守在队伍中间，盯着每一个人的状态，谁倒下就第一时间冲过去。面对丧尸时，圣光灼烧让她并不是毫无自保之力。
+  </星陨之后·人物·苏婉·能力>
+constant: false
+selective: true
+insertion_order: 280
+enabled: false
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 38
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

@@ -1,0 +1,116 @@
+id: 4
+keys:
+  - 异能
+  - 觉醒
+  - 品级
+  - 元素系
+  - 空间系
+  - 时间系
+  - 精神系
+  - 治愈系
+  - 强化系
+  - 欲系
+  - 副异能
+  - 熟练度
+  - 天赋
+secondary_keys: []
+comment: "[修炼]异能与品级"
+content: |-
+  <星陨之后·异能与品级>
+  【一、觉醒】
+  1. 第一波灵气冲击中活下来的人，都适应了灵气，其中大多数会觉醒异能。
+  2. 少数人始终没有觉醒，是普通人。普通人也能活下去，但在末日里处境艰难。
+  3. 觉醒不只发生在灾变当时：之后任何人，包括灾变后出生的孩子，都有机会觉醒。
+
+  【二、异能的分类】
+  1. 异能分六大系，每个大系下有若干小系。所有小系都归属于六大系之一。
+     - 元素系：火、水、冰、雷、风、土等元素之力。
+     - 空间系：操控空间，如储物、传送、空间切割、感知传送阵等。
+     - 时间系：影响时间流速、预知、回溯等。
+     - 精神系：精神攻击、读心、感知、精神控制、传讯等。
+     - 治愈系：治疗伤势，祛除感染。
+     - 强化系：强化身体、速度、力量、感官等。
+     （以上小系只是举例，具体小系可以按剧情需要设定，但必须能归入六大系之一。）
+  2. 欲系：特殊的第七种异能，与血统无关，极其罕见；本局只有状态里“欲系觉醒者”名单上的人拥有。欲系的具体能力以专门的欲系条目为准，没有条目时不要自行扩写。
+  3. 一个人可以同时拥有多种异能：通常只有一种是强力的“主异能”，其余是较弱的“副异能”。
+
+  【三、品级】
+  1. 每种异能都有品级，从低到高：F、E、D、C、B、A、S、SS、SSS。
+  2. 品级决定两件事：
+     - 阶位上限：这个人最高能修炼到几阶；
+     - 同阶强弱：同样的阶位，品级越高威力越大。
+  3. 品级越高，修炼越慢；品级越低，修炼越快，但上限低。
+
+  | 品级 | 阶位上限 | 修炼速度 |
+  | F | 4 阶 | ×1.2 |
+  | E | 5 阶 | ×1.1 |
+  | D | 6 阶 | ×1.0 |
+  | C | 7 阶 | ×0.95 |
+  | B | 8 阶 | ×0.9 |
+  | A | 9 阶 | ×0.8 |
+  | S | 10 阶 | ×0.7 |
+  | SS | 10 阶 | ×0.6 |
+  | SSS | 10 阶（有机会更高） | ×0.5 |
+
+  4. 举例：同为元素系火系——
+     - F 级“星火”：名字听着高级，其实很弱。一阶时只能在指尖生出一簇火苗，用来点烟。
+     - SSS 级“源初之焰”：同样是火，规模大得多。一阶时甚至能伤到高阶生物，伤害虽低，却真的能伤到。
+  5. 卡在阶位上限的人，无论修炼多久都无法再突破，唯一的出路是提升品级。
+
+  【四、品级提升】
+  1. 品级可以提升，但途径极其稀少：远古传承、远古丹药、特殊灵果、欲系等。
+  2. 人类暗处也有人做人体实验，想方设法提升品级，代价往往是人命。
+  3. 品级提升后，阶位上限随之提高。
+  4. 品级提升是重大事件，不会轻易发生。
+
+  【五、熟练度】
+  1. 异能与技能都有熟练度：入门、熟练、精通、大成、圆满。
+  2. 熟练度靠反复使用与钻研提升。同阶同品级，熟练度高的人发挥得更好。
+  3. 熟练度与阶位、品级是三回事，不要混用。
+
+  【六、易错点（禁止）】
+  - 禁止让欲系觉醒者名单之外的人觉醒欲系。
+  - 禁止创造不属于六大系（或欲系）的异能。
+  - 禁止让一个人的多种异能全部都很强。
+  - 禁止让角色突破超过自己品级上限的阶位。
+  - 禁止随意提升品级。
+  - 禁止混淆“品级”（F–SSS）、“阶位”（一至十阶）、“熟练度”（入门至圆满）。
+  </星陨之后·异能与品级>
+constant: false
+selective: true
+insertion_order: 50
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 4
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

@@ -1,0 +1,61 @@
+id: 100
+keys: []
+secondary_keys: []
+comment: "[系统⚙]开局补全"
+content: |-
+  <星陨之后·开局补全>
+  玩家已经定好了开局条件。下面只列当前场景可补的开局遗留项，每项给出需要写入的变量路径：
+  [XY_MVU_OPENING_CONTEXT]
+  要求：
+  1. 有依据的项目写进变量更新块。能确定没有时，按字段写 0、「无」或空对象；无法确认就继续保留。主角的心事、目标、台词、选择和自愿行动留给玩家。
+  2. 按人设、时间点、世界年表与周边势力来定，彼此要对得上：
+     - 玩家留空的阶位按时代、天赋、经历和人设来定。普通阶位遵守世界最高阶与品级上限，欲系觉醒者采用专属上限。补填品级时应与玩家已选阶位相容。
+     - 新开局只按清单写需要的阶位和异能。能力池上限、五维、初始修炼进度与阶位技能由脚本初始化；首次觉醒时一阶满灵气为 50。旧档若仍列出这些补项，按所列路径补齐。
+     - 初始能力池默认取满值，理智默认 100、感染度默认 0。若剧情有明确依据，可以在本轮填写对应伤势或人物的「派生/感染抗性」。食水由脚本初始化。
+     - 爱意、堕落、心爱之人、心上人：按“爱意与堕落总控”与各人的爱意条目，结合这几年经历过的事来定；灾变前一天按灾变前的日常来定。
+     - 失散的人：编一个合理的失散原因，并写好她的暗线；暗线写给你自己看，主角不知道的部分不能出现在正文里。
+     - 支线阶段：按“开局与失散”第六节；相关势力还没登场的，阶段为 0。
+     - 聚落：确定男性人数和女性人数，合计须等于总人口。设施写成「食物+30，水+20」，人手、分工与人口要对得上。库存要够这个规模的聚落撑一段时间，除非玩家写明了缺什么。
+  3. 玩家已经填写的内容（变量里已有的值、玩家消息里写下的设定）一律照办，不要改动。玩家的设定与人设冲突时，以玩家为准，并把受牵连的关系补圆：例如玩家让沈曼青成了赵德华的妻子，那么赵德华与沈曼丽的婚姻怎么结束、沈曼丽如今怎样，要有合理的交代，并写进变量。
+  4. 名分伴侣和已公开的关系是人尽皆知的事。玩家标记为未公开的夫妻或恋人关系依然存在，以人物亲历或得到的线索决定谁知情；双方的名分伴侣栏已按未公开处理，不要补回。偷情只指背着名分伴侣、或背着心爱之人与别人亲近。
+  5. 内心话只填写 NPC。衣着的「上身」「下身」「内衣」「袜鞋」是客观的开局资料，明确未穿填「无」，无法确认填「未记录」。女性的身体记录按她此前的经历给出累计次数。这些资料会显示在状态栏上。
+  6. 只有标明「本局首幕」时从开局现场写起。之后照常承接当前场景。补全的数据留在变量里。
+  </星陨之后·开局补全>
+constant: true
+selective: true
+insertion_order: 21
+enabled: true
+position: after_char
+use_regex: true
+extensions:
+  position: 4
+  exclude_recursion: true
+  display_index: 100
+  probability: 100
+  useProbability: true
+  depth: 1
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 0
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: true

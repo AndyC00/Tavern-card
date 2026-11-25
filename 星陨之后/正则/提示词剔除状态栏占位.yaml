@@ -1,0 +1,14 @@
+id: f52baaae-a4fe-49c2-83e9-471770c51afd
+scriptName: "[星陨]状态栏占位·提示词剔除"
+findRegex: /<StatusPlaceHolderImpl\/>/g
+replaceString: ""
+trimStrings: []
+placement:
+  - 2
+disabled: false
+markdownOnly: false
+promptOnly: true
+runOnEdit: true
+substituteRegex: 0
+minDepth: null
+maxDepth: null

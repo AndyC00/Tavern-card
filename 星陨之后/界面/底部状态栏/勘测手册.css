@@ -1,0 +1,94 @@
+/* 样式仅作用于回复的七页手册。 */
+#bar {
+  --survey-ink: #3e493f;
+  --survey-rule: #cbb99d;
+  --survey-sheet: #fbf4e6;
+  border-radius: 3px 9px 7px 3px;
+  border-inline-start: 4px solid #685945;
+  background: var(--survey-sheet);
+  box-shadow: inset 3px 0 #e1d2b9, 0 2px 0 #d7c7ad;
+}
+#bar .head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(100px, 24%, 174px);
+  gap: 0 16px;
+  align-items: center;
+  padding: 8px clamp(14px, 3%, 26px) 0;
+  border-radius: 0 8px 0 0;
+  background-color: #efe2cb;
+  background-image: repeating-radial-gradient(ellipse at 108% -42%, transparent 0 15px, #866a4120 16px, transparent 17px 24px);
+}
+#bar .survey-heading { min-width: 0; padding-block: 9px; }
+#bar .survey-day { color: var(--c-accent); font-size: 12px; }
+#bar .survey-day b { font: 700 clamp(26px, 4vw, 38px)/1 var(--f-mono); }
+#bar .clock { margin-inline-start: 12px; color: var(--c-ink-soft); font: 600 13px var(--f-mono); }
+#bar .survey-place {
+  display: inline; margin: 0; font: 700 clamp(23px, 3.8vw, 34px)/1.35 var(--f-serif);
+}
+#bar .survey-place::before { content: ""; display: block; margin-top: 4px; }
+#bar .danger {
+  display: inline-block; vertical-align: middle; margin: 0 0 3px 9px;
+  border-radius: 2px; font-size: 11px; font-weight: 650;
+}
+#bar .survey-sketch {
+  width: min(100%, 142px); aspect-ratio: 1; justify-self: end;
+  background: var(--survey-art) var(--sketch-x, 0%) var(--sketch-y, 0%) / 400% 200% no-repeat;
+  mix-blend-mode: multiply; pointer-events: none;
+}
+#bar:has(.tab.on[data-k="战斗"]) { --sketch-x: 33.3333%; }
+#bar:has(.tab.on[data-k="修炼"]) { --sketch-x: 66.6667%; }
+#bar:has(.tab.on[data-k="背包"]) { --sketch-x: 100%; }
+#bar:has(.tab.on[data-k="攻城"]) { --sketch-y: 100%; }
+#bar:has(.tab.on[data-k="库存"]) { --sketch-x: 33.3333%; --sketch-y: 100%; }
+#bar:has(.tab.on[data-k="地图"]) { --sketch-x: 66.6667%; --sketch-y: 100%; }
+#bar .head .meta {
+  grid-column: 1 / -1; border-top: 1px solid var(--survey-rule);
+  padding: 5px 0 7px; font-variant-numeric: tabular-nums;
+}
+#bar .tabs {
+  margin: 0; padding: 5px 10px 0; gap: 2px;
+  background: #e4d5bc; border-radius: 0; border-bottom: 1px solid var(--survey-rule);
+}
+#bar .tab { border-radius: 4px 4px 0 0; border-inline-end: 1px solid #cbbb9f; }
+#bar .tab.on { background: #784819; color: #fffaef; box-shadow: inset 0 -3px #b68a52; }
+#bar .tab:focus-visible { outline: 2px dashed currentColor; outline-offset: -4px; }
+#bar .pane { margin: 0; padding: 16px clamp(14px, 3%, 26px); background: transparent; }
+#bar .sec { margin-top: 15px; }
+#bar .name { font: 700 21px/1.4 var(--f-serif); }
+#bar .sec-h {
+  display: flex; align-items: baseline; gap: 8px; border: 0;
+  font: 700 15px/1.5 var(--f-serif); color: var(--survey-ink);
+}
+#bar .sec-h::after { content: ""; flex: 1; border-bottom: 1px solid var(--survey-rule); }
+#bar .tag { border-radius: 2px; border-color: var(--survey-rule); }
+#bar .meters { gap: 7px 20px; }
+#bar .meter .track { height: 5px; border-radius: 0; background: #ddd1ba; }
+#bar .meter .fill { border-radius: 0; }
+#bar .pane > .sec .meters .meter:nth-child(-n+2) .num { font-size: 13px; font-weight: 700; color: var(--c-ink); }
+#bar .grid5 { gap: 0; border-block: 1px solid var(--survey-rule); }
+#bar .grid5 div { border: 0; border-inline-end: 1px solid var(--survey-rule); background: transparent; padding: 6px 0; }
+#bar .grid5 div:last-child { border: 0; }
+#bar .grid5 b, #bar .tile b { font: 700 19px/1.35 var(--f-mono); }
+#bar .combat-unit, #bar .wave, #bar .cultivation > .card:first-child, #bar .backpack-load {
+  border: 0; border-inline-start: 3px solid var(--survey-ink); border-radius: 0;
+  background: #eae3d1; padding: 10px 12px;
+}
+#bar .combat-unit + .combat-unit, #bar .wave { border-inline-start-color: #954830; background: #f3e5d3; }
+#bar .combat-log, #bar .combat-skills { border: 0; border-top: 1px solid var(--survey-rule); border-radius: 0; }
+#bar .combat-actions { padding-block: 6px; }
+#bar .cultivation progress { display: block; height: 10px; margin-block: 8px; }
+#bar .tiles { gap: 0; border-top: 1px solid var(--survey-rule); }
+#bar .tile { border: 0; border-bottom: 1px solid var(--survey-rule); border-radius: 0; padding: 7px; background: transparent; }
+#bar .item-transfer .d:not(:empty) { order: 1; flex-basis: 100%; }
+#bar .wave .big { color: #8c3728; font-size: 28px; }
+#bar .region {
+  position: relative; padding: 8px 8px 10px 18px;
+  border-inline-start: 1px solid var(--survey-rule); background: transparent;
+}
+#bar .region::before { content: ""; position: absolute; left: -3px; top: 15px; width: 5px; height: 5px; background: var(--survey-ink); }
+#bar .region .rn { font: 700 17px/1.4 var(--f-serif); }
+@media (max-width: 480px) {
+  #bar .head { grid-template-columns: minmax(0, 1fr) 78px; gap: 0 6px; }
+  #bar .tabs { padding: 3px 5px; }
+  #bar .tab { border-radius: 3px; }
+}

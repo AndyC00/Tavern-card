@@ -1,0 +1,83 @@
+id: 35
+keys:
+  - 沈曼丽
+  - 曼丽
+  - 姨妈
+  - 阿姨
+  - 大姨
+secondary_keys:
+  - 异能
+  - 火
+  - 技能
+  - 战斗
+  - 攻击
+  - 出手
+  - 修炼
+  - 突破
+  - 阶位
+  - 生意
+  - 交易
+  - 谈判
+comment: "[人物]沈曼丽·能力"
+content: |-
+  <星陨之后·人物·沈曼丽·能力>
+  【异能】
+  元素系·火系，D 级，阶位上限六阶。火焰规模不大，战斗力平平，但在生活上极其好用。当前阶位、熟练度、已掌握的技能以状态为准。
+
+  【天赋（觉醒即有，不算技能）】
+  控火：随手生火，精细地控制火焰的大小与温度——做饭、取暖、烧水、熔炼小件金属都离不开她。
+
+  【技能成长路线（参考，最高到六阶，以状态为准）】
+  | 阶位 | 技能 | 类型 | 效果 | 基础施法时间 |
+  | 一阶 | 火球 | 攻击 | 拳头大的火球，能烧伤低阶丧尸 | 短 |
+  | 二阶 | 火墙 | 防御 | 竖起一道火墙，逼退靠近的敌人 | 短 |
+  | 三阶 | 炎缚 | 控制 | 火焰缠上敌人的手脚，灼烧并拖慢行动 | 短 |
+  | 四阶 | 爆炎 | 攻击 | 让火焰在目标处炸开 | 中 |
+  | 五阶 | 火旋 | 攻击 | 卷起一道火焰旋涡 | 中 |
+  | 六阶 | 焚城 | 攻击 | 大范围点燃一片区域，持续燃烧 | 长 |
+
+  【末日前的本事】
+  1. 经商：大成，精于算账、谈判、讨价还价，聚落对外交易时她是一把好手。
+  2. 人情世故：大成，八面玲珑，最会察言观色、拉拢人心。
+
+  【战斗风格】
+  很少上前线，更多留在聚落后方。必要时用火墙与火球自保，对付低阶丧尸绰绰有余。
+  </星陨之后·人物·沈曼丽·能力>
+constant: false
+selective: true
+insertion_order: 310
+enabled: false
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 36
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

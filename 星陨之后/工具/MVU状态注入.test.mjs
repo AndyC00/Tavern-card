@@ -1,0 +1,410 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { runInNewContext } from 'node:vm';
+import { buildCard } from './打包.mjs';
+
+const { data, first_mes: 兼容开场 } = buildCard();
+const { entries } = data.character_book;
+const 条目 = id => entries.find(item => item.id === id).content;
+const 标记 = [85, 86, 100].map(条目).join('\n');
+const 变量示例 = 条目(88);
+const 补丁 = '<UpdateVariable><JSONPatch>[{"op":"replace","path":"/世界/天数","value":7}]</JSONPatch></UpdateVariable>';
+
+const 结算 = data.extensions.tavern_helper.scripts.find(item => item.name.endsWith('_结算')).content;
+const 内联 = 结算.replace(
+  /  if \(typeof \$ === 'function'\) \$\(\(\) => \{ 挂载\(\); \}\); else 挂载\(\);/,
+  '  挂MVU状态提示();',
+);
+
+function 测试状态(天数 = 7, 主角 = '陆知行') {
+  return {
+    全局: { 当前路线: 主角 },
+    开局: { 已完成: true, 改名: { 季伯常: { 名: '今安' } }, 待补全: [] },
+    世界: { 天数, 时间: '18:00', 当前地点: '渡口', 天气: '阴天', 灵气浓度: '普通', 危险等级: '低',
+      地图: { 渡口: { 风险: '水深' }, 荒地: { 风险: '浓雾' } } },
+    人物: {
+      [主角]: { 状态: '同行', 位置: '渡口', 能力池: { 生命: 0, 体力: 30 }, 实力: { 阶位: 2 }, 装备: { 武器: '装备_刃' },
+        伤势: { 腿伤: { 等级: '重伤' } }, 异常状态: { 虚弱: { 剩余: '2h' } } },
+      同行者: { 状态: '同行', 位置: '渡口', 能力池: { 生命: 53 }, 支线: { 回家: { 阶段: 0 } } },
+      远人: { 状态: '失散', 位置: '荒地', 能力池: { 生命: 74 }, 暗线: { 近况: '失散角色的近况' } },
+      未点名: { 状态: '外出', 位置: '荒地', 能力池: { 生命: 49 }, 内心话: '无关内心' },
+    },
+    聚落: { 名称: '无', 设施: {}, 流言: { rumour: { 标题: '无关流言' } } },
+    物资: { 库存: {
+      装备_刃: { 名称: '刃', 数量: 1, 归属: 主角, 位置: '已装备' },
+      仓库_药: { 名称: '退热药', 数量: 3, 归属: '聚落', 位置: '仓库' },
+      仓库_闲置: { 名称: '桌布', 数量: 2, 归属: '聚落', 位置: '仓库' },
+    }, 交易记录: ['无关交易'] },
+    记录: { 当前目标: '查水路', 最近事件: [], 归档事件: ['无关归档'], 结算: { 报告天数: -1, 报告: '' } },
+    战斗: { 战报: [{ 骰点: [53] }] },
+  };
+}
+
+function 环境(楼层) {
+  const 事件 = new Map();
+  const 报告 = [];
+  const 状态 = { 聊天: 'a', 读楼数: 0 };
+  const 注册 = (名, 回调) => { 事件.set(名, 回调); return { stop() {} }; };
+  runInNewContext(内联, {
+    window: {}, $: () => ({ one() {} }),
+    console: { warn: (...内容) => 报告.push(内容) },
+    SillyTavern: { getCurrentChatId: () => 状态.聊天 },
+    tavern_events: {
+      GENERATION_AFTER_COMMANDS: 'commands', GENERATION_ENDED: 'end', GENERATION_STOPPED: 'stop', CHAT_CHANGED: 'switch',
+      WORLDINFO_ENTRIES_LOADED: 'world',
+      CHAT_COMPLETION_PROMPT_READY: 'chat', GENERATE_AFTER_COMBINE_PROMPTS: 'text',
+    },
+    eventOn: 注册, eventMakeFirst: 注册, eventMakeLast: 注册,
+    getLastMessageId: () => 楼层.length - 1,
+    getChatMessages: (id, 选项) => {
+      const 消息 = typeof id === 'string' ? 楼层.slice(0, Number(id.split('-').at(-1)) + 1) : 楼层.slice(id, id + 1);
+      return 选项?.role ? 消息.filter(m => m.role === 选项.role) : 消息;
+    },
+    getVariables: opt => { 状态.读楼数++; return 楼层[opt.message_id]?.变量 ? { stat_data: 楼层[opt.message_id].变量 } : {}; },
+  });
+  const 发 = (messages = [{ role: 'system', content: 标记 + '\n' + 变量示例 }]) => {
+    事件.get('chat')({ chat: messages });
+    return messages;
+  };
+  return { 事件, 报告, 状态, 发 };
+}
+
+const 正文快照 = 文本 => 文本.match(/<星陨之后·当前变量>[\s\S]+?<\/星陨之后·当前变量>/)?.[0];
+
+const 世界书规则编号 = [3, 59, 60, 63, 65, 87, 101, 118, 119];
+
+function 预览世界书(测试, 更改 = () => {}) {
+  const 原条目 = entries.filter(项 => 世界书规则编号.includes(项.id)).map(项 => ({
+    world: '-星陨之后', uid: 项.id, content: 项.content, constant: 项.constant, disable: !项.enabled,
+    position: 项.extensions.position, order: 项.insertion_order, depth: 项.extensions.depth,
+  }));
+  更改(原条目);
+  const 克隆 = structuredClone(原条目);
+  const characterLore = [...原条目];
+  测试.事件.get('world')({ characterLore, globalLore: [], chatLore: [], personaLore: [] });
+  assert.deepEqual(原条目, 克隆);
+  for (let i = 0; i < 原条目.length; i++) {
+    for (const key of ['position', 'order', 'depth']) assert.equal(characterLore[i][key], 原条目[i][key]);
+  }
+  return Object.fromEntries(characterLore.filter(项 => 项.constant && !项.disable).map(项 => [项.uid, 项.content]));
+}
+
+function 测试世界书轮次(s, 输入, 前文 = '你们走出了门。') {
+  return 环境([
+    { message_id: 0, role: 'assistant', message: '开局页' },
+    { message_id: 1, role: 'assistant', message: 前文, 变量: s },
+    { message_id: 2, role: 'user', message: 输入 },
+  ]);
+}
+
+test('普通回合只带总控核心和当前路线，保留可选条目的原文与禁用设置', () => {
+  for (const [主角, 另一位] of [['陆知行', '季伯常'], ['季伯常', '陆知行']]) {
+    const 测试 = 测试世界书轮次(测试状态(240, 主角), '我去看看院里有没有多余的水。');
+    const 提示 = 预览世界书(测试);
+    assert.deepEqual(Object.keys(提示), ['59', '63', '87']);
+    assert.match(提示[59], /名分伴侣|只有玩家在状态栏看得到/);
+    assert.match(提示[59], /每一次变化都必须有她亲身经历或得知的事件作依据/);
+    assert.match(提示[59], /堕落按“事件”计，不按轮计/);
+    assert.doesNotMatch(提示[59], /【二、分段】|例：/);
+    assert.ok(提示[59].length < 条目(59).length / 2);
+    assert.ok(提示[63].includes('【共同】'));
+    assert.ok(提示[63].includes('【主角的作为】'));
+    assert.ok(提示[63].includes(`【${主角}路线】`));
+    assert.ok(!提示[63].includes(`【${另一位}路线】`));
+    assert.equal(预览世界书(测试, 表 => { 表.find(项 => 项.uid === 63).disable = true; })[63], undefined);
+  }
+  for (const uid of [3, 60, 65, 101, 118]) assert.equal(entries.find(项 => 项.id === uid).constant, false);
+});
+
+test('普通回合保留新版各类写入短入口，专项细则都能在相应场景展开', () => {
+  const s = 测试状态(400);
+  const 平时 = 预览世界书(测试世界书轮次(s, '我在窗边听风。'));
+  assert.equal(平时[87], 条目(87));
+  assert.equal(平时[119], undefined);
+  assert.ok(平时[87].length < 条目(119).length / 4);
+  for (const 入口 of ['时间推进', '支线反馈', '攻城反馈', '物资操作', '势力反馈', '纪要提案', '当前目标']) {
+    assert.ok(平时[87].includes(`/记录/${入口}`));
+  }
+  const 场景 = {
+    '通用、职责与时间': '按我的要求快进三天。', '人物建档与状态': '给新队员建档。',
+    '能力池与伤势': '先包扎伤口。', '生存、感染与理智': '看看他是否感染。',
+    '修炼与技能': '修炼后尝试突破。', '衣着与行动': '换掉弄脏的外套。',
+    '身体记录与怀孕': '查看怀孕状态。', '支线与暗线': '打听远人的下落。',
+    '情感与契约': '讨论公开的名分伴侣。', '忠诚与效忠': '了解他的忠心。',
+    '威胁与攻城': '准备应对丧尸潮。', '聚落人口与民心': '核实新加入的居民人数。',
+    '设施与建造': '安排供电设施开工。', '地图与路线': '核对新发现的路段。',
+    '聚落规矩与流言': '正式废止旧规矩。', '库存与装备': '把装备放回仓库。',
+    '搜刮与交易': '和商队交易。', '势力反馈': '调查第三实验站。',
+    '通讯与委托': '通过无线电联系并接受委托。', '近期事件与纪要': '记下这次约定。',
+  };
+  const 原章节 = [...条目(119).matchAll(/^【([^】]+)】$/gm)].map(m => m[1]);
+  assert.deepEqual(原章节, Object.keys(场景));
+  for (const [标题, 输入] of Object.entries(场景)) {
+    assert.ok(预览世界书(测试世界书轮次(s, 输入))[119]?.includes(`【${标题}】`), 标题);
+  }
+  const 关系 = 预览世界书(测试世界书轮次(s, 场景.情感与契约))[119];
+  assert.match(关系, /女性的名分伴侣.*最多一人/);
+  assert.doesNotMatch(关系, /【设施与建造】|【搜刮与交易】/);
+  assert.equal(预览世界书(测试世界书轮次(undefined, '继续。'))[119], 条目(119));
+});
+
+test('确认词承接待处理攻城或交易，并按当前分支载入细则', () => {
+  const s = 测试状态(400);
+  s.聚落 = { 名称: '渡口', 攻城: { 待处理: { '潮-8': { 需玩家: true, 已处理: false, 日期: 400 } } } };
+  s.记录.待确认交易 = { 编号: 'trade-1' };
+  const 测试 = 测试世界书轮次(s, '就这么办。');
+  assert.match(预览世界书(测试)[119], /【威胁与攻城】/);
+  assert.match(预览世界书(测试)[119], /【搜刮与交易】/);
+  s.聚落.攻城.待处理['潮-8'].已处理 = true;
+  delete s.记录.待确认交易;
+  assert.equal(预览世界书(测试)[119], undefined);
+});
+
+test('开局长版、失散细则和阶位各按场景激活，兼容旧存档与缺失快照', () => {
+  const s = 测试状态(1);
+  s.开局.时间点 = '陨石当天';
+  const 婚礼 = 预览世界书(测试世界书轮次(s, '我走出婚礼大厅。'));
+  assert.equal(婚礼[65], 条目(65));
+  assert.equal(婚礼[3], 条目(3));
+  assert.equal(婚礼[118], undefined);
+  assert.doesNotMatch(婚礼[65], /<%/);
+  s.世界.天数 = 400;
+  const 寻人 = 预览世界书(测试世界书轮次(s, '问问远人的下落。'));
+  assert.equal(寻人[118], 条目(118));
+  assert.equal(寻人[65], undefined);
+  assert.doesNotMatch(寻人[118], /<%|【六、支线的起点】/);
+  assert.equal(预览世界书(测试世界书轮次(s, '三天以后。'))[118], 条目(118));
+  assert.equal(预览世界书(测试世界书轮次(s, '比较那头异兽的实力。'))[3], 条目(3));
+  s.开局.待补全 = ['旧版待补项目'];
+  assert.equal(预览世界书(测试世界书轮次(s, '继续。'))[65], 条目(65));
+  const 缺失 = 预览世界书(测试世界书轮次(undefined, '继续。'));
+  for (const uid of [3, 59, 60, 63, 65, 101]) assert.equal(缺失[uid], 条目(uid));
+  assert.equal(缺失[118], undefined);
+});
+
+test('对他人的爱意按对象取段，保留回落和当前角色原文，也覆盖尚未动心的关系', () => {
+  const s = 测试状态(400);
+  s.人物.沈曼丽 = { 性别: '女', 状态: '在聚落', 位置: '渡口', 情感: { 心上人: {
+    赵德华: { 爱意: 47, 历史最高: 82 }, 季伯常: { 爱意: 84, 历史最高: 84 },
+  } } };
+  s.人物.赵德华 = { 性别: '男', 状态: '在聚落', 位置: '渡口' };
+  s.人物.苏婉 = { 性别: '女', 状态: '在聚落', 位置: '渡口', 情感: { 心上人: {} } };
+  const 提示 = 预览世界书(测试世界书轮次(s, '我问沈曼丽对赵德华的感情。'));
+  assert.equal(提示[59], 条目(59));
+  assert.match(提示[60], /【三｜40–59｜心动】/);
+  assert.match(提示[60], /【回落】/);
+  assert.match(提示[60], /^- 沈曼丽：/m);
+  assert.doesNotMatch(提示[60], /【五｜80–99｜深爱】|^- 苏婉：/m);
+  const 新关系 = 预览世界书(测试世界书轮次(s, '赵德华向苏婉示好。'))[60];
+  assert.match(新关系, /【一｜0–19｜留意】/);
+  assert.match(新关系, /^- 苏婉：/m);
+});
+
+test('忠心切到当前分档，同场代词与重生成读取正确分支', () => {
+  const s = 测试状态(400);
+  s.人物.赵德华 = { 性别: '男', 状态: '在聚落', 位置: '渡口', 忠诚: { 忠心: 75 } };
+  const 测试 = 测试世界书轮次(s, '把这件差事交给他。', '赵德华站在旁边等交代。');
+  const 忠心 = 预览世界书(测试)[101];
+  assert.match(忠心, /60–79 \| 可靠/);
+  assert.match(忠心, /^1\. 赵德华：/m);
+  assert.doesNotMatch(忠心, /80–99 \| 死忠|^2\. 沈峥：/m);
+  assert.equal(预览世界书(测试世界书轮次(s, '招募一个新队员。'))[101], 条目(101));
+  const 新状态 = structuredClone(s);
+  新状态.人物.赵德华.忠诚.忠心 = 85;
+  const 重生成 = 环境([
+    { message_id: 0, role: 'assistant', message: '开局页' },
+    { message_id: 1, role: 'assistant', message: '赵德华过来了。', 变量: s },
+    { message_id: 2, role: 'user', message: '我将守门交给赵德华。' },
+    { message_id: 3, role: 'assistant', message: '他应了下来。', 变量: 新状态 },
+  ]);
+  重生成.事件.get('commands')('regenerate');
+  assert.match(预览世界书(重生成)[101], /60–79 \| 可靠/);
+  重生成.事件.get('commands')('normal');
+  assert.match(预览世界书(重生成)[101], /80–99 \| 死忠/);
+});
+
+test('提示词剔除完整开局页，保留前后的正文和其他 HTML', () => {
+  const 规则 = data.extensions.regex_scripts.find(项 => 项.id === '5f1c2b7e-9a41-4d0e-8c3a-7b2e1f0a9d61');
+  assert.equal(规则.promptOnly, true);
+  const 边界 = 规则.findRegex.lastIndexOf('/');
+  const 正则 = new RegExp(规则.findRegex.slice(1, 边界), 规则.findRegex.slice(边界 + 1));
+  const 前文 = '```html\n<!DOCTYPE html>\n<title>其他页面</title>\n</html>\n```\n开场前的正文';
+  const 后文 = '开场后的正文';
+  assert.equal(兼容开场, data.first_mes);
+  const 旧档开场 = readFileSync(new URL('../第一条消息/兼容版.txt', import.meta.url), 'utf8');
+  for (const 开场 of [data.first_mes, 旧档开场]) {
+    for (const 换行 of ['\n', '\r\n']) {
+      const 原消息 = `${前文}\n${开场.trimEnd()}\n${后文}`.replace(/\r?\n/g, 换行);
+      const 预期 = `${前文}\n\n${后文}`.replace(/\r?\n/g, 换行);
+      const 结果 = 原消息.replace(正则, 规则.replaceString);
+      assert.equal(结果.length, 预期.length);
+      assert.equal(结果, 预期);
+    }
+  }
+});
+
+test('三条世界书只含占位符和条件提示，聊天请求按场景展开并保留源数据', () => {
+  for (const id of [85, 86, 100]) assert.doesNotMatch(条目(id), /<%/);
+  const s = 测试状态();
+  const 原状态 = structuredClone(s);
+  const 楼层 = [
+    { role: 'assistant', message: '上轮。' + 补丁, 变量: s },
+    { role: 'user', message: '打听远人，查一下仓库有没有退热药。' },
+  ];
+  const { 发 } = 环境(楼层);
+  const 消息 = 发([
+    { role: 'system', content: [{ type: 'text', text: 标记 }, { type: 'text', text: 条目(85) + 变量示例 }] },
+    { role: 'assistant', content: [{ type: 'output_text', text: 楼层[0].message }, { type: 'image_url', image_url: {} }] },
+    { role: 'user', content: '引用' + 补丁 },
+  ]);
+  const 文本 = 消息[0].content.map(项 => 项.text).join('\n');
+  const 快照 = 正文快照(文本);
+  assert.equal((文本.match(/<星陨之后·当前变量>/g) ?? []).length, 1);
+  assert.match(快照, /"天数":7/);
+  assert.match(快照, /人物\["远人"\][^\n]*"生命":74/);
+  assert.match(快照, /人物\["未点名"\] \{"状态":"外出","位置":"荒地"\}/);
+  assert.match(快照, /物资.库存\["仓库_药"\]/);
+  assert.match(快照, /物资.库存\["装备_刃"\]/);
+  assert.match(快照, /"生命":0/);
+  assert.match(快照, /伤势\["腿伤"\]/);
+  assert.match(快照, /异常状态\["虚弱"\]/);
+  assert.doesNotMatch(快照, /附近却未提及|无关内心|无关流言|无关交易|无关归档|桌布|骰点|浓雾/);
+  assert.doesNotMatch(文本, /XY_MVU_|星陨之后·(开局补全|换日结算)/);
+  assert.ok(文本.includes(变量示例));
+  assert.equal(消息[1].content[0].text, '上轮。');
+  assert.equal(消息[1].content[1].type, 'image_url');
+  assert.ok(消息[2].content.includes(补丁));
+  assert.ok(楼层[0].message.includes(补丁));
+  assert.deepEqual(s, 原状态);
+});
+
+test('第一轮保留完整补全清单，换日通报只出现在匹配天数', () => {
+  for (const 路线 of ['陆知行', '季伯常']) {
+    const s = 测试状态(8, 路线);
+    const 清单 = Array.from({ length: 50 }, (_, i) => '第' + i + '项：' + '开局资料'.repeat(24));
+    s.开局.待补全 = 清单;
+    s.记录.结算 = { 报告天数: 8, 报告: '【攻城】兽潮来袭。' };
+    const { 发 } = 环境([{ role: 'user', message: '开始', 变量: s }]);
+    const [首轮] = 发();
+    for (const 项 of 清单) assert.ok(首轮.content.includes(项));
+    assert.match(首轮.content, /<星陨之后·换日结算>[\s\S]*?【攻城】兽潮来袭。/);
+    assert.ok(正文快照(首轮.content).length <= 4000);
+    s.开局.待补全 = [];
+    s.世界.天数++;
+    const [下一轮] = 发();
+    assert.doesNotMatch(下一轮.content, /开局补全|换日结算|XY_MVU_/);
+  }
+});
+
+test('当前备选的本地修炼回执纳入下一次剧情请求', () => {
+  const s = 测试状态(97);
+  s.修炼 = { 最近结算: { 楼层: 1, 页: 0, 事实: '已吸收一份晶核。', 正文: '光散去。' } };
+  const [当前] = 测试世界书轮次(s, '继续。').发();
+  assert.match(当前.content, /【本地修炼已结算】已吸收一份晶核。 光散去。 同笔进度、耗时和物资已入账。/);
+  s.修炼.最近结算.页 = 1;
+  const [旧备选] = 测试世界书轮次(s, '继续。').发();
+  assert.doesNotMatch(旧备选.content, /【本地修炼已结算】/);
+});
+
+test('重生成和新增备选读取目标前的状态，继续和新发送使用选中分支', () => {
+  const 楼层 = [
+    { role: 'assistant', message: '旧状态', 变量: 测试状态(1) },
+    { role: 'assistant', message: '将被替换', 变量: 测试状态(2) },
+  ];
+  const { 事件, 发, 状态 } = 环境(楼层);
+  事件.get('commands')('regenerate');
+  楼层.pop();
+  assert.match(发()[0].content, /"天数":1/);
+  楼层.push({ role: 'assistant', message: '当前备选', 变量: 测试状态(3) });
+  事件.get('commands')('swipe');
+  assert.match(发()[0].content, /"天数":1/);
+  事件.get('commands')('continue');
+  assert.match(发()[0].content, /"天数":3/);
+  事件.get('commands')('swipe');
+  状态.聊天 = 'b';
+  事件.get('switch')();
+  assert.match(发()[0].content, /"天数":3/);
+});
+
+test('聚落规矩在重生成、续写和独立世界书入口中使用相同的分支快照', () => {
+  const 旧 = 测试状态(), 新 = 测试状态();
+  旧.聚落 = { 名称: '渡口', 规矩: { gate: { 标题: '岗亭签名', 正文: '外出人员须在东门签名。' } } };
+  新.聚落 = { 名称: '渡口', 规矩: { gate: { 标题: '岗亭签名', 正文: '外出人员须在西门签名。' } } };
+  const { 事件, 发 } = 环境([
+    { message_id: 0, role: 'assistant', message: '上一幕', 变量: 旧 },
+    { message_id: 1, role: 'user', message: '问岗亭签名怎么办。' },
+    { message_id: 2, role: 'assistant', message: '本轮备选', 变量: 新 },
+  ]);
+  const 旧入口 = '[XY_SETTLEMENT_RULES_CONTEXT]';
+  事件.get('commands')('swipe');
+  assert.match(发()[0].content, /东门签名/);
+  assert.doesNotMatch(发()[0].content, /西门签名/);
+  const [独立入口] = 发([{ role: 'system', content: [
+    { type: 'text', text: 旧入口 }, { type: 'text', text: 旧入口 },
+  ] }]);
+  assert.equal(独立入口.content.filter(项 => 项.text.includes('东门签名')).length, 1);
+  事件.get('commands')('continue');
+  assert.match(发()[0].content, /西门签名/);
+  assert.doesNotMatch(发()[0].content, /东门签名/);
+});
+
+test('缺少可用快照时保留历史补丁，短战斗请求保持原样', () => {
+  const { 发, 报告, 状态 } = 环境([{ role: 'assistant', message: '上轮。' + 补丁 }]);
+  const 原样 = [{ role: 'system', content: '只写战报。' }, { role: 'user', content: '命中。' }];
+  assert.deepEqual(发(原样), 原样);
+  assert.equal(状态.读楼数, 0);
+  const [系统, 历史] = 发([{ role: 'system', content: 标记 }, { role: 'assistant', content: 补丁 }]);
+  assert.equal(系统.content.trim(), '');
+  assert.equal(历史.content, 补丁);
+  assert.equal(报告.length, 1);
+});
+
+test('纯文本请求只移除可从历史识别的助手补丁，保留格式示例与用户引用', () => {
+  const 用户块 = 补丁.replace('value":7', 'value":8');
+  const { 事件 } = 环境([
+    { role: 'assistant', message: '剧情。\n' + 补丁, 变量: 测试状态() },
+    { role: 'user', message: '引用：' + 用户块 },
+  ]);
+  const 数据 = { prompt: [标记, 变量示例, '剧情。\n' + 补丁, '引用：' + 用户块].join('\n') };
+  事件.get('text')(数据);
+  assert.ok(数据.prompt.includes(变量示例));
+  assert.ok(数据.prompt.includes(用户块));
+  assert.ok(!数据.prompt.includes(补丁));
+  assert.match(正文快照(数据.prompt), /"天数":7/);
+});
+
+test('大档案保留所有已选长文本、后排设施和第九笔物资，并按改名识别点名', () => {
+  const s = 测试状态();
+  s.人物.季伯常 = { 状态: '失散', 位置: '荒地', 能力池: { 生命: 47 } };
+  for (let i = 0; i < 200; i++) {
+    s.人物['远处' + i] = { 状态: '外出', 位置: '远方'.repeat(125) };
+    s.物资.库存['货物' + i] = { 名称: '库存' + i, 数量: 1, 位置: '仓库' };
+  }
+  const 长文本 = '原始工程观察结果'.repeat(600) + '末尾详情';
+  s.聚落 = { 名称: '青竹', 设施: { 水质监测站: { 类型: '研究设施', 基础日产出: 长文本 } } };
+  s.记录.待确认交易 = { 编号: '报价', 条款: { 来源: '商队', 给出: [], 获得: Array.from({ length: 9 }, (_, i) => ({ 键: `物件${i + 1}`, 数量: 1 })) } };
+  const { 发 } = 环境([{ role: 'user', message: '季今安在哪里？也查水质监测站。', 变量: s }]);
+  const [主] = 发();
+  const 快照 = 正文快照(主.content);
+  assert.ok(快照.length > 4000);
+  assert.match(快照, /人物\["陆知行"\].*"阶位":2/);
+  assert.match(快照, /人物\["季伯常"\].*"生命":47/);
+  assert.ok(快照.includes(长文本));
+  assert.match(快照, /待确认交易.*物件9/);
+  assert.doesNotMatch(快照, /货物199/);
+});
+
+test('快照优先保留交战、仓库取水和当前状态', () => {
+  const s = 测试状态();
+  s.聚落 = { 名称: '青竹' };
+  s.战斗 = { 主角: '陆知行', 回合: 9, 结果: '交战中', 对手: { 名称: '灰狼', 阶位: 2, 能力池: { 生命: 31 } }, 战报: ['详细战报'.repeat(1200)] };
+  s.物资.库存.仓库_净水 = { 名称: '过滤后的水', 数量: 62, 分类: '饮水', 归属: '聚落', 位置: '仓库' };
+  for (let i = 0; i < 150; i++) s.物资.库存['衣柜杂物' + i] = { 数量: 1, 名称: '衣物' + i, 归属: '陆知行', 位置: '随身' };
+  const { 发 } = 环境([{ role: 'user', message: '仓库取水', 变量: s }]);
+  const 快照 = 正文快照(发()[0].content);
+  assert.ok(快照.length <= 4000);
+  assert.match(快照, /战斗 .*"回合":9.*"对手生命":31/);
+  assert.match(快照, /仓库_净水.*"数量":62/);
+  assert.doesNotMatch(快照, /详细战报/);
+});

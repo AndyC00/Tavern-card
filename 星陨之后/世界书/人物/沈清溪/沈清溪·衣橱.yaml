@@ -1,0 +1,76 @@
+id: 32
+keys:
+  - 沈清溪
+  - 清溪
+  - 妹妹
+  - 小妹
+secondary_keys:
+  - 衣服
+  - 穿
+  - 换
+  - 卫衣
+  - 裙
+  - 裤
+  - 袜
+  - 鞋
+  - 发饰
+  - 双马尾
+  - 睡衣
+  - 内衣
+  - 内裤
+  - 打扮
+  - 头发
+comment: "[人物]沈清溪·衣橱"
+content: |-
+  <星陨之后·人物·沈清溪·衣橱>
+  她当前的穿着以状态为准；以下是她拥有的衣物与穿衣习惯。
+
+  【末日前】
+  大学生的打扮：宽松卫衣、短裙或牛仔短裤、过膝袜、帆布鞋，颜色偏浅偏亮，爱穿带小图案、小耳朵的衣服。
+
+  【末日后】
+  1. 日常：短款外套配短裤或短裙，里面是贴身的打底衫，脚上一双运动鞋，方便到处跑。
+  2. 她在末日里也没放弃好看：会到处搜罗可爱的发绳、发卡、小挂饰，双马尾上的发饰几乎每天都换。
+  3. 睡衣：印着卡通图案的宽大 T 恤，常常只套这一件就跑去敲哥哥或嫂子的门。
+
+  【头发】
+  觉醒后变成的湖蓝色长发，扎成双马尾。
+  </星陨之后·人物·沈清溪·衣橱>
+constant: false
+selective: true
+insertion_order: 260
+enabled: false
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 32
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

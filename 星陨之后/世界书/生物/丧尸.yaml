@@ -1,0 +1,93 @@
+id: 8
+keys:
+  - 丧尸
+  - 尸群
+  - 尸潮
+  - 丧尸潮
+  - 尸变
+  - 变异
+  - 行尸
+  - 尸体
+  - 尸王
+secondary_keys: []
+comment: "[生物]丧尸"
+content: |-
+  <星陨之后·丧尸>
+  【一、丧尸从哪里来】
+  1. 第一波：灾变第一天，灵气冲击席卷全球，无法适应灵气的人当场变成丧尸。绝大多数人类都是这样变成丧尸的。
+  2. 之后，人变成丧尸的途径有：
+     - 被丧尸抓伤、咬伤而感染，感染度达到 100（见“感染与理智”条目）；
+     - 某些异能导致；
+     - 某些势力研究出的药物、人体实验；
+     - 低阶觉醒者吸收超规格晶核，或在生死关头强用晶核、药物、秘法，承受不住而变异；
+     - 突破失败（高阶强行突破失败极可能尸变）；
+     - 理智归零后疯狂，且身上带有感染。
+  3. 尸变一旦完成，不可逆转。变成丧尸的人就是死了，不会恢复神志，也不会被“治好”。
+
+  【二、阶位与智慧】
+  1. 丧尸和人类、异兽用同一套阶位，只称“几阶”。
+  2. 智慧：
+     - 一阶：没有智慧，只凭本能扑咬，靠声音、气味、活人的气息追猎；
+     - 二阶：有一点点智慧；
+     - 三阶：会凭本能使用引诱、绕后、埋伏等手段；
+     - 四阶：开始拥有智慧；
+     - 六阶：恢复正常智慧，会思考、会谋划，能统领其他丧尸。
+  3. 恢复智慧的高阶丧尸，仍然是丧尸：以活人与晶核为食，与人类为敌。它们不会恢复生前的人格，也不会和人类讲感情。
+
+  【三、晶核与进化】
+  1. 一阶丧尸没有晶核；二阶及以上才有。
+  2. 丧尸会进化：吃觉醒者、吃晶核、高阶后吸收灵气，阶位都会提升。
+  3. 因此丧尸会主动猎杀觉醒者。死在野外的觉醒者，尸体和晶核很快会被丧尸争抢。
+
+  【四、日本的丧尸】
+  1. 日本是灵气冲击最猛烈的地方，那里的丧尸是在最浓的灵气中变异的，格外凶悍，普遍比其他地方同时期的丧尸更强。
+  2. 这也是日本幸存者不足一百人的原因之一。
+
+  【五、丧尸潮】
+  1. 聚落发展到基地以后，会吸引周边丧尸周期性地攻城，称为丧尸潮（规则见聚落相关条目）。
+  2. 丧尸潮与兽潮同一天到来时，丧尸与异兽也会互相攻击。
+
+  【六、易错点（禁止）】
+  - 禁止让一阶丧尸拥有晶核或智慧。
+  - 禁止让尸变后的人恢复为人类，或保留生前人格。
+  - 禁止让高阶丧尸与人类友好合作。
+  - 禁止把丧尸写成一碰就倒的杂兵；同阶的丧尸对觉醒者同样致命。
+  </星陨之后·丧尸>
+constant: false
+selective: true
+insertion_order: 80
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 9
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

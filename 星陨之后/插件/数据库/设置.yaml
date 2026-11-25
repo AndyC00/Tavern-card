@@ -1,0 +1,12 @@
+type: chatSheets
+version: 2
+updateConfigUiSentinel: -1
+globalInjectionConfig:
+  readableEntryPlacement:
+    position: before_character_definition
+    depth: 2
+    order: 1001
+  wrapperPlacement:
+    position: before_character_definition
+    depth: 2
+    order: 1001

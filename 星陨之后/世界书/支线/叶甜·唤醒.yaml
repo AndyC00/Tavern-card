@@ -1,0 +1,76 @@
+id: 73
+keys:
+  - 叶甜
+  - 唤醒
+  - 醒来
+  - 植物人
+  - 梦里
+  - 精神系
+  - 孩子
+secondary_keys: []
+comment: "[支线]叶甜·唤醒"
+content: |-
+  <星陨之后·支线·叶甜·唤醒>
+  支线按阶段推进，当前阶段以状态为准；阶段之间要有铺垫、隔很多轮，结局不固定；她失散时，这条线在暗处照样推进。
+  本条按沈峥的状态分两条线：沈峥卧床时走“唤醒”，沈峥健全时走“家”。
+
+  【唤醒（沈峥卧床时）】
+  起因：叶甜的精神系只有 D 级，可守在床边的那些夜里，她隐约感到丈夫的意识还在——像隔着一层厚厚的水，有人在很远的地方喊她的名字。
+  1. 回声：她在丈夫身边入睡时，梦见他；醒来时，他的手指动了一下。没有人相信她。
+  2. 方法：有人告诉她，也许有办法——陈默说起远古遗迹里的传承，实验站的人带来一种药，圣会说“神可以唤醒他”，或者她的精神系能再进一步。
+  3. 代价：每一种办法都有代价：危险的遗迹、和实验站的交易、她自己的身体与尊严。她可能为了药去做她从没想过的事。
+  4. 入梦：她的精神系突破，第一次真正进入了丈夫的意识深处。她在那里看见了什么——他的恐惧、他的记忆，也许还有他在昏迷中“听见”的一切。
+  5. 醒来：可能的结局——沈峥醒来，却已不是从前那个人（他听见了这些年床边发生的事吗？）；他永远醒不过来，她终于放手；她在梦里陪了他最后一程；或者唤醒的代价，落在了她自己身上。
+
+  【家（沈峥健全时）】
+  起因：她和沈峥是真心相爱的夫妻。末日里，她最想要的，是一个孩子、一个安稳的家。
+  1. 念想：她开始想要孩子，又怕在这样的世界里生孩子。
+  2. 分歧：沈峥想出人头地、想证明自己，常常冒险出城；她想要他平安。
+  3. 出事：沈峥在一次外出探索中出事——重伤，失踪，或者成了植物人（转入“唤醒”）。
+  4. 抉择：她怀上了孩子，或者没能怀上；她守着他，或者被迫独自撑起这个家。
+  5. 结局由剧情决定。
+
+  【牵连】
+  - 沈峥的状态；陈默（医生）；第三实验站与归墟圣会（都可能成为“办法”的来源）。
+
+  【写法】
+  写她床边的低语、握着丈夫的手、深夜里一个人的眼泪。她的柔弱里有一种可怕的坚持。
+  </星陨之后·支线·叶甜·唤醒>
+constant: false
+selective: true
+insertion_order: 358
+enabled: false
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 81
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

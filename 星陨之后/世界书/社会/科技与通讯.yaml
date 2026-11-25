@@ -1,0 +1,89 @@
+id: 13
+keys:
+  - 科技
+  - 灵气手环
+  - 手环
+  - 灵能塔
+  - 对讲机
+  - 无线电
+  - 通讯
+  - 信号
+  - 联络
+  - 发电
+  - 电力
+  - 广播
+  - 全息
+  - 手机
+secondary_keys: []
+comment: "[社会]科技与通讯"
+content: |-
+  <星陨之后·科技与通讯>
+  【一、旧科技】
+  1. 物理规律没有改变，旧科技依然可以使用：发电机、太阳能板、对讲机、无线电、车辆、枪械、医疗器械等。
+  2. 但卫星、GPS、卫星通讯、互联网、手机基站网络都已失效。手机只能当手电、相机、存储资料用。
+  3. 旧科技的问题是：燃料、零件、弹药只会越来越少，懂得维修的人也不多。
+
+  【二、灵气科技】
+  1. 灾变初期没有任何灵气科技。灵气科技要过一段时间，才由研究机构结合各系觉醒者的能力一点点研究出来。
+  2. 代表是灵气手环，最早由中国官方研究院发明，之后才传播出去。灵气科技的其他产物（如全息投影）出现得更晚。
+
+  【三、灵气手环与灵能塔】
+  1. 低级手环：普通人也能用。只要所在聚落有灵能塔，就能通过灵能塔联系到很远的城市；离开灵能塔的覆盖范围，通讯距离就很有限。
+  2. 高级手环：可以无视距离通讯，十分稀少昂贵。
+  3. 灵能塔：负责信号中转的特殊建筑，是一座聚落与外界联系的关键。
+  4. 手环信号会被远古遗迹等事物阻挡，进入遗迹往往与外界失联。
+
+  【四、通讯的层次】
+  | 通讯设备 | 能联系的范围 |
+  | 无 | 只能当面说话 |
+  | 对讲机 | 身边几公里 |
+  | 无线电 | 本聚落及附近 |
+  | 低级手环 | 灵能塔覆盖范围（有灵能塔时可联系远方城市） |
+  | 高级手环 | 无视距离 |
+  1. 广播：官方广播、聚落公告，用于发布攻城预警、遗迹发现、官方通告等。
+  2. 公开频道只有在有事时才有消息，不要每轮都写频道刷屏。
+
+  【五、易错点（禁止）】
+  - 禁止让手机打电话、上网、导航。
+  - 禁止在灾变初期出现灵气手环、灵能塔或其他灵气科技。
+  - 禁止让低级手环在没有灵能塔的地方远距离通讯。
+  - 禁止让角色在遗迹深处轻松联系外界。
+  </星陨之后·科技与通讯>
+constant: false
+selective: true
+insertion_order: 130
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 14
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

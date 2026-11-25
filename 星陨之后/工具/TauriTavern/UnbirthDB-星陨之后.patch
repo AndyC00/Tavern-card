@@ -1,0 +1,101 @@
+diff --git a/source/src/presentation/bootstrap/init.ts b/source/src/presentation/bootstrap/init.ts
+index 375983f..5e4b3a7 100644
+--- a/source/src/presentation/bootstrap/init.ts
++++ b/source/src/presentation/bootstrap/init.ts
+@@ -1,3 +1,4 @@
++import { isXingyunPlot_ACU, runXingyunPlot_ACU } from './xingyun-plot-bridge';
+ // init.ts — 初始化编排（presentation 层：负责事件绑定、UI 初始化、模块串联）
+ // 从 05_core_tail.js 迁入
+ 
+@@ -1194,6 +1195,17 @@ export   function mainInitialize_ACU() {
+             if (!shouldProcessPlot) return;
+             if ((type === 'regenerate' && !retryOfStoppedSend) || isProcessing_Plot_ACU) return;
+ 
++            if (!shouldProcessDecisionRecall && isXingyunPlot_ACU()) {
++              generationGate_ACU.lastUserSendIntentAt = 0;
++              const input = pendingTextInBox.trim() ? pendingTextInBox
++                : lastAtStart?.is_user === true ? String(lastAtStart.mes || '') : '';
++              if (type === 'normal') {
++                await runXingyunPlot_ACU(input, () => sendLease.isActive() && plotScopeStillCurrent_ACU(), params?.signal);
++                if (!sendLease.isActive()) stopSendAfterLostLease_ACU(sendLease);
++              }
++              return;
++            }
++
+             const chat = SillyTavern_API_ACU.chat;
+             if (!chat || chat.length === 0) return;
+ 
+diff --git a/source/src/presentation/bootstrap/xingyun-plot-bridge.ts b/source/src/presentation/bootstrap/xingyun-plot-bridge.ts
+new file mode 100644
+index 0000000..1fdd748
+--- /dev/null
++++ b/source/src/presentation/bootstrap/xingyun-plot-bridge.ts
+@@ -0,0 +1,55 @@
++import { callApiWithPlotPreset_ACU } from '../../service/ai/api-call';
++import { getCurrentRuntimePlotPresetName_ACU, getPlotFinalDirectiveFromSource_ACU, normalizePlotTasks_ACU } from '../../service/plot/plot-logic';
++import { resolvePlotTaskApiPreset_ACU } from '../../service/runtime/plot-runtime/plot-task-engine';
++import { settings_ACU, trackAbortController_ACU, untrackAbortController_ACU } from '../../service/runtime/state-manager';
++import { topLevelWindow_ACU } from '../../shared/env';
++import { logWarn_ACU } from '../../shared/utils';
++
++const PRESET_NAME = '星陨之后-剧情推进 V1';
++const CONTEXT_MARKER = '$XY_CONTEXT';
++const REQUEST_TIMEOUT_MS = 15_000;
++type PlotBridge = {
++  prepare(input: string): { 票据: unknown; 资料: string } | null;
++  complete(ticket: unknown, output: string | null, elapsedMs: number, directive: string): void;
++};
++
++export function isXingyunPlot_ACU(): boolean {
++  return getCurrentRuntimePlotPresetName_ACU() === PRESET_NAME;
++}
++
++export async function runXingyunPlot_ACU(input: string, isCurrent: () => boolean, signal?: AbortSignal) {
++  const bridge = (topLevelWindow_ACU as Window & { xingyunPlotBridge?: PlotBridge }).xingyunPlotBridge;
++  if (!input.trim() || !bridge || !isCurrent() || signal?.aborted) return;
++  const plotSettings = settings_ACU.plotSettings;
++  const task = normalizePlotTasks_ACU(plotSettings)
++    .find(item => item.enabled && item.id === 'defaultPlotTask'
++      && item.promptGroup.some((part: any) => typeof part.content === 'string' && part.content.includes(CONTEXT_MARKER)));
++  if (!task) return;
++  const prepared = bridge.prepare(input);
++  if (!prepared) return;
++
++  const start = performance.now();
++  const controller = new AbortController();
++  const abort = () => controller.abort();
++  signal?.addEventListener('abort', abort, { once: true });
++  if (signal?.aborted) abort();
++  trackAbortController_ACU(controller, 'plot');
++  const timeout = setTimeout(abort, REQUEST_TIMEOUT_MS);
++  let output: string | null = null;
++  try {
++    const messages = task.promptGroup
++      .filter((part: any) => part.enabled !== false && typeof part.content === 'string')
++      .map((part: any) => ({
++        role: String(part.role).toLowerCase(),
++        content: part.content.replace(/\$XY_CONTEXT|\$8/g, (marker: string) => marker === CONTEXT_MARKER ? prepared.资料 : input),
++      }));
++    output = await callApiWithPlotPreset_ACU(messages, resolvePlotTaskApiPreset_ACU(task), controller.signal);
++  } catch {
++    if (isCurrent() && !signal?.aborted) logWarn_ACU('[星陨之后·剧情推进] 补充请求失败或超时，本轮继续正文。');
++  } finally {
++    clearTimeout(timeout);
++    signal?.removeEventListener('abort', abort);
++    untrackAbortController_ACU(controller);
++    if (isCurrent() && !signal?.aborted) bridge.complete(prepared.票据, controller.signal.aborted ? null : output, performance.now() - start, getPlotFinalDirectiveFromSource_ACU(plotSettings));
++  }
++}
+diff --git a/source/src/service/runtime/plot-runtime/plot-task-engine.ts b/source/src/service/runtime/plot-runtime/plot-task-engine.ts
+index b9c4847..c6ab832 100644
+--- a/source/src/service/runtime/plot-runtime/plot-task-engine.ts
++++ b/source/src/service/runtime/plot-runtime/plot-task-engine.ts
+@@ -243,7 +243,7 @@ import { isEntryExplicitlySelected_ACU } from '../../../shared/worldbook-entry-s
+     return settings_ACU.plotTaskApiPresetOverridesById;
+   }
+ 
+-  function resolvePlotTaskApiPreset_ACU(task: any): string {
++  export function resolvePlotTaskApiPreset_ACU(task: any): string {
+     const taskId = String(task?.id || '').trim();
+     if (taskId) {
+       const mappedPreset = String(getPlotTaskApiPresetOverrides_ACU()[taskId] || '').trim();

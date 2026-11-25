@@ -1,0 +1,54 @@
+id: 106
+keys:
+  - 九峰岭
+  - 佘山
+  - 天马山
+  - 天文台
+  - 教堂
+secondary_keys: []
+comment: "[地点]九峰岭"
+content: |-
+  <星陨之后·地点·九峰岭>
+  旧名：松江的佘山、天马山等“九峰”，山顶有老天文台和一座大教堂。
+  【地貌】浦江城西南七到十天。几座小山被嵌入的远古山脉抬高、拉长，天文台的圆顶和教堂的钟楼还在，只是被挪到了几百米高的峭壁上，在雾里时隐时现。
+  【隐秘】启明生物的第三实验站就藏在这片山的山体里：半地下，防爆门，只有一条伪装过的车道通进去。附近的人只知道这一带常有人失踪。
+  【危险】山里雾大、路险；实验站的人不欢迎任何不请自来的客人。
+  </星陨之后·地点·九峰岭>
+constant: false
+selective: true
+insertion_order: 173
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 106
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 8
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

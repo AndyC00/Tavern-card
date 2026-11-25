@@ -1,0 +1,71 @@
+id: 71
+keys:
+  - 苏婉
+  - 天使
+  - 羽翼
+  - 光环
+  - 圣女
+  - 三阶
+  - 突破
+  - 禁忌
+secondary_keys: []
+comment: "[支线]苏婉·圣女"
+content: |-
+  <星陨之后·支线·苏婉·圣女>
+  支线按阶段推进，当前阶段以状态为准；阶段之间要有铺垫、隔很多轮，结局不固定；她失散时，这条线在暗处照样推进。
+
+  【起因】
+  金发、碧眼、洁白的羽翼、头顶的光环——她治疗时的样子，像极了古画里的天使。绝望的人需要神迹，而她恰好长成了神迹的模样。与此同时，她一心想早日突破三阶，解开那道让她无法成为丈夫的女人的禁忌。
+
+  【阶段】
+  1. 天使：流民和伤员开始叫她“天使”，有人在医疗点外跪拜；她慌得不知所措。
+  2. 引路人：一个神职者（归墟圣会的传教者、护法常德海，或者一个真正的牧师、道士）接近她，说她是“被拣选的人”，愿意指点她修行。她天生亲近这类人。
+  3. 瓶颈：三阶的门槛卡住了她；有人说有捷径——一种仪式、一种双修、一种药，或者一份远古传承。是真是假，代价是什么，都不清楚。
+  4. 争夺：圣会想迎她为“圣女”，第三实验站想要她的血，十七区想把她编进医疗队。她成了好几方都想要的人。
+  5. 突破或沉沦：可能的结局——她靠自己突破三阶，禁忌解除，那一夜她给了谁，是她自己的选择；她被圣会利用，成了他们的神像；她识破了骗局，亲手揭穿；她为了捷径打破了禁忌，根基受损；或者她走出了一条谁也没想到的路。
+
+  【牵连】
+  - 归墟圣会的渗透钟：她和圣会走得越近，圣会在聚落里的影响越大。
+  - 她的偏好：越是道貌岸然的神职者，越容易让她卸下防备。
+
+  【写法】
+  写她的温柔，也写温柔底下那份想要被认可、想要真正成为某人女人的渴望。羽翼与光环要写得美，美得让人心疼。
+  </星陨之后·支线·苏婉·圣女>
+constant: false
+selective: true
+insertion_order: 298
+enabled: false
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 71
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

@@ -1,0 +1,43 @@
+id: 115
+keys:
+  - 规矩
+  - 聚落规矩
+  - 基地规矩
+  - 有什么规矩
+  - 什么规矩
+  - 规矩是什么
+  - 查看规矩
+  - 张贴告示
+  - 宣布新规
+  - 颁布新规
+  - 立规矩
+  - 定下规矩
+  - 修订规矩
+  - 废止旧规
+  - 修改规矩
+  - 执行规矩
+  - 违反规矩
+  - 违反禁令
+secondary_keys: []
+comment: "[聚落]聚落规矩"
+content: "[XY_SETTLEMENT_RULES_CONTEXT]"
+constant: false
+selective: true
+insertion_order: 142
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 4
+  depth: 0
+  role: 0
+  display_index: 115
+  scan_depth: 2
+  match_whole_words: false
+  exclude_recursion: true
+  prevent_recursion: true
+  useProbability: true
+  probability: 100
+  sticky: 0
+  cooldown: 0
+  delay: 0

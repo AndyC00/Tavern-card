@@ -1,0 +1,68 @@
+uid: sheet_xy_trades
+name: 交易记录表
+sourceData:
+  note: |-
+    只归档已经发生、对后续剧情有意义的交易。天数、地点、对象用于定位事件；档案细节写成交经过、关键原话、约定、条件或已发生的后果。
+    从正文和玩家已确认的事实提取新材料。库存数量、结算结果和近期交易流水由 MVU 管理；没有新剧情细节的例行交换无需建档。
+    - 列1: row_id
+    - 列2: 天数
+    - 列3: 地点
+    - 列4: 对象 - 交易对方（人或势力）。
+    - 列5: 档案细节
+  initNode: 开局正文出现重要交易且有明确剧情细节时建档。
+  deleteNode: 禁止删除。
+  updateNode: 禁止操作。
+  insertNode: |-
+    为未归档的重要交易插入一行；同一场交易只记一次。
+    SQL示例: INSERT INTO xy_trades (day_no, place, counterpart, archive_details) VALUES (1101, '淀湖渡', '驼铃商队·刘疤', '谈成通行协议，刘疤承诺商队到港前替主角保守路线秘密。');
+  ddl: |-
+    CREATE TABLE xy_trades ( -- 交易记录表
+      row_id INTEGER PRIMARY KEY, -- 行号
+      day_no INTEGER NOT NULL DEFAULT 0, -- 天数
+      place TEXT, -- 地点
+      counterpart TEXT NOT NULL DEFAULT '', -- 对象
+      archive_details TEXT NOT NULL -- 档案细节
+    );
+content:
+  - - row_id
+    - 天数
+    - 地点
+    - 对象
+    - 档案细节
+updateConfig:
+  uiSentinel: -1
+  contextDepth: -1
+  updateFrequency: -1
+  batchSize: -1
+  skipFloors: -1
+  groupId: -1
+exportConfig:
+  enabled: false
+  splitByRow: false
+  entryName: 交易记录表
+  entryType: constant
+  keywords: ""
+  preventRecursion: true
+  injectionTemplate: ""
+  extraIndexEnabled: false
+  extraIndexEntryName: 交易记录表-索引
+  extraIndexColumns: []
+  extraIndexColumnModes: {}
+  extraIndexInjectionTemplate: ""
+  entryPlacement:
+    position: at_depth_as_system
+    depth: 2
+    order: 10000
+  extraIndexPlacement:
+    position: at_depth_as_system
+    depth: 2
+    order: 10010
+  fixedEntryPlacement:
+    position: at_depth_as_system
+    depth: 2
+    order: 99990
+  fixedIndexPlacement:
+    position: at_depth_as_system
+    depth: 2
+    order: 99991
+orderNo: 13

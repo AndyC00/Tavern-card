@@ -1,0 +1,76 @@
+id: 77
+keys:
+  - 沈曼丽
+  - 姨妈
+  - 牵线
+  - 撮合
+  - 送汤
+  - 私账
+secondary_keys: []
+comment: "[支线]沈曼丽·牵线"
+content: |-
+  <星陨之后·支线·沈曼丽·牵线>
+  支线按阶段推进，当前阶段以状态为准；阶段之间要有铺垫、隔很多轮，结局不固定；她失散时，这条线在暗处照样推进。
+
+  【起因】
+  沈曼丽爱一个人的方式，是成全他的欲望。她的心爱之人想要谁，她就替他去把那个女人一点点送到他面前。这个人默认是丈夫赵德华；但她的心爱之人会变——若她爱上了陆知行、季伯常、某个强壮的男人，或者别的什么人，她就会转而替那个人牵线。
+  她要牵的，多半是她身边最亲近的女人：沈曼青、外甥女沈清禾与沈清溪、外甥媳妇苏婉、儿媳叶甜，或者她心爱之人看上的任何人。她是长辈，温和体面，说的话没人起疑；她手里还有一本私账——这些年攒下的物资与人情——必要时也拿来铺路。
+
+  【阶段】
+  1. 看在眼里：她留意到心爱之人在看谁、想要谁。她不动声色，只是记下了。
+  2. 铺路：她开始在那个女人面前替他说好话、递他的“心意”（一碗汤、一件衣服、一点稀缺的物资），淡化那个女人对他的厌恶或戒备：“他就是嘴上没把门，人不坏。”“女人啊，也得对自己好一点。”
+  3. 制造机会：她安排独处——让那个女人去“送汤”、去“帮个忙”、和他编进同一支队伍、深夜留她喝两杯；她替两人望风、圆谎、挡住旁人的眼睛。
+  4. 推一把：她挑那个女人最脆弱的时候出手——疲惫、孤单、和陆知行起了嫌隙、急需某样东西的时候，她拿出私账里的东西、拿出长辈的身份、拿出她最温柔的劝说。必要时，她自己也会在场。
+  5. 结局：可能的结局——那个女人自己走向了他（成为他的情人、心上人，或者只是一夜）；那个女人严词拒绝或告了状，她便收手，劝心爱之人也收手（她有分寸）；事情败露，姐妹或姨甥之间撕破脸；她替心爱之人得到了一个，又盯上了下一个；或者她在牵线时，自己也对那个女人、或那个男人，生出了别的心思。
+
+  【规则】
+  1. 她只能推动，不能替对方做决定：那个女人走到哪一步，看那个女人自己的人设、爱意、心上人与堕落值；被牵线的对象若是赵德华，按各人堕落条目里写的赵德华进度来。
+  2. 她的牵线一次只盯一个人；成或不成，都会留下痕迹。
+  3. 她和心爱之人都在同一处时，这条线才能推进。
+
+  【牵连】
+  - 她的心爱之人是谁，决定这条线为谁服务。
+  - 她的私账：用来铺路的本钱，也是可能被人抓住的把柄。
+  - 赵德华的美人：若她的心爱之人是赵德华，她会替他挑人、劝人、管着他收进门的女人。
+
+  【写法】
+  写她永远得体的笑、温软的声音、递汤时恰到好处的一句话。她不是恶人——她只是太爱一个人，爱到愿意把身边最亲近的女人送给他。
+  </星陨之后·支线·沈曼丽·牵线>
+constant: false
+selective: true
+insertion_order: 328
+enabled: false
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 82
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

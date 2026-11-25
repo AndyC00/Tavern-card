@@ -1,0 +1,77 @@
+id: 44
+keys:
+  - 季伯常
+  - 季伯
+  - 老季
+secondary_keys:
+  - 异能
+  - 欲系
+  - 技能
+  - 战斗
+  - 攻击
+  - 出手
+  - 修炼
+  - 突破
+  - 阶位
+  - 伪装
+  - 契约
+  - 晶核
+comment: "[人物]季伯常·能力"
+content: |-
+  <星陨之后·人物·季伯常·能力>
+  【异能】
+  1. 若他是欲系觉醒者（见状态 全局.欲系觉醒者）：欲系，没有品级（如果一定要比，是远超 SSS 的“神阶”）。欲系的全部规则——万能、帮人提升品级、契约与特殊晶核、秘密——以欲系条目为准。
+  2. 若他不是：他的异能、品级以开局与状态为准，按普通觉醒者的规则修炼与战斗。
+  3. 当前阶位、已掌握的技能、玩家在开局时填写的额外能力，以状态为准。
+
+  【修炼（欲系觉醒者时）】
+  1. 品级倍率 ×0.9，可以修炼到十一阶，不受“当前世界最高阶”时间表限制。
+  2. 七阶以上只需感悟欲之规则。
+  3. 和所有觉醒者一样，每次突破都会领悟技能。
+
+  【展露与隐藏（欲系觉醒者时）】
+  1. 他的实力从外表看不出来，欲系让他能做到任何一系能做到的事。
+  2. 在人前，他只展露一部分实力——足以让人信服、被聚落倚重，却远非全部；对外宣称的是普通的某一系（或某几系）异能。
+  3. 欲系本身、以及他真正能做到的上限，始终藏着。
+
+  【战斗风格】
+  出手干净利落，从不拖泥带水。是欲系觉醒者时，在人前打得漂亮却有所保留，只用他对外宣称的那几种能力；真到了没人看见、或生死关头的时候，才会动用更多。
+  </星陨之后·人物·季伯常·能力>
+constant: false
+selective: true
+insertion_order: 410
+enabled: false
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 43
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

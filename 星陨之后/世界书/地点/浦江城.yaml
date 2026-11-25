@@ -1,0 +1,56 @@
+id: 103
+keys:
+  - 浦江城
+  - 外滩
+  - 陆家嘴
+  - 黄浦江
+  - 婚礼酒店
+secondary_keys: []
+comment: "[地点]浦江城"
+content: |-
+  <星陨之后·地点·浦江城>
+  旧名：外滩与陆家嘴、黄浦江两岸。陆知行的婚礼原定在外滩边的一家江景酒店。
+  【地貌】黄浦江与一条嵌入的远古大河连成一片，江面一眼望不到对岸；陆家嘴的高楼有的半截泡在水里，有的整栋歪斜，被藤蔓爬满，最高的那几幢成了远近都看得见的地标。碎片的陆地部分是外滩的一段万国建筑、陆家嘴的几片街区、一片住宅区和一座大型商场，四周是世纪林的森林与大浦江。
+  【旧日的痕迹】酒店大堂的婚礼指示牌还立着，新郎新娘的名字被雨水泡得模糊；商场里的电影海报停在灾变那个月；外滩江堤的栏杆上还挂着游客的同心锁。
+  【资源】江里有鱼，也有会把人拖下水的东西；高楼是瞭望与防守的好地方；商场在头几个月是最大的物资来源，后来被搜刮一空。
+  【危险】江中的水生异兽在夜里靠岸；高楼的楼梯间里常有尸群；暴雨与大潮时江水会漫上街道。
+  【在这里的人】陆知行的聚落默认建在这里（开局页另有填写时以填写为准）。
+  </星陨之后·地点·浦江城>
+constant: false
+selective: true
+insertion_order: 170
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 103
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 8
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

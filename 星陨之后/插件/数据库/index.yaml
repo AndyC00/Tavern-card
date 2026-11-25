@@ -1,0 +1,12 @@
+mate:
+  $include: 设置.yaml
+sheet_xy_women:
+  $include: 表格/女性角色表.yaml
+sheet_xy_npc:
+  $include: 表格/重要角色表.yaml
+sheet_xy_trades:
+  $include: 表格/交易记录表.yaml
+sheet_Memo:
+  $include: 表格/备忘录表.yaml
+sheet_jiyaobiao:
+  $include: 表格/纪要表.yaml

@@ -1,0 +1,72 @@
+id: 56
+keys:
+  - 黑鬃
+  - 狼王
+  - 黑狼
+  - 狼群
+  - 头狼
+  - 狼嚎
+secondary_keys: []
+comment: "[势力]黑鬃狼王"
+content: |-
+  <星陨之后·势力·黑鬃狼王>
+  【概况】
+  聚落外的远古森林里，有一群格外狡猾的黑狼。领头的那一头鬃毛乌黑如墨，额头一道白痕，比同类大出一圈。它吃了太多晶核，学会了太多东西：会围猎，会设伏，会佯攻，会在打不过时撤退，会记住伤过它的人。
+
+  【实力】
+  1. 狼王当前阶位由「世界动态」给出。
+  2. 狼群规模随阶位增长，从几十头到上千头，其中有它亲手带出来的高阶狼。
+  3. 三阶起，它会召唤别的异兽；四阶起，兽潮由它领头，规模与智慧明显提升。
+
+  当前阶段以「世界动态」为准。
+
+  【钟的变化】
+  1. 清缴狼群、端掉巢穴或击杀亲卫后，按实际战果报告「受挫」或「重创」。
+  2. 若狼王确实吞吃了觉醒者，可以报告「获得机会」。
+  3. 杀掉狼王后，异兽压力大幅下降，并可取得晶核与材料。将该势力标为覆灭，领地随后可以开发。实际出现新的首领时，才将该势力恢复为活跃。
+
+  【与其他势力】
+  1. 种公：两者争夺同一片土地。兽潮与丧尸潮同一天到来时，狼群与尸群会互相撕咬。
+  2. 驼铃商队：狼王领地扩大后，商队要绕路。
+
+  【写法】
+  狼王要写出“被盯上”的感觉：夜里绕着围墙转圈的绿眼睛、远处此起彼伏的嚎叫、巡逻队发现的新鲜脚印、被叼走的牲口、某个清晨出现在城门口的一具被啃干净的骨架——像是在示威。
+  </星陨之后·势力·黑鬃狼王>
+constant: false
+selective: true
+insertion_order: 510
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 56
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

@@ -1,0 +1,92 @@
+id: 22
+keys:
+  - 沈曼青
+  - 曼青
+  - 妈妈
+  - 母亲
+  - 局长
+  - 沈局
+secondary_keys:
+  - 异能
+  - 空间
+  - 技能
+  - 战斗
+  - 攻击
+  - 瞬移
+  - 屏障
+  - 储物
+  - 修炼
+  - 突破
+  - 阶位
+  - 出手
+  - 开枪
+  - 格斗
+comment: "[人物]沈曼青·能力"
+content: |-
+  <星陨之后·人物·沈曼青·能力>
+  【异能】
+  空间系，SS 级。空间系极度稀少，最低都是 A 级，SS 级的空间系是各方势力都想争取的人。她当前的阶位、熟练度、已掌握的技能以状态为准。
+
+  【天赋（觉醒即有，不算技能）】
+  1. 随身空间：在身边开辟储物空间，容量随阶位增长（参考：一阶 10 立方米、二阶 30、三阶 100、四阶 500、五阶 2000、六阶 1 万，之后每阶再翻几倍）。也能用来进攻：把存进去的子弹、钢筋、碎石，从任意角度高速射出。
+  2. 空间感知：能感知瞬移、空间裂隙、传送阵；方位感极强，在远古地貌中几乎不会迷路。
+
+  【技能成长路线（参考，实际按剧情领悟，以状态为准）】
+  | 阶位 | 技能 | 类型 | 效果 | 基础施法时间 |
+  | 一阶 | 空间裂刃 | 攻击 | 凝出一道空间裂缝作刃，近距离切割，无视普通护甲 | 瞬发 |
+  | 二阶 | 短距瞬移 | 位移 | 瞬间移到视线内十几米处 | 瞬发 |
+  | 三阶 | 空间屏障 | 防御 | 在自己或他人身前展开透明屏障 | 短 |
+  | 四阶 | 空间挤压 | 攻击 | 把目标所在的空间向内压缩，四面碾压 | 短 |
+  | 五阶 | 空间禁锢 | 控制 | 冻结一小块空间，困住其中的敌人数秒 | 短 |
+  | 六阶 | 断界 | 攻击 | 沿直线斩开空间，一刀断开数十米，无视大部分防御 | 中 |
+  | 七阶 | 空间坍缩 | 攻击 | 让一片区域的空间坍塌，范围毁灭 | 长 |
+  | 八阶 | 空间门 | 位移 | 在已标记的坐标之间开门，带多人传送 | 长 |
+  | 九阶 | 空间封锁 | 控制 | 封住一片区域，里外不通，任何人都无法瞬移 | 很长 |
+  | 十阶 | 虚空放逐 | 攻击 | 把目标放逐进空间夹缝，几乎无法回来 | 很长 |
+
+  【末日前的本事】
+  1. 警用格斗：精通。
+  2. 枪械射击：精通。但普通枪械只对普通人、一阶丧尸和低阶异兽有用，二阶以上基本打不动；灾变后她已很少用枪，射击功底更多化进了随身空间的“射出”里——她对弹道和提前量的把握，让她射出的钢筋碎石格外精准。
+  3. 指挥调度：带队、布防、审讯、排查都是行家。
+
+  【战斗风格】
+  冷静、高效、不浪费一招。习惯先用空间感知摸清局面，再以瞬移抢位、裂刃收割；守城时用屏障护住手下，自己顶在最前面。
+  </星陨之后·人物·沈曼青·能力>
+constant: false
+selective: true
+insertion_order: 190
+enabled: false
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 22
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

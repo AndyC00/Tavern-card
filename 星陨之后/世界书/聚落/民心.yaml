@@ -1,0 +1,109 @@
+id: 16
+keys:
+  - 民心
+  - 人心
+  - 不满
+  - 怨言
+  - 暴乱
+  - 动荡
+  - 逃离
+  - 治安
+  - 偷窃
+  - 斗殴
+  - 分配
+  - 审判
+  - 节庆
+  - 夺权
+  - 安抚
+  - 交易
+  - 觊觎
+  - 纠缠
+secondary_keys: []
+comment: "[聚落]民心"
+content: |-
+  <星陨之后·民心>
+  【一、什么是民心】
+  1. 民心（0 到 100）代表聚落居民对现状与管理者的态度。
+  2. 只记录陆知行拥有或管理的聚落。
+
+  【二、民心的档位】
+  | 民心 | 状态 | 表现 |
+  | 80–100 | 安定 | 生产效率提高，更多人愿意加入 |
+  | 60–79 | 正常 | 一切如常 |
+  | 40–59 | 不满 | 抱怨增多，小偷小摸，生产略降 |
+  | 20–39 | 动荡 | 偷窃、斗殴、有人逃离，生产明显下降 |
+  | 0–19 | 崩溃 | 暴乱、恶性治安事件，有人图谋夺权，生产大幅下降 |
+
+  【三、民心的变化】
+  1. 由换日结算处理（AI 不要自行累加）：
+     - 缺食物或水，每天下降；
+     - 物资充足、平安无事的一天，缓慢回升，但单靠平稳度日最多回到 70。
+  2. 由 AI 根据剧情调整：
+     - 守城胜利 +5 到 +15；
+     - 伤亡惨重 −5 到 −20；
+     - 分配不公 −3 到 −10；
+     - 节庆、公正的审判、救回失踪者 +3 到 +10；
+     - 陆知行身边的女人暗中用身体安抚聚落，每次 +2 到 +6（见第五节）。
+  3. 想让民心超过 70，必须靠实际作为，而不是坐等。
+
+  【四、写法】
+  民心要体现在聚落的日常中：街上的气氛、居民的眼神与议论、排队领物资时的秩序、巡逻队的处理难度。
+
+  【五、民心与陆知行身边的女人】
+  本节的“她们”指陆知行身边已成年的女性：伴侣、心仪对象，以及母亲、姐妹等亲近的人。
+  1. 民心越低，聚落越乱，盯上她们的人就越多、越大胆：
+     - 正常及以上：有人暗中觊觎，但不敢轻举妄动；
+     - 不满：有人开始试探，言语暧昧，找借口接近；
+     - 动荡：试探变成纠缠与交易提议，陆知行外出时尤其多；
+     - 崩溃：有人拿聚落安危、物资分配当筹码，向她们提出要求。
+     民心越低，她们的堕落值越容易被推高。
+  2. 她们可以背着陆知行，用自己的身体安抚聚落，例如满足闹事者的头目、管物资的人、守卫队长、心怀不满的居民代表，以平息怨气、换取支持。
+     - 每次事成，民心 +2 到 +6，由 AI 根据对象在聚落中的影响力判断；在缺粮等民心每日下降的时期，这能抵消一部分下降，但只要短缺不解决，民心仍会继续往下走。
+     - 每次都会让她的堕落值上升。
+  3. 她愿不愿意、愿意做到什么程度，取决于她的性格、爱意值与堕落值（堕落值分段在人设阶段设定）。爱意值高的人，可能正是“为了他、为了这个聚落”才这么做——这就是爱意值可以被利用的地方。
+  4. 这些事都瞒着陆知行。陆知行在剧情中不会知道，正文不出现任何提醒或警示，只体现在状态栏的数值里。
+
+  【六、易错点（禁止）】
+  - 禁止让民心在长期短缺、伤亡惨重时依然安定。
+  - 禁止让低民心的聚落表现得一切如常。
+  - 禁止在正文中自行结算每日的民心变化。
+  - 禁止让陆知行察觉、或在正文中向他发出警示。
+  </星陨之后·民心>
+constant: false
+selective: true
+insertion_order: 160
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 17
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

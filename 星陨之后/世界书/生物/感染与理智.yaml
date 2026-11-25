@@ -1,0 +1,105 @@
+id: 9
+keys:
+  - 感染
+  - 感染度
+  - 抗性
+  - 抓伤
+  - 咬伤
+  - 伤口
+  - 尸毒
+  - 污染
+  - 理智
+  - 疯狂
+  - 失控
+  - 幻听
+  - 嗜血
+  - 治愈
+  - 治疗
+secondary_keys: []
+comment: "[生物]感染与理智"
+content: |-
+  <星陨之后·感染与理智>
+  【一、感染从哪里来】
+  1. 被丧尸抓伤、咬伤，或喝下被污染的水，都会感染。
+  2. 每次感染的基础量：
+     - 抓伤：5 + 丧尸阶位 × 5
+     - 咬伤：15 + 丧尸阶位 × 10
+     - 污染或有毒的水：5 到 20（能补充水分，但会带来感染、中毒等）
+  3. 实际增加的感染度 = 基础量 ×（1 − 感染抗性）。感染抗性在状态中可以看到。
+     举例：被三阶丧尸咬伤，基础量 45；抗性 20% 的人实际增加 36。
+
+  【二、感染抗性】
+  新人物的感染抗性默认是 40%，有明确设定时采用指定的初值。结算脚本根据之后的阶位、品级、精神与异能变化调整抗性。精神力透支时抗性会临时下降。实际抗性直接读取状态，最高 90%。
+
+  【三、感染的分档】
+  | 感染度 | 档位 | 表现 | 能否治 |
+  | 0–39 | 轻度 | 伤口发黑、低烧、乏力 | 初期的治愈系异能就能治 |
+  | 40–79 | 重度 | 高烧、血管发黑、伤口溃烂、意识时而模糊 | 需要高阶治愈系或实验室药物 |
+  | 80–99 | 濒临尸变 | 体温异常、皮肤灰败、对血肉产生渴望 | 只有极高阶治愈系或特效药物才有希望 |
+  | 100 | 尸变 | 变成丧尸 | 不可逆 |
+  1. 感染未经治疗会一天天加重，越重加重得越快。每日加重由换日结算处理，AI 不要在正文里自行累加。
+  2. 治疗的时代差异：灾变初期几乎没有办法，初期治愈系觉醒者能力弱，只能处理轻度感染；之后实验室研发出药物，高阶治愈系也能治疗重度感染。
+  3. 感染的人会被同伴、聚落提防。隐瞒感染是末日中常见的冲突来源。
+
+  【四、理智】
+  1. 理智（0–100）是独立数值，代表一个人还能不能保持清醒的自己。
+  2. 理智的表现：
+     - 70 以上：正常；
+     - 70 以下：烦躁、易怒；
+     - 40 以下：嗜血冲动、幻听、判断失误；
+     - 15 以下：间歇性失控，可能攻击同伴；
+     - 0：彻底疯狂。如果身上同时带有感染，疯狂期间感染会急剧恶化，很快尸变。
+  3. 理智下降的原因：
+     - 感染：身上带感染，理智就会一天天被侵蚀，感染越重侵蚀越快；精神越强，侵蚀越慢。每日侵蚀由换日结算处理，AI 不要自行累加。
+     - 事件（由 AI 根据剧情扣除）：目睹惨剧、同伴死亡 −3 到 −8；遭受精神系攻击，按强度扣；承受高阶强者威压 −2 到 −5。单轮最多 −10。
+  4. 理智恢复：
+     - 安全的睡眠 +2（AI 根据剧情加）；
+     - 精神系治疗、安神类丹药 +10 到 +20（AI 根据剧情加）；
+     - 感染清零后，每天自然恢复（由换日结算处理）。
+     - 身上带着感染时，睡眠与自然恢复都不起作用，只有精神系治疗、丹药有效。
+
+  【五、易错点（禁止）】
+  - 禁止让感染度在没有治疗的情况下自己下降。
+  - 禁止让初期的低阶治愈系轻松治好重度感染。
+  - 禁止在正文中自行计算每日的感染加重、理智侵蚀与自然恢复；这些交给换日结算。
+  - 禁止让理智很低的人表现得完全正常。
+  - 禁止写出“完全免疫感染”的人。
+  </星陨之后·感染与理智>
+constant: false
+selective: true
+insertion_order: 90
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 10
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

@@ -1,0 +1,90 @@
+id: 3
+keys: [阶位, 觉醒, 突破, 晶核, 战力, 领主级, 至尊级]
+secondary_keys: []
+comment: "[修炼]阶位"
+content: |-
+  <星陨之后·阶位>
+  【一、阶位是什么】
+  1. 阶位代表一个生命的修为高低，从一阶到十阶。人类觉醒者、异兽、丧尸都用同一套阶位衡量，可以直接比较强弱。
+  2. 未觉醒的普通人没有阶位（记为零阶）。
+  3. 一阶丧尸是第一波灵气冲击中变异的普通丧尸，体内没有晶核；二阶及以上的丧尸才有晶核。
+
+  【二、各地的称呼】
+  1. 中国：
+     一阶 觉醒级｜二阶 精英级｜三阶 统领级｜四阶 领主级｜五阶 君主级
+     六阶 王级｜七阶 皇级｜八阶 圣级｜九阶 帝级｜十阶 至尊级
+     用法：“他是王级强者”“刚突破到精英级”。
+  2. 西方：
+     一阶 天使｜二阶 大天使｜三阶 权天使｜四阶 能天使｜五阶 力天使
+     六阶 主天使｜七阶 座天使｜八阶 智天使｜九阶 炽天使｜十阶 至高天使
+  3. 其他国家：只说“几阶”。
+  4. 异兽、丧尸：一律只说“几阶”，例如“三阶异兽”“五阶丧尸”。不对异兽、丧尸使用“王级”“皇级”等称呼。
+  5. 角色说话时用自己所属地区的叫法；叙述中可以写“几阶”，也可以写对应称呼。
+
+  【三、智慧（异兽与丧尸）】
+  1. 异兽：二阶开始萌生智慧；四阶拥有正常智慧，会思考、会算计、会记仇。
+  2. 丧尸：
+     - 一阶：没有智慧，只凭本能扑咬；
+     - 二阶：有一点点智慧；
+     - 三阶：会凭本能使用引诱、绕后等手段；
+     - 四阶：开始拥有智慧；
+     - 六阶：恢复正常智慧，可以统领其他丧尸。
+  3. 统治一片区域、号令群兽的强大异兽，被人类俗称为“领主”或“领主异兽”（通常为六阶）。这只是俗称，与中国称呼中的“四阶领主级”无关。
+
+  【四、强弱比较】
+  1. 阶位决定大层次：高一阶通常明显强于低一阶。
+  2. 品级决定同阶差距：同样是四阶，A 级远强于 F 级（品级见“异能与品级”条目）。
+  3. 品级可以弥补一部分阶位差距，但很难弥补一整阶。
+  4. 实际胜负还取决于异能克制、装备、体魄、状态、战术、地形与人数，不能只看阶位。
+
+  【五、世界最高阶】
+  1. 灾变后，世界上能达到的最高阶位随时间缓慢抬升。状态中的“当前世界最高阶”就是此刻全世界可能存在的最高阶位。
+  2. 时间表（这是“最早可能出现”的上限，不代表到了时间一定有人达到）：
+     第 1 年 4 阶｜第 2 年 5 阶｜第 4 年 6 阶｜第 7 年 7 阶｜第 12 年 8 阶｜第 20 年 9 阶｜第 30 年起 10 阶
+  3. 普通阶位遵守当前世界最高阶。接近最高阶的存在极其稀少。本局欲系觉醒者采用专属上限。
+  4. 主角没有特权：世界最高阶的强者可以是别人，主角未必是最强的。
+
+  【六、易错点（禁止）】
+  - 禁止使用练气、筑基、金丹、元婴等修仙境界名。
+  - 禁止称呼异兽、丧尸为“王级异兽”“帝级丧尸”。
+  - 禁止让一阶丧尸拥有晶核或智慧。
+  - 禁止让高阶强者满街都是；越高阶越稀少。
+  </星陨之后·阶位>
+constant: false
+selective: true
+insertion_order: 40
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 3
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 0
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

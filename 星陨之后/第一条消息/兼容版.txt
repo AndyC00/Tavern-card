@@ -1,0 +1,1136 @@
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星陨之后·开局档案</title>
+<style>
+:root {
+  --c-bg: #15130f;
+  --c-paper: #e9dfc8;
+  --c-paper-deep: #d8cba9;
+  --c-ink: #2a241b;
+  --c-ink-soft: #5b5040;
+  --c-ink-faint: #8a7d66;
+  --c-accent: #9c3b22;
+  --c-olive: #4f5a3a;
+  --c-line: #b7a681;
+  --c-field: #f4ecd8;
+  --c-field-focus: #fff8e6;
+  --c-disabled: #b9ae95;
+  --c-shadow: rgba(0, 0, 0, .45);
+  --c-tab: #d8cba9;
+  --c-tab-on: #2a241b;
+  --c-tab-on-text: #e9dfc8;
+  --f-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --f-mono: "Sarasa Mono SC", "Noto Sans Mono CJK SC", "Consolas", "Courier New", monospace;
+  --f-hand: "STXingkai", "华文行楷", "Xingkai SC", "KaiTi", "楷体", cursive;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--c-bg); }
+body { color: var(--c-ink); font-family: var(--f-serif); font-size: 14px; line-height: 1.6; padding: 14px 10px 28px; }
+
+/* ---------- 档案纸 ---------- */
+.dossier {
+  max-width: 860px; margin: 0 auto; position: relative; padding: 22px 18px 26px;
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(120, 80, 30, .18), transparent 40%),
+    radial-gradient(ellipse at 88% 92%, rgba(90, 40, 20, .22), transparent 45%),
+    radial-gradient(circle at 70% 20%, rgba(130, 90, 40, .10), transparent 30%),
+    repeating-linear-gradient(0deg, rgba(0,0,0,.018) 0 2px, transparent 2px 4px),
+    var(--c-paper);
+  border: 1px solid #000;
+  box-shadow: 0 8px 30px var(--c-shadow), inset 0 0 60px rgba(80, 50, 20, .25);
+  transition: background .6s, color .6s;
+}
+.dossier::before { content: ""; position: absolute; inset: 8px; border: 1px dashed var(--c-line); pointer-events: none; }
+header.top { text-align: center; position: relative; padding-bottom: 12px; border-bottom: 2px solid var(--c-ink); margin-bottom: 14px; }
+.top .org { font-family: var(--f-mono); font-size: 11px; letter-spacing: .3em; color: var(--c-ink-soft); }
+.top h1 { margin: 6px 0 2px; font-size: 26px; letter-spacing: .25em; }
+.top .sub { font-size: 12px; color: var(--c-ink-soft); }
+.stamp { position: absolute; right: 6px; top: 2px; border: 2px solid var(--c-accent); color: var(--c-accent); font-family: var(--f-mono); font-size: 11px; letter-spacing: .15em; padding: 3px 8px; transform: rotate(8deg); opacity: .8; }
+.tabs { display: flex; gap: 6px; margin: 0 0 14px; }
+.tab { flex: 1; cursor: pointer; padding: 9px 6px; text-align: center; font-size: 15px; letter-spacing: .1em; background: var(--c-tab); color: var(--c-ink-soft); border: 1px solid var(--c-ink); border-bottom-width: 3px; }
+.tab.on { background: var(--c-tab-on); color: var(--c-tab-on-text); }
+.page { display: none; }
+.page.on { display: block; }
+section.block { margin: 0 0 18px; }
+h2 { font-size: 15px; letter-spacing: .15em; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+h2::before { content: ""; width: 10px; height: 10px; background: var(--c-accent); display: inline-block; }
+h2 small { font-weight: normal; font-size: 12px; color: var(--c-ink-faint); letter-spacing: 0; }
+.hint { font-size: 12px; color: var(--c-ink-soft); margin: -2px 0 8px; }
+.times { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 6px; }
+.time { border: 1px solid var(--c-ink-soft); background: var(--c-field); padding: 8px 9px; cursor: pointer; position: relative; }
+.time b { display: block; font-size: 14px; }
+.time span { font-size: 11.5px; color: var(--c-ink-soft); display: block; line-height: 1.45; }
+.time.on { border: 2px solid var(--c-accent); padding: 7px 8px; background: var(--c-field-focus); }
+.time.on::after { content: "✕"; position: absolute; right: 7px; top: 3px; color: var(--c-accent); font-weight: bold; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px 10px; }
+label.f { display: block; font-size: 12px; color: var(--c-ink-soft); }
+label.f > span { display: block; margin-bottom: 2px; font-family: var(--f-mono); letter-spacing: .05em; }
+input[type=text], input[type=number], select, textarea {
+  width: 100%; font: inherit; font-size: 13.5px; color: var(--c-ink); background: var(--c-field);
+  border: none; border-bottom: 1px solid var(--c-ink-soft); padding: 5px 6px; border-radius: 0; outline: none;
+}
+textarea { resize: vertical; min-height: 54px; border: 1px solid var(--c-line); }
+input:focus, select:focus, textarea:focus { background: var(--c-field-focus); border-color: var(--c-accent); }
+input:disabled, select:disabled, textarea:disabled { color: var(--c-disabled); }
+.wide { grid-column: 1 / -1; }
+details.card { border: 1px solid var(--c-ink-soft); background: rgba(244, 236, 216, .7); margin-bottom: 8px; }
+details.card > summary { list-style: none; cursor: pointer; padding: 8px 10px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+details.card > summary::-webkit-details-marker { display: none; }
+.who { font-size: 16px; font-weight: bold; letter-spacing: .1em; }
+.rel { font-family: var(--f-mono); font-size: 11px; color: var(--c-ink-faint); }
+.tag { font-family: var(--f-mono); font-size: 11px; padding: 1px 6px; border: 1px solid currentColor; }
+.tag.with { color: var(--c-olive); }
+.tag.lost { color: var(--c-accent); }
+.tag.none { color: var(--c-ink-faint); }
+.tag.lead { color: var(--c-paper); background: var(--c-ink); border-color: var(--c-ink); }
+.toggle { margin-left: auto; display: flex; align-items: center; gap: 5px; font-size: 13px; }
+.toggle input { width: 16px; height: 16px; accent-color: var(--c-accent); }
+.card .body { padding: 4px 10px 12px; border-top: 1px dashed var(--c-line); }
+.sub-h { font-family: var(--f-mono); font-size: 11px; letter-spacing: .2em; color: var(--c-accent); margin: 10px 0 4px; }
+.card.is-with .only-lost { display: none; }
+.card:not(.is-with) .only-with { display: none; }
+.ally.g-男 .only-female, .ally.g-女 .only-male, .ally.g-未知 .only-female, .ally.g-未知 .only-male { display: none; }
+.checks { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; }
+.checks label { display: flex; align-items: center; gap: 4px; }
+.checks input { accent-color: var(--c-accent); }
+.partners { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; }
+.contract, .ally { border: 1px dashed var(--c-line); padding: 8px; margin-bottom: 8px; }
+.btn { font: inherit; cursor: pointer; border: 1px solid var(--c-ink); background: var(--c-paper-deep); color: var(--c-ink); padding: 6px 12px; letter-spacing: .1em; }
+.btn.small { font-size: 12px; padding: 3px 10px; margin-top: 6px; }
+.btn.go { display: block; width: 100%; padding: 12px; font-size: 17px; letter-spacing: .3em; background: var(--c-ink); color: var(--c-paper); margin-bottom: 10px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.launch { border-top: 2px solid var(--c-ink); padding-top: 14px; margin-top: 18px; }
+.msg { font-size: 13px; min-height: 1.6em; color: var(--c-accent); white-space: pre-line; }
+.msg.ok { color: var(--c-olive); }
+.note { font-size: 12px; color: var(--c-ink-soft); border-left: 3px solid var(--c-line); padding: 2px 8px; margin: 6px 0; }
+.done-banner { display: none; text-align: center; border: 2px solid var(--c-olive); color: var(--c-olive); padding: 8px; margin-bottom: 12px; font-family: var(--f-mono); letter-spacing: .1em; }
+.locked .done-banner { display: block; }
+.saves { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; border: 1px dashed var(--c-ink-soft); padding: 8px 10px; margin-bottom: 12px; background: rgba(255,255,255,.25); }
+.saves .saves-h { font-family: var(--f-mono); font-size: 12px; letter-spacing: .2em; color: var(--c-accent); margin-right: 4px; }
+.saves select, .saves input[type=text] { font: inherit; font-size: 13px; padding: 3px 6px; border: 1px solid var(--c-ink-soft); background: var(--c-paper, #f4ecd8); color: var(--c-ink); min-width: 0; }
+.saves select { flex: 1 1 160px; }
+.saves input[type=text] { flex: 2 1 200px; }
+.saves .btn.small { margin-top: 0; }
+.saves-msg { flex-basis: 100%; font-family: var(--f-mono); font-size: 11px; color: var(--c-ink-soft); min-height: 1em; }
+.saves-msg.ok { color: var(--c-olive); } .saves-msg.err { color: var(--c-accent); }
+
+/* ---------- 季伯常：欲之档案 ---------- */
+.dossier.mode-ono {
+  --c-paper: #140a0f;
+  --c-paper-deep: #2a0f1c;
+  --c-ink: #f0d9e0;
+  --c-ink-soft: #c79aab;
+  --c-ink-faint: #8d6575;
+  --c-accent: #e0245e;
+  --c-olive: #c58bff;
+  --c-line: #5a2038;
+  --c-field: #1f0d16;
+  --c-field-focus: #2e1220;
+  --c-disabled: #6b4555;
+  --c-tab: #1f0d16;
+  --c-tab-on: #7a0f35;
+  --c-tab-on-text: #ffe3ec;
+  color: var(--c-ink);
+  border-color: #3a0d1f;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(160, 20, 70, .35), transparent 55%),
+    radial-gradient(ellipse at 10% 100%, rgba(90, 20, 120, .30), transparent 50%),
+    radial-gradient(ellipse at 95% 70%, rgba(150, 10, 40, .22), transparent 45%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .012) 0 2px, transparent 2px 7px),
+    #0e0609;
+  box-shadow: 0 8px 40px rgba(120, 0, 40, .55), inset 0 0 80px rgba(80, 0, 30, .6);
+}
+.mode-ono .top h1 { color: #ff3b78; text-shadow: 0 0 12px rgba(255, 30, 100, .7), 0 0 30px rgba(140, 0, 60, .8); }
+.mode-ono .stamp { border-color: #ff3b78; color: #ff3b78; }
+.mode-ono details.card { background: rgba(30, 10, 20, .7); }
+.mode-ono .tab { border-color: #5a2038; }
+.mode-ono .note { border-left-color: #7a0f35; }
+.mode-ono h2::before { background: #ff2e6e; box-shadow: 0 0 8px #ff2e6e; transform: rotate(45deg); }
+
+.ono-head { text-align: center; margin: 4px 0 18px; position: relative; }
+.ono-head .motto { font-family: var(--f-mono); font-size: 11px; letter-spacing: .4em; color: #b0647f; margin-top: 6px; }
+.ono-head .whisper { font-size: 12.5px; color: #d99bb1; font-style: italic; margin-top: 4px; }
+.eye-wrap { position: relative; width: min(320px, 86%); margin: 0 auto; aspect-ratio: 2 / 1.25; }
+.eye-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.runes { animation: spin 40s linear infinite; transform-origin: 160px 100px; }
+.runes.rev { animation-duration: 60s; animation-direction: reverse; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.eye-aura { animation: aura 3.2s ease-in-out infinite; transform-origin: 160px 100px; }
+@keyframes aura { 0%, 100% { opacity: .55; transform: scale(1); } 50% { opacity: .95; transform: scale(1.06); } }
+.eye-ball { animation: blink 7s infinite; transform-origin: 160px 100px; }
+@keyframes blink { 0%, 90%, 100% { transform: scaleY(1); } 92.5% { transform: scaleY(.04); } 95% { transform: scaleY(1); } 96.5% { transform: scaleY(.1); } 98% { transform: scaleY(1); } }
+#虹膜 { transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+#瞳孔 { animation: pupil 4.5s ease-in-out infinite; transform-origin: 0 0; }
+@keyframes pupil { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(1.9); } }
+.veins path { animation: vein 5s ease-in-out infinite; }
+@keyframes vein { 0%, 100% { opacity: .35; } 50% { opacity: .85; } }
+@media (prefers-reduced-motion: reduce) { .runes, .eye-aura, .eye-ball, #瞳孔, .veins path, .pact { animation: none !important; } }
+
+/* 魅魔契约按钮 */
+.pact {
+  display: block; width: 100%; cursor: pointer; position: relative; margin-top: 4px;
+  padding: 22px 18px 18px; text-align: center; color: #ffe1ea; font-family: var(--f-serif);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 80, 140, .35), transparent 60%),
+    radial-gradient(ellipse at 50% 120%, rgba(120, 0, 70, .8), transparent 60%),
+    linear-gradient(160deg, #3b0820, #5e0b33 45%, #2a0618);
+  border: 1px solid #ff5c93; outline: 1px solid #7a1440; outline-offset: -7px;
+  box-shadow: 0 0 18px rgba(255, 40, 110, .35), inset 0 0 30px rgba(0, 0, 0, .6);
+  animation: pactglow 3s ease-in-out infinite;
+  transition: transform .2s;
+}
+@keyframes pactglow { 0%, 100% { box-shadow: 0 0 14px rgba(255, 40, 110, .3), inset 0 0 30px rgba(0,0,0,.6); } 50% { box-shadow: 0 0 34px rgba(255, 40, 110, .65), inset 0 0 30px rgba(0,0,0,.6); } }
+.pact:hover:not(:disabled) { transform: translateY(-2px); }
+.pact::before, .pact::after { content: "❦"; position: absolute; top: 8px; color: #ff6fa0; font-size: 18px; opacity: .8; }
+.pact::before { left: 14px; transform: scaleX(-1); }
+.pact::after { right: 14px; }
+.pact svg { width: 64px; height: 64px; display: block; margin: 0 auto 4px; filter: drop-shadow(0 0 8px rgba(255, 60, 130, .8)); }
+.pact .t1 { font-size: 22px; letter-spacing: .6em; text-indent: .6em; color: #ff8fb5; text-shadow: 0 0 10px rgba(255, 50, 120, .8); }
+.pact .t2 { font-size: 13px; letter-spacing: .25em; margin-top: 2px; color: #f3c3d3; }
+.pact .clause { font-size: 11.5px; color: #c98aa1; margin: 10px auto 8px; max-width: 30em; line-height: 1.7; }
+.pact .sign { display: flex; align-items: flex-end; justify-content: center; gap: 12px; margin-top: 6px; }
+.pact .sign .line { border-bottom: 1px solid #ff6fa0; min-width: 130px; font-family: var(--f-hand); font-size: 22px; color: #ff9fc0; padding: 0 8px; line-height: 1.1; }
+.pact .seal { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: bold; font-size: 18px; color: #2a0010;
+  background: radial-gradient(circle at 35% 30%, #ff7aa3, #c3104a 55%, #6a0425); box-shadow: 0 2px 6px rgba(0,0,0,.6), inset 0 -3px 6px rgba(0,0,0,.4); transform: rotate(-12deg); }
+.pact:disabled { cursor: not-allowed; filter: grayscale(.85) brightness(.6); animation: none; }
+.pact:disabled .t2::after { content: "　（灾变前与陨石当天，他还没到魔都）"; font-size: 11px; letter-spacing: 0; }
+.btn.go.plain-ono { background: #1f0d16; color: #e8c9d4; border-color: #5a2038; }
+
+@media (max-width: 520px) {
+  body { padding: 8px 4px 20px; }
+  .dossier { padding: 18px 12px 20px; }
+  .top h1 { font-size: 21px; }
+  .stamp { position: static; display: inline-block; margin-top: 6px; transform: rotate(-3deg); }
+  .pact .t1 { font-size: 19px; letter-spacing: .4em; }
+}
+</style>
+</head>
+<body>
+<div class="dossier" id="root">
+  <header class="top">
+    <div class="org" id="头-机构">幸存者登记处 · 第 0001 号档案</div>
+    <h1>星陨之后</h1>
+    <div class="sub" id="头-副">请在灯熄灭之前填好这张表。空着的地方，命运会替你填。</div>
+    <div class="stamp" id="头-章">绝密 · 开局</div>
+  </header>
+
+  <div class="done-banner">本档案已归档：开局已经完成。若要重新开局，请新建聊天。</div>
+
+  <div class="saves">
+    <span class="saves-h">存档</span>
+    <select id="存档-列表"></select>
+    <button class="btn small" type="button" id="存档-读">读取</button>
+    <button class="btn small" type="button" id="存档-删">删除</button>
+    <input type="text" id="存档-名" placeholder="存档名，例如：一年·基地·两人觉醒">
+    <button class="btn small" type="button" id="存档-存">保存当前填写</button>
+    <button class="btn small" type="button" id="存档-导出">导出文件</button>
+    <button class="btn small" type="button" id="存档-导入">导入文件</button>
+    <input type="file" id="存档-文件" accept=".json,application/json" hidden>
+    <div class="saves-msg" id="存档-提示">把整张表（时间点、每个人的设定、同行者、契约、聚落……）存起来，下次开新聊天直接读取。</div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab on" data-tab="wang">陆知行档案</div>
+    <div class="tab" data-tab="ono">季伯常档案</div>
+  </div>
+
+  <!-- ============ 陆知行档案 ============ -->
+  <div class="page on" id="page-wang">
+    <section class="block">
+      <h2>一、时间点 <small>故事从哪一天开始</small></h2>
+      <div class="times" id="times"></div>
+    </section>
+
+    <section class="block">
+      <h2>欲系觉醒者 <small>谁在灾变那天觉醒欲系</small></h2>
+      <div class="grid">
+        <label class="f"><span>欲系觉醒者</span><select id="欲系-觉醒者"><option value="季伯常">季伯常</option><option value="陆知行">陆知行</option><option value="两人">两人都觉醒</option></select></label>
+      </div>
+      <div class="note">欲系是第七种异能：万能、能帮女性提升品级、能订立契约，详见世界书。选陆知行，他在空间、全元素之外多一个欲系；选季伯常，他是个藏着欲系觉醒身份的人；两人都选，各有一套、互不相通。欲系在灾变那天随灵气冲击觉醒。</div>
+    </section>
+
+    <section class="block">
+      <h2>二、开局地点 <small>空着由 AI 决定</small></h2>
+      <div class="grid">
+        <label class="f wide"><span>主角此刻所在的地方</span><input type="text" id="开局地点" placeholder="例：世纪公园旁的陆家别墅 / 浦江城陆家嘴的高楼顶层 / 聚落的指挥室"></label>
+      </div>
+      <div class="note">一家人是上海人。灾变之后，魔都被撕成了几块碎片：浦江城（外滩与陆家嘴）、申城旧区、铁港、淀湖渡……详见地理条目。</div>
+    </section>
+
+    <section class="block">
+      <h2>三、人员登记 <small>勾选同行；没勾的人就是失散的人</small></h2>
+      <div class="hint">展开卡片可以填写更多设定。所有字段都可以空着，空着的由 AI 按人设与时间点补全。预先填好的婚姻关系也可以改掉、删掉。</div>
+      <div id="cards"></div>
+    </section>
+
+    <section class="block">
+      <h2>四、其他同行者 <small>人设之外、你自己加的人</small></h2>
+      <div class="hint">比如：失散多年后她嫁的那个男人、路上收留的女孩、一路跟着的老部下。与家人的关系写进“身份”，也可以在家人卡片的“心上人”里写上他。</div>
+      <div id="同行者列表"></div>
+      <button class="btn small" id="加同行者" type="button">＋ 添加一位同行者</button>
+    </section>
+
+    <section class="block">
+      <h2>五、聚落 <small>可选的规模随时间点解锁</small></h2>
+      <div class="grid">
+        <label class="f"><span>规模</span><select id="聚落规模"></select></label>
+        <label class="f"><span>名称</span><input type="text" id="聚落名称" placeholder="空着由 AI 起名"></label>
+        <label class="f"><span>控制者</span><input type="text" id="聚落控制者" placeholder="例：陆知行 / 沈曼青 / 其他幸存者"></label>
+        <label class="f"><span>总人口</span><input type="number" id="聚落人口" min="0" placeholder="空着由 AI 定"></label>
+        <label class="f"><span>觉醒者人数</span><input type="number" id="聚落觉醒者" min="0" placeholder="空着由 AI 定"></label>
+        <label class="f"><span>防御工事</span><select id="聚落工事"></select></label>
+        <label class="f wide"><span>特殊建筑</span><textarea id="聚落建筑" placeholder="例：修炼室一间（损坏）、医院、灵能塔……"></textarea></label>
+        <label class="f wide"><span>物资</span><textarea id="聚落物资" placeholder="例：存粮够全城吃半个月，净水充足，一阶晶核两百多枚，缺药品……"></textarea></label>
+      </div>
+      <div class="note" id="聚落说明"></div>
+    </section>
+  </div>
+
+  <!-- ============ 季伯常档案 ============ -->
+  <div class="page" id="page-ono">
+    <div class="ono-head">
+      <div class="eye-wrap" aria-hidden="true">
+        <svg viewBox="0 0 320 200" id="邪眼">
+          <defs>
+            <radialGradient id="g-aura" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ff1f63" stop-opacity=".55"/>
+              <stop offset="55%" stop-color="#7a0030" stop-opacity=".25"/>
+              <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="g-sclera" cx="50%" cy="50%" r="60%">
+              <stop offset="0%" stop-color="#3a0712"/>
+              <stop offset="70%" stop-color="#1a0207"/>
+              <stop offset="100%" stop-color="#050001"/>
+            </radialGradient>
+            <radialGradient id="g-iris" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fff3a8"/>
+              <stop offset="22%" stop-color="#ffb02e"/>
+              <stop offset="55%" stop-color="#e0103f"/>
+              <stop offset="85%" stop-color="#5c0020"/>
+              <stop offset="100%" stop-color="#1a0008"/>
+            </radialGradient>
+            <clipPath id="c-eye"><path d="M30 100 Q160 6 290 100 Q160 194 30 100Z"/></clipPath>
+            <path id="p-rune1" d="M160 100 m-140 0 a140 88 0 1 1 280 0 a140 88 0 1 1 -280 0"/>
+            <path id="p-rune2" d="M160 100 m-118 0 a118 74 0 1 0 236 0 a118 74 0 1 0 -236 0"/>
+          </defs>
+          <ellipse class="eye-aura" cx="160" cy="100" rx="158" ry="98" fill="url(#g-aura)"/>
+          <g class="runes">
+            <text font-size="13" fill="#ff4f86" fill-opacity=".75" letter-spacing="9"><textPath href="#p-rune1">欲 · 契 · 縛 · 堕 · 魂 · 誓 · 渇 · 隷 · 欲 · 契 · 縛 · 堕 · 魂 · 誓 · 渇 · 隷 ·</textPath></text>
+          </g>
+          <g class="runes rev">
+            <use href="#p-rune2" fill="none" stroke="#ff2e6e" stroke-opacity=".35" stroke-dasharray="2 6"/>
+          </g>
+          <g class="eye-ball">
+            <path d="M30 100 Q160 6 290 100 Q160 194 30 100Z" fill="url(#g-sclera)" stroke="#ff2e6e" stroke-width="2"/>
+            <g clip-path="url(#c-eye)">
+              <g class="veins" stroke="#c0103c" stroke-width="1.1" fill="none">
+                <path d="M34 100 C70 92 84 80 108 84 C118 86 122 78 130 76"/>
+                <path d="M40 106 C72 112 88 120 110 116"/>
+                <path d="M286 98 C250 90 236 78 212 84 C204 86 198 80 190 78"/>
+                <path d="M282 106 C252 114 236 122 212 116 C206 115 200 120 194 122"/>
+                <path d="M160 18 C158 34 150 40 152 52"/>
+                <path d="M162 184 C164 168 170 160 168 148"/>
+              </g>
+              <g id="虹膜" transform="translate(0 0)">
+                <circle cx="160" cy="100" r="44" fill="url(#g-iris)"/>
+                <circle cx="160" cy="100" r="44" fill="none" stroke="#2a0010" stroke-width="3"/>
+                <g stroke="#ffcc55" stroke-opacity=".35" stroke-width="1">
+                  <path d="M160 58 L160 72 M160 128 L160 142 M118 100 L132 100 M188 100 L202 100 M131 71 L141 81 M179 119 L189 129 M189 71 L179 81 M131 129 L141 119"/>
+                </g>
+                <g transform="translate(160 100)"><ellipse id="瞳孔" cx="0" cy="0" rx="5" ry="34" fill="#050002"/></g>
+                <circle cx="146" cy="84" r="5" fill="#fff" fill-opacity=".75"/>
+                <circle cx="173" cy="118" r="2.5" fill="#fff" fill-opacity=".4"/>
+              </g>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div class="motto">欲 之 档 案 · 阅 后 即 焚</div>
+      <div class="whisper">“我等了这么久，才等到这样一个世界。”</div>
+    </div>
+
+    <section class="block">
+      <h2>一、立约者 <small>季伯常，三十岁，流落到魔都的苏北人</small></h2>
+      <div class="grid">
+        <label class="f wide"><span>自定义能力（欲系之外，或欲系的具体形态）</span><textarea id="季伯-自定义能力" placeholder="空着则只有欲系条目里的能力"></textarea></label>
+        <label class="f wide"><span>异能（他有欲系时，这是他对外宣称的那张脸；没有欲系时，这就是他真正的异能）</span><input type="text" id="季伯-对外" placeholder="例：土系、风系，全是 B 级；空着由 AI 定"></label>
+        <label class="f"><span>阶位</span><select id="季伯-阶位"></select></label>
+        <label class="f"><span>对陆知行的真实忠心（陆知行开局时）</span><input type="number" min="0" max="100" id="季伯-忠心" placeholder="由 AI 定"></label>
+        <label class="f wide"><span>开局状态</span><textarea id="季伯-开局状态" placeholder="他此刻的处境、心思、身体、手里握着什么、盯上了谁……"></textarea></label>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>二、猎物与巢穴 <small>他与陆知行一家</small></h2>
+      <div class="grid">
+        <label class="f"><span>是否相识</span><select id="季伯-相识">
+          <option value="">由 AI 定</option>
+          <option>素未谋面</option>
+          <option>刚刚接触</option>
+          <option>已经混进他们身边</option>
+        </select></label>
+        <label class="f"><span>他现在在哪（不同行时）</span><select id="季伯-所在">
+          <option value="">由 AI 定</option>
+          <option>和主角一行在同一个聚落</option>
+          <option>就在附近</option>
+          <option>在别处</option>
+        </select></label>
+      </div>
+      <div class="note">陆知行开局时，在“陆知行档案”里勾选他同行，他就在主角身边；不勾选，则按这里的设置。灾变前一天与陨石当天，他还没流落到魔都，不会出现。</div>
+    </section>
+
+    <section class="block">
+      <h2>三、知晓秘密的人 <small>开局时就知道欲系秘密的人</small></h2>
+      <div class="checks" id="知情者"></div>
+    </section>
+
+    <section class="block">
+      <h2>四、已缔结的契约 <small>开局时就已订立</small></h2>
+      <div id="契约列表"></div>
+      <button class="btn small" id="加契约" type="button">＋ 再添一份契约</button>
+    </section>
+
+    <section class="launch">
+      <h2>五、开局</h2>
+      <div class="note" id="开局摘要"></div>
+      <button class="btn go plain-ono" id="开局-王" type="button">以 陆知行 开局</button>
+      <button class="pact" id="开局-季伯" type="button">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M20 14 C16 8 12 7 9 8 C13 10 15 13 16 18" fill="#ff4f86"/>
+          <path d="M44 14 C48 8 52 7 55 8 C51 10 49 13 48 18" fill="#ff4f86"/>
+          <path d="M32 50 C14 38 8 28 12 20 C16 12 27 13 32 21 C37 13 48 12 52 20 C56 28 50 38 32 50Z" fill="#c3104a" stroke="#ff8fb5" stroke-width="1.5"/>
+          <path d="M32 50 C33 55 38 57 42 55 C46 53 46 49 44 47" fill="none" stroke="#ff8fb5" stroke-width="1.6"/>
+          <path d="M44 47 L49 44 L46 50 Z" fill="#ff8fb5"/>
+          <circle cx="32" cy="31" r="3" fill="#ffe1ea"/>
+        </svg>
+        <div class="t1">魅魔契约</div>
+        <div class="t2">以 季伯常 开局</div>
+        <div class="clause">立约者以多年的等待为质，换取这个世界上一切能被欲望打开的门。<br>落笔即生效，此约不可撤回。</div>
+        <div class="sign"><span class="line">季伯常</span><span class="seal">契</span></div>
+      </button>
+      <div class="msg" id="提示"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+(() => {
+  // ---------------- 数据 ----------------
+  const 时间点表 = [
+    { 键: '灾变前一天', 名: '灾变前一天', 天: 0, 灾前: true, 时间: '09:00', 时段: '上午', 天气: '晴天', 灵气: '稀薄', 异兽: 0, 丧尸: 0, 压力: 0, 设备: '手机', 范围: '正常（灾变前）', 最高阶: 0, 规模: ['无'],
+      述: '一切如常的现代世界。明天是陆知行的婚礼，也是陨石落下的日子。' },
+    { 键: '陨石当天', 名: '陨石当天', 天: 1, 灾前: true, 时间: '10:30', 时段: '上午', 天气: '晴天', 灵气: '稀薄', 异兽: 0, 丧尸: 0, 压力: 0, 设备: '手机', 范围: '正常（灾变前）', 最高阶: 0, 规模: ['无'],
+      述: '婚礼当天的上午，宾客正在入场。中午之前，陨石落下，灵气冲击席卷全球。' },
+    { 键: '三个月', 名: '灾变后三个月', 天: 90, 时间: '07:30', 时段: '清晨', 天气: '阴天', 灵气: '普通', 异兽: 2, 丧尸: 2, 压力: 20, 设备: '对讲机', 范围: '仅身边', 最高阶: 4, 规模: ['无', '庇护所'],
+      述: '幸存者抱团求生，二阶常见，修炼刚被摸索出来。' },
+    { 键: '一年', 名: '灾变后一年', 天: 365, 时间: '08:00', 时段: '上午', 天气: '晴天', 灵气: '普通', 异兽: 3, 丧尸: 3, 压力: 40, 设备: '无线电', 范围: '本聚落', 最高阶: 4, 规模: ['无', '庇护所', '基地'],
+      述: '聚落成形，潮开始冲击聚落，世界最高阶即将升到五阶。' },
+    { 键: '三年', 名: '灾变后三年', 天: 1100, 时间: '08:00', 时段: '上午', 天气: '晴天', 灵气: '浓郁', 异兽: 5, 丧尸: 5, 压力: 50, 设备: '低级手环', 范围: '灵能塔覆盖范围', 最高阶: 6, 规模: ['无', '庇护所', '基地', '城镇'],
+      述: '六阶出现，官方开始收拢，周边势力格局已定。' },
+    { 键: '十年', 名: '灾变后十年', 天: 3650, 时间: '08:00', 时段: '上午', 天气: '晴天', 灵气: '浓郁', 异兽: 6, 丧尸: 6, 压力: 50, 设备: '低级手环', 范围: '灵能塔覆盖范围', 最高阶: 7, 规模: ['无', '庇护所', '基地', '城镇', '城市'],
+      述: '秩序初步恢复，封印灵气将尽，局势即将大变。' },
+  ];
+  // 已知地图：发现于第几天（开局天数大于它才写入）
+  const 地图表 = [
+    ['浦江城', 1, { 类型: '城市碎片', 灵气浓度: '普通', 方位: '中心', 路线: '—', 资源: '江鱼、高楼、商场残余', 风险: '江中水生异兽、楼内尸群', 备注: '旧名：外滩与陆家嘴、黄浦江两岸' }],
+    ['世纪林', 1, { 类型: '远古地貌', 灵气浓度: '浓郁', 方位: '东面到南面', 路线: '出城即是', 资源: '灵植、草药、异兽材料、木材', 风险: '黑鬃狼群、迷路', 备注: '旧名：世纪公园、张江' }],
+    ['大浦江', 1, { 类型: '远古地貌', 灵气浓度: '普通', 方位: '穿城而过，自南向北', 路线: '出城即是', 资源: '鱼、水生异兽材料', 风险: '水生异兽、大潮涨水', 备注: '旧名：黄浦江、苏州河' }],
+    ['站前', 20, { 类型: '城市碎片', 灵气浓度: '普通', 方位: '西面', 路线: '五到七天', 资源: '旅馆、饭店残余', 风险: '尸群密集；女人不要单独去', 备注: '旧名：虹桥火车站、虹桥机场一带' }],
+    ['铁港', 60, { 类型: '城市碎片', 灵气浓度: '普通', 方位: '正北，顺江而下', 路线: '十天到半个月（行船约一周）', 资源: '钢材、交易', 风险: '铁港基地的规矩靠拳头', 备注: '旧名：宝钢厂区、吴淞口；铁港基地所在' }],
+    ['九峰岭', 120, { 类型: '远古地貌', 灵气浓度: '浓郁', 方位: '西南', 路线: '七到十天', 资源: '山货、石料', 风险: '雾大路险，常有人失踪', 备注: '旧名：佘山、天马山；山顶的天文台还在' }],
+    ['赤滩荒原', 150, { 类型: '远古地貌', 灵气浓度: '普通', 方位: '东南', 路线: '半个月到一个月', 资源: '少', 风险: '秃鹫、缺淡水、无处藏身', 备注: '旧名：南汇、临港、滴水湖' }],
+    ['淀湖渡', 200, { 类型: '城市碎片', 灵气浓度: '普通', 方位: '正西，九峰岭再往西', 路线: '一个多月', 资源: '集市、商队、消息', 风险: '各方眼线', 备注: '旧名：朱家角古镇、淀山湖' }],
+    ['申城旧区', 300, { 类型: '城市碎片', 灵气浓度: '普通', 方位: '西北，隔着苏州河以北的远古沼泽', 路线: '两到三个月', 资源: '官方物资、情报', 风险: '十七区的规矩与收编', 备注: '旧名：老城厢、人民广场与江湾营区；十七区所在' }],
+  ];
+  const 品级 = ['F', 'E', 'D', 'C', 'B', 'A', 'S', 'SS', 'SSS'];
+  const 关系 = ['无', '暗恋', '暧昧', '秘密恋人', '情人', '恋人', '夫妻', '分手', '离婚'];
+  const 工事 = ['无', '简易路障', '木质围栏', '石墙', '城墙', '加固城墙'];
+  const 人物表 = [
+    { 名: '陆知行', 性别: '男', 亲: '主角（陆知行路线）', 能: { 名称: '空间', 系别: '空间系', 小系: '', 品级: 'A' }, 副: { 全元素: { 名称: '全元素', 系别: '元素系', 小系: '全元素', 品级: 'A' } }, 支线: ['当家'], 预: { 伴侣: ['苏婉'] } },
+    { 名: '沈曼青', 性别: '女', 亲: '母亲', 能: { 名称: '空间', 系别: '空间系', 小系: '', 品级: 'SS' }, 支线: ['实验站', '种公'] },
+    { 名: '苏婉', 性别: '女', 亲: '妻子', 能: { 名称: '治愈', 系别: '治愈系', 小系: '天使', 品级: 'S' }, 支线: ['圣女'], 预: { 伴侣: ['陆知行'] } },
+    { 名: '沈清禾', 性别: '女', 亲: '姐姐', 能: { 名称: '肉身强化', 系别: '强化系', 小系: '肉身强化', 品级: 'S' }, 支线: ['归队'] },
+    { 名: '沈清溪', 性别: '女', 亲: '妹妹', 能: { 名称: '水', 系别: '元素系', 小系: '水系', 品级: 'A' }, 支线: ['水'] },
+    { 名: '沈曼丽', 性别: '女', 亲: '姨妈', 能: { 名称: '火', 系别: '元素系', 小系: '火系', 品级: 'D' }, 支线: ['牵线'], 预: { 伴侣: ['赵德华'], 心上人: '赵德华 夫妻 公开' } },
+    { 名: '叶甜', 性别: '女', 亲: '表嫂', 能: { 名称: '精神', 系别: '精神系', 小系: '', 品级: 'D' }, 支线: ['唤醒'], 预: { 伴侣: ['沈峥'], 心上人: '沈峥 夫妻 公开' } },
+    { 名: '赵德华', 性别: '男', 亲: '姨夫', 能: { 名称: '肉身强化', 系别: '强化系', 小系: '肉身强化', 品级: 'A' }, 支线: ['美人'], 预: { 伴侣: ['沈曼丽'] } },
+    { 名: '沈峥', 性别: '男', 亲: '表哥', 能: { 名称: '雷', 系别: '元素系', 小系: '雷系', 品级: 'B' }, 支线: ['证明'], 预: { 伴侣: ['叶甜'] } },
+    { 名: '季伯常', 性别: '男', 亲: '外来者', 能: { 名称: '欲系', 系别: '欲系', 小系: '', 品级: '神阶' }, 支线: ['风流'] },
+  ];
+  const 选 = s => document.querySelector(s);
+  const 选全 = s => [...document.querySelectorAll(s)];
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const opt = (arr, first) => (first !== undefined ? `<option value="">${first}</option>` : '') + arr.map(v => `<option>${esc(v)}</option>`).join('');
+  let 当前时间 = '灾变前一天';
+  let 已开局 = false;
+  const 时 = () => 时间点表.find(t => t.键 === 当前时间);
+
+  // ---------------- 渲染：时间点与卡片 ----------------
+  选('#times').innerHTML = 时间点表.map(t => `<div class="time" data-k="${t.键}"><b>${t.名}</b><span>第 ${t.天} 天｜${t.述}</span></div>`).join('');
+
+  const 伴侣栏 = (名, 列 = []) => `<div class="f wide"><span style="display:block;margin-bottom:2px;font-family:var(--f-mono)">名分伴侣（公开的妻子 / 丈夫 / 恋人，可以不止一人；清空就是没有）</span>
+        <div class="partners" data-owner="${esc(名)}">${(列.length ? 列 : ['']).map(v => `<input type="text" class="partner" value="${esc(v)}" placeholder="姓名">`).join('')}</div>
+        <button type="button" class="btn small add-partner" data-owner="${esc(名)}">＋ 添加名分伴侣</button></div>`;
+  const 读伴侣 = 名 => [...new Set(选全(`.partners[data-owner="${名}"] .partner`).map(x => x.value.trim()).filter(x => x && x !== '无'))];
+  const 身体栏 = id => `<div class="sub-h">身体累计（开局前的经历，空着由 AI 按经历补）</div>
+      <div class="grid">${['口腔', '阴道', '肛门', '无保护内射'].map(k => `<label class="f"><span>${k}（次）</span><input type="number" min="0" id="${id(k)}" placeholder="由 AI 定"></label>`).join('')}</div>`;
+  const 感情栏 = (id, 预 = {}, 名 = '') => `<div class="sub-h">感情</div>
+      <div class="grid">
+        <label class="f"><span>对陆知行的爱意（0–100）</span><input type="number" min="0" max="100" id="${id('爱意')}" placeholder="由 AI 定"></label>
+        <label class="f"><span>堕落（0–100）</span><input type="number" min="0" max="100" id="${id('堕落')}" placeholder="由 AI 定"></label>
+        <label class="f"><span>与陆知行的关系</span><select id="${id('与陆知行关系')}">${opt(关系, 预.关系提示 || '由 AI 定')}</select></label>
+        <label class="f"><span>心爱之人</span><input type="text" id="${id('心爱之人')}" placeholder="由 AI 定"></label>
+        <label class="f wide"><span>心上人（每行一个：姓名 爱意 关系 [公开]）</span><textarea id="${id('心上人')}" placeholder="例：吴老汉 35 暧昧&#10;陈默 60 秘密恋人">${esc(预.心上人 || '')}</textarea></label>
+        ${伴侣栏(名, 预.伴侣 || [])}
+      </div>` + 身体栏(id);
+  const 忠诚栏 = (id, 说明) => `<div class="sub-h">忠诚</div>
+      <div class="grid">
+        <label class="f"><span>${说明}</span><input type="number" min="0" max="100" id="${id('忠心')}" placeholder="由 AI 定"></label>
+      </div>`;
+
+  const 卡片 = p => {
+    const id = k => `${p.名}-${k}`;
+    const 是王 = p.名 === '陆知行', 是季伯 = p.名 === '季伯常';
+    let h = `<details class="card" data-name="${p.名}" id="card-${p.名}">
+      <summary>
+        <span class="who">${p.名}</span><span class="rel">${p.亲}</span>
+        <span class="tag" id="${id('tag')}"></span>
+        <label class="toggle" onclick="event.stopPropagation()"><input type="checkbox" id="${id('同行')}"> 同行</label>
+      </summary>
+      <div class="body">`;
+    if (是王) h += `<div class="note">陆知行开局时他就是主角；季伯常开局时，勾选“同行”他才在身边，否则他是失散的人。</div>`;
+    if (是季伯) h += `<div class="note">他的能力、开局状态、相识、契约与忠心都在“季伯常档案”里填写。灾变前一天与陨石当天，他还没流落到魔都，不能同行。</div>`;
+    if (!是季伯) h += `<div class="sub-h only-lost">不在身边</div>
+      <div class="grid only-lost">
+        <label class="f"><span>下落</span><select id="${id('下落')}">${opt(['失散', '失踪', '被俘', '阵亡'], '由 AI 定（默认失散）')}</select></label>
+        <label class="f wide"><span>失散原因 / 现在在哪</span><textarea id="${id('失散原因')}" placeholder="例：灾变那天在杭州学校里，被新长出来的山脉隔开；现在在铁港基地……空着由 AI 编"></textarea></label>
+      </div>
+      <div class="sub-h">开局状态</div>
+      <div class="grid">
+        <label class="f wide"><span>此刻的处境、身体、心事、秘密</span><textarea id="${id('开局状态')}" placeholder="主角的心事由你填写，NPC 可留空"></textarea></label>
+      </div>
+      <div class="sub-h">实力</div>
+      <div class="grid">
+        <label class="f"><span>阶位</span><select id="${id('阶位')}" class="阶位选"></select></label>
+        <label class="f"><span>主异能品级（${p.能.名称}）</span><select id="${id('品级')}">${opt(品级, `默认 ${p.能.品级}`)}</select></label>
+        ${是王 ? `<label class="f wide"><span>额外能力（玩家自定义）</span><textarea id="${id('自定义能力')}" placeholder="可空"></textarea></label>` : ''}
+        <label class="f wide"><span>伤势 / 异常</span><input type="text" id="${id('伤势')}" placeholder="例：左腿旧伤未愈，走路微跛；轻度感染……"></label>
+        ${p.名 === '沈峥' ? `<label class="f"><span>身体</span><select id="${id('身体')}">${opt(['健全', '植物人'], '由 AI 定')}</select></label>` : ''}
+      </div>`;
+    if (p.性别 === '女') h += 感情栏(id, { ...(p.预 || {}), 关系提示: p.名 === '苏婉' ? '默认：第 0 天恋人，之后夫妻' : '由 AI 定' }, p.名);
+    if (p.性别 === '男' && !是季伯) h += 忠诚栏(id, 是王 ? '对季伯常的忠心（仅季伯常开局时）' : '对主角的忠心（0–100）') + `<div class="sub-h">伴侣</div><div class="grid">${伴侣栏(p.名, p.预?.伴侣 || [])}</div>`;
+    h += `<div class="sub-h">个人支线</div><div class="grid">` + p.支线.map(n =>
+      `<label class="f"><span>${n}·阶段</span><select id="${id('支线-' + n)}">${opt(['0', '1', '2', '3', '4', '5'], '由 AI 定')}</select></label>`).join('') + `</div>`;
+    h += `</div></details>`;
+    return h;
+  };
+  选('#cards').innerHTML = 人物表.map(卡片).join('');
+  选('#聚落工事').innerHTML = opt(工事, '由 AI 定');
+
+  // ---------------- 自定义同行者 ----------------
+  const 加同行者 = (v = {}) => {
+    const div = document.createElement('div');
+    div.className = 'ally g-' + (v.性别 || '女');
+    div.innerHTML = `<div class="grid">
+        <label class="f"><span>姓名</span><input type="text" class="a-姓名" placeholder="必填"></label>
+        <label class="f"><span>性别</span><select class="a-性别">${opt(['女', '男'])}</select></label>
+        <label class="f"><span>此刻</span><select class="a-状态">${opt(['同行', '在聚落', '失散', '失踪', '被俘', '阵亡'])}</select></label>
+        <label class="f wide"><span>身份（与主角、与家人的关系，来历）</span><input type="text" class="a-身份" placeholder="例：苏婉失散那几年里嫁的丈夫，铁港基地的猎人"></label>
+        <label class="f"><span>阶位</span><select class="a-阶位 阶位选"></select></label>
+        <label class="f"><span>异能（名称·系别）</span><input type="text" class="a-异能" placeholder="例：风·元素系；空着由 AI 定"></label>
+        <label class="f"><span>品级</span><select class="a-品级">${opt(品级, '由 AI 定')}</select></label>
+        <label class="f wide"><span>开局状态</span><textarea class="a-开局状态" placeholder="外貌、性格、处境、和谁亲近……空着由 AI 补全"></textarea></label>
+        <label class="f wide"><span>名分伴侣（可以不止一人，用“、”隔开）</span><input type="text" class="a-名分伴侣" placeholder="例：沈曼青、林小雨；没有就不填"></label>
+      </div>
+      <div class="only-female">
+        <div class="grid" style="margin-top:8px">
+          <label class="f"><span>对陆知行的爱意</span><input type="number" min="0" max="100" class="a-爱意" placeholder="由 AI 定"></label>
+          <label class="f"><span>堕落</span><input type="number" min="0" max="100" class="a-堕落" placeholder="由 AI 定"></label>
+          <label class="f"><span>心爱之人</span><input type="text" class="a-心爱之人" placeholder="由 AI 定"></label>
+          <label class="f wide"><span>心上人（每行一个：姓名 爱意 关系 [公开]）</span><textarea class="a-心上人"></textarea></label>
+          ${['口腔', '阴道', '肛门', '无保护内射'].map(k => `<label class="f"><span>${k}（次）</span><input type="number" min="0" class="a-${k}" placeholder="由 AI 定"></label>`).join('')}
+        </div>
+      </div>
+      <div class="only-male">
+        <div class="grid" style="margin-top:8px">
+          <label class="f"><span>对主角的忠心（0–100）</span><input type="number" min="0" max="100" class="a-忠心" placeholder="由 AI 定"></label>
+        </div>
+      </div>
+      <button class="btn small a-删" type="button">删除此人</button>`;
+    选('#同行者列表').appendChild(div);
+    刷新阶位(div);
+    for (const [k, x] of Object.entries(v)) { const el = div.querySelector('.a-' + k); if (el) el.value = x; }
+    div.querySelector('.a-性别').onchange = e => { div.className = 'ally g-' + e.target.value; };
+    div.querySelector('.a-删').onclick = () => { div.remove(); 刷新(); 存草稿(); };
+  };
+  const 读同行者 = () => 选全('#同行者列表 .ally').map(d => {
+    const o = {};
+    ['姓名', '性别', '状态', '身份', '阶位', '异能', '品级', '开局状态', '爱意', '堕落', '心爱之人', '名分伴侣', '心上人', '忠心', '口腔', '阴道', '肛门', '无保护内射'].forEach(k => { const el = d.querySelector('.a-' + k); o[k] = el ? String(el.value ?? '').trim() : ''; });
+    return o;
+  });
+  选('#加同行者').onclick = () => { 加同行者(); 刷新(); 存草稿(); };
+
+  // ---------------- 契约 ----------------
+  const 女性名单 = () => [...人物表.filter(p => p.性别 === '女').map(p => p.名), ...读同行者().filter(a => a.姓名 && a.性别 === '女').map(a => a.姓名)];
+  const 加契约 = (v = {}) => {
+    const div = document.createElement('div');
+    div.className = 'contract';
+    div.innerHTML = `<div class="grid">
+      <label class="f"><span>对象</span><select class="c-对象">${opt(女性名单())}</select></label>
+      <label class="f"><span>契约名</span><input type="text" class="c-名" placeholder="例：第一份契约"></label>
+      <label class="f"><span>状态</span><select class="c-状态">${opt(['进行中', '已完成', '违约'])}</select></label>
+      <label class="f wide"><span>内容</span><textarea class="c-内容" placeholder="契约的具体内容"></textarea></label>
+    </div><button class="btn small c-删" type="button">撕毁这份契约</button>`;
+    选('#契约列表').appendChild(div);
+    for (const k of ['对象', '名', '状态', '内容']) if (v[k]) div.querySelector('.c-' + k).value = v[k];
+    div.querySelector('.c-删').onclick = () => { div.remove(); 存草稿(); };
+  };
+  选('#加契约').onclick = () => { 加契约(); 存草稿(); };
+
+  // ---------------- 联动 ----------------
+  function 刷新阶位(范围 = document) {
+    const t = 时();
+    const 阶选项 = t.灾前 ? opt(['0'], '未觉醒（0）') : opt(Array.from({ length: t.最高阶 + 1 }, (_, i) => String(i)), '由 AI 定');
+    范围.querySelectorAll('.阶位选').forEach(s => { const v = s.value; s.innerHTML = 阶选项; if ([...s.options].some(o => o.value === v)) s.value = v; });
+  }
+  const 刷新 = () => {
+    const t = 时();
+    选全('.time').forEach(el => el.classList.toggle('on', el.dataset.k === 当前时间));
+    刷新阶位();
+    const 小 = 选('#季伯-阶位'), 小v = 小.value;
+    小.innerHTML = opt(Array.from({ length: Math.max(1, t.最高阶) + 1 }, (_, i) => String(i)), '由 AI 定');
+    if ([...小.options].some(o => o.value === 小v)) 小.value = 小v;
+    // 聚落
+    const 规 = 选('#聚落规模'), 规v = 规.value;
+    规.innerHTML = opt(t.规模);
+    规.value = t.规模.includes(规v) ? 规v : t.规模[0];
+    const 无聚落 = 规.value === '无';
+    ['#聚落名称', '#聚落控制者', '#聚落人口', '#聚落觉醒者', '#聚落工事', '#聚落建筑', '#聚落物资'].forEach(s => { 选(s).disabled = 无聚落; });
+    选('#聚落说明').textContent = t.灾前 ? `${t.名}没有聚落：只有主角和同行的人。`
+      : 无聚落 ? '没有聚落：主角一行是流浪的小队，或者暂时寄居在别人的地盘上。'
+      : '庇护所 <500 人｜基地 500–2000 人，需木质围栏｜城镇 2000–5 万人，需城墙｜城市 ≥5 万人。默认建在浦江城。';
+    const 小同 = 选('#季伯常-同行');
+    小同.disabled = !!t.灾前;
+    if (t.灾前) 小同.checked = false;
+    人物表.forEach(p => {
+      const card = 选(`#card-${p.名}`), 同 = 选(`#${p.名}-同行`).checked, tag = 选(`#${p.名}-tag`);
+      card.classList.toggle('is-with', 同 || p.名 === '陆知行');
+      if (p.名 === '陆知行') { tag.className = 'tag lead'; tag.textContent = 同 ? '主角 / 同行' : '陆知行开局的主角'; return; }
+      if (p.名 === '季伯常') { tag.className = 'tag ' + (同 ? 'with' : 'none'); tag.textContent = t.灾前 ? '还没到魔都' : 同 ? '同行' : '按季伯常档案'; return; }
+      tag.className = 'tag ' + (同 ? 'with' : 'lost');
+      tag.textContent = 同 ? '同行' : t.键 === '陨石当天' ? '在婚礼上，冲击后分开' : (选(`#${p.名}-下落`).value || '失散');
+    });
+    // 知情者（含自定义同行者）
+    const 知 = 选('#知情者'), 已勾 = new Set(选全('#知情者 input:checked').map(x => x.value));
+    const 名单 = [...人物表.filter(p => p.名 !== '季伯常').map(p => p.名), ...读同行者().map(a => a.姓名).filter(Boolean)];
+    知.innerHTML = 名单.map(n => `<label><input type="checkbox" value="${esc(n)}"${已勾.has(n) ? ' checked' : ''}> ${esc(n)}</label>`).join('');
+    // 契约对象
+    const 女 = 女性名单();
+    选全('.c-对象').forEach(s => { const v = s.value; s.innerHTML = opt(女); if (女.includes(v)) s.value = v; });
+    选('#开局-季伯').disabled = !!t.灾前 || 已开局;
+    选('#开局-王').disabled = 已开局;
+    const 同行名 = [...人物表.filter(p => p.名 !== '陆知行' && 选(`#${p.名}-同行`).checked).map(p => p.名), ...读同行者().filter(a => a.姓名 && a.状态 === '同行').map(a => a.姓名)];
+    选('#开局摘要').innerHTML = `时间点：<b>${t.名}</b>（第 ${t.天} 天）<br>同行：${同行名.length ? esc(同行名.join('、')) : '无人'}<br>聚落：${规.value}`
+      + (t.灾前 ? `<br>${t.名}只能以陆知行开局。` : '')
+      + (t.键 === '陨石当天' ? '<br>没勾同行的人此刻也在婚礼上，灵气冲击降临时才和主角分开。' : '');
+  };
+
+  // ---------------- 草稿 ----------------
+  const 草稿键 = '星陨之后·开局草稿·v3';
+  const 收集表单 = () => {
+    const o = { 时间点: 当前时间, 字段: {}, 勾选: {}, 知情: [], 契约: [], 同行者: 读同行者() };
+    选全('#root input[id], #root select[id], #root textarea[id]').forEach(el => {
+      if (el.closest('.saves') || el.type === 'file') return;
+      if (el.type === 'checkbox') o.勾选[el.id] = el.checked; else o.字段[el.id] = el.value;
+    });
+    o.知情 = 选全('#知情者 input:checked').map(x => x.value);
+    o.伴侣 = Object.fromEntries(选全('.partners').map(d => [d.dataset.owner, 选全(`.partners[data-owner="${d.dataset.owner}"] .partner`).map(x => x.value)]));
+    o.契约 = 选全('#契约列表 .contract').map(d => ({ 对象: d.querySelector('.c-对象').value, 名: d.querySelector('.c-名').value.trim(), 状态: d.querySelector('.c-状态').value, 内容: d.querySelector('.c-内容').value.trim() }));
+    return o;
+  };
+  const 存草稿 = () => { try { localStorage.setItem(草稿键, JSON.stringify(收集表单())); } catch (e) { /* 存储不可用时忽略 */ } };
+  let 初始表单 = null;
+  const 应用表单 = (o, 先清空 = false) => {
+    if (!o) return;
+    if (先清空) {
+      选全('#同行者列表 .ally, .ally').forEach(d => d.remove());
+      选全('#契约列表 .contract').forEach(d => d.remove());
+      if (初始表单 && o !== 初始表单) 应用表单(初始表单);
+    }
+    if (时间点表.some(t => t.键 === o.时间点)) 当前时间 = o.时间点;
+    (o.同行者 || []).forEach(a => 加同行者(a));
+    刷新();
+    for (const [k, v] of Object.entries(o.勾选 || {})) { const el = document.getElementById(k); if (el) el.checked = !!v; }
+    刷新();
+    for (const [k, v] of Object.entries(o.字段 || {})) { const el = document.getElementById(k); if (el) el.value = v; }
+    (o.契约 || []).forEach(加契约);
+    for (const [名, 列] of Object.entries(o.伴侣 || {})) { const d = document.querySelector(`.partners[data-owner="${名}"]`); if (d) d.innerHTML = (列.length ? 列 : ['']).map(v => `<input type="text" class="partner" value="${esc(v)}" placeholder="姓名">`).join(''); }
+    刷新();
+    选全('#知情者 input').forEach(x => { x.checked = (o.知情 || []).includes(x.value); });
+  };
+  const 读草稿 = () => {
+    let o = null;
+    try { o = JSON.parse(localStorage.getItem(草稿键) || 'null'); } catch (e) { o = null; }
+    应用表单(o);
+  };
+
+  // ---------------- 存档：多套开局设定，存在酒馆的全局变量里（同一个酒馆、换设备也在），浏览器里再备一份 ----------------
+  const 存档键 = '星陨之后开局存档';
+  const 存档 = {
+    取() {
+      let 全 = null;
+      try { if (typeof getVariables === 'function') 全 = getVariables({ type: 'global' })?.[存档键] || null; } catch (e) { /* 忽略 */ }
+      if (!全) { try { 全 = JSON.parse(localStorage.getItem(存档键) || 'null'); } catch (e) { 全 = null; } }
+      return 全 && typeof 全 === 'object' ? 全 : {};
+    },
+    async 写(全) {
+      let ok = false;
+      try {
+        if (typeof getVariables === 'function' && typeof replaceVariables === 'function') {
+          const g = { ...(getVariables({ type: 'global' }) || {}) }; g[存档键] = 全;
+          await replaceVariables(g, { type: 'global' }); ok = true;
+        }
+      } catch (e) { /* 忽略 */ }
+      try { localStorage.setItem(存档键, JSON.stringify(全)); ok = true; } catch (e) { /* 忽略 */ }
+      return ok;
+    },
+  };
+  const 存档提示 = (t, 类 = '') => { const m = 选('#存档-提示'); m.textContent = t; m.className = 'saves-msg ' + 类; };
+  const 刷新存档 = (选中 = '') => {
+    const 全 = 存档.取(), 名 = Object.keys(全).sort((a, b) => String(全[b].时间 || '').localeCompare(String(全[a].时间 || '')));
+    选('#存档-列表').innerHTML = 名.length ? 名.map(n => `<option value="${esc(n)}"${n === 选中 ? ' selected' : ''}>${esc(n)}${全[n].时间 ? '（' + esc(new Date(全[n].时间).toLocaleString('zh-CN', { hour12: false }).slice(5, 16)) + '）' : ''}</option>`).join('') : '<option value="">（还没有存档）</option>';
+  };
+  选('#存档-存').onclick = async () => {
+    const 名 = 选('#存档-名').value.trim() || `${时().名}·${new Date().toLocaleString('zh-CN', { hour12: false }).slice(5, 16)}`;
+    const 全 = 存档.取(); const 覆盖 = !!全[名];
+    全[名] = { 时间: new Date().toISOString(), 数据: 收集表单() };
+    const ok = await 存档.写(全); 刷新存档(名); 选('#存档-名').value = '';
+    存档提示(ok ? `已${覆盖 ? '覆盖' : '保存'}存档「${名}」。` : '保存失败：这个环境不能写入存档，请用“导出文件”。', ok ? 'ok' : 'err');
+  };
+  选('#存档-读').onclick = () => {
+    if (已开局) return 存档提示('本档案已开局，不能再读取存档；请新建聊天后读取。', 'err');
+    const 名 = 选('#存档-列表').value, 项 = 存档.取()[名];
+    if (!项) return 存档提示('先在左边选一个存档。', 'err');
+    应用表单(项.数据, true); 刷新(); 存草稿();
+    存档提示(`已读取「${名}」。可以继续修改，再点开局。`, 'ok');
+  };
+  let 待删 = '';
+  选('#存档-删').onclick = async () => {
+    const 名 = 选('#存档-列表').value; if (!名) return;
+    if (待删 !== 名) { 待删 = 名; return 存档提示(`再点一次“删除”，确认删除「${名}」。`, 'err'); }
+    const 全 = 存档.取(); delete 全[名]; 待删 = '';
+    await 存档.写(全); 刷新存档(); 存档提示(`已删除「${名}」。`, 'ok');
+  };
+  选('#存档-导出').onclick = async () => {
+    const 全 = 存档.取(); if (!Object.keys(全).length) return 存档提示('还没有存档可以导出。', 'err');
+    const 文 = JSON.stringify({ 类型: '星陨之后开局存档', 版本: 1, 存档: 全 }, null, 1);
+    try {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([文], { type: 'application/json' }));
+      a.download = '星陨之后_开局存档.json'; document.body.appendChild(a); a.click(); a.remove();
+      存档提示('已导出“星陨之后_开局存档.json”。换设备或换酒馆时用“导入文件”读回来。', 'ok');
+    } catch (e) {
+      try { await navigator.clipboard.writeText(文); 存档提示('浏览器不让下载，已把存档复制到剪贴板，粘贴到一个 .json 文件里保存即可。', 'ok'); }
+      catch (e2) { 存档提示('导出失败：浏览器既不让下载也不让复制。', 'err'); }
+    }
+  };
+  选('#存档-导入').onclick = () => 选('#存档-文件').click();
+  选('#存档-文件').onchange = () => {
+    const f = 选('#存档-文件').files?.[0]; 选('#存档-文件').value = ''; if (!f) return;
+    const r = new FileReader();
+    r.onload = async () => {
+      try {
+        const j = JSON.parse(r.result); const 入 = j?.类型 === '星陨之后开局存档' ? j.存档 : null;
+        if (!入 || typeof 入 !== 'object') throw new Error('不是开局存档文件');
+        const 全 = { ...存档.取(), ...入 }; await 存档.写(全); 刷新存档(Object.keys(入)[0]);
+        存档提示(`已导入 ${Object.keys(入).length} 个存档（同名的已覆盖）。`, 'ok');
+      } catch (e) { 存档提示('导入失败：' + e.message, 'err'); }
+    };
+    r.readAsText(f);
+  };
+
+  // ---------------- 生成开局状态 ----------------
+  const 值 = id => { const el = document.getElementById(id); return el ? String(el.value ?? '').trim() : ''; };
+  const 夹 = (v, lo, hi) => { if (v === '' || v == null) return null; const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : null; };
+  const 合并 = 列 => {
+    const 组 = new Map();
+    for (const s of 列) {
+      const i = s.indexOf('：'), k = s.slice(0, i), v = s.slice(i + 1);
+      if (i < 0 || v.includes('——')) { 组.set(s, null); continue; }
+      if (组.get(k)) 组.get(k).push(v); else 组.set(k, [v]);
+    }
+    return [...组].map(([k, v]) => v ? `${k}：${v.join('；')}` : k);
+  };
+  const 解析心上人 = (文本, 情, 名, 待) => {
+    for (const 行 of String(文本 || '').split(/\n+/).map(s => s.trim()).filter(Boolean)) {
+      const m = 行.split(/[\s,，、:：]+/).filter(Boolean);
+      if (!m[0]) continue;
+      const 份 = 情.心上人[m[0]] || {};
+      const n = Number(m[1]); if (Number.isFinite(n)) 份.爱意 = Math.min(100, Math.max(0, Math.round(n)));
+      const 关 = m.slice(1).find(x => 关系.includes(x)); if (关) 份.关系 = 关;
+      if (m.some(x => /公开/.test(x))) 份.公开 = true;
+      // 夫妻、恋人默认是公开的关系；写了“秘密”“未公开”才算瞒着人
+      if (['夫妻', '恋人'].includes(份.关系) && !m.some(x => /秘密|未公开|不公开/.test(x))) 份.公开 = true;
+      情.心上人[m[0]] = 份;
+      if (份.爱意 === undefined) 待.push(`${名}：对${m[0]}的爱意`);
+    }
+  };
+
+  const 生成 = 路线 => {
+    const 觉醒值 = 选('#欲系-觉醒者') ? 选('#欲系-觉醒者').value : '季伯常';
+    const 觉醒 = 觉醒值 === '两人' ? ['陆知行', '季伯常'] : [觉醒值];
+    const 立约者默认 = 觉醒.includes('季伯常') ? '季伯常' : '陆知行';
+    const t = 时(), 天 = t.天, 灾前 = !!t.灾前, 当天 = t.键 === '陨石当天', 待 = [], 文 = [];
+    const 婚礼失散 = '此刻也在婚礼上；灵气冲击降临时，因土地嵌入、混乱或别的缘故与主角分开（经过由 AI 在冲击那一幕写出）';
+    const 主角 = 路线;
+    const 规模 = 选('#聚落规模').value;
+    const 盟 = 读同行者().filter(a => a.姓名 && !人物表.some(p => p.名 === a.姓名));
+    const 同行 = [
+      ...人物表.filter(p => p.名 !== 主角 && 选(`#${p.名}-同行`).checked && !(p.名 === '季伯常' && 灾前)).map(p => p.名),
+      ...盟.filter(a => a.状态 === '同行').map(a => a.姓名),
+    ];
+    const 人物 = {};
+
+    for (const p of 人物表) {
+      const id = k => `${p.名}-${k}`;
+      const 是主角 = p.名 === 主角;
+      const 人 = { 性别: p.性别, 身份: p.亲.startsWith('主角') ? '陆知行本人' : `陆知行的${p.亲}`, 状态: '同行', 位置: '', 身体: '健全', 实力: { 阶位: 0, 主异能: {}, 副异能: {} }, 支线: {}, 开局状态: 值(id('开局状态')), 失散原因: 值(id('失散原因')) };
+      if (p.名 === '季伯常') 人.身份 = '流落到魔都的苏北人';
+      if (p.名 === '沈峥') 人.身份 = '沈曼丽的养子、陆知行的表哥';
+      const 在身边 = 是主角 || 同行.includes(p.名);
+      if (!在身边) {
+        if (p.名 === '季伯常') {
+          const 所在 = 值('季伯-所在');
+          人.状态 = !灾前 && 所在 === '和主角一行在同一个聚落' && 规模 !== '无' ? '在聚落' : '未出现';
+          if (!灾前 && !所在) 待.push('季伯常：他此刻在哪（同一聚落 / 附近 / 别处）');
+        } else {
+          人.状态 = 值(id('下落')) || '失散';
+          if (当天) { if (!人.失散原因) 人.失散原因 = 婚礼失散; }
+          else if (!值(id('下落'))) 待.push(`${p.名}：下落（失散 / 失踪 / 被俘 / 阵亡，默认失散）`);
+          if (!人.失散原因) 待.push(`${p.名}：失散原因`);
+          待.push(当天 ? `${p.名}：暗线（冲击后被甩到了哪里、和谁在一起；等冲击发生、与主角分开之后再写）` : `${p.名}：暗线（所在、同伴、处境、近况、是否还在寻找家人）`);
+        }
+      }
+      // 实力
+      if (p.名 === '季伯常') {
+        if (觉醒.includes('季伯常')) 人.实力.主异能 = { 名称: '欲系', 系别: '欲系', 品级: '神阶', 效果: '' };
+        else {
+          const 能文 = 值('季伯-对外'), 级 = (能文.match(/\b(SSS|SS|S|A|B|C|D|E|F)\b/) || [])[1];
+          人.实力.主异能 = { 名称: 能文 ? 能文.split(/[，,、；;]/)[0].replace(/[A-Z]+\s*级?/g, '').trim() || 能文 : '待定', 系别: '', 品级: 级 || 'C', 效果: 能文 };
+          if (!能文 && !灾前) 待.push('季伯常：主异能与品级（他没有觉醒欲系）');
+        }
+        人.自定义能力 = 值('季伯-自定义能力');
+        人.开局状态 = 值('季伯-开局状态');
+        const 阶 = 夹(值('季伯-阶位'), 0, 11);
+        if (阶 !== null) 人.实力.阶位 = 阶; else if (!灾前) 待.push('季伯常：阶位（不超过世界最高阶）');
+        const 补 = [];
+        if (值('季伯-对外')) 补.push(`${觉醒.includes('季伯常') ? '对外宣称的异能' : '异能'}：${值('季伯-对外')}`); else if (!灾前 && 觉醒.includes('季伯常')) 待.push('季伯常：对外宣称的异能');
+        if (值('季伯-相识')) 补.push(`与陆知行一家：${值('季伯-相识')}`); else if (!灾前) 待.push('季伯常：与陆知行一家是否相识');
+        if (值('季伯-所在') && !在身边) 补.push(`所在：${值('季伯-所在')}`);
+        if (补.length) 人.开局状态 = [人.开局状态, ...补].filter(Boolean).join('；');
+        if (!人.开局状态 && !灾前 && !是主角) 待.push('季伯常：开局状态');
+      } else if (灾前) {
+        人.实力.主异能 = { 名称: '无', 品级: 'F' };
+      } else {
+        人.实力.主异能 = { ...p.能, 品级: 值(id('品级')) || p.能.品级 };
+        if (p.副) 人.实力.副异能 = JSON.parse(JSON.stringify(p.副));
+        if (p.名 === '陆知行' && 觉醒.includes('陆知行')) 人.实力.副异能.欲系 = { 名称: '欲系', 系别: '欲系', 小系: '', 品级: '神阶' };
+        const 阶 = 夹(值(id('阶位')), 0, t.最高阶);
+        if (阶 !== null) 人.实力.阶位 = 阶; else 待.push(`${p.名}：阶位（不超过 ${t.最高阶} 阶）`);
+      }
+      if (!灾前) 待.push(`${p.名}：能力池上限、五维、修炼进度、技能`);
+      if (p.名 === '陆知行') 人.自定义能力 = 值(id('自定义能力'));
+      if (p.名 === '沈峥') { const 身 = 值(id('身体')); if (身) 人.身体 = 身; else if (!灾前) 待.push('沈峥：身体（健全 / 植物人）'); }
+      if (值(id('伤势'))) 待.push(`${p.名}：按玩家描述写入伤势或异常状态——${值(id('伤势'))}`);
+      // 支线
+      for (const n of p.支线) {
+        const v = 值(id('支线-' + n));
+        if (v !== '') 人.支线[n] = { 阶段: Number(v), 备注: '' };
+        else if (灾前) 人.支线[n] = { 阶段: 0, 备注: '' };
+        else if (!((p.名 === '季伯常' && 路线 === '季伯常') || (p.名 === '陆知行' && 路线 === '陆知行'))) 待.push(`${p.名}：支线「${n}」的阶段`);
+      }
+      // 忠诚（男性，非主角）
+      if (p.性别 === '男' && !是主角) {
+        const 忠 = 夹(p.名 === '季伯常' ? 值('季伯-忠心') : 值(id('忠心')), 0, 100);
+        人.忠诚 = { 效忠对象: '' };
+        if (忠 !== null) 人.忠诚.忠心 = 忠; else if (!(p.名 === '季伯常' && 灾前)) 待.push(`${p.名}：对${主角}的忠心`);
+      }
+      if (p.性别 === '男' && p.名 !== '季伯常') { const 伴 = 读伴侣(p.名); 人.名分伴侣 = 伴.length ? 伴.join('、') : '无'; }
+      // 情感（女性）
+      if (p.性别 === '女') {
+        const 情 = { 亲属身份: p.亲, 心上人: {}, 契约: {} };
+        if (p.名 === '苏婉') 情.亲属身份 = 天 === 0 ? '未婚妻（明天成婚）' : 当天 ? '新娘（今天成婚）' : '妻子';
+        const 关 = 值(id('与陆知行关系'));
+        if (关) 情.与陆知行关系 = 关;
+        else if (p.名 === '苏婉') 情.与陆知行关系 = 灾前 ? '恋人' : '夫妻';
+        else 待.push(`${p.名}：与陆知行的关系`);
+        const 爱 = 夹(值(id('爱意')), 0, 100), 堕 = 夹(值(id('堕落')), 0, 100);
+        if (爱 !== null) 情.爱意 = 爱; else 待.push(`${p.名}：对陆知行的爱意`);
+        if (堕 !== null) 情.堕落 = 堕; else 待.push(`${p.名}：堕落`);
+        const 伴 = 读伴侣(p.名);
+        情.名分伴侣 = 伴.length ? 伴.join('、') : '无';
+        if (值(id('心爱之人'))) 情.心爱之人 = 值(id('心爱之人')); else 待.push(`${p.名}：心爱之人`);
+        解析心上人(值(id('心上人')), 情, p.名, 待);
+        人.情感 = 情;
+        const 记 = ['口腔', '阴道', '肛门', '无保护内射'].map(k => 夹(值(id(k)), 0, 999999));
+        if (记.some(x => x !== null)) 人.身体记录 = { 口腔: 记[0] ?? 0, 阴道: 记[1] ?? 0, 肛门: 记[2] ?? 0, 无保护内射: 记[3] ?? 0, 最近: '' };
+        else 待.push(`${p.名}：身体记录（口腔、阴道、肛门、无保护内射的累计次数，按她此前的经历与婚恋状况给出合理数字；从没有过就是 0）`);
+      }
+      if (!人.开局状态 && p.名 !== '季伯常') {
+        待.push(`${p.名}：开局状态（${是主角 ? '此刻的客观处境与身体状况' : '此刻的处境、身体、心事'}）`);
+      }
+      if (!(p.名 === '季伯常' && 灾前)) {
+        待.push(`${p.名}：衣着（分别填写外在.衣着的上身、下身、内衣、袜鞋）`);
+        if (!是主角) 待.push(`${p.名}：内心话（此刻没说出口的一句话）`);
+      }
+      if (人.开局状态) 文.push(`- ${p.名}：${人.开局状态}`);
+      if (!在身边 && 人.失散原因 && 人.失散原因 !== 婚礼失散) 文.push(`- ${p.名}（不在身边）：${人.失散原因}`);
+      人物[p.名] = 人;
+    }
+
+    // 自定义同行者
+    for (const a of 盟) {
+      const 人 = { 性别: a.性别 || '女', 身份: a.身份, 状态: a.状态 || '同行', 位置: '', 身体: '健全', 实力: { 阶位: 0, 主异能: {}, 副异能: {} }, 支线: {}, 开局状态: a.开局状态 };
+      const [异名, 异系] = a.异能.split(/[·・\s]/);
+      if (灾前) {
+        人.实力.主异能 = { 名称: '无', 品级: 'F' };
+        // 还没觉醒：玩家写的异能当作“将来会觉醒的”，记进开局状态，冲击后由 AI 照此写入
+        if (a.异能 || a.品级) 人.开局状态 = [人.开局状态, `灾变后将觉醒：${a.异能 || '由 AI 定'}${a.品级 ? '（' + a.品级 + ' 级）' : ''}`].filter(Boolean).join('；');
+      }
+      else {
+        人.实力.主异能 = { 名称: 异名 || '待定', 系别: 异系 || '', 品级: a.品级 || 'F' };
+        if (!a.异能 || !a.品级) 待.push(`${a.姓名}：主异能与品级`);
+        const 阶 = 夹(a.阶位, 0, t.最高阶);
+        if (阶 !== null) 人.实力.阶位 = 阶; else 待.push(`${a.姓名}：阶位（不超过 ${t.最高阶} 阶）`);
+        待.push(`${a.姓名}：能力池上限、五维、修炼进度、技能`);
+      }
+      if (!a.身份) 待.push(`${a.姓名}：身份与来历`);
+      if (!a.开局状态) 待.push(`${a.姓名}：开局状态（外貌、性格、处境）`);
+      待.push(`${a.姓名}：衣着（分别填写外在.衣着的上身、下身、内衣、袜鞋）、内心话（此刻没说出口的一句话）`);
+      if (['失散', '失踪', '被俘'].includes(人.状态)) 待.push(`${a.姓名}：失散原因、暗线`);
+      if (人.性别 === '女') {
+        const 情 = { 亲属身份: '', 心上人: {}, 契约: {} };
+        const 爱 = 夹(a.爱意, 0, 100), 堕 = 夹(a.堕落, 0, 100);
+        if (爱 !== null) 情.爱意 = 爱; else 待.push(`${a.姓名}：对陆知行的爱意`);
+        if (堕 !== null) 情.堕落 = 堕; else 待.push(`${a.姓名}：堕落`);
+        if (a.心爱之人) 情.心爱之人 = a.心爱之人;
+        if (a.名分伴侣) 情.名分伴侣 = a.名分伴侣.split(/[、,，\s]+/).filter(Boolean).join('、');
+        解析心上人(a.心上人, 情, a.姓名, 待);
+        人.情感 = 情;
+        const 记 = ['口腔', '阴道', '肛门', '无保护内射'].map(k => 夹(a[k], 0, 999999));
+        if (记.some(x => x !== null)) 人.身体记录 = { 口腔: 记[0] ?? 0, 阴道: 记[1] ?? 0, 肛门: 记[2] ?? 0, 无保护内射: 记[3] ?? 0, 最近: '' };
+        else 待.push(`${a.姓名}：身体记录（按她此前的经历给出累计次数）`);
+      } else {
+        人.忠诚 = { 效忠对象: '' };
+        if (a.名分伴侣) 人.名分伴侣 = a.名分伴侣.split(/[、,，\s]+/).filter(Boolean).join('、');
+        const 忠 = 夹(a.忠心, 0, 100);
+        if (忠 !== null) 人.忠诚.忠心 = 忠; else 待.push(`${a.姓名}：对${主角}的忠心`);
+      }
+      文.push(`- ${a.姓名}（${人.性别}，${人.状态}）：${[a.身份, a.开局状态].filter(Boolean).join('；') || '由 AI 补全'}`);
+      人物[a.姓名] = 人;
+    }
+
+    for (const 人 of Object.values(人物)) 人.外在 = { 衣着: { 上身: '', 下身: '', 内衣: '', 袜鞋: '' } };
+
+    // 名分伴侣双向同步：她写了他，他那边也有她；他写了她，她那边也有他，且关系公开
+    const 拆 = v => String(v || '').split(/[、,，\s]+/).filter(x => x && x !== '无');
+    const 并 = (原, 名) => { const l = 拆(原); if (!l.includes(名)) l.push(名); return l.join('、'); };
+    for (const [名, 人] of Object.entries(人物)) {
+      if (人.性别 !== '女' || !人.情感) continue;
+      for (const P of 拆(人.情感.名分伴侣)) if (人物[P] && 人物[P].性别 === '男' && P !== '季伯常') 人物[P].名分伴侣 = 并(人物[P].名分伴侣, 名);
+    }
+    for (const [名, 人] of Object.entries(人物)) {
+      if (人.性别 !== '男') continue;
+      for (const W of 拆(人.名分伴侣)) {
+        const 她 = 人物[W]; if (!她 || 她.性别 !== '女' || !她.情感) continue;
+        她.情感.名分伴侣 = 并(她.情感.名分伴侣, 名);
+      }
+    }
+    for (const [名, 人] of Object.entries(人物)) {
+      if (人.性别 !== '女' || !人.情感) continue;
+      for (const P of 拆(人.情感.名分伴侣)) {
+        if (P === '陆知行') { if (!人.情感.与陆知行关系 || 人.情感.与陆知行关系 === '无') 人.情感.与陆知行关系 = '恋人'; continue; }
+        人.情感.心上人[P] = { ...(人.情感.心上人[P] || {}), 公开: true };
+        if (!人.情感.心上人[P].关系) 人.情感.心上人[P].关系 = '恋人';
+        if (人.情感.心上人[P].爱意 === undefined && !待.includes(`${名}：对${P}的爱意`)) 待.push(`${名}：对${P}的爱意`);
+      }
+      delete 人.情感.心上人.陆知行;
+    }
+
+    // 契约
+    for (const c of 选全('#契约列表 .contract')) {
+      const 对象 = c.querySelector('.c-对象').value, 名 = c.querySelector('.c-名').value.trim() || '开局契约';
+      const 内容 = c.querySelector('.c-内容').value.trim();
+      if (!对象 || !人物[对象]?.情感) continue;
+      人物[对象].情感.契约[名] = { 立约者: 立约者默认, 内容, 状态: c.querySelector('.c-状态').value, 订立天数: 天, 特殊晶核: '未产出' };
+      if (!内容) 待.push(`${对象}：契约「${名}」的内容`);
+      文.push(`- 契约：${对象}「${名}」${内容 ? '——' + 内容 : ''}`);
+    }
+    const 知情 = 选全('#知情者 input:checked').map(x => x.value);
+
+    // 聚落
+    const 聚落 = { 名称: '无', 控制者: '无', 总人口: 0, 男性人数: 0, 女性人数: 0, 觉醒者人数: 0, 普通人人数: 0, 民心: 60, 防御工事: '无', 工事耐久: 100, 特殊建筑: {}, 设施: {}, 建造队列: {}, 分工: {}, 攻城: {} };
+    if (规模 !== '无') {
+      聚落.名称 = 值('聚落名称') || '待定';
+      if (!值('聚落名称')) 待.push('聚落：名称');
+      聚落.控制者 = 值('聚落控制者') || '待定';
+      if (!值('聚落控制者')) 待.push('聚落：控制者');
+      const 人口 = 夹(值('聚落人口'), 0, 9999999), 觉 = 夹(值('聚落觉醒者'), 0, 9999999);
+      const 默认人口 = { 庇护所: 120, 基地: 900, 城镇: 8000, 城市: 60000 }[规模];
+      聚落.总人口 = 人口 ?? 默认人口;
+      聚落.男性人数 = Math.ceil(聚落.总人口 / 2);
+      聚落.女性人数 = 聚落.总人口 - 聚落.男性人数;
+      if (人口 === null) 待.push(`聚落：总人口（${规模}；当前占位 ${默认人口}）`);
+      待.push('聚落：男女计数（按当前居民组成补全男性人数、女性人数，二者相加为总人口）');
+      聚落.觉醒者人数 = 觉 ?? Math.round(聚落.总人口 * 0.08);
+      聚落.普通人人数 = Math.max(0, 聚落.总人口 - 聚落.觉醒者人数);
+      聚落.防御工事 = 值('聚落工事') || { 庇护所: '简易路障', 基地: '木质围栏', 城镇: '城墙', 城市: '城墙' }[规模];
+      待.push('聚落：设施（每处写基础日产出、日耗、所需人手、投入人手）与人员分工');
+      if (值('聚落建筑')) 待.push(`聚落：按玩家描述建立特殊建筑——${值('聚落建筑')}`); else 待.push('聚落：特殊建筑（可以没有）');
+      if (['基地', '城镇', '城市'].includes(规模) && 天 >= 365) {
+        const 经历 = 天 >= 1100 ? 2 : 1;
+        聚落.攻城 = { 成为基地日: Math.max(1, 天 - 60), 下次兽潮日: 天 + 30, 下次丧尸潮日: 天 + 12, 兽潮次数: 经历, 丧尸潮次数: 经历, 记录: {} };
+        待.push('聚落：此前经历过的攻城（写进 聚落.攻城.记录）');
+      }
+      文.push(`- 聚落：${规模}「${聚落.名称}」${值('聚落物资') ? '；物资：' + 值('聚落物资') : ''}${值('聚落建筑') ? '；特殊建筑：' + 值('聚落建筑') : ''}`);
+    }
+    待.push(规模 !== '无' ? `物资库存：主角一行随身的东西，与聚落仓库的存量（存量用“仓库_食物”“仓库_水”等键）${值('聚落物资') ? '，按玩家描述：' + 值('聚落物资') : ''}` : '物资库存：主角一行随身带着的东西');
+    待.push('人物位置：每个人此刻所在的具体地点');
+    if (!值('开局地点')) 待.push('世界：当前地点');
+    if (!灾前) 待.push('世界：城内最强者');
+
+    // 地图
+    const 地图 = {};
+    if (!灾前) for (const [名, 发现, 档] of 地图表) if (天 >= 发现) 地图[名] = { ...档, 状态: '已知', 发现天数: 发现, 最后到访天数: 0 };
+
+    const 压力 = 规模 === '无' ? 0 : t.压力;
+    const stat = {
+      全局: { 当前路线: 路线, 叙事视角: '第三人称上帝', 欲系知情者: 知情.map(n => `${n}→${立约者默认}`), 欲系觉醒者: 觉醒, 结构版本: 1 },
+      开局: { 已完成: true, 时间点: 当前时间, 同行, 聚落规模: 规模, 待补全: 合并(待) },
+      世界: {
+        天数: 天, 时间: t.时间, 时段: t.时段, 天气: t.天气, 当前地点: 值('开局地点') || '待定', 灵气浓度: t.灵气,
+        当前世界最高阶: t.最高阶, 危险等级: 灾前 ? '安全' : '中',
+        威胁对比: { 周边最强异兽: t.异兽, 周边最强丧尸: t.丧尸, 城内最强者: { 姓名: '未知', 阶位: 0, 品级: 'F' }, 异兽压力: 压力, 丧尸压力: 压力 },
+        地图,
+      },
+      聚落, 人物,
+      物资: { 库存: {}, 贡献点: { 领地: 0, 官方: 0 }, 交易记录: [] },
+      势力: {},
+      通讯: { 设备: t.设备, 范围: t.范围, 联系人: {}, 广播: '' },
+      委托: {},
+      记录: { 当前目标: '', 最近事件: [], 归档事件: [], 结算: { 上次结算天数: 天, 报告天数: -1, 报告: '' } },
+    };
+    人物[主角].状态 = '同行';
+    const 不在 = Object.entries(人物).filter(([n, 人]) => n !== 主角 && !同行.includes(n)).map(([n, 人]) => `${n}（${t.键 === '陨石当天' && 人.状态 === '失散' ? '在婚礼上，冲击后分开' : 人.状态}）`);
+    const 消息 = [
+      `【开局】${路线}路线｜${t.名}（第 ${天} 天）`,
+      `同行：${同行.length ? 同行.join('、') : '无人'}`,
+      `不在身边：${不在.join('、') || '无'}`,
+      `聚落：${规模 === '无' ? '无' : `${规模}「${聚落.名称}」`}`,
+      值('开局地点') ? `开局地点：${值('开局地点')}` : '',
+      `欲系觉醒者：${觉醒.join('、')}`,
+      知情.length ? `已知道${立约者默认}欲系秘密的人：${知情.join('、')}` : '',
+      文.length ? `玩家写下的开局设定：\n${文.join('\n')}` : '',
+      t.键 === '陨石当天' ? '今天是陆知行与苏婉的婚礼。不在身边的人此刻也在婚礼上，灵气冲击降临时才与主角分开；冲击前一切如常。' : '',
+      '请写下这一局的第一幕。',
+    ].filter(Boolean).join('\n');
+    return { stat, 消息 };
+  };
+
+  // ---------------- 开局 ----------------
+  const 提示 = (s, ok) => { const m = 选('#提示'); m.textContent = s; m.className = 'msg' + (ok ? ' ok' : ''); };
+  const 写入 = async (stat, id) => {
+    const 原 = Mvu.getMvuData({ type: 'message', message_id: id }) || {};
+    原.stat_data = JSON.parse(JSON.stringify(stat));
+    await Mvu.replaceMvuData(原, { type: 'message', message_id: id });
+  };
+  const 锁住 = () => { 已开局 = true; 选('#root').classList.add('locked'); 刷新(); };
+  const 开局 = async 路线 => {
+    if (已开局) return;
+    const t = 时();
+    if (路线 === '季伯常' && t.灾前) return 提示(`季伯常开局不能选择${t.名}：那时他还没到魔都。`);
+    const 重名 = 读同行者().map(a => a.姓名).filter(Boolean).find((n, i, arr) => arr.indexOf(n) !== i || 人物表.some(p => p.名 === n));
+    if (重名) return 提示(`同行者“${重名}”与已有角色重名，请改一个名字。`);
+    try {
+      if (typeof waitGlobalInitialized === 'function') await waitGlobalInitialized('Mvu');
+      if (typeof Mvu === 'undefined') return 提示('没有检测到 MVU：请确认酒馆助手与 MVU 脚本已经启用。');
+      if (Mvu.getMvuData({ type: 'message', message_id: 0 })?.stat_data?.开局?.已完成) { 锁住(); return 提示('这个聊天已经开局过了。'); }
+      const { stat, 消息 } = 生成(路线);
+      选全('.btn.go, .pact').forEach(b => { b.disabled = true; });
+      提示(路线 === '季伯常' ? '契约已经落笔……' : '正在归档……');
+      await 写入(stat, 0);
+      await createChatMessages([{ role: 'user', message: 消息 }]);
+      const 新楼 = getLastMessageId();
+      if (新楼 > 0) await 写入(stat, 新楼);
+      锁住();
+      提示(路线 === '季伯常' ? '契约成立。' : '档案已归档，故事开始了。', true);
+      await triggerSlash('/trigger');
+    } catch (e) {
+      console.error('[星陨之后·开局]', e);
+      已开局 = false; 刷新();
+      提示('开局失败：' + (e?.message || e));
+    }
+  };
+
+  // ---------------- 邪眼 ----------------
+  const 虹膜 = 选('#虹膜'), 眼 = 选('#邪眼');
+  let 上次指向 = 0;
+  const 看向 = (x, y) => { 虹膜.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`); };
+  document.addEventListener('pointermove', e => {
+    if (!选('#page-ono').classList.contains('on')) return;
+    const r = 眼.getBoundingClientRect(); if (!r.width) return;
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const dx = e.clientX - cx, dy = e.clientY - cy, d = Math.hypot(dx, dy) || 1;
+    const k = Math.min(1, d / 260);
+    看向(dx / d * 70 * k, dy / d * 26 * k);
+    上次指向 = Date.now();
+  });
+  setInterval(() => {
+    if (Date.now() - 上次指向 < 2500) return;
+    看向((Math.random() * 2 - 1) * 70, (Math.random() * 2 - 1) * 24);
+  }, 1700);
+
+  // ---------------- 事件 ----------------
+  const 头 = {
+    wang: ['幸存者登记处 · 第 0001 号档案', '请在灯熄灭之前填好这张表。空着的地方，命运会替你填。', '绝密 · 开局'],
+    ono: ['欲 系 · 第 0000 号契约', '他在看着你。你也可以选择成为他。', '禁 · 契约'],
+  };
+  选全('.tab').forEach(tab => tab.onclick = () => {
+    const k = tab.dataset.tab;
+    选全('.tab').forEach(x => x.classList.toggle('on', x === tab));
+    选全('.page').forEach(p => p.classList.toggle('on', p.id === 'page-' + k));
+    选('#root').classList.toggle('mode-ono', k === 'ono');
+    [选('#头-机构').textContent, 选('#头-副').textContent, 选('#头-章').textContent] = 头[k];
+  });
+  选('#root').addEventListener('click', e => {
+    const b = e.target.closest('.add-partner'); if (!b) return;
+    const d = document.querySelector(`.partners[data-owner="${b.dataset.owner}"]`);
+    d.insertAdjacentHTML('beforeend', '<input type="text" class="partner" placeholder="姓名">');
+    d.lastElementChild.focus();
+  });
+  选('#times').onclick = e => { const el = e.target.closest('.time'); if (!el) return; 当前时间 = el.dataset.k; 刷新(); 存草稿(); };
+  选('#root').addEventListener('change', e => { if (e.target.closest('.saves')) return; 刷新(); 存草稿(); });
+  选('#root').addEventListener('input', e => { if (e.target.matches('textarea, input[type=text], input[type=number]')) 存草稿(); });
+  选('#开局-王').onclick = () => 开局('陆知行');
+  选('#开局-季伯').onclick = () => 开局('季伯常');
+
+  刷新();
+  初始表单 = 收集表单();
+  读草稿();
+  刷新();
+  刷新存档();
+  (async () => {
+    try {
+      if (typeof waitGlobalInitialized === 'function') await waitGlobalInitialized('Mvu');
+      if (typeof Mvu !== 'undefined' && Mvu.getMvuData({ type: 'message', message_id: 0 })?.stat_data?.开局?.已完成) 锁住();
+    } catch (e) { /* 忽略 */ }
+  })();
+  window.__星陨开局__ = { 生成, 设时间: k => { 当前时间 = k; 刷新(); } };
+})();
+</script>
+</body>
+</html>
+```

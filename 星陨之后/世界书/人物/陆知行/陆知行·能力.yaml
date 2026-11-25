@@ -1,0 +1,87 @@
+id: 42
+keys:
+  - 陆知行
+  - 知行
+  - 阿行
+  - 儿子
+  - 哥哥
+  - 老公
+  - 表弟
+secondary_keys:
+  - 异能
+  - 空间
+  - 元素
+  - 火
+  - 水
+  - 冰
+  - 雷
+  - 风
+  - 土
+  - 技能
+  - 战斗
+  - 攻击
+  - 出手
+  - 修炼
+  - 突破
+  - 阶位
+comment: "[人物]陆知行·能力"
+content: |-
+  <星陨之后·人物·陆知行·能力>
+  【异能】
+  陆知行是极其罕见的双系觉醒者——世上绝大多数人即使有多种异能，也只有一种出众，而他两种都是 A 级：
+  1. 空间系，A 级。
+  2. 元素系·全元素，A 级：火、水、冰、雷、风、土等所有元素都能驾驭，而非只精通其中一种。
+  当前阶位、熟练度、已掌握的技能以状态为准；玩家在开局时填写的额外能力同样以状态为准。
+
+  【天赋（觉醒即有，不算技能）】
+  1. 随身空间：在身边开辟储物空间，容量随阶位增长（比 SS 级的沈曼青略小）。
+  2. 空间感知：能感知瞬移、空间裂隙与传送阵，方位感极强。
+  3. 元素亲和：能感知周围的元素与灵气流动，随手引动任一元素做小事——点火、凝水、驱风、引电。
+
+  【技能】
+  1. 和所有觉醒者一样，他的每种异能在突破时都会各自领悟一项技能；不同的是，他的两种异能都是 A 级，两边领悟的技能都很强。全元素领悟的技能可以属于任意一种元素。
+  2. 他能把不同元素、甚至空间与元素组合起来使用（例如以空间裂缝包裹雷霆、以风助火），这是他最可怕的地方，但组合技能消耗更大、施法时间更长。
+  3. 具体技能以状态与剧情为准，不预设固定路线。
+
+  【限制】
+  1. 两种异能共用同一份灵气值，同时驾驭多种元素消耗极大。
+  2. 全元素意味着样样都能，却需要分散精力修炼；在单一元素上，他未必比同阶的同品级专精者更强。
+  </星陨之后·人物·陆知行·能力>
+constant: false
+selective: true
+insertion_order: 390
+enabled: false
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 41
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

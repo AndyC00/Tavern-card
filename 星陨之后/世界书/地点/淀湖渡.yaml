@@ -1,0 +1,54 @@
+id: 108
+keys:
+  - 淀湖渡
+  - 朱家角
+  - 淀山湖
+  - 放生桥
+  - 古镇
+secondary_keys: []
+comment: "[地点]淀湖渡"
+content: |-
+  <星陨之后·地点·淀湖渡>
+  旧名：朱家角古镇与淀山湖，镇上有一座明代的五孔石拱桥——放生桥。
+  【地貌】九峰岭再往西半个多月，离浦江城一个多月。老街、石桥、白墙黑瓦的老房子都还在，淀山湖与嵌入的远古湖泽连成一片，湖边被嵌进来一片肥沃平原。
+  【在这里的人】一个不大的湖边集镇，是往来商队与猎人的落脚点：驼铃商队每次都会在这里歇脚、交易、打听消息。镇口有一座旧礼拜堂，近来常有穿灰袍的人进出。
+  【写法】这是周边少有的、还能看见“过日子”样子的地方：集市、茶摊、画在墙上的旧画，以及藏在平静底下的各方眼线。
+  </星陨之后·地点·淀湖渡>
+constant: false
+selective: true
+insertion_order: 175
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 108
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 8
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

@@ -1,0 +1,48 @@
+id: 18
+keys: []
+secondary_keys: []
+comment: "[系统⚙]叙事视角"
+content: |-
+  <星陨之后·叙事视角>
+  1. 正文固定用第三人称叙述。用名字或代词称呼玩家角色，名字随本局改名设定。NPC 的引号内对白可以自然地使用第一人称。
+  2. 玩家角色由「全局.当前路线」确定。陆知行路线的玩家角色是陆知行，季伯常路线的玩家角色是季伯常，另一位由 AI 扮演。主角的台词、内心、自愿行动和决定按「节奏导演」的玩家优先规则处理。
+  3. 可以写 NPC 的内心，也可以切到主角不在场的场景，包括陆知行路线的暗线。读者看到的事只有符合剧情中的信息传递时才能成为角色的认知；不得让陆知行凭空察觉暗线或通过旁白得到警示。
+  </星陨之后·叙事视角>
+constant: true
+selective: true
+insertion_order: 30
+enabled: true
+position: after_char
+use_regex: true
+extensions:
+  position: 4
+  exclude_recursion: true
+  display_index: 19
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 0
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: true

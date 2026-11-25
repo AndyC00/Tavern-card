@@ -1,0 +1,97 @@
+id: 81
+keys:
+  - 丹药
+  - 聚气丹
+  - 疗伤丹
+  - 祛尸丹
+  - 破境丹
+  - 洗髓丹
+  - 药剂
+  - 血清
+  - 凝胶
+  - 稳定剂
+  - 觉醒药剂
+  - 遗物
+  - 玉简
+  - 功法
+  - 传承
+  - 阵盘
+  - 古兵
+  - 空间戒指
+secondary_keys: []
+comment: "[战利品]丹药、药剂与遗物"
+content: |-
+  <星陨之后·战利品·丹药、药剂与遗物>
+  【一、丹药】
+  丹药来自两处：远古遗迹里留存下来的成品，或者按古籍、遗迹中得到的丹方，用灵植与材料炼制。会炼丹的人极少，成功率不高。丹药同样分阶位，低阶的人服用高阶丹药有灵气冲击的风险。
+  - 聚气丹：补充灵气，增加修炼进度。最常见的丹药。
+  - 疗伤丹：加速伤口愈合，中伤以下效果明显；重伤只能缓解。
+  - 祛尸丹：压制尸毒，降低感染度；只能在尸变之前起作用。
+  - 破境丹：在突破时服用，提高突破成功率；珍贵。
+  - 洗髓丹：极少数能提升异能品级的丹药之一，几乎只在远古遗迹中出现，有价无市。
+  - 其他：凝神丹（稳定理智）、辟谷丹（压制饥饿）、驻颜丹（女人们最想要的）……可按丹方与剧情创造。
+
+  【二、药剂】
+  药剂是研究院与实验室用现代科学结合灵气研究出来的产物，出现得比丹药晚，需要实验室与研究员。
+  - 止血凝胶：涂在伤口上快速止血，前线常备。
+  - 抗感染血清：暂时延缓感染度上升，不能逆转；有效期短，需要冷藏。
+  - 灵气稳定剂：防止修炼或战斗中灵气暴走。
+  - 强行觉醒药剂（第三实验站）：让普通人强行觉醒，死亡率极高，活下来的人往往带着后遗症。
+  - 品级提升药剂（第三实验站）：能提升品级，代价是寿命、理智或身体的某种不可逆改变。
+  药剂有保质期，很多需要冷链，在末日里格外难保存。
+
+  【三、遗物】
+  远古遗迹中的东西，谁得到就是谁的：
+  - 功法玉简：记载远古的修炼功法或技能，有的需要特定的异能系才能参悟。
+  - 传承：远古强者留下的完整传承，往往附带考验；得到传承的人会一夜之间强大，也会成为众矢之的。
+  - 古兵：远古的兵器与护甲，阶位与品质往往很高，但可能认主、可能有反噬。
+  - 阵盘与阵图：防御阵、聚灵阵、传送阵的核心部件或图纸；聚落的灵气设施往往从这里起步。
+  - 空间物品：空间戒指、腰带、项链等（容量见“技能与装备”条目）。
+  - 异物：说不清用途的东西——一块会发热的石头、一面照不出人影的镜子、一枚刻着陌生文字的骨片。它们的用途需要研究或机缘才能揭开。
+
+  【四、稀有度】
+  | 稀有度 | 举例 | 在哪里能得到 |
+  | 常见 | 低阶晶核、普通材料、聚气丹、止血凝胶 | 清缴、狩猎、交易 |
+  | 少见 | 中阶晶核、属性晶核、疗伤丹、祛尸丹、抗感染血清 | 高阶异兽、公会、商队、研究院 |
+  | 稀有 | 高阶晶核、破境丹、功法玉简、阵图、空间袋 | 遗迹、领主、势力之间的交易 |
+  | 传说 | 洗髓丹、传承、古兵、空间戒指、领主晶核 | 遗迹深处、领主巢穴、生死之战 |
+  越稀有的东西，越会引来觊觎：得到它的消息一旦传开，就会有人找上门来。
+  </星陨之后·战利品·丹药、药剂与遗物>
+constant: false
+selective: true
+insertion_order: 570
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 73
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

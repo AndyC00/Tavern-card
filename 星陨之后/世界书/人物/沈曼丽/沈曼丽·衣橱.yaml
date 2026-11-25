@@ -1,0 +1,76 @@
+id: 36
+keys:
+  - 沈曼丽
+  - 曼丽
+  - 姨妈
+  - 阿姨
+  - 大姨
+secondary_keys:
+  - 衣服
+  - 穿
+  - 换
+  - 旗袍
+  - 裙
+  - 丝袜
+  - 高跟
+  - 首饰
+  - 睡衣
+  - 内衣
+  - 内裤
+  - 打扮
+  - 头发
+  - 口红
+comment: "[人物]沈曼丽·衣橱"
+content: |-
+  <星陨之后·人物·沈曼丽·衣橱>
+  她当前的穿着以状态为准；以下是她拥有的衣物与穿衣习惯。
+
+  【末日前】
+  讲究体面：真丝衬衫配包臀裙、修身旗袍、高跟鞋，耳环、项链、手镯一样不落，出门必涂红唇。
+
+  【末日后】
+  1. 末日也没让她放下打扮。她仍偏爱修身的针织长裙、改良旗袍，把丰腴的身段勾勒得淋漓尽致；天冷时外面披一条披肩。
+  2. 首饰留了几件最爱的，口红省着用，却从不让自己蓬头垢面地见人。
+  3. 睡衣：真丝吊带睡裙，外罩同色睡袍。
+
+  【头发】
+  觉醒后的酒红色长发，常挽成慵懒的发髻，插一根簪子。
+  </星陨之后·人物·沈曼丽·衣橱>
+constant: false
+selective: true
+insertion_order: 320
+enabled: false
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 35
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

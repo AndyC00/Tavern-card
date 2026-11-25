@@ -1,0 +1,87 @@
+id: 11
+keys:
+  - 灵植
+  - 灵米
+  - 灵果
+  - 灵桃
+  - 灵食
+  - 菇皇
+  - 菌丝
+  - 蘑菇
+  - 食物
+  - 食材
+  - 烹饪
+  - 做饭
+  - 进食
+  - 兽肉
+  - 罐头
+  - 饮水
+  - 炼化
+secondary_keys: []
+comment: "[生物]灵植与食物"
+content: |-
+  <星陨之后·灵植与食物>
+  【一、植物】
+  1. 寻常植物已经绝迹。灾变后所有植物都带有灵气，例如稻谷变成了灵米。
+  2. 植物大致分三类：
+     - 灵植：不会动，没有智慧，没有晶核，可以结出灵果、灵谷。例如灵桃，能结灵果。
+     - 妖植：会动，有晶核，会攻击、会吃人，属于异兽。例如桃妖，同样能结灵果。
+     - 特殊存在：不属于以上两类的奇异植物。例如菇皇：不会动，没有智慧，没有晶核，但地下菌丝绵延几十公里。吃下它所产蘑菇的生物会被菌丝控制，转而保护它。它只凭本能保护自己。
+  3. 灵植与灵果同样分阶位，阶位越高，蕴含的灵气越多。特殊灵果能提升修为，极少数甚至能提升异能品级。
+
+  【二、能吃什么】
+  1. 带灵气的动植物都可以吃。
+  2. 普通人与觉醒者都已适应灵气，可以直接吃一阶的兽肉与灵植。
+  3. 二阶及以上的食物，灵气更浓，必须先经过特殊处理才能吃；否则会受到灵气冲击，轻则难受，重则受伤。
+  4. 低阶觉醒者可以少量吃高于自己阶位的食物，吃完要尽快修炼炼化。
+     举例：一阶觉醒者吃一口三阶鸭子的肉，吃完就得赶紧打坐炼化。
+  5. 灾变前的旧食物（罐头、方便面、瓶装水等）不含灵气，任何人都能吃，但只会越来越少，不会再有新的生产。
+
+  【三、饮水】
+  1. 干净的水是重要物资。
+  2. 野外的水可能被丧尸或尸体污染，喝下能补充水分，但可能带来感染、中毒（见“感染与理智”条目）。
+
+  【四、易错点（禁止）】
+  - 禁止写出灾变前的普通蔬菜、粮食、花草仍在生长。
+  - 禁止让普通人直接吃未经处理的高阶食物而安然无事。
+  - 禁止让灵植（如灵桃）移动或攻击；会动的是妖植。
+  - 禁止让被菇皇控制的生物轻易恢复（除非剧情有专门的解法）。
+  </星陨之后·灵植与食物>
+constant: false
+selective: true
+insertion_order: 110
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 12
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

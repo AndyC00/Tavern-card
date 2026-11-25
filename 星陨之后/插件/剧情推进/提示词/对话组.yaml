@@ -1,0 +1,12 @@
+- role: SYSTEM
+  content:
+    $include: 主系统提示词.txt
+  deletable: false
+  mainSlot: A
+  isMain: true
+- role: USER
+  content:
+    $include: 拦截任务详细指令.txt
+  deletable: false
+  mainSlot: B
+  isMain2: true

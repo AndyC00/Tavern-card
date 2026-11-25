@@ -1,0 +1,15 @@
+id: d6643d1f-f1e2-4e07-8e53-0e46f5a71756
+scriptName: 星陨之后·召回面板（魅魔契约）
+findRegex: /^([\s\S]*?(?:以上是用户本轮输入|以下是用户本轮输入)[\s\S]*)$/
+replaceString:
+  $html: ../界面/召回面板/index.html
+trimStrings: []
+placement:
+  - 1
+disabled: false
+markdownOnly: true
+promptOnly: false
+runOnEdit: true
+substituteRegex: 0
+minDepth: null
+maxDepth: null

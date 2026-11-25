@@ -1,0 +1,445 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { runInNewContext } from 'node:vm';
+import _ from 'lodash';
+import { z } from 'zod';
+import { buildCard } from './打包.mjs';
+
+const { data } = buildCard();
+const 脚本 = data.extensions.tavern_helper.scripts;
+let Schema;
+runInNewContext(脚本.find(x => x.name.endsWith('_变量结构')).content.replace(/^import .*\r?\n/m, '').replace(/^export /gm, ''), {
+  z, $: fn => fn(), registerMvuSchema: s => { Schema = s; },
+});
+const 测试脚本 = 脚本.find(x => x.name.endsWith('_结算')).content.replace(
+  /  if \(typeof \$ === 'function'\) \$\(\(\) => \{ 挂载\(\); \}\); else 挂载\(\);/,
+  '  globalThis.修炼测试 = { 预览修炼, 计算修炼, 查看修炼, 执行修炼, 执行修炼登记, 续写修炼, 开始战斗, 查看战斗, 执行战斗回合, 结算战斗契机, 恢复脚本实力, 恢复脚本修炼, 挂战斗服务, 结算, 读状态楼层, 查看物资转移, 执行物资转移, 查看背包食水, 消耗背包食水, 恢复末尾操作楼 };',
+);
+
+const 主 = '陆知行';
+const 功力 = (s, 阶位, 品级 = 'SSS') => Object.assign(s.人物[主].实力, { 阶位, 修炼进度: 100,
+  主异能: { 名称: '烈焰', 系别: '元素系', 小系: '火系', 品级 } });
+const 突破 = (模式 = '普通', 其它 = {}) => ({ 类型: '突破', 模式, ...其它 });
+const 规则 = (s, 条目) => Object.assign(s.人物[主].实力.规则感悟, 条目);
+const 同阶晶核 = { 名称: '赤色晶核', 分类: '晶核', 阶位: 2, 品质: '蓝', 晶核来源: '非人', 归属: 主, 位置: '随身', 数量: 2 };
+const 成功药 = { 名称: '破境丹', 分类: '丹药', 阶位: 2, 归属: 主, 位置: '随身', 数量: 2 };
+
+function 状态() {
+  return Schema.parse({
+    全局: { 当前路线: 主 }, 开局: { 已完成: true },
+    世界: { 天数: 97, 时间: '10:15', 当前地点: '山河基地', 灵气浓度: '普通' },
+    聚落: { 名称: '山河基地', 特殊建筑: { 修炼塔: { 类型: '修炼塔', 等级: 2 }, 破屋: { 类型: '修炼室', 状态: '损坏' } } },
+    人物: { [主]: { 位置: '山河基地', 状态: '在聚落', 体质: 10, 能力池: { 生命: 84, 灵气值: 20, 灵气上限: 50 },
+      实力: { 阶位: 2, 主异能: { 名称: '烈焰', 品级: 'D', 小系: '火系', 系别: '元素系' },
+        副异能: { 寒冰: { 名称: '寒冰' } } } }, 同伴: { 实力: { 阶位: 2, 主异能: { 品级: 'F' } } } },
+    物资: { 库存: { 核: 同阶晶核, 丹: 成功药 } },
+  });
+}
+
+function 环境(s = 状态()) {
+  const 楼 = [{ role: 'assistant', message: '开局页', data: { stat_data: s }, extra: {} },
+    { role: 'assistant', message: '玩家见证了遗迹传承。', data: { stat_data: s }, extra: {} }];
+  let 聊天 = '测试', uuid = 0;
+  const 请求 = [], 监听 = new Map();
+  const 控制 = { 骰点: 1, 掷骰次数: 0, 新楼请求数: 0, 卡住新增: false, 刷新通知: async () => {}, 生成: async () => '光从指尖缓缓散去。' };
+  const ctx = {
+    _, setTimeout, Math: Object.create(Math), window: {}, $: () => ({ one() {} }), eventEmit: () => 控制.刷新通知(),
+    console: { info() {}, warn() {} }, crypto: { randomUUID: () => `结果-${++uuid}` },
+    SillyTavern: { getCurrentChatId: () => 聊天, stopGeneration: () => true }, initializeGlobal() {},
+    tavern_events: { GENERATION_STARTED: 'start', GENERATION_ENDED: 'end', GENERATION_STOPPED: 'stop', CHAT_CHANGED: 'switch' },
+    eventOn: (name, fn) => { 监听.set(name, fn); return { stop() {} }; },
+    eventMakeLast: () => ({ stop() {} }),
+    getChatMessages: (id, options) => {
+      const row = id < 0 ? 楼.at(id) : 楼[id];
+      if (!row) return [];
+      const 页 = row.page ?? 0, message_id = id < 0 ? 楼.length + id : id;
+      const 公共 = { message_id, role: row.role, is_hidden: false };
+      if (options?.include_swipes) return [{ ...公共, swipe_id: 页, swipes: { [页]: row.message },
+        swipes_data: { [页]: row.data }, swipes_info: { [页]: { extra: row.extra } } }];
+      return [{ ...公共, message: row.message, data: row.data, extra: { extra: row.extra } }];
+    },
+    getLastMessageId: () => 楼.length - 1,
+    Mvu: {
+      getMvuData: ({ message_id }) => structuredClone(楼[message_id]?.data), isDuringExtraAnalysis: () => false,
+      replaceMvuData: async (val, { message_id }) => { 楼[message_id].data = structuredClone(val); },
+    },
+    getVariables: ({ type, message_id }) => type === 'message' ? 楼[message_id]?.data ?? {} : {},
+    replaceVariables: (data, { message_id }) => {
+      楼[message_id].data = structuredClone(data);
+      控制.写入时?.();
+    },
+    createChatMessages: async rows => {
+      控制.新楼请求数++;
+      if (控制.卡住新增) await new Promise(() => {});
+      for (const row of rows) {
+        楼.push(structuredClone(row));
+      }
+      await 控制.刷新通知();
+    },
+    setChatMessages: async list => list.forEach(({ message_id, ...row }) => Object.assign(楼[message_id], structuredClone(row))),
+    generateRaw: opts => { 请求.push(opts); return 控制.生成(); },
+  };
+  ctx.Math.random = () => { 控制.掷骰次数++; return (控制.骰点 - 0.5) / 100; };
+  runInNewContext(测试脚本, ctx);
+  const api = ctx.修炼测试;
+  api.挂战斗服务();
+  const 读 = () => api.读状态楼层(楼.length - 1)?.状态;
+  const 页 = () => api.查看修炼(读(), 楼.length - 1);
+  const 确认 = 操作 => JSON.stringify(api.预览修炼(读(), 操作));
+  return { api, 楼, 读, 页, 确认, 请求, 控制, 监听,
+    执行: 操作 => api.执行修炼(页().票据, 操作, 确认(操作)), 切换: () => { 聊天 = '其他聊天'; 监听.get('switch')(); } };
+}
+
+test('打坐按功法、设施和环境计算，小进度跨 MVU 保存', () => {
+  const { api } = 环境();
+  const s = 状态();
+  assert.equal(api.预览修炼(s, { 类型: '打坐' }).收益, 5);
+  s.修炼 = { 功法品级: 'F', 契机: {}, 来源: [] };
+  assert.ok(Math.abs(api.预览修炼(s, { 类型: '打坐', 设施: '修炼塔' }).收益 - 16) < 1e-10);
+  assert.ok(api.预览修炼(s, { 类型: '打坐', 设施: '破屋' }).原因.length);
+  功力(s, 10);
+  s.人物[主].实力.修炼进度 = 0;
+  const { 新 } = api.计算修炼(s, { 类型: '打坐' });
+  assert.ok(新.人物[主].实力.修炼进度 > 0 && 新.人物[主].实力.修炼进度 < 0.01);
+  assert.equal(Schema.parse(新).人物[主].实力.修炼进度, 新.人物[主].实力.修炼进度);
+  assert.equal(s.人物[主].实力.修炼进度, 0);
+});
+
+test('旧档修炼没有契机表或来源数组时，仍能打开修炼页并保存结果', async () => {
+  const s = 状态();
+  s.修炼 = { 功法品级: 'D' };
+  const env = 环境(s);
+  assert.equal(env.页().品级, 'D');
+  assert.equal(env.页().契机.length, 0);
+  await env.执行({ 类型: '打坐' });
+  assert.equal(env.读().修炼.功法品级, 'D');
+  assert.equal(env.读().修炼.来源.length, 0);
+  assert.equal(Object.keys(env.读().修炼.契机).length, 0);
+});
+
+test('合规晶核扣一份，跨午夜运行一次换日结算', async () => {
+  const s = 状态();
+  s.世界.时间 = '23:40';
+  s.人物[主].实力.修炼进度 = 90;
+  const env = 环境(s);
+  await env.执行({ 类型: '晶核', 物品: '核' });
+  const 后 = env.读();
+  assert.equal(后.物资.库存.核.数量, 1);
+  assert.equal(后.人物[主].实力.修炼进度, 100);
+  assert.equal(后.世界.天数, 98);
+  assert.equal(后.世界.时间, '00:40');
+  assert.equal(后.世界.时段, '深夜');
+  assert.equal(后.记录.结算.上次结算天数, 98);
+  assert.equal(env.请求.length, 0);
+  for (const 字段 of [{ 晶核来源: '人类未处理' }, { 阶位: 3 }, { 归属: '同伴' }]) {
+    Object.assign(s.物资.库存.核, 同阶晶核, 字段);
+    assert.throws(() => env.api.计算修炼(s, { 类型: '晶核', 物品: '核' }));
+    assert.equal(s.物资.库存.核.数量, 2);
+  }
+});
+
+test('普通突破使用同阶丹药，强行失败扣进度、受伤及冷却', () => {
+  const { api } = 环境();
+  const s = 状态();
+  s.人物[主].实力.修炼进度 = 100;
+  assert.match(api.预览修炼(s, 突破()).原因.join(''), /普通突破至 3 阶需要普通或更高等级的契机，或同阶破境丹/);
+  const 达成 = api.计算修炼(s, 突破('普通', { 物品: '丹' }), () => 95);
+  const 人 = 达成.新.人物[主];
+  assert.equal(达成.成功率, 95);
+  assert.equal(人.实力.阶位, 3);
+  assert.equal(人.实力.修炼进度, 0);
+  assert.equal(人.实力.五维.体质, 11);
+  assert.equal(人.能力池.生命上限, 110);
+  assert.equal(人.能力池.生命, 84);
+  assert.equal(人.能力池.灵气上限, 55);
+  assert.deepEqual(Object.keys(人.实力.技能), ['烈焰·3阶技', '寒冰·3阶技']);
+  assert.equal(达成.新.物资.库存.丹.数量, 1);
+  const 失败 = api.计算修炼(s, 突破('强行'), () => 51).新;
+  assert.equal(失败.人物[主].实力.修炼进度, 90);
+  assert.equal(Object.values(失败.人物[主].伤势)[0].等级, '轻伤');
+  失败.人物[主].实力.修炼进度 = 100;
+  assert.match(api.预览修炼(失败, 突破('强行')).原因.join(''), /上次结算完成日/);
+  assert.equal(s.人物[主].实力.阶位, 2);
+});
+
+test('突破默认选下一阶，有普通门槛时选普通，否则选强行并等待确认', () => {
+  const s = 状态();
+  const env = 环境(s);
+  const { api } = env;
+  const 操作 = { 类型: '突破' };
+  s.人物[主].实力.修炼进度 = 100;
+  assert.equal(api.预览修炼(s, 操作).模式, '普通');
+  s.物资.库存.丹.阶位 = 1;
+  const 预览 = api.预览修炼(s, 操作);
+  assert.equal(预览.目标, 3);
+  assert.equal(预览.模式, '强行');
+  assert.equal(预览.成功率, 50);
+  assert.equal(预览.原因.length, 0);
+  assert.equal(env.控制.掷骰次数, 0);
+  assert.equal(env.读().人物[主].实力.阶位, 2);
+  env.执行(操作);
+  assert.equal(env.读().人物[主].实力.阶位, 3);
+  assert.equal(env.控制.掷骰次数, 1);
+  assert.equal(env.请求.length, 0);
+
+  s.修炼 = { 契机: { 遗迹: { 等级: '普通', 名称: '遗迹' } } };
+  assert.equal(api.预览修炼(s, 操作).模式, '普通');
+  s.世界.天数 = 11000;
+  功力(s, 4);
+  s.物资.库存.丹.阶位 = 4;
+  assert.equal(api.预览修炼(s, 操作).模式, '强行');
+  s.修炼.契机.遗迹.等级 = '重大';
+  assert.equal(api.预览修炼(s, 操作).模式, '普通');
+  功力(s, 10);
+  assert.throws(() => api.计算修炼(s, 操作), /只允许达到 10 阶/);
+});
+
+test('七至十一阶逐级校验环境、去重规则、唯一机缘和欲系例外', () => {
+  const { api } = 环境();
+  const s = 状态();
+  s.世界.天数 = 11000;
+  const 强行 = 突破('强行');
+  功力(s, 6);
+  assert.match(api.预览修炼(s, 强行).原因.join(''), /初窥.*浓郁/);
+  规则(s, { 火: { 系别: '火系', 档位: '初窥' } });
+  assert.equal(api.预览修炼(s, { ...强行, 设施: '修炼塔' }).原因.length, 0);
+  功力(s, 7);
+  s.世界.灵气浓度 = '极浓';
+  assert.match(api.预览修炼(s, 强行).原因.join(''), /入微/);
+  功力(s, 8);
+  s.世界.灵气浓度 = '狂暴';
+  规则(s, { 火: { 系别: '火', 档位: '小成' }, 水: { 系别: '水', 档位: '入微' }, 水别名: { 系别: '水系', 档位: '入微' } });
+  assert.match(api.预览修炼(s, 强行).原因.join(''), /需要 5 条，当前 2 条/);
+  功力(s, 9);
+  规则(s, { 火: { 系别: '火', 档位: '大成' }, ...Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`系${i}`, { 系别: `法则${i}`, 档位: '小成' }])) });
+  s.修炼 = { 来源: ['遗迹'], 契机: { 遗迹: { 等级: '唯一', 名称: '传承' } } };
+  assert.match(api.预览修炼(s, { ...强行, 契机: '遗迹' }).原因.join(''), /唯一机缘/);
+  const 十 = api.计算修炼(s, 突破('普通', { 契机: '遗迹', 机缘: '遗迹' }), () => 1).新;
+  assert.equal(十.人物[主].实力.阶位, 10);
+  assert.equal(十.修炼.契机.遗迹, undefined);
+  功力(s, 10);
+  s.世界.天数 = 30;
+  s.世界.灵气浓度 = '稀薄';
+  s.全局.欲系觉醒者 = [主];
+  assert.match(api.预览修炼(s, 强行).原因.join(''), /欲规则达到圆满/);
+  规则(s, { 欲: { 系别: '欲', 档位: '圆满' } });
+  assert.equal(api.预览修炼(s, 强行).原因.length, 0);
+  assert.equal(api.计算修炼(s, 强行, () => 1).新.人物[主].实力.阶位, 11);
+});
+
+test('低阶普通突破有两种门槛时要求明确选择，预览只显示实际消耗', () => {
+  const { api } = 环境(), s = 状态();
+  s.人物[主].实力.修炼进度 = 100;
+  s.修炼 = { 来源: ['契机甲'], 契机: { 契机甲: { 等级: '普通', 名称: '参悟石碑' } } };
+  const 两项 = { 物品: '丹', 契机: '契机甲' };
+  assert.match(api.预览修炼(s, 突破('普通', 两项)).原因.join(''), /明确选择本次突破门槛/);
+  const 丹 = api.计算修炼(s, 突破('普通', { ...两项, 门槛: '丹药' }), () => 1).新;
+  assert.equal(丹.物资.库存.丹.数量, 1);
+  assert.ok(丹.修炼.契机.契机甲);
+  const 契 = api.计算修炼(s, 突破('普通', { 契机: '契机甲', 门槛: '契机' }), () => 1).新;
+  assert.equal(契.物资.库存.丹.数量, 2);
+  assert.equal(契.修炼.契机.契机甲, undefined);
+});
+
+test('登记与战斗奖励按来源去重，剧情可更新主角进度并校验阶位上限', async () => {
+  const env = 环境();
+  const { api } = env;
+  env.读().记录.修炼事件 = { 传承: { 类型: '契机', 来源编号: '遗迹', 名称: '远古传承', 等级: '罕见',
+    证据: env.楼[1].message, 主角: 主, 楼层: 1, 页: 0, 地点: '山河基地' } };
+  const 登记 = { 类型: '事件', 编号: '传承' };
+  await api.执行修炼登记(env.页().票据, 登记);
+  assert.throws(() => api.执行修炼登记(env.页().票据, 登记), /已领取/);
+  const s = env.读();
+  s.记录.遭遇 = { 异兽甲: {}, 异兽乙: {} };
+  const 战斗 = { 编号: '对战1', 遭遇编号: '异兽甲', 结果: '胜利', 契机对手: true, 对手: { 阶位: 3, 名称: '异兽' } };
+  const 人 = { 阶位: 2, 能力池: { 生命: 20, 生命上限: 100 } };
+  api.结算战斗契机(s, 战斗, 人);
+  delete s.修炼.契机['遭遇:异兽甲'];
+  api.结算战斗契机(s, { ...战斗, 编号: '同一只再战' }, 人);
+  assert.equal(s.修炼.契机['遭遇:异兽甲'], undefined);
+  api.结算战斗契机(s, { ...战斗, 编号: '对战2', 遭遇编号: '异兽乙' }, 人);
+  assert.equal(s.修炼.契机['遭遇:异兽乙'].等级, '重大');
+  api.结算战斗契机(s, { ...战斗, 编号: '预设', 遭遇编号: undefined, 契机对手: true }, 人);
+  assert.ok(!s.修炼.来源.includes('战斗:预设'));
+  const 模型 = structuredClone(s);
+  模型.人物[主].实力.阶位 = 11;
+  模型.人物[主].实力.修炼进度 = 97;
+  模型.人物.同伴.实力.阶位 = 10;
+  delete 模型.修炼;
+  api.恢复脚本实力(模型, s);
+  api.恢复脚本修炼(模型, s);
+  assert.equal(模型.人物[主].实力.阶位, 2);
+  assert.equal(模型.人物[主].实力.修炼进度, 97);
+  assert.equal(模型.人物.同伴.实力.阶位, 2);
+  assert.ok(模型.修炼.契机['事件:传承']);
+});
+
+test('新开局完成补全后才可行动，登记感悟每次只升一档', async () => {
+  const s = 状态();
+  s.开局.待补全 = ['主角能力池'];
+  const env = 环境(s);
+  assert.throws(() => env.执行({ 类型: '打坐' }), /完成开局补全/);
+  s.开局.待补全 = [];
+  s.世界.天数 = 3000;
+  功力(s, 6);
+  const 记 = (编号, 系别, 楼层 = 1) => (env.读().记录.修炼事件 ??= {})[编号] = {
+    类型: '感悟', 来源编号: 编号, 名称: 编号, 系别, 证据: env.楼[楼层].message, 楼层, 页: 0, 主角: 主, 地点: '山河基地',
+  };
+  记('水感悟', '水');
+  记('火感悟', '火之规则');
+  assert.throws(() => env.api.执行修炼登记(env.页().票据, { 类型: '事件', 编号: '水感悟' }), /八阶/);
+  await env.api.执行修炼登记(env.页().票据, { 类型: '事件', 编号: '火感悟' });
+  assert.equal(env.读().人物[主].实力.规则感悟.火.档位, '初窥');
+  assert.throws(() => env.api.执行修炼登记(env.页().票据, { 类型: '事件', 编号: '火感悟' }), /已领取/);
+  env.楼.push({ role: 'assistant', message: '新的遗迹研究完成。', data: { stat_data: env.读() }, extra: {} });
+  记('新火感悟', '火', env.楼.length - 1);
+  await env.api.执行修炼登记(env.页().票据, { 类型: '事件', 编号: '新火感悟' });
+  assert.equal(env.读().人物[主].实力.规则感悟.火.档位, '入微');
+  assert.equal(env.读().世界.时间, '10:15');
+  assert.equal(env.请求.length, 0);
+});
+
+test('修档唯一机缘明确标记玩家修正，换功法只读取已经登记的品级', async () => {
+  const env = 环境();
+  const 修档 = { 类型: '修档唯一', 名称: '旧档遗失的机缘' };
+  assert.throws(() => env.api.执行修炼登记(env.页().票据, { 类型: '事件', 编号: '乱填' }), /尚未登记/);
+  await env.api.执行修炼登记(env.页().票据, 修档);
+  assert.equal(env.读().修炼.契机['修档唯一:旧档遗失的机缘'].来源, '玩家修正');
+  assert.match(env.读().修炼.最近结算.事实, /玩家修正/);
+  assert.throws(() => env.api.执行修炼登记(env.页().票据, 修档), /已修档补发/);
+  env.楼.at(-1).data.stat_data.物资.库存.功法 = { 名称: '旧书', 分类: '功法秘籍', 功法品级: 'B', 数量: 1, 归属: 主, 位置: '随身' };
+  await env.api.执行修炼登记(env.页().票据, { 类型: '功法', 名称: '旧书', 品级: 'SSS' });
+  assert.equal(env.读().修炼.功法品级, 'B');
+});
+
+test('修炼就地存档，过期票据和续写失败均不再掷骰', async () => {
+  const s = 状态();
+  s.人物[主].实力.修炼进度 = 100;
+  const env = 环境(s);
+  const op = 突破('普通', { 物品: '丹' });
+  const 票据 = env.页().票据;
+  const 引用 = env.确认(op);
+  const 原文 = env.楼.at(-1).message;
+  env.api.执行修炼(票据, op, 引用);
+  assert.equal(env.读().物资.库存.丹.数量, 1);
+  assert.equal(env.控制.掷骰次数, 1);
+  assert.equal(env.请求.length, 0);
+  assert.equal(env.楼.length, 2);
+  assert.equal(env.控制.新楼请求数, 0);
+  assert.throws(() => env.api.执行修炼(票据, op, 引用), /楼层已变化/);
+  env.控制.生成 = async () => { throw Error('模拟网络失败'); };
+  await assert.rejects(env.api.续写修炼(env.页().票据), /模拟网络失败/);
+  env.控制.生成 = async () => '光线撞在墙壁上。<UpdateVariable>忽略</UpdateVariable>';
+  await env.api.续写修炼(env.页().票据);
+  assert.equal(env.请求.length, 2);
+  assert.equal(env.请求[0].max_chat_history, 0);
+  assert.doesNotMatch(env.请求[0].user_input, /骰点|成功率|3375/);
+  assert.equal(env.楼.at(-1).message, 原文);
+  assert.equal(env.读().修炼.最近结算.正文, '光线撞在墙壁上。');
+  assert.equal(env.控制.掷骰次数, 1);
+  await assert.rejects(env.api.续写修炼(env.页().票据), /没有可续写/);
+});
+
+test('楼层通知挂起时可连续修炼并接着操作背包、库存与战斗', { timeout: 1200 }, async () => {
+  const s = 状态();
+  s.人物[主].生存.饱食度 = 35;
+  s.物资.库存.干粮 = { 名称: '压缩干粮', 分类: '食物', 位置: '随身', 归属: 主, 数量: 2 };
+  const env = 环境(s), { api } = env;
+  const 刷新观察 = [], 写入观察 = [];
+  env.控制.写入时 = () => 写入观察.push(env.页().繁忙);
+  env.控制.刷新通知 = () => {
+    刷新观察.push(env.页().繁忙);
+    return new Promise(() => {});
+  };
+  const 动作 = { 类型: '晶核', 物品: '核' };
+  const 源票据 = env.页().票据, 确认 = env.确认(动作);
+  api.执行修炼(源票据, 动作, 确认);
+  assert.throws(() => api.执行修炼(源票据, 动作, 确认), /楼层已变化/);
+  await Promise.resolve();
+  assert.deepEqual(写入观察, ['']);
+  assert.deepEqual(刷新观察, ['']);
+  const 进度 = env.页().进度;
+  assert.equal(env.页().锁定, false);
+  assert.equal(env.读().物资.库存.核.数量, 1);
+  assert.equal(env.楼.length, 2);
+  assert.equal(env.控制.新楼请求数, 0);
+  await env.执行(动作);
+  assert.ok(env.页().进度 > 进度);
+  assert.equal(env.读().物资.库存.核, undefined);
+  const 当前楼 = () => env.楼.length - 1;
+  const 背包 = api.查看背包食水(env.读(), 当前楼());
+  await api.消耗背包食水(背包.票据, '干粮');
+  assert.equal(env.读().物资.库存.干粮.数量, 1);
+  const 库存 = api.查看物资转移(env.读(), 当前楼());
+  api.执行物资转移(库存.票据, '干粮', '入库', 库存.项目.干粮.签名);
+  assert.ok(Object.values(env.读().物资.库存).some(物 => 物.名称 === '压缩干粮' && 物.归属 === '聚落'));
+  await api.开始战斗(api.查看战斗(env.读(), 当前楼()).票据, '自定义', '对练者');
+  await api.执行战斗回合(api.查看战斗(env.读(), 当前楼()).票据, '攻击');
+  assert.equal(env.读().战斗.回合, 1);
+  assert.equal(api.查看战斗(env.读(), 当前楼()).锁定, false);
+  assert.equal(env.请求.length, 0);
+});
+
+test('聊天楼层尚未写入时，共用锁会到期并允许就地修炼', { timeout: 4000 }, async () => {
+  const env = 环境();
+  const 战斗页 = env.api.查看战斗(env.读(), env.楼.length - 1);
+  env.控制.卡住新增 = true;
+  const 新增 = env.api.开始战斗(战斗页.票据, '自定义', '对练');
+  assert.match(env.页().繁忙, /正在写入聊天楼层/);
+  assert.throws(() => env.执行({ 类型: '打坐' }), /正在生成或结算/);
+  await assert.rejects(新增, /聊天楼层写入尚未确认/);
+  assert.equal(env.页().锁定, false);
+  await env.执行({ 类型: '打坐' });
+  assert.equal(env.楼.length, 2);
+  assert.equal(env.页().进度, 5);
+});
+
+test('恢复只留下操作楼的旧修炼结果，不重算时间和物品', async () => {
+  const env = 环境();
+  const { 新: 旧状态, 事实 } = env.api.计算修炼(env.读(), { 类型: '晶核', 物品: '核' });
+  const 编号 = '旧修炼结果';
+  旧状态.修炼.最近结算 = { 编号, 主角: 主, 动作: '晶核', 事实, 续写: false };
+  env.楼.push({ role: 'user', message: '[修炼操作] 晶核', data: { stat_data: 旧状态 }, extra: { xingyun_cultivation: { 编号 } } });
+  env.api.恢复末尾操作楼();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(env.楼.at(-1).message, /^\[修炼结果\]/);
+  assert.equal(env.读().物资.库存.核.数量, 1);
+  assert.equal(env.页().可续写, true);
+  env.楼.at(-1).data = {}; // 读回时也兼容只有标记的旧结果楼。
+  assert.equal(env.读().物资.库存.核.数量, 1);
+  assert.equal(env.页().锁定, false);
+});
+
+test('等可选续写时可提交下一次修炼，迟到正文不会改写旧分支', async () => {
+  const env = 环境();
+  const 动作 = { 类型: '晶核', 物品: '核' };
+  await env.执行(动作);
+  const 原结果 = env.楼.at(-1), 原文 = 原结果.message;
+  let 返回正文;
+  env.控制.生成 = () => new Promise(resolve => { 返回正文 = resolve; });
+  const 续写结果 = env.api.续写修炼(env.页().票据);
+  await env.执行(动作);
+  返回正文('迟到的正文。');
+  await 续写结果;
+  assert.equal(原结果.message, 原文);
+  assert.equal(env.读().修炼.最近结算.正文, undefined);
+  assert.equal(env.读().物资.库存.核, undefined);
+});
+
+test('续写期间换备选页或切聊天时只保留已经结算的卡片', async () => {
+  for (const 改变 of [env => { env.楼.at(-1).page = 1; }, env => env.切换()]) {
+    const env = 环境();
+    const 原文 = env.楼.at(-1).message;
+    await env.执行({ 类型: '打坐' });
+    let 收到;
+    env.控制.生成 = () => new Promise(done => { 收到 = done; });
+    const 续写 = env.api.续写修炼(env.页().票据);
+    改变(env);
+    收到('这段正文不会写入其他备选。');
+    await 续写;
+    assert.equal(env.楼.at(-1).message, 原文);
+    assert.equal(env.读().修炼.最近结算.正文, undefined);
+    assert.equal(env.请求.length, 1);
+    assert.equal(env.读().人物[主].实力.修炼进度, 5);
+  }
+});

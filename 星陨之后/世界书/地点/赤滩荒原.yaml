@@ -1,0 +1,54 @@
+id: 110
+keys:
+  - 赤滩荒原
+  - 赤滩
+  - 南汇
+  - 临港
+  - 滴水湖
+secondary_keys: []
+comment: "[地点]赤滩荒原"
+content: |-
+  <星陨之后·地点·赤滩荒原>
+  旧名：南汇、临港一带的滩涂与滴水湖，以及嵌入的远古荒原。
+  【地貌】浦江城东南半个月到一个月。红土与盐碱滩铺到天边，白天暴晒、夜里风大，淡水很少；滴水湖成了一片咸水洼，湖边的新城楼盘烂尾在荒原上。
+  【在这里的人】秃鹫掠夺团把老窝安在滴水湖边的废楼里，墙上刷着血红的秃鹫记号。
+  【危险】荒原上无处藏身，远远就会被看见；废楼之间的窄道是伏击的好地方。
+  </星陨之后·地点·赤滩荒原>
+constant: false
+selective: true
+insertion_order: 177
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 110
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 8
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

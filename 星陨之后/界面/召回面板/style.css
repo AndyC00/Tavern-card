@@ -1,0 +1,59 @@
+
+:root{--bg:#16060d;--bg2:#24091a;--line:#5a1734;--line2:#ff6fa0;--text:#f3d6e2;--dim:#c99ab0;--mute:#8c5f74;--accent:#ff4f8b;--glow:rgba(255,79,139,.35);--hover:#2c0c1f;--stats:#12040a;}
+body.theme-silk{--bg:#fff3f7;--bg2:#ffe4ee;--line:#f2b6cb;--line2:#d23a6e;--text:#4a1428;--dim:#7d3a55;--mute:#b07890;--accent:#c3104a;--glow:rgba(195,16,74,.18);--hover:#ffe8f0;--stats:#fff8fa;}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Noto Serif SC','Source Han Serif CN','Songti SC',serif;background:transparent;padding:10px;color:var(--text);transition:background-color .6s ease}
+.context-panel{position:relative;width:100%;border:1px solid var(--line);border-radius:6px;overflow:hidden;
+  background:radial-gradient(120% 80% at 50% -10%,var(--glow),transparent 60%),radial-gradient(80% 60% at 110% 110%,var(--glow),transparent 60%),linear-gradient(180deg,var(--bg2),var(--bg));
+  box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--line),0 8px 30px rgba(0,0,0,.45),inset 0 0 40px rgba(255,79,139,.08);transition:all .6s ease}
+.context-panel::before{content:"";position:absolute;inset:6px;border:1px dashed var(--line2);opacity:.35;border-radius:4px;pointer-events:none}
+.context-panel::after{content:"✦  魅魔契约  ✦";position:absolute;top:6px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:6px;color:var(--line2);opacity:.55;pointer-events:none}
+.panel-content-inner{padding:14px 0 0;max-height:640px;overflow-y:auto}
+.seal{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;margin-right:12px;flex:0 0 28px;font-family:'Ma Shan Zheng',serif;font-size:16px;color:#2a0010;
+  background:radial-gradient(circle at 35% 30%,#ff9cbd,#c3104a 58%,#6a0425);box-shadow:0 2px 6px rgba(0,0,0,.5),inset 0 -2px 4px rgba(0,0,0,.35);transform:rotate(-10deg)}
+.section-header{display:flex;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);position:relative;transition:all .6s ease}
+.section-title{font-size:14px;letter-spacing:3px;color:var(--text)}
+.section-title small{font-size:10px;letter-spacing:2px;color:var(--mute);margin-left:8px}
+.action-group{margin-left:auto;display:flex;gap:10px}
+.action-btn{font-size:11px;color:var(--mute);border:1px solid transparent;padding:2px 6px;cursor:pointer;transition:all .3s ease;letter-spacing:1px;user-select:none;border-radius:2px}
+.action-btn:hover{color:var(--text);border-color:var(--line2)}
+.action-btn.active{color:var(--accent);border-color:var(--accent)}
+.user-input-content{padding:18px 22px;color:var(--text);font-size:14px;line-height:1.9;white-space:pre-wrap;word-break:break-word;border-bottom:1px solid var(--line);position:relative}
+.user-input-content::before{content:"〔立约诉求〕";display:block;font-size:11px;letter-spacing:2px;color:var(--line2);margin-bottom:6px;opacity:.8}
+.recall-section .section-header,.supplement-section .section-header{cursor:pointer}
+.recall-section .section-header:hover,.supplement-section .section-header:hover{background:var(--hover)}
+.badge{margin-left:12px;font-size:11px;color:var(--accent);letter-spacing:1px;border:1px solid var(--line);padding:0 6px;border-radius:10px}
+.toggle-arrow{color:var(--line2);font-size:10px;transition:all .3s ease;margin-left:auto}
+.collapsed .toggle-arrow{transform:rotate(-90deg)}
+.collapsed .list-container{display:none}
+.list-container{padding:16px 20px;border-bottom:1px solid var(--line)}
+.item-box{margin-bottom:22px;position:relative;padding-left:16px;animation:fadeIn .4s ease forwards}
+.item-box::before{content:"♡";position:absolute;left:-2px;top:0;font-size:10px;color:var(--line2)}
+.item-box::after{content:"";position:absolute;left:3px;top:16px;bottom:0;width:1px;background:linear-gradient(var(--line2),transparent);opacity:.5}
+.item-box:last-child{margin-bottom:6px}
+.item-header{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
+.item-id{color:var(--accent);font-size:11px;letter-spacing:1px;font-family:'Courier New',monospace}
+.item-title{color:var(--text);font-size:13px;letter-spacing:1px}
+.item-body{color:var(--dim);font-size:13px;line-height:1.95;white-space:pre-wrap;word-break:break-word}
+.item-source{font-size:11px;color:var(--mute);margin-top:8px;font-style:italic}
+.tag-label{display:inline-block;font-size:11px;color:var(--accent);border:1px solid var(--line2);padding:1px 8px;border-radius:10px;letter-spacing:1px}
+.stats-section{padding:12px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;background:var(--stats)}
+.stats-item{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:11px;letter-spacing:1px}
+.stats-value{color:var(--accent)}
+.sign{display:flex;align-items:flex-end;justify-content:flex-end;gap:10px;padding:10px 20px 16px;background:var(--stats);color:var(--mute);font-size:11px;letter-spacing:2px}
+.sign .line{min-width:120px;border-bottom:1px solid var(--line2);font-family:'Ma Shan Zheng',serif;font-size:20px;color:var(--accent);text-align:center;line-height:1.1;letter-spacing:0}
+.loading-text{padding:30px;text-align:center;color:var(--mute);font-size:13px;letter-spacing:2px;animation:breathe 3s infinite ease-in-out}
+.memory-layout{display:flex;gap:16px;align-items:flex-start}
+.memory-sidebar{flex:0 0 140px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.memory-content-area{flex:1;min-height:120px;position:relative}
+.memory-btn{padding:6px 4px;border:1px solid var(--line);background:transparent;color:var(--dim);cursor:pointer;border-radius:12px;font-size:11px;text-align:center;transition:all .3s ease;user-select:none;font-family:'Courier New',monospace}
+.memory-btn:hover{color:var(--text);border-color:var(--line2);background:var(--hover)}
+.memory-btn.active{color:#2a0010;border-color:var(--accent);background:linear-gradient(135deg,#ff9cbd,#ff4f8b);font-weight:bold;box-shadow:0 0 8px var(--glow)}
+.memory-detail{display:none;animation:fadeIn .4s ease forwards}
+.memory-detail.active{display:block}
+@media (max-width:480px){.memory-layout{flex-direction:column}.memory-sidebar{flex:1;width:100%;grid-template-columns:repeat(auto-fill,minmax(65px,1fr))}.memory-content-area{border-top:1px solid var(--line);padding-top:16px;width:100%}}
+@keyframes breathe{0%,100%{opacity:.4}50%{opacity:1}}
+.error-message{padding:20px;color:var(--accent);font-size:13px;border-left:1px solid var(--accent);margin:10px 0}
+.panel-content-inner::-webkit-scrollbar{width:4px}
+.panel-content-inner::-webkit-scrollbar-thumb{background:var(--line)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}

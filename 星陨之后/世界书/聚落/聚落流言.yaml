@@ -1,0 +1,41 @@
+id: 116
+keys:
+  - 聚落流言
+  - 基地流言
+  - 什么流言
+  - 查看流言
+  - 打听流言
+  - 打听传闻
+  - 有什么传闻
+  - 在传什么
+  - 听到什么消息
+  - 流言传开
+  - 传闻传开
+  - 散布流言
+  - 谣言四起
+  - 证实传闻
+  - 传闻属实
+  - 辟谣
+secondary_keys: []
+comment: "[聚落]聚落流言"
+content: "[XY_SETTLEMENT_RUMOURS_CONTEXT]"
+constant: false
+selective: true
+insertion_order: 143
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 4
+  depth: 0
+  role: 0
+  display_index: 116
+  scan_depth: 2
+  match_whole_words: false
+  exclude_recursion: true
+  prevent_recursion: true
+  useProbability: true
+  probability: 100
+  sticky: 0
+  cooldown: 0
+  delay: 0

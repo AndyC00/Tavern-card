@@ -1,0 +1,88 @@
+id: 55
+keys:
+  - 驼铃
+  - 商队
+  - 行商
+  - 姜百川
+  - 老驼
+  - 姜小满
+  - 货物
+  - 订货
+  - 进货
+secondary_keys: []
+comment: "[势力]驼铃商队"
+content: |-
+  <星陨之后·势力·驼铃商队>
+  【概况】
+  驼铃商队是一支在碎片之间跑货的老商队。三辆改装过的卡车，一群驮货的变异骡子，骡子脖子上挂着铜铃，远远就能听见——“驼铃”这个名字就是这么来的。他们从一块碎片走到另一块，把盐、药、种子、零件、消息与人带过来带过去。
+
+  【规模与实力】
+  1. 二三十人，大多是老板的亲戚和雇来的护卫。护卫里有两三个三阶左右的觉醒者。
+  2. 他们跑过的路比谁都多，手里有这一带最可靠的路线图。
+
+  【要人】
+  1. 姜百川，人称“老驼”，六十岁，商队老板，原货车司机。普通人，没觉醒，靠一张嘴、一双眼和三十年跑车的经验活到今天。精明、厚道、惜命，从不坑熟客，但价钱一分不让。他知道很多别人不知道的事，只是不一定肯说。
+  2. 刘疤，三十五岁，商队的护卫头子，三阶风系，左眼角一道刀疤。身手好，在外面替老驼挡过好几次刀，老驼离不开他。好色，嘴上没把门，每到一个聚落都要找女人；他会拿商队里稀罕的好货、远方的消息，跟聚落里的女人私下换点什么。
+  3. 姜小满，十九岁，姜百川的孙女，风系，商队的斥候。扎两条辫子，嘴甜，手脚快，好奇心重，第一次到聚落就会到处乱逛。
+
+  【来访】
+  1. 商路通了以后，大约每二十到三十天来一次，每次停留两三天。
+  2. 秃鹫的劫掠钟到 2 格以上、或有潮刚过、或路上有领主异兽时，商队可能延误、改道或不来。
+  3. 来的时候，聚落里像过节：摆摊、换货、听新鲜事、打听亲人。
+
+  当前阶段以「世界动态」为准。
+
+  【钟满之后】
+  聚落成为商路枢纽：常年有商队落脚，物资丰富、消息灵通，聚落更繁荣，也更招眼——秃鹫、铁港、十七区都会更在意这里。
+
+  【能带来什么】
+  1. 货：盐、糖、药品、种子、布、零件、燃料、弹药、旧书、偶尔有晶核、丹药、古籍功法、远古遗物。
+  2. 消息：远方的战事、哪里发现了遗迹、哪里被潮踏平了、官方又在广播什么、世界年表里的大事传到这里时变成的样子。
+  3. 人：难民、寻亲者、雇佣兵、来历不明的人、传教者、被收买的眼线。
+
+  【关系的变化】
+  1. 上升：公道交易、保护商队、帮他们打退劫匪、给他们落脚的地方。
+  2. 下降：压价、扣货、商队在聚落里出事。
+  3. 关系好时，姜百川会把最好的货留给聚落，也会透露别人花钱都买不到的消息。
+
+  【写法】
+  商队要写出远方的味道：铜铃、尘土、骡子的鼻息、卡车的柴油味、摊开的货物、讨价还价，和老驼抽着旱烟慢悠悠讲的那些“外面的事”。
+  </星陨之后·势力·驼铃商队>
+constant: false
+selective: true
+insertion_order: 500
+enabled: true
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 57
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false

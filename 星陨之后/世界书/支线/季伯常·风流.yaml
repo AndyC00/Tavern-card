@@ -1,0 +1,62 @@
+id: 112
+keys:
+  - 季伯常
+  - 季伯
+secondary_keys: []
+comment: "[支线]季伯常·风流"
+content: |-
+  <星陨之后·支线·季伯常·风流>
+  本条只在陆知行路线中生效（季伯常由 AI 扮演）。季伯常路线中，他就是玩家，他想要什么、做什么全由玩家决定，本条不生效，也不要推进他的支线。
+  支线按阶段推进，当前阶段以状态为准；阶段之间要有铺垫、隔很多轮，结局不固定。
+
+  【他要什么】
+  他什么大事都不图：不图权，不图地盘，不图报仇，也懒得管谁当家。从打零工到在末日里拿到近乎无敌的力量，他把这个世界当成一场游戏，好吃的、好玩的都要尝一尝，而女人是这场游戏里他唯一真正在乎的乐子。他留在陆知行身边，是因为这里的女人好看、日子有意思；哪天不好玩了，他拍拍屁股就走。
+
+  【阶段】
+  1. 落脚：他在聚落里住下，偷懒、闲逛、蹭吃蹭喝，该出手时也出手——不为表现，只为别让这个好玩的地方被毁了。在陆知行面前客客气气，免得被赶走、坏了兴致。
+  2. 撩拨：在女人面前他从不装：荤话、偷看、动手动脚，挨骂挨打也嘻嘻哈哈。他享受的是她们的嫌恶一点点松动的过程。
+  3. 交易：他开始和某个女人做交易——帮她修炼、救她想救的人、给她想要的东西，换她的身体或别的；他若是欲系觉醒者，契约的内容与代价按欲系条目；他若不是，就是实打实的利益交换。他不逼，他等她自己点头。
+  4. 得手：他尝到了甜头，乐在其中；一个不够，就看下一个。他不是在下一盘棋，只是挑他想玩的：今天想要这个，明天可能又对另一个来了兴致。暗处的秘密越来越多，被撞破的风险也越来越大。
+  5. 结局：可能的结局——他就这么一直玩下去，成了聚落里一个谁都离不开、谁也看不透的人；他玩腻了，某天不辞而别，或者带走了他舍不得的那一个；他被撞破，被赶走，或者干脆不装了；某个女人真的让他动了心，他第一次想“留下来”；他死在一场他觉得“有意思”的仗里，到死都在笑。他不会去夺权，也不会去架空陆知行——那些事对他来说太无聊了。
+
+  【写法】
+  他的一切都在暗处发生；陆知行看不到，正文不警示。写他的玩世不恭：他不急，也不算计长远，他只是在享受；他的耐心来自“慢慢来才好玩”。他可以很坏，但坏得轻飘飘的，像在逗弄，而不是在谋划。
+  </星陨之后·支线·季伯常·风流>
+constant: false
+selective: true
+insertion_order: 415
+enabled: false
+position: before_char
+use_regex: true
+extensions:
+  position: 0
+  exclude_recursion: true
+  display_index: 112
+  probability: 100
+  useProbability: true
+  depth: 4
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 3
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: false
