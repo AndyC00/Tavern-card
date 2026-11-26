@@ -17,10 +17,28 @@
   const 改名值 = id => { const el = document.getElementById(id); return el ? String(el.value ?? '').trim() : ''; };
   const 读改名 = () => ({ 陆知行: { 姓: 改名值('改名-陆-姓'), 名: 改名值('改名-陆-名') }, 季伯常: { 姓: 改名值('改名-季-姓'), 名: 改名值('改名-季-名') } });
   const 全名 = (o, 姓0, 名0) => (o.姓 || o.名 ? (o.姓 || 姓0) + (o.名 || 名0) : 姓0 + 名0);
+  const 显示姓名 = 名 => {
+    const 改 = 读改名();
+    return 名 === '陆知行' ? 全名(改.陆知行, '陆', '知行') : 名 === '季伯常' ? 全名(改.季伯常, '季', '伯常') : 名;
+  };
   const 刷新名字 = () => {
-    const 改 = 读改名(), 陆 = 全名(改.陆知行, '陆', '知行'), 季 = 全名(改.季伯常, '季', '伯常');
-    const 签 = document.querySelector('.tab[data-tab="wang"]'), 签2 = document.querySelector('.tab[data-tab="ono"]'), 钮 = document.getElementById('开局-王');
-    if (签) 签.textContent = `${陆}档案`; if (签2) 签2.textContent = `${季}档案`; if (钮) 钮.textContent = `以 ${陆} 开局`;
+    const 陆 = 显示姓名('陆知行'), 季 = 显示姓名('季伯常');
+    选('.tab[data-tab="wang"]').textContent = `${陆}档案`;
+    选('.tab[data-tab="ono"]').textContent = `${季}档案`;
+    选('#开局-王').textContent = `以 ${陆} 开局`;
+    // 只改文字节点，保留契约的图案、条款与印章。
+    选('#开局-季伯 .t2').textContent = `以 ${季} 开局`;
+    选('#开局-季伯 .sign .line').textContent = 季;
+    ['陆知行', '季伯常'].forEach(名 => { 选(`#card-${名} .who`).textContent = 显示姓名(名); });
+  };
+  const 刷新路线预览 = () => {
+    const t = 时(), 规模 = 选('#聚落规模').value, 地点 = 选('#开局地点').value.trim();
+    选('#开局摘要').textContent = `时间点：${t.名}（第 ${t.天} 天）｜开局地点：${地点 || '由 AI 决定'}｜聚落：${规模}`
+      + (t.键 === '陨石当天' ? '\n没勾同行的人此刻也在婚礼上，灵气冲击降临时才和主角分开。' : '');
+    for (const [路线, 键] of [['陆知行', '王'], ['季伯常', '季伯']]) {
+      const 同行 = 读路线同行(路线).map(显示姓名);
+      选(`#开局预览-${键}`).textContent = `以${显示姓名(路线)}开局 · 同行：${同行.join('、') || '无人'}`;
+    }
   };
   const 改名冲突 = () => {
     const 改 = 读改名(), 陆 = 全名(改.陆知行, '陆', '知行'), 季 = 全名(改.季伯常, '季', '伯常');
@@ -31,7 +49,7 @@
     if (季 !== '季伯常' && 季 === '陆知行') return '季伯常不能改成“陆知行”。';
     return '';
   };
-  ['改名-陆-姓', '改名-陆-名', '改名-季-姓', '改名-季-名'].forEach(id => document.getElementById(id)?.addEventListener('input', () => { 刷新名字(); try { 存草稿(); } catch (e) { /* 忽略 */ } }));
+  ['改名-陆-姓', '改名-陆-名', '改名-季-姓', '改名-季-名'].forEach(id => document.getElementById(id)?.addEventListener('input', () => { 刷新(); try { 存草稿(); } catch (e) { /* 忽略 */ } }));
 
   const 刷新 = () => {
     刷新名字();
@@ -52,9 +70,13 @@
     if (t.灾前) 小同.checked = false;
     人物表.forEach(p => {
       const card = 选(`#card-${p.名}`), 同 = 选(`#${p.名}-同行`).checked, tag = 选(`#${p.名}-tag`);
-      card.classList.toggle('is-with', 同 || p.名 === '陆知行');
-      if (p.名 === '陆知行') { tag.className = 'tag lead'; tag.textContent = 同 ? '主角 / 同行' : '陆知行开局的主角'; return; }
-      if (p.名 === '季伯常') { tag.className = 'tag ' + (同 ? 'with' : 'none'); tag.textContent = t.灾前 ? '还没到魔都' : 同 ? '同行' : '按季伯常档案'; return; }
+      card.classList.toggle('is-with', 同 || p.名 === '陆知行' && t.灾前);
+      if (p.名 === '陆知行') {
+        tag.className = 'tag lead';
+        tag.textContent = `${显示姓名(p.名)}路线：主角` + (t.灾前 ? '' : ` / ${显示姓名('季伯常')}路线：${同 ? '同行' : '不在身边'}`);
+        return;
+      }
+      if (p.名 === '季伯常') { tag.className = 'tag ' + (同 ? 'with' : 'none'); tag.textContent = t.灾前 ? `${显示姓名(p.名)}：还没到魔都` : `${显示姓名(p.名)}路线：主角 / ${显示姓名('陆知行')}路线：${同 ? '同行' : '按档案'}`; return; }
       tag.className = 'tag ' + (同 ? 'with' : 'lost');
       tag.textContent = 同 ? '同行' : t.键 === '陨石当天' ? '在婚礼上，冲击后分开' : (选(`#${p.名}-下落`).value || '失散');
     });
@@ -66,9 +88,6 @@
     const 女 = 女性名单();
     选全('.c-对象').forEach(s => 更新选项(s, opt(女)));
     刷新开局按钮();
-    const 同行名 = [...人物表.filter(p => p.名 !== '陆知行' && 选(`#${p.名}-同行`).checked).map(p => p.名), ...读同行者().filter(a => a.姓名 && a.状态 === '同行').map(a => a.姓名)];
-    选('#开局摘要').innerHTML = `时间点：<b>${t.名}</b>（第 ${t.天} 天）<br>同行：${同行名.length ? esc(同行名.join('、')) : '无人'}<br>聚落：${规.value}`
-      + (t.灾前 ? `<br>${t.名}只能以陆知行开局。` : '')
-      + (t.键 === '陨石当天' ? '<br>没勾同行的人此刻也在婚礼上，灵气冲击降临时才和主角分开。' : '');
+    刷新路线预览();
   };
 

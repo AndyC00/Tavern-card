@@ -133,7 +133,7 @@ async function guidedOpening(page, cdp, frame, config, record) {
   await action(luTab);
   await action(time('陨石当天'));
   await action(jiTab);
-  await withText(frame.locator('[id="开局摘要"]'), '陨石当天只能以陆知行开局。');
+  await withText(frame.locator('[id="开局原因-季伯"]'), '陨石当天不能以季伯常开局：那时他还没到魔都。');
   await visible(frame.locator('[id="开局-季伯"]:disabled'));
   record('陨石当天 renders the disabled 季伯常 route and the restriction note');
 
@@ -148,7 +148,8 @@ async function guidedOpening(page, cdp, frame, config, record) {
   }
   // A player on 陆知行's dossier must never have to discover the other dossier to start.
   await visible(launchLu);
-  await withText(frame.locator('[id="开局摘要"]'), /灾变前一天[\s\S]*同行：无人[\s\S]*聚落：无/);
+  await withText(frame.locator('[id="开局摘要"]'), /灾变前一天[\s\S]*聚落：无/);
+  await withText(frame.locator('[id="开局预览-王"]'), '以陆知行开局 · 同行：无人');
   await visible(frame.locator('[id="开局-季伯"]:disabled'));
   await freshChat(page, config);
   await action(launchLu);

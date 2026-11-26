@@ -32,7 +32,8 @@
     const [类别, 名] = JSON.parse(键);
     return 类别 === '头像' ? '星陨头像:' + 名 : '';
   };
-  const 头像缓存 = new Map();
+  const 头像缓存 = new Map(), 头像读取中 = new Map();
+  let 头像订阅序 = 0;
   const 自定义头像 = 键 => {
     const 旧键 = 旧头像键(键);
     return 头像缓存.get(键)?.链接 || (旧键 && 存.取(旧键)) || '';
@@ -44,18 +45,25 @@
     头像缓存.set(键, 文件 ? { 文件, 链接: 图片链接(文件) } : null);
   };
   const 挂头像 = async () => {
+    const 时票 = 手机交互状态.票(), 订阅序 = ++头像订阅序;
     const 键列表 = new Set([...根.querySelectorAll('[data-avatar]')].map(el => el.dataset.avatar));
-    const 读取 = [...键列表].filter(键 => !头像缓存.has(键));
-    for (const 键 of 读取) 头像缓存.set(键, undefined);
-    const 结果 = await Promise.all(读取.map(async 键 => {
-      let 文件;
-      try { 文件 = await 图库操作('readonly', 表 => 表.get(JSON.parse(键))); }
-      catch (error) { console.warn('[星陨之后·手机] 头像读取失败', error); }
-      if (头像缓存.get(键) !== undefined || !宿主.isConnected) return false;
-      更新头像缓存(键, 文件);
-      return Boolean(文件);
+    // 新页面也订阅仍在读取的可见头像；旧页面只填缓存，不携带旧位置或焦点去重绘新页。
+    const 结果 = await Promise.all([...键列表].map(键 => {
+      if (头像读取中.has(键)) return 头像读取中.get(键);
+      if (头像缓存.has(键)) return false;
+      头像缓存.set(键, undefined);
+      const 请求 = (async () => {
+        let 文件;
+        try { 文件 = await 图库操作('readonly', 表 => 表.get(JSON.parse(键))); }
+        catch (error) { console.warn('[星陨之后·手机] 头像读取失败', error); }
+        if (头像缓存.get(键) !== undefined || !宿主.isConnected) return false;
+        更新头像缓存(键, 文件);
+        return Boolean(文件);
+      })().finally(() => 头像读取中.delete(键));
+      头像读取中.set(键, 请求);
+      return 请求;
     }));
-    if (结果.some(Boolean) && 宿主.isConnected) 渲染(true);
+    if (结果.some(Boolean) && 订阅序 === 头像订阅序 && 手机交互状态.有效(时票)) 渲染(true);
   };
 
   const 相册 = { 图: new Map(), 序: new Map(), 忙: new Set(), 删: '' };
@@ -66,7 +74,7 @@
     }
     return 相册.图.get(名);
   };
-  const 编辑相册 = async (名, 修改) => {
+  const 编辑相册 = async (名, 修改, 时票 = 手机交互状态.票()) => {
     if (相册.忙.has(名)) return;
     相册.忙.add(名);
     try {
@@ -77,7 +85,7 @@
       相册.图.set(名, 列);
       相册.序.set(名, 序);
       相册.删 = '';
-      画相册(名);
+      画相册(名, 时票);
     } catch (error) {
       console.warn('[星陨之后·手机] 相册保存失败', error);
       宿窗.toastr?.error?.('相册保存失败，请检查浏览器存储空间。');
@@ -93,7 +101,9 @@
   };
 
   const 相册卡 = 名 => `<div class="card gal" data-gal="${esc(名)}"><div class="h-title"><span>相册</span><button class="g-add" data-g="${esc(名)}">＋ 添加图片</button></div><div class="g-body"><div class="g-empty">载入中……</div></div></div>`;
-  const 画相册 = 名 => {
+  const 画相册 = (名, 时票 = 手机交互状态.票()) => {
+    if (!手机交互状态.有效(时票)) return;
+    手机交互状态.局部重绘(() => {
     const 卡 = 根.querySelector(`.gal[data-gal="${CSS.escape(名)}"] .g-body`); if (!卡) return;
     const 列 = 相册.图.get(名) || [];
     const i = Math.min(相册.序.get(名) || 0, Math.max(0, 列.length - 1));
@@ -109,6 +119,7 @@
       <div class="g-tools"><button class="g-first" data-g="${esc(名)}">设为第一张</button><button class="g-del ${相册.删 === 名 ? 'warn' : ''}" data-g="${esc(名)}">${相册.删 === 名 ? '再点一次确认删除' : '删除这张'}</button></div>
     </div>
     <div class="g-frame"><img class="g-img" data-g="${esc(名)}" src="${esc(链接)}" alt="${esc(名)}的相册图片"></div>`;
+    });
   };
   const 挂相册 = () => {
     const el = 根.querySelector('.gal[data-gal]');
@@ -116,9 +127,13 @@
     const 名 = el.dataset.gal;
     if (相册.图.has(名)) { 画相册(名); return; }
     设置相册预览();
-    读相册(名).then(() => 画相册(名)).catch(() => {
-      const b = el.querySelector('.g-body');
-      if (b) b.innerHTML = '<div class="g-empty">无法读取本地相册。</div>';
+    const 时票 = 手机交互状态.票();
+    读相册(名).then(() => 画相册(名, 时票)).catch(() => {
+      if (!手机交互状态.有效(时票) || !el.isConnected) return;
+      手机交互状态.局部重绘(() => {
+        const b = el.querySelector('.g-body');
+        if (b) b.innerHTML = '<div class="g-empty">无法读取本地相册。</div>';
+      });
     });
   };
   const 翻 = (名, d) => { const 列 = 相册.图.get(名) || []; if (列.length < 2) return; 相册.删 = ''; 相册.序.set(名, ((相册.序.get(名) || 0) + d + 列.length) % 列.length); 画相册(名); };

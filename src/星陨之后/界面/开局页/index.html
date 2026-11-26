@@ -218,13 +218,16 @@
 
   <section class="launch">
     <h2>开始故事</h2>
-    <div class="launch-review">
-      <div class="review-caption">落笔之前 <span>核对这份档案</span></div>
-      <div class="note" id="开局摘要"></div>
+    <div class="note" id="开局摘要"></div>
+    <p class="hint">下方两个按钮各自选择主角，与当前查看的档案无关。点击即自动保存设定并生成第一幕，无需手动发送。</p>
+    <div class="route-launch">
+    <div class="note route-preview" id="开局预览-王"></div>
+    <button class="btn go plain-ono" id="开局-王" type="button" aria-describedby="开局预览-王 开局原因-王">以 陆知行 开局</button>
+    <p class="launch-reason" id="开局原因-王" role="status" hidden></p>
     </div>
-    <p class="hint">选择你要成为的人，故事将从这里开始。</p>
-    <button class="btn go plain-ono" id="开局-王" type="button">以 陆知行 开局</button>
-    <button class="pact" id="开局-季伯" type="button">
+    <div class="route-launch">
+    <div class="note route-preview" id="开局预览-季伯"></div>
+    <button class="pact" id="开局-季伯" type="button" aria-describedby="开局预览-季伯 开局原因-季伯">
       <svg viewBox="0 0 64 64" aria-hidden="true">
         <path d="M20 14 C16 8 12 7 9 8 C13 10 15 13 16 18" fill="#ff4f86"/>
         <path d="M44 14 C48 8 52 7 55 8 C51 10 49 13 48 18" fill="#ff4f86"/>
@@ -238,6 +241,8 @@
       <div class="clause">立约者以多年的等待为质，换取这个世界上一切能被欲望打开的门。<br>落笔即生效，此约不可撤回。</div>
       <div class="sign"><span class="line">季伯常</span><span class="seal">契</span></div>
     </button>
+    <p class="launch-reason" id="开局原因-季伯" role="status" hidden></p>
+    </div>
     <div class="msg" id="提示" role="status"></div>
   </section>
 </div>

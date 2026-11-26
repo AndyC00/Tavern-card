@@ -14,6 +14,7 @@
     机.style.left = Math.max(8, Math.min(w - pw - 8, x)) + 'px'; 机.style.top = y + 'px';
   };
   const 开关 = 开 => {
+    if (!开) 手机交互状态.收起();
     机.classList.toggle('on', 开);
     球.classList.toggle('hide', 开);   // 窄屏时手机打开就藏起小球，用右上角的 ✕ 收起
     if (开) { 球.classList.remove('new'); 摆机(); 渲染(true); }

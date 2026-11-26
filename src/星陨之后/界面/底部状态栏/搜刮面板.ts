@@ -6,22 +6,26 @@ let 搜刮提交中 = '';
 let 搜刮提示 = '';
 let 上次搜刮界面 = '';
 
-function 同一搜刮回复(甲: 装备票据 | undefined, 乙: 装备票据 | undefined) {
-  return Boolean(甲 && 乙 && 甲.聊天 === 乙.聊天 && 甲.楼层 === 乙.楼层 && 甲.页 === 乙.页 && 甲.正文 === 乙.正文);
+function 搜刮操作草稿() {
+  return 当前搜刮?.票据 ? 取界面草稿(当前搜刮.票据, '搜刮操作') : undefined;
+}
+
+function 地点确认草稿(编号: string) {
+  return 当前搜刮?.票据 ? 取界面草稿(当前搜刮.票据, '地点确认', 编号) : undefined;
 }
 
 function 渲染搜刮面板(s: BattleMvuData['stat_data'] | undefined, 楼层: number) {
   const 面板 = 选('#loot');
   const 服务 = (globalThis as typeof globalThis & { 星陨之后_搜刮?: 搜刮界面服务 }).星陨之后_搜刮 ?? 搜刮服务;
-  const 之前 = 当前搜刮?.票据;
   当前搜刮 = s && 楼层 >= 0 ? 服务?.查看(s, 楼层) : undefined;
-  const 票据 = 当前搜刮?.票据;
-  if (!同一搜刮回复(之前, 票据)) 搜刮提示 = '';
+  const 操作 = 搜刮操作草稿();
+  搜刮提示 = 操作?.提示 ?? '';
+  搜刮提交中 = 操作?.忙碌 || (当前搜刮?.待确认 ?? []).map(项 => 地点确认草稿(项.编号)?.忙碌).find(Boolean) || '';
   const 面板内容 = 当前搜刮面板内容();
   if (面板内容 === 上次搜刮界面) return;
   上次搜刮界面 = 面板内容;
   面板.hidden = !面板内容;
-  面板.innerHTML = 面板内容;
+  更新界面草稿容器(面板, 面板内容);
 }
 
 // 图形仅来自固定路径，未知分类沿用通用包裹。
@@ -61,15 +65,21 @@ function 当前搜刮面板内容() {
   const 待确认 = 搜刮?.待确认 ?? [];
   if (!搜刮?.票据 || !搜刮.点.length && !待确认.length && !搜刮.结果?.提示.length && !搜刮提示) return '';
   const 禁用 = 搜刮.禁用 || 搜刮提交中 ? ' disabled' : '';
-  const 地点 = 待确认.map(项 => `
-    <form class="loot-source loot-location" data-location-confirm="${esc(项.编号)}">
+  const 地点 = 待确认.map(项 => {
+    const 草稿 = 地点确认草稿(项.编号);
+    if (!草稿) return '';
+    const 旧稿 = 草稿复制控件(草稿);
+    const 形状 = JSON.stringify([项, 禁用, 草稿.忙碌, 草稿.提示, 旧稿]);
+    return `<form class="loot-source loot-location" data-location-confirm="${esc(项.编号)}" data-ui-draft="${esc(草稿.编号)}" data-ui-shape="${esc(形状)}">
       <header class="loot-source-head"><h3>${esc(项.名称)} · 地点待确认</h3></header>
       <p>${esc(项.原文)}</p>
-      <div class="loot-actions"><input name="地点" aria-label="${esc(项.名称)}的完整地名" maxlength="100" required placeholder="填写完整地名"${禁用}>
+      <div class="loot-actions"><input name="地点" aria-label="${esc(项.名称)}的完整地名" maxlength="100" required placeholder="填写完整地名" value="${esc(草稿.原值.字段.地点 ?? '')}"${禁用}>
       <button type="submit"${禁用}>确认地点</button></div>
       ${项.候选.length ? `<div class="loot-actions" aria-label="地点候选">${项.候选.map(名 =>
         `<button type="submit" formnovalidate data-location-option="${esc(名)}"${禁用}>${esc(名)}</button>`).join('')}</div>` : ''}
-    </form>`).join('');
+      <div class="sub" role="status">${esc(草稿.忙碌 || 草稿.提示)}</div>${旧稿}
+    </form>`;
+  }).join('');
   const 来源 = 搜刮.点.map(源 => `
     <section class="loot-source"><header class="loot-source-head"><h3>${esc(源.名称)}</h3>${源.风险 ? `<span class="loot-risk">风险 · ${esc(源.风险)}</span>` : ''}</header>
     ${源.物品.map(物 => `<div class="loot-item">
@@ -99,13 +109,20 @@ function 挂搜刮面板(渲染: () => void) {
     if (!编号 || !搜刮?.票据 || 搜刮.禁用 || !服务 || 搜刮提交中) return;
     const 候选 = ((e as SubmitEvent).submitter as HTMLElement | null)?.dataset.locationOption;
     const 地点 = 候选 || String(new FormData(表单).get('地点') ?? '');
-    搜刮提交中 = '正在确认地点…';
-    搜刮提示 = '';
+    const 草稿 = 地点确认草稿(编号);
+    if (!草稿) return;
+    草稿.原值.字段.地点 = 地点;
+    const 请求 = 开始界面草稿请求(草稿, '正在确认地点…');
+    if (请求 === undefined) return;
+    const 恢复焦点 = 记界面草稿焦点(选('#loot'));
+    搜刮提交中 = 草稿.忙碌;
     渲染();
-    try { await 服务.确认地点(搜刮.票据, 搜刮.地点指纹, 编号, 地点); }
-    catch (error) {
-      if (同一搜刮回复(搜刮.票据, 当前搜刮?.票据)) 搜刮提示 = (error as Error)?.message || '地点确认失败。';
-    } finally { 搜刮提交中 = ''; 渲染(); }
+    try {
+      await 服务.确认地点(搜刮.票据, 搜刮.地点指纹, 编号, 地点);
+      完成界面草稿请求(草稿, 请求, '', true);
+    } catch (error) {
+      完成界面草稿请求(草稿, 请求, (error as Error)?.message || '地点确认失败。');
+    } finally { 渲染(); 恢复焦点(); }
   });
   选('#loot').addEventListener('change', async (e: Event) => {
     const 选择框 = (e.target as Element).closest<HTMLSelectElement>('[data-loot-category]');
@@ -114,14 +131,19 @@ function 挂搜刮面板(渲染: () => void) {
     if (!选择框 || 选择框.disabled || !搜刮?.票据 || !服务 || 搜刮提交中) return;
     const { lootOrigin, lootEntry } = 选择框.dataset;
     if (!lootOrigin || !lootEntry || 选择框.value === '其他') return;
-    搜刮提交中 = '正在更改分类…';
-    搜刮提示 = '';
+    const 草稿 = 搜刮操作草稿();
+    if (!草稿) return;
+    const 请求 = 开始界面草稿请求(草稿, '正在更改分类…');
+    if (请求 === undefined) return;
+    搜刮提交中 = 草稿.忙碌;
     const 分类 = 选择框.value;
     渲染();
-    try { await 服务.修改分类(搜刮.票据, 搜刮.指纹, { 来源: lootOrigin, 物品: lootEntry }, 分类); }
-    catch (error) {
-      if (同一搜刮回复(搜刮.票据, 当前搜刮?.票据)) 搜刮提示 = (error as Error)?.message || '分类更改失败。';
-    } finally { 搜刮提交中 = ''; 渲染(); }
+    try {
+      await 服务.修改分类(搜刮.票据, 搜刮.指纹, { 来源: lootOrigin, 物品: lootEntry }, 分类);
+      完成界面草稿请求(草稿, 请求, '');
+    } catch (error) {
+      完成界面草稿请求(草稿, 请求, (error as Error)?.message || '分类更改失败。');
+    } finally { 渲染(); }
   });
   选('#loot').addEventListener('click', async (e: Event) => {
     const 按钮 = (e.target as Element).closest<HTMLButtonElement>('[data-loot-source], [data-loot-all], [data-loot-recover]');
@@ -131,24 +153,24 @@ function 挂搜刮面板(渲染: () => void) {
     const { lootSource, lootItem } = 按钮.dataset;
     const 选择 = lootSource && lootItem ? { 来源: lootSource, 物品: lootItem } : undefined;
     const 补单 = Object.hasOwn(按钮.dataset, 'lootRecover');
-    搜刮提交中 = 补单 ? '正在补清单…' : '收取中…';
-    搜刮提示 = '';
+    const 草稿 = 搜刮操作草稿();
+    if (!草稿) return;
+    const 请求 = 开始界面草稿请求(草稿, 补单 ? '正在补清单…' : '收取中…');
+    if (请求 === undefined) return;
+    搜刮提交中 = 草稿.忙碌;
     渲染();
     try {
       if (补单) {
         await 服务.补单(搜刮.票据, 搜刮.指纹);
-        return;
-      }
-      const { 获得, 未收完 } = await 服务.执行(搜刮.票据, 搜刮.指纹, 选择);
-      if (同一搜刮回复(搜刮.票据, 当前搜刮?.票据)) {
-        搜刮提示 = '已收取 ' + 获得.map(物 => `${物.名称} ×${物.数量}${物.单位}`).join('、');
-        if (未收完 && !选择) 搜刮提示 += '，放不下的物品留在原处。';
+        完成界面草稿请求(草稿, 请求, '');
+      } else {
+        const { 获得, 未收完 } = await 服务.执行(搜刮.票据, 搜刮.指纹, 选择);
+        let 提示 = '已收取 ' + 获得.map(物 => `${物.名称} ×${物.数量}${物.单位}`).join('、');
+        if (未收完 && !选择) 提示 += '，放不下的物品留在原处。';
+        完成界面草稿请求(草稿, 请求, 提示);
       }
     } catch (error) {
-      if (同一搜刮回复(搜刮.票据, 当前搜刮?.票据)) 搜刮提示 = (error as Error)?.message || '搜刮操作失败。';
-    } finally {
-      搜刮提交中 = '';
-      渲染();
-    }
+      完成界面草稿请求(草稿, 请求, (error as Error)?.message || '搜刮操作失败。');
+    } finally { 渲染(); }
   });
 }

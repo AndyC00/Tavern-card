@@ -1031,7 +1031,7 @@ test('药品集中显示，连续点击逐份消耗并按生命上限恢复', as
   assert.equal(环.请求.length, 0);
 });
 
-test('背包和库存的加号同步转一份，字段顺序和未返回的通知不影响点击', async () => {
+test('背包和库存的明确转移按钮同步转一份，字段顺序和未返回的通知不影响点击', async () => {
   const 水 = { 名称: '净水', 分类: '饮水', 数量: 2, 单位: '瓶', 说明: '标记 "A&B <2>"' };
   const 环 = 环境(初值({ 当前地点: '青竹' }, { 名称: '青竹' }, { 物资: { 库存: {
     水: { ...水, 归属: '陆知行', 位置: '随身' }, 仓库_水: { ...水, 归属: '聚落', 位置: '仓库' },
@@ -1068,12 +1068,12 @@ test('背包和库存的加号同步转一份，字段顺序和未返回的通�
   assert.match(界面.物资转移状态(), /role="status"/);
   const 背包 = 界面.背包页(环.末状态());
   const 食水 = 界面.背包食水区(环.末状态());
-  assert.match(背包, /data-xingyun-transfer="入库" data-item-key="小刀"[^>]*>＋/);
+  assert.match(背包, /data-xingyun-transfer="入库" data-item-key="小刀"[^>]*>入库 1个/);
   assert.doesNotMatch(背包, /data-item-key="(?:水|队友饼)"/);
   assert.equal([...食水.matchAll(/data-item-key="水"/g)].length, 1);
-  assert.match(食水, /data-xingyun-transfer="入库" data-item-key="水"[^>]*>＋/);
+  assert.match(食水, /data-xingyun-transfer="入库" data-item-key="水"[^>]*>入库 1瓶/);
   assert.match(食水, /data-xingyun-food="队友饼" disabled/);
-  assert.match(界面.库存页(环.末状态(), true), /data-xingyun-transfer="取出" data-item-key="仓库_水"[^>]*>＋/);
+  assert.match(界面.库存页(环.末状态(), true), /data-xingyun-transfer="取出" data-item-key="仓库_水"[^>]*>取出 1瓶/);
   assert.match(界面.库存页(环.末状态(), true), /仓库库存汇总.*<b>2<\/b><small>水<\/small>/);
   assert.doesNotMatch(背包 + 食水, /data-item-key="仓库_水"/);
   assert.match(食水, /data-xingyun-food="仓库_水" disabled/);
@@ -1236,7 +1236,7 @@ test('基地名在地名任意位置时仓库可用，基地外的库存与玩�
   assert.throws(() => 点('仓库_水', '取出'), /回到基地/);
 });
 
-test('野外背包加号放下一件，地面物品跨楼层继承并按原属性捡回', async () => {
+test('野外背包明确标记放下一件，地面物品跨楼层继承并按原属性捡回', async () => {
   const 物 = (名称, 重量, 说明, 数量 = 1) => ({ 名称, 分类: '材料', 重量, 说明, 数量, 归属: '陆知行', 位置: '随身' });
   const 环 = 环境(初值({ 当前地点: '松林', 天数: 90 }, { 名称: '青竹' }, {
     人物: { 陆知行: { 状态: '同行', 位置: '松林', 装备: { 武器: '旧刀' } } },
@@ -1258,7 +1258,8 @@ test('野外背包加号放下一件，地面物品跨楼层继承并按原属�
   const 元素 = Object.fromEntries(['#panes', '#loot'].map(键 => [键, {
     hidden: true, addEventListener(_类型, 处理) { this.点击 = 处理; },
   }]));
-  const 页面 = { document: { querySelector: 键 => 元素[键] }, 星陨之后_物资转移: 转移, 星陨之后_搜刮: 搜刮, console };
+  const 页面 = { window: { parent: {} }, SillyTavern: { getCurrentChatId: () => '测试存档' },
+    document: { querySelector: 键 => 元素[键] }, 星陨之后_物资转移: 转移, 星陨之后_搜刮: 搜刮, console };
   runInNewContext(js.split('  // ---------- 总渲染 ----------')[0] +
     'globalThis.物资界面 = { 挂物资转移, 读物资转移, 物资转移按钮, 渲染搜刮面板 }; });', 页面);
   const 界面 = 页面.物资界面;
@@ -1496,7 +1497,8 @@ function 搜刮测试面板(环) {
   const 脚本 = 正则.replaceString.match(/<script>([\s\S]*?)<\/script>/)[1].split('  // ---------- 总渲染 ----------')[0];
   const 面板 = { hidden: true, addEventListener(类型, 回调) { this[类型] = 回调; } };
   const 服务 = 环.服务.get('星陨之后_搜刮');
-  const 页面 = { document: { querySelector: () => 面板 }, 星陨之后_搜刮: 服务, console };
+  const 页面 = { window: { parent: {} }, SillyTavern: { getCurrentChatId: () => '测试存档' },
+    document: { querySelector: () => 面板 }, 星陨之后_搜刮: 服务, console };
   runInNewContext(脚本 + 'globalThis.搜刮 = { 挂搜刮面板, 渲染搜刮面板 }; });', 页面);
   const 刷新 = () => 页面.搜刮.渲染搜刮面板(环.末状态(), 环.楼.length - 1);
   页面.搜刮.挂搜刮面板(刷新);
@@ -1843,7 +1845,8 @@ test('搜刮面板跨来源按单重领取，拆数量与异重同名堆，拒�
   const html = 卡.data.extensions.regex_scripts.find(项 => 项.scriptName.endsWith('底部状态栏')).replaceString;
   const js = html.match(/<script>([\s\S]*?)<\/script>/)[1];
   const 面板 = { hidden: true, addEventListener(_类型, 处理) { this.点击 = 处理; } };
-  const 页面 = { document: { querySelector: () => 面板 }, 星陨之后_搜刮: 服务, console };
+  const 页面 = { window: { parent: {} }, SillyTavern: { getCurrentChatId: () => '测试存档' },
+    document: { querySelector: () => 面板 }, 星陨之后_搜刮: 服务, console };
   runInNewContext(js.split('  // ---------- 总渲染 ----------')[0] +
     'globalThis.测试搜刮 = { 挂搜刮面板, 渲染搜刮面板 }; });', 页面);
   const { 挂搜刮面板, 渲染搜刮面板 } = 页面.测试搜刮;
@@ -2305,13 +2308,20 @@ test('报价确认先存回执，断线、漏补丁和重生成均只成交一�
   const 环 = 环境(初值({}, {}, { 物资: { 贡献点: { 官方: 10 } } }));
   const 条款 = { 类型: '交易', 来源: '路商', 获得: [{ 键: '清水', 名称: '清水', 分类: '饮水', 数量: 2 }],
     结算积分: { 账户: '官方', 变化: -3 } };
-  await 环.更新('询价', { '/记录/物资操作': 条款 }, '路商报价。');
+  await 环.更新('询价', { '/记录/物资操作': 条款 }, '路商报价。<UpdateVariable><JSONPatch>[]</JSONPatch></UpdateVariable><StatusPlaceHolderImpl/>');
   const 操作楼 = 环.新楼('user', '确认交易');
   for (const 类型 of ['normal', 'regenerate', 'swipe']) await 环.发事件('生成', 类型, {}, false);
   assert.equal(环.末状态().物资.贡献点.官方, 7);
   assert.equal(环.末状态().物资.库存.清水.数量, 2);
   const 回执 = 环.楼[操作楼].data.xingyun_confirmed_operation;
   assert.match(回执.结果, /交易已结算/);
+  const 重开 = 环境();
+  重开.楼.splice(0, 重开.楼.length, ...JSON.parse(JSON.stringify(环.楼)));
+  await 重开.就绪;
+  for (const 类型 of ['normal', 'regenerate']) await 重开.发事件('生成', 类型, {}, false);
+  assert.equal(重开.末状态().物资.贡献点.官方, 7);
+  assert.equal(重开.末状态().物资.库存.清水.数量, 2);
+  assert.equal(重开.末状态().物资.交易记录.length, 1);
   const 答复楼 = 环.新楼('assistant', '路商把水递过来。');
   await 环.发事件('消息', 答复楼, 'normal');
   assert.equal(环.末状态().物资.库存.清水.数量, 2);

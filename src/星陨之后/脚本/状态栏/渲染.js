@@ -1,8 +1,16 @@
 import { 生存状态卡 } from './生存状态卡.ts'; // @inline
+import { 创建手机交互状态 } from './手机交互状态.ts'; // @inline
 
   // ---------- 渲染 ----------
   let 当前 = 存.取('星陨手机·当前') || '沈曼青', 上次 = '';
   let 基地派工;
+  const 手机交互状态 = 创建手机交互状态(根, 宿主);
+  const 导航手机 = (页面, 键盘 = false) => {
+    手机交互状态.导航(键盘);
+    当前 = 页面;
+    存.放('星陨手机·当前', 当前);
+    渲染(true);
+  };
   // 家人：人设里的女性与赵德华、沈峥，加上开局时的自定义同行者；其余都算 NPC
   const 是家人 = (s, 名) => 固定女.includes(名) || ['赵德华', '沈峥'].includes(名) || (s.开局?.同行 || []).includes(名);
   const 名单 = s => {
@@ -24,11 +32,12 @@ import { 生存状态卡 } from './生存状态卡.ts'; // @inline
     return `<div class="card contact-list">${单.map(([n, p]) => {
       const 女 = 性别(n, p) === '女';
       const 值 = 女 ? `<span class="r" style="color:var(--c-love)"${数值编辑属性(可编辑, '情感', n)}>♥ ${num(p.情感?.爱意)}</span>` : `<span class="r" style="color:var(--c-loyal)"${数值编辑属性(可编辑, '忠心', n)}>忠 ${num(p.忠诚?.忠心, 50)}</span>`;
-      return `<div class="npc-row" data-n="${esc(n)}">${头像(n)}<div class="t"><b>${esc(n)}</b><p>${esc([p.身份, p.状态, p.位置].filter(Boolean).join(' · '))}</p></div>${值}</div>`;
+      return `<div class="npc-row" data-n="${esc(n)}" role="button" tabindex="0">${头像(n)}<div class="t"><b>${esc(n)}</b><p>${esc([p.身份, p.状态, p.位置].filter(Boolean).join(' · '))}</p></div>${值}</div>`;
     }).join('')}</div>`;
   };
   const 头像条 = 选('#contact-strip'), 底栏 = 选('#app-dock'), 家人入口 = 选('#family-app');
   const 渲染 = (强制 = false) => {
+    if (!宿主.isConnected) return;
     if (!机.classList.contains('on')) {
       球.classList.add('new');
       return;
@@ -41,11 +50,13 @@ import { 生存状态卡 } from './生存状态卡.ts'; // @inline
     上次 = 签;
     if (!s) {
       基地派工 = undefined;
-      选('#day').textContent = '';
-      头像条.innerHTML = '';
-      底栏.hidden = true;
-      选('#body').innerHTML = '<div class="empty">还没有开局。</div>';
-      设置相册预览();
+      手机交互状态.重绘('未开局', () => {
+        选('#day').textContent = '';
+        头像条.innerHTML = '';
+        底栏.hidden = true;
+        选('#body').innerHTML = '<div class="empty">还没有开局。</div>';
+        设置相册预览();
+      });
       return;
     }
     const 世 = s.世界 || {};
@@ -61,6 +72,7 @@ import { 生存状态卡 } from './生存状态卡.ts'; // @inline
     const 是基地页 = 当前 === '基地';
     基地派工 = 是基地页 && 票据 ? { 票据, 名称: s.聚落.名称 } : undefined;
     const 家人页 = !通讯录页 && !是基地页;
+    手机交互状态.重绘(当前, () => {
     头像条.innerHTML = 家人页 ? 单.map(([n, p]) => `
       <button type="button" class="chip ${['失散', '失踪', '被俘', '阵亡'].includes(p.状态) ? 'lost' : ''}" data-n="${esc(n)}" aria-pressed="${n === 当前}">
         ${头像(n)}<span class="contact-name">${esc(n)}</span>
@@ -81,19 +93,12 @@ import { 生存状态卡 } from './生存状态卡.ts'; // @inline
       ? (性别(名, 人) === '男' ? 男页(s, 名, 人, 登记表, 可编辑) : 女页(s, 名, 人, 登记表, 可编辑))
         + 契约卡(名, 人, 可编辑) + 删除 + 生存状态卡(人)
       : '<div class="empty">没有这个人。</div>';
-    const 列表 = 选('#body'), 滚动 = 列表.scrollTop;
-    const 派工焦点 = 根.activeElement?.dataset;
+    const 列表 = 选('#body');
     列表.innerHTML = 是基地页 ? 基地页(s, 可编辑, Boolean(基地派工)) : 当前 === 'NPC' ? NPC列表页(s, 可编辑)
       : NPC详情 ? `<button type="button" class="back" data-back="1">‹ 通讯录</button>${详情}` : 详情;
-    if (是基地页) {
-      列表.scrollTop = 滚动;
-      if (派工焦点?.facilityStaff !== undefined) {
-        const 可聚焦 = [...列表.querySelectorAll('[data-facility-staff]:enabled')].filter(按钮 => 按钮.dataset.facilityStaff === 派工焦点.facilityStaff);
-        (可聚焦.find(按钮 => 按钮.dataset.staffDelta === 派工焦点.staffDelta) ?? 可聚焦[0])?.focus({ preventScroll: true });
-      }
-    }
     { const 表 = 改名映射(s); 显名(头像条, 表); 显名(列表, 表); }
     刷新固有外貌(s);
-    void 挂头像();
     挂相册();
+    });
+    void 挂头像();
   };

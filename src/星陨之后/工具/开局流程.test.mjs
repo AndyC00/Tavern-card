@@ -9,7 +9,7 @@ import { 开局阶位数值, 发开局技能, 品级上限 } from '../共用/阶
 const 源码 = name => readFileSync(new URL(`../界面/开局页/${name}.js`, import.meta.url), 'utf8');
 const 年龄源码 = readFileSync(new URL('../共用/年龄.js', import.meta.url), 'utf8');
 const 恢复源码 = 源码('生成开局状态').split('  const 恢复开局消息 = ')[1];
-const 脚本 = `(() => { let 已开局 = false; ${年龄源码}
+const 脚本 = `(() => { let 已开局 = false; ${年龄源码} ${源码('路线预览')}
   const 恢复开局消息 = ${恢复源码}
   ${源码('写入开局')}
   return { 开局, 重试第一幕, 初始化开局进度 };
@@ -65,7 +65,7 @@ function 环境() {
       createChatMessages: 消息 => 控制.建楼(消息),
       triggerSlash: async 命令 => { 指令.push(命令); await 控制.生成(命令); },
       structuredClone, 时间点表: [{ 键: '三个月', 名: '灾变后三个月' }],
-      时: () => ({}), 读同行者: () => [], 人物表: [], 改名冲突: () => '',
+      时: () => ({}), 显示姓名: 名 => 名, 读同行者: () => [], 人物表: [], 改名冲突: () => '',
       生成: 路线 => ({ stat: 初始设定(路线), 消息: `【开局】${路线}路线｜灾变后三个月` }),
       setTimeout, clearTimeout, ...覆盖,
     };
@@ -74,6 +74,30 @@ function 环境() {
   };
   return { 聊天, 控制, 指令, 打开, 加消息, 发事件, 切换: 名 => { 当前 = 名; 发事件('chat'); } };
 }
+
+test('按钮原因随真实任务从时间限制转为忙碌、已保存，完成后不再误报时间限制', async () => {
+  const env = 环境();
+  const 时间 = { 名: '灾变前一天', 灾前: true };
+  let 放行;
+  const 页 = env.打开({ 时: () => 时间, waitGlobalInitialized: () => new Promise(resolve => { 放行 = resolve; }) });
+  await 页.初始化开局进度();
+  assert.equal(页.选('#开局原因-王').hidden, true);
+  assert.equal(页.选('#开局原因-季伯').hidden, false);
+  assert.match(页.选('#开局原因-季伯').textContent, /灾变前一天.*还没到魔都/);
+  const 首次 = 页.开局('陆知行');
+  await new Promise(resolve => setImmediate(resolve));
+  for (const 键 of ['王', '季伯']) {
+    assert.equal(页.选(`#开局原因-${键}`).hidden, false);
+    assert.match(页.选(`#开局原因-${键}`).textContent, /正在保存设定或生成第一幕/);
+    assert.doesNotMatch(页.选(`#开局原因-${键}`).textContent, /还没到魔都/);
+  }
+  放行(); await 首次;
+  for (const 键 of ['王', '季伯']) {
+    assert.equal(页.选(`#开局-${键}`).disabled, true);
+    assert.match(页.选(`#开局原因-${键}`).textContent, /设定已保存.*重试第一幕/);
+    assert.doesNotMatch(页.选(`#开局原因-${键}`).textContent, /还没到魔都|正在保存/);
+  }
+});
 
 test('开局页在酒馆接口延迟时仍能初始化，提示后可在同一表单重试', async () => {
   const env = 环境(), 页 = env.打开({ SillyTavern: undefined });
@@ -239,7 +263,7 @@ test('内存打包的开局模板包含重试按钮，脚本通过语法检查',
 
 test('发布包开局先解除未公开的名分伴侣，再同步仍公开的关系', () => {
   const html = buildCard().data.first_mes;
-  const 生成脚本 = html.slice(html.indexOf('  const 值 = id'), html.indexOf('  const 恢复开局消息 = '));
+  const 生成脚本 = 源码('路线预览') + html.slice(html.indexOf('  const 值 = id'), html.indexOf('  const 恢复开局消息 = '));
   const 固定人物 = [['陆知行', '男'], ['沈曼丽', '女'], ['赵德华', '男'], ['苏婉', '女']]
     .map(([名, 性别]) => ({ 名, 性别, 亲: '同行者', 支线: [], 能: { 名称: '空间', 品级: 'A' } }));
   const 生成 = (填写, 名分, 开局时间 = { 天: 0, 灾前: true }) => structuredClone(runInNewContext(生成脚本 + '\n生成("陆知行").stat;', {

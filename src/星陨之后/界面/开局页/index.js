@@ -4,6 +4,7 @@ import { 校验女性名分伴侣 } from '../../共用/名分伴侣.ts'; // @inl
 // @include ../../共用/年龄.js
 // @include 时间地点与人物.js
 // @include 开局表单.js
+// @include 路线预览.js
 // @include 条件联动.js
 // @include 草稿.js
 // @include 存档.js
@@ -30,7 +31,7 @@ import { 校验女性名分伴侣 } from '../../共用/名分伴侣.ts'; // @inl
   });
   选('#times').onclick = e => { const el = e.target.closest('.time'); if (已开局 || !el) return; 当前时间 = el.dataset.k; 刷新(); 存草稿(); };
   选('#root').addEventListener('change', e => { if (e.target.closest('.saves')) return; 刷新(); 存草稿(); });
-  选('#root').addEventListener('input', e => { if (e.target.matches('textarea, input[type=text], input[type=number]')) 存草稿(); });
+  选('#root').addEventListener('input', e => { if (e.target.matches('textarea, input[type=text], input[type=number]')) { 刷新路线预览(); 存草稿(); } });
   选('#开局-王').onclick = () => 开局('陆知行');
   选('#开局-季伯').onclick = () => 开局('季伯常');
   选('#重试第一幕').onclick = 重试第一幕;

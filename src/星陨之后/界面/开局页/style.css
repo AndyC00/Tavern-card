@@ -209,54 +209,29 @@ details.card > summary::after { grid-column: 4; grid-row: 1 / 3; }
   animation: pactglow 3s ease-in-out infinite;
   transition: transform .2s;
 }
-@keyframes pactglow { 0%, 100% { box-shadow: 0 0 14px rgba(220, 40, 110, .2), inset 0 0 24px rgba(0,0,0,.35); } 50% { box-shadow: 0 0 26px rgba(220, 40, 110, .4), inset 0 0 24px rgba(0,0,0,.35); } }
-.pact::before, .pact::after { content: "❦"; position: absolute; top: 10px; color: #d783a2; font-size: 18px; }
-.pact::before { left: 12px; transform: scaleX(-1); }
-.pact::after { right: 12px; }
-.pact svg { width: 44px; height: 44px; display: block; margin: 0 auto 4px; filter: drop-shadow(0 0 6px rgba(255, 60, 130, .55)); }
-.pact .t2 { font-size: 20px; font-weight: bold; letter-spacing: .08em; color: #ffecf3; }
-.pact .t1 { font-size: 13px; letter-spacing: .4em; text-indent: .4em; color: #e5aac0; margin-top: 4px; }
-.pact .clause { font-family: var(--f-sans); font-size: 13px; color: #dab5c4; margin: 12px auto; max-width: 30em; line-height: 1.85; }
-.pact .sign { display: flex; align-items: flex-end; justify-content: center; gap: 12px; margin-top: 8px; }
-.pact .sign .line { border-bottom: 1px solid #c97997; min-width: 120px; font-family: var(--f-hand); font-size: 24px; color: #f5bfd3; padding: 0 8px 4px; line-height: 1.2; }
-.pact .seal { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: bold; font-size: 18px; color: #300b1b;
-  background: radial-gradient(circle at 35% 30%, #f494b1, #bf3e6b 55%, #6a193a); box-shadow: 0 2px 6px rgba(0,0,0,.45), inset 0 -3px 6px rgba(0,0,0,.25); transform: rotate(-12deg); }
-.pact:disabled { cursor: not-allowed; animation: none; background: #34252e; border-color: #856775; outline-color: #69505c; box-shadow: none; }
-.pact:disabled :is(svg, .seal) { filter: grayscale(.7); }
-.pact:disabled :is(.t1, .clause, .sign .line) { color: #d1bac4; }
-.pact:disabled .t2 { color: #d1bac4; }
-.pact:disabled::after { content: "不可用"; font-family: var(--f-sans); font-size: 13px; color: #d1bac4; }
+@keyframes pactglow { 0%, 100% { box-shadow: 0 0 14px rgba(255, 40, 110, .3), inset 0 0 30px rgba(0,0,0,.6); } 50% { box-shadow: 0 0 34px rgba(255, 40, 110, .65), inset 0 0 30px rgba(0,0,0,.6); } }
+.pact:hover:not(:disabled) { transform: translateY(-2px); }
+.pact::before, .pact::after { content: "❦"; position: absolute; top: 8px; color: #ff6fa0; font-size: 18px; opacity: .8; }
+.pact::before { left: 14px; transform: scaleX(-1); }
+.pact::after { right: 14px; }
+.pact svg { width: 64px; height: 64px; display: block; margin: 0 auto 4px; filter: drop-shadow(0 0 8px rgba(255, 60, 130, .8)); }
+.pact .t1 { font-size: 22px; letter-spacing: .6em; text-indent: .6em; color: #ff8fb5; text-shadow: 0 0 10px rgba(255, 50, 120, .8); }
+.pact .t2 { font-size: 13px; letter-spacing: .25em; margin-top: 2px; color: #f3c3d3; }
+.pact .clause { font-size: 11.5px; color: #c98aa1; margin: 10px auto 8px; max-width: 30em; line-height: 1.7; }
+.pact .sign { display: flex; align-items: flex-end; justify-content: center; gap: 12px; margin-top: 6px; }
+.pact .sign .line { border-bottom: 1px solid #ff6fa0; min-width: 130px; font-family: var(--f-hand); font-size: 22px; color: #ff9fc0; padding: 0 8px; line-height: 1.1; }
+.pact .seal { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: bold; font-size: 18px; color: #2a0010;
+  background: radial-gradient(circle at 35% 30%, #ff7aa3, #c3104a 55%, #6a0425); box-shadow: 0 2px 6px rgba(0,0,0,.6), inset 0 -3px 6px rgba(0,0,0,.4); transform: rotate(-12deg); }
+.pact:disabled { cursor: not-allowed; filter: grayscale(.85) brightness(.6); animation: none; }
+.route-launch { margin: 12px 0 18px; }
+.launch-reason { margin: 6px 0; font-size: 12px; color: var(--c-accent); }
+#开局摘要 { white-space: pre-line; }
+.btn.go.plain-ono { background: #1f0d16; color: #e8c9d4; border-color: #5a2038; }
 
-@media (hover: hover) {
-  .tab:not(.on):hover, .tool > summary:hover, details.card > summary:hover { background: var(--c-field); }
-  .time:not(.on):hover { border-color: var(--c-ink-soft); background: var(--c-field-focus); }
-  .btn:not(:disabled):hover { border-color: var(--c-accent); }
-  .pact:hover:not(:disabled) { transform: translateY(-2px); }
-}
-
-/* 断点按 iframe 自身宽度响应，不依赖宿主的视口高度。 */
-@media (min-width: 640px) {
-  body { padding: 16px 12px 28px; }
-  .dossier { padding: 32px 32px 36px; }
-  .dossier::before { inset: 9px; }
-  .top { padding-inline: 24px; }
-  .top h1 { font-size: 40px; }
-  .top .org { font-size: 12px; letter-spacing: .2em; }
-  .top .sub { font-size: 15px; }
-  .stamp { position: absolute; right: 0; top: 36px; margin-top: 0; writing-mode: vertical-rl; padding: 10px 4px; }
-  .dossier-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .times { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .time { padding: 18px 16px; }
-  .time.on { padding: 17px 15px; }
-  h2 { gap: 8px 12px; }
-  h2 small { display: inline; flex-basis: auto; }
-  .card .body { padding: 20px; }
-  .checks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .partners { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .runes, .eye-aura, .eye-ball, #瞳孔, .veins path, .pact { animation: none !important; }
-  #虹膜, .pact, .tool > summary::after, details.card > summary::after { transition: none; }
+@media (max-width: 520px) {
+  body { padding: 8px 4px 20px; }
+  .dossier { padding: 18px 12px 20px; }
+  .top h1 { font-size: 21px; }
+  .stamp { position: static; display: inline-block; margin-top: 6px; transform: rotate(-3deg); }
+  .pact .t1 { font-size: 19px; letter-spacing: .4em; }
 }

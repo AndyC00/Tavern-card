@@ -51,7 +51,11 @@
       for (const e of ['MESSAGE_SENT', 'MESSAGE_RECEIVED', 'MESSAGE_DELETED', 'MESSAGE_SWIPED', 'MESSAGE_UPDATED', 'USER_MESSAGE_RENDERED', 'CHARACTER_MESSAGE_RENDERED', 'MORE_MESSAGES_LOADED']) {
         if (tavern_events[e]) 监听(tavern_events[e], 更新历史折叠);
       }
-      监听(tavern_events.CHAT_CHANGED, () => { 展开的历史楼.clear(); 更新历史折叠(); });
+      监听(tavern_events.CHAT_CHANGED, () => {
+        手机交互状态.清空();
+        上次 = '';
+        展开的历史楼.clear(); 更新历史折叠();
+      });
     }
     (async () => {
       try { if (typeof waitGlobalInitialized === 'function') await waitGlobalInitialized('Mvu'); if (typeof Mvu !== 'undefined') 监听(Mvu.events.VARIABLE_UPDATE_ENDED, 排队刷新); } catch (e) { /* 忽略 */ }
@@ -62,6 +66,7 @@
   const 手机 = {
     销毁: () => {
       clearTimeout(刷新定时);
+      手机交互状态.销毁();
       解绑.forEach(f => f());
       宿窗.removeEventListener('resize', 改尺寸);
       停止衣着编辑();

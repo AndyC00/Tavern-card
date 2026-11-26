@@ -37,7 +37,7 @@
         </div>`;
     if (是王) h += `<div class="note">陆知行开局时他就是主角；季伯常开局时，勾选“同行”他才在身边，否则他是失散的人。</div>`;
     if (是季伯) h += `<div class="note">他的能力、开局状态、相识、契约与忠心都在“季伯常档案”里填写。灾变前一天与陨石当天，他还没流落到魔都，不能同行。</div>`;
-    if (!是季伯) h += `<div class="sub-h only-lost">不在身边</div>
+    if (!是季伯) h += `<div class="sub-h only-lost">不在身边${是王 ? '（仅季伯常路线使用；陆知行路线忽略以下两项）' : ''}</div>
       <div class="grid only-lost">
         <label class="f"><span>下落</span><select id="${id('下落')}">${opt(['失散', '失踪', '被俘', '阵亡'], '由 AI 定（默认失散）')}</select></label>
         <label class="f wide"><span>失散原因 / 现在在哪</span><textarea id="${id('失散原因')}" placeholder="例：灾变那天在杭州学校里，被新长出来的山脉隔开；现在在铁港基地……空着由 AI 编"></textarea></label>

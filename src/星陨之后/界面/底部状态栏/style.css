@@ -196,7 +196,8 @@ body { color: var(--c-ink); font-family: system-ui, "Microsoft YaHei", sans-seri
 .item .d { font-size: 11.5px; color: var(--c-ink-soft); }
 .item-transfer { flex-wrap: wrap; align-items: center; }
 .item-transfer-status { min-height: 1.55em; }
-.item-transfer-plus { flex: none; min-width: 28px; min-height: 28px; padding: 0 5px; border: 1px solid var(--c-line); background: var(--c-field); color: var(--c-ink); font: bold 17px/1 var(--f-mono); cursor: pointer; touch-action: manipulation; }
+.item-transfer-plus { flex: 0 1 auto; min-width: 64px; max-width: 100%; min-height: 44px; padding: 6px 10px; border: 1px solid var(--c-line); background: var(--c-field); color: var(--c-ink); font: bold 12px/1.4 var(--f-mono); overflow-wrap: anywhere; cursor: pointer; touch-action: manipulation; }
+.item-transfer-reason { flex-basis: 100%; color: var(--c-ink-soft); font-size: 12px; overflow-wrap: anywhere; }
 .item-transfer-plus:hover:not([aria-disabled="true"]) { border-color: var(--c-accent); color: var(--c-accent); }
 .item-transfer-plus:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 .item-transfer-plus[aria-disabled="true"] { opacity: .55; cursor: default; }

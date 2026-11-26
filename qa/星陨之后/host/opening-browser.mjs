@@ -105,8 +105,13 @@ async function main() {
         await until(() => form(`d?.readyState==='complete' && !!d.querySelector('#加同行者')`), 'No opening form rendered');
         assert.deepEqual(browser.errors.slice(startErrors), [], 'Uncaught during initialization');
         assert.ok(await form(`d.getElementById('开局-王').getClientRects().length`), '陆 start is hidden in the default dossier');
+        assert.equal(await form(`d.getElementById('开局预览-王').textContent`), '以陆知行开局 · 同行：无人');
+        assert.equal(await form(`d.getElementById('开局预览-季伯').textContent`), '以季伯常开局 · 同行：无人');
+        assert.match(await form(`d.getElementById('开局原因-季伯').textContent`), /灾变前一天.*还没到魔都/);
         await click('.time[data-k="三个月"]');
         await until(() => form(`d.getElementById('开局摘要').textContent.includes('灾变后三个月')`), 'Date click did not update the summary');
+        assert.equal(await form(`d.getElementById('开局原因-季伯').hidden`), true, 'Timeline reason did not clear for an enabled route');
+        assert.doesNotMatch(await form(`d.getElementById('开局摘要').textContent`), /同行：/, 'Shared summary must not imply one selected protagonist');
         // Change the real platform select with trusted pointer + keyboard input; never assign .value.
         const choose = async (key, code) => {
           await click('#聚落规模');
@@ -137,6 +142,10 @@ async function main() {
         assert.equal(await evaluate(`document.querySelectorAll('aside .user').length`), 1);
         assert.match(await evaluate(`document.querySelector('aside .user').textContent`), /【开局】陆知行路线｜灾变后三个月/);
         assert.match(await form(`d.getElementById('开局进度').textContent`), /第一幕已写入/);
+        for (const key of ['王', '季伯']) {
+          assert.match(await form(`d.getElementById('开局原因-${key}').textContent`), /设定已保存.*重试第一幕/);
+          assert.doesNotMatch(await form(`d.getElementById('开局原因-${key}').textContent`), /还没到魔都/);
+        }
         assert.deepEqual(browser.errors.slice(startErrors), [], 'Uncaught form errors during player actions');
         console.log('PASS', ready ? 'ready bridge' : 'bridge absent at load, supplied late', '— form, date, companion, dossier tabs and default-panel submission');
       } catch (error) { failures.push(`${ready ? 'ready' : 'late'} bridge: ${error.message}; uncaught: ${browser.errors.slice(startErrors).join('; ') || '(none)'}`); }

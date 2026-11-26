@@ -19,14 +19,16 @@ function 读物资转移(s: BattleMvuData['stat_data'], 楼层: number) {
 function 物资转移按钮(键: string, 名称: string, 栏位: '入库' | '取出') {
   const 项 = 当前转移?.项目?.[键];
   const 方向 = 栏位 === '入库' && 项?.方向 === '放下' ? '放下' : 栏位;
-  const 操作 = 方向 === '放下' ? `放下一份${名称}到地面` : 方向 === '入库' ? `存入一份${名称}到仓库` : `取出一份${名称}到背包`;
+  const 单位 = 项?.签名?.属性?.单位 || '';
+  const 数量 = `1${单位}`;
+  const 操作 = 方向 === '放下' ? `放下${数量}${名称}到地面` : 方向 === '入库' ? `存入${数量}${名称}到仓库` : `取出${数量}${名称}到背包`;
   const 禁用 = !当前转移 ? '物资转移服务正在加载。' : 当前转移.禁用 ||
     (项?.方向 === 方向 ? 项.禁用 : '当前无法转移这项物资。');
-  return `<button type="button" class="item-transfer-plus" data-xingyun-transfer="${方向}" data-item-key="${esc(键)}" aria-label="${esc(操作)}" title="${esc(禁用 || 操作)}"${禁用 ? ` disabled aria-disabled="true" data-transfer-reason="${esc(禁用)}"` : ''}>＋</button>`;
+  return `<button type="button" class="item-transfer-plus" data-xingyun-transfer="${方向}" data-item-key="${esc(键)}" aria-label="${esc(操作 + (禁用 ? `；${禁用}` : ''))}" title="${esc(禁用 || 操作)}"${禁用 ? ` disabled aria-disabled="true" data-transfer-reason="${esc(禁用)}"` : ''}>${方向} ${esc(数量)}</button>${禁用 ? `<span class="item-transfer-reason">${esc(禁用)}</span>` : ''}`;
 }
 
 function 物资转移状态() {
-  return `<div class="sub item-transfer-status" role="status">${esc(转移提示 || 当前转移?.禁用 || '')}</div>`;
+  return `<div class="sub item-transfer-status" role="status" tabindex="-1">${esc(转移提示 || 当前转移?.禁用 || '')}</div>`;
 }
 
 function 挂物资转移(渲染: () => void) {
@@ -36,7 +38,7 @@ function 挂物资转移(渲染: () => void) {
     const 按钮 = (e.target as Element).closest<HTMLButtonElement>('[data-xingyun-transfer]');
     const 方向 = 按钮?.dataset.xingyunTransfer, 键 = 按钮?.dataset.itemKey;
     const 票据 = 当前转移?.票据;
-    if (!按钮 || !键 || (方向 !== '入库' && 方向 !== '取出' && 方向 !== '放下')) return;
+    if (!按钮 || 按钮.disabled || !键 || (方向 !== '入库' && 方向 !== '取出' && 方向 !== '放下')) return;
     const 项 = 当前转移?.项目?.[键];
     const 转移服务 = 读转移服务();
     if (!票据 || !转移服务 || 项?.方向 !== 方向 || !项.签名) {
@@ -57,7 +59,7 @@ function 挂物资转移(渲染: () => void) {
       if (保留焦点) {
         const 可继续 = Array.from(选('#panes').querySelectorAll<HTMLButtonElement>('[data-xingyun-transfer]')).find(候选 =>
           候选.dataset.itemKey === 键 && 候选.dataset.xingyunTransfer === 方向 && 候选.getAttribute('aria-disabled') !== 'true');
-        可继续?.focus({ preventScroll: true });
+        (可继续 ?? 选('.item-transfer-status'))?.focus({ preventScroll: true });
       }
     }
   });

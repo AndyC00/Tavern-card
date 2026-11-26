@@ -28,9 +28,9 @@ export function 读状态编辑票据(楼层: number) {
   if (消息) return { 楼层, 聊天: SillyTavern.getCurrentChatId(), 末楼: 末楼(), 页: 消息.swipe_id, 消息: 消息.message };
 }
 
-function 快照正文指纹(文: string) {
-  return parseInt(快照指纹(文.replace(/<UpdateVariable\b[^>]*>[\s\S]*?<\/UpdateVariable\s*>/gi)
-    .replace(/<StatusPlaceHolderImpl\s*\/>\s*$/gi, '').trim()), 36);
+export function 快照正文指纹(文: string) {
+  return parseInt(快照指纹(文.replace(/<UpdateVariable\b[^>]*>[\s\S]*?<\/UpdateVariable\s*>/gi, '')
+    .replace(/<StatusPlaceHolderImpl\s*\/>/gi, '').trim()), 36);
 }
 
 function 原始楼变量(楼层: number) {

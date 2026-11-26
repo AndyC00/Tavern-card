@@ -46,9 +46,9 @@
   });
 
   const 选图 = document.createElement('input'); 选图.type = 'file'; 选图.accept = 'image/*'; 选图.style.display = 'none'; 根.appendChild(选图);
-  let 换谁 = '';
+  let 换谁 = '', 换图票;
   const 头像忙 = new Set();
-  const 保存头像 = async (键, 文件) => {
+  const 保存头像 = async (键, 文件, 时票) => {
     if (头像忙.has(键)) return;
     头像忙.add(键);
     const 库键 = JSON.parse(键), [类别] = 库键;
@@ -56,7 +56,7 @@
       await 验证图片(文件);
       await 图库操作('readwrite', 表 => 表.put(文件, 库键));
       更新头像缓存(键, 文件);
-      if (宿主.isConnected) 渲染(true);
+      if (手机交互状态.有效(时票)) 渲染(true);
     } catch (error) {
       console.warn(`[星陨之后·手机] ${类别}保存失败`, error);
       宿窗.toastr?.error?.(`${类别}保存失败，请检查图片格式和浏览器存储空间。`);
@@ -65,11 +65,11 @@
   选图.addEventListener('change', () => {
     const 文件 = 选图.files?.[0];
     选图.value = '';
-    if (文件 && 换谁) void 保存头像(换谁, 文件);
+    if (文件 && 换谁 && 换图票) void 保存头像(换谁, 文件, 换图票);
   });
   // 相册事件
   const 选相册 = document.createElement('input'); 选相册.type = 'file'; 选相册.accept = 'image/*'; 选相册.multiple = true; 选相册.style.display = 'none'; 根.appendChild(选相册);
-  let 加给谁 = '';
+  let 加给谁 = '', 加图票;
   选相册.addEventListener('change', async () => {
     const fs = [...(选相册.files || [])]; 选相册.value = ''; if (!fs.length || !加给谁) return;
     await 编辑相册(加给谁, async 列 => {
@@ -81,14 +81,14 @@
       }
       if (失败) 宿窗.toastr?.warning?.(`有 ${失败} 张图片无法打开。`);
       if (列.length > 原数量) return 列.length - 1;
-    });
+    }, 加图票);
   });
   选('#body').addEventListener('click', async e => {
     const t = e.target.closest('.g-add, .g-nav, .g-img, .g-del, .g-first'); if (!t) return;
     e.stopPropagation();
     const 名 = t.dataset.g, i = 相册.序.get(名) || 0;
     if (t.classList.contains('g-add')) {
-      if (!相册.忙.has(名)) { 加给谁 = 名; 选相册.click(); }
+      if (!相册.忙.has(名)) { 加给谁 = 名; 加图票 = 手机交互状态.票(); 手机交互状态.选文件(选相册, t); }
       return;
     }
     if (t.classList.contains('g-nav')) return 翻(名, Number(t.dataset.d));
@@ -114,7 +114,7 @@
     const 改 = e.target.closest('.av-edit'), 看 = e.target.closest('[data-avview]');
     if (改) {
       e.stopPropagation();
-      if (!头像忙.has(改.dataset.av)) { 换谁 = 改.dataset.av; 选图.click(); }
+      if (!头像忙.has(改.dataset.av)) { 换谁 = 改.dataset.av; 换图票 = 手机交互状态.票(); 手机交互状态.选文件(选图, 改); }
       return;
     }
     if (看) {
@@ -127,12 +127,15 @@
     if (e.target.closest('[data-xy-stat]')) return;
     const r = e.target.closest('.npc-row'), b = e.target.closest('[data-back]');
     if (!r && !b) return;
-    当前 = r ? 'NPC:' + r.dataset.n : 'NPC'; 存.放('星陨手机·当前', 当前);
-    渲染(true); 选('#body').scrollTop = 0;
+    导航手机(r ? 'NPC:' + r.dataset.n : 'NPC', e.detail === 0);
+  });
+  选('#body').addEventListener('keydown', e => {
+    if (e.repeat || !['Enter', ' '].includes(e.key) || !e.target.matches('.npc-row')) return;
+    e.preventDefault();
+    导航手机('NPC:' + e.target.dataset.n, true);
   });
   选('#chips').addEventListener('click', e => {
     const c = e.target.closest('.chip'); if (!c) return;
-    当前 = c.dataset.n; 存.放('星陨手机·当前', 当前);
-    渲染(true); 选('#body').scrollTop = 0;
+    导航手机(c.dataset.n, e.detail === 0);
   });
 

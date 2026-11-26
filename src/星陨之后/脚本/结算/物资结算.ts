@@ -91,7 +91,7 @@ function 应用物资条款(s: 状态提示记录, 条款: 物资条款) {
 }
 
 function 报价正文摘要(原文: string) {
-  return 世界动态散列(原文.replace(变量块, '').replace(/<StatusPlaceHolderImpl\s*\/>/gi, '').trim());
+  return 快照正文指纹(原文);
 }
 
 function 交易对象在场(s: 状态提示记录, 对象: string) {
