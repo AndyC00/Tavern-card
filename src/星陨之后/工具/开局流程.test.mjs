@@ -37,14 +37,14 @@ function 环境() {
     写楼: async (数据, { message_id }) => { 当前聊天().消息[message_id].data = structuredClone(数据); },
     生成: async () => 加消息(当前聊天(), { role: 'assistant', message: '列车驶进了站。', data: {} }),
   };
-  const 打开 = () => {
+  const 打开 = (覆盖 = {}) => {
     const 页面 = new Map();
     const 选 = 键 => {
       if (!页面.has(键)) 页面.set(键, { classList: new Set() });
       return 页面.get(键);
     };
     const 关闭回调 = [];
-    const API = runInNewContext(脚本, {
+    const 上下文 = {
       _, 选, 选全: () => [], console: { error() {} },
       window: { parent: 宿主, addEventListener: (_name, fn) => 关闭回调.push(fn) },
       SillyTavern: { getCurrentChatId: () => 当前 },
@@ -67,11 +67,61 @@ function 环境() {
       structuredClone, 时间点表: [{ 键: '三个月', 名: '灾变后三个月' }],
       时: () => ({}), 读同行者: () => [], 人物表: [], 改名冲突: () => '',
       生成: 路线 => ({ stat: 初始设定(路线), 消息: `【开局】${路线}路线｜灾变后三个月` }),
-    });
-    return { ...API, 选, 关: () => 关闭回调.forEach(fn => fn()) };
+      setTimeout, clearTimeout, ...覆盖,
+    };
+    const API = runInNewContext(脚本, 上下文);
+    return { ...API, 选, 上下文, 关: () => 关闭回调.forEach(fn => fn()) };
   };
   return { 聊天, 控制, 指令, 打开, 加消息, 发事件, 切换: 名 => { 当前 = 名; 发事件('chat'); } };
 }
+
+test('开局页在酒馆接口延迟时仍能初始化，提示后可在同一表单重试', async () => {
+  const env = 环境(), 页 = env.打开({ SillyTavern: undefined });
+  await 页.初始化开局进度();
+  await 页.开局('陆知行');
+  assert.match(页.选('#提示').textContent, /酒馆助手.*重试/);
+  assert.equal(env.聊天.甲.消息.length, 1);
+  页.上下文.SillyTavern = { getCurrentChatId: () => '甲' };
+  await 页.开局('陆知行');
+  assert.equal(env.聊天.甲.消息.length, 3);
+});
+
+test('等待 MVU 超时不锁表单，迟到的框架不会自行建楼；手动重试只建一次', async () => {
+  let 放行, 过期, 调用次数 = 0;
+  const env = 环境(), 页 = env.打开({
+    waitGlobalInitialized: () => { 调用次数++; return new Promise(resolve => { 放行 = resolve; }); },
+    setTimeout: (fn, ms) => { assert.equal(ms, 5000); 过期 = fn; return 1; }, clearTimeout() {},
+  });
+  const 首次 = 页.开局('陆知行');
+  await new Promise(resolve => setImmediate(resolve));
+  await 页.开局('陆知行');
+  assert.equal(页.选('#开局-王').disabled, true);
+  过期(); await 首次;
+  assert.equal(页.选('#开局-王').disabled, false);
+  assert.match(页.选('#提示').textContent, /MVU.*重试/);
+  放行(); await new Promise(resolve => setImmediate(resolve));
+  assert.equal(env.聊天.甲.消息.length, 1);
+  assert.deepEqual(env.指令, []);
+  await 页.开局('季伯常');
+  assert.equal(调用次数, 1);
+  assert.equal(env.聊天.甲.消息.length, 3);
+  assert.match(env.聊天.甲.消息[1].message, /季伯常路线/);
+});
+
+test('等待 MVU 时离开聊天会立即解除原锁，迟到通知不写入新聊天', async () => {
+  let 放行;
+  const env = 环境(), 页 = env.打开({ waitGlobalInitialized: () => new Promise(resolve => { 放行 = resolve; }) });
+  const 首次 = 页.开局('陆知行');
+  await new Promise(resolve => setImmediate(resolve));
+  env.切换('乙');
+  await 首次;
+  env.切换('甲');
+  await env.打开().开局('季伯常');
+  放行(); await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(env.指令, ['/trigger await=true']);
+  assert.equal(env.聊天.甲.消息.length, 3);
+  assert.equal(env.聊天.乙.消息.length, 1);
+});
 
 test('建楼失败前不会锁住表单，重新提交可以修改尚未写入的开局', async () => {
   const env = 环境(), 页 = env.打开(), 建楼 = env.控制.建楼;

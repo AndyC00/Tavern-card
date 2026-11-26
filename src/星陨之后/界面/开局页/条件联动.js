@@ -1,8 +1,17 @@
   // ---------------- 联动 ----------------
+  // 不要在每次表单 change 时销毁原生选择器正在使用的 option。
+  const 已载选项 = new WeakMap();
+  function 更新选项(控件, 内容) {
+    if (已载选项.get(控件) === 内容) return;
+    const 原值 = 控件.value;
+    控件.innerHTML = 内容;
+    if ([...控件.options].some(项 => 项.value === 原值)) 控件.value = 原值;
+    已载选项.set(控件, 内容);
+  }
   function 刷新阶位(范围 = document) {
     const t = 时();
     const 阶选项 = t.灾前 ? opt(['0'], '未觉醒（0）') : opt(Array.from({ length: t.最高阶 + 1 }, (_, i) => String(i)), '由 AI 定');
-    范围.querySelectorAll('.阶位选').forEach(s => { const v = s.value; s.innerHTML = 阶选项; if ([...s.options].some(o => o.value === v)) s.value = v; });
+    范围.querySelectorAll('.阶位选').forEach(s => 更新选项(s, 阶选项));
   }
   // ---------------- 主角改名 ----------------
   const 改名值 = id => { const el = document.getElementById(id); return el ? String(el.value ?? '').trim() : ''; };
@@ -29,13 +38,10 @@
     const t = 时();
     选全('.time').forEach(el => el.classList.toggle('on', el.dataset.k === 当前时间));
     刷新阶位();
-    const 小 = 选('#季伯-阶位'), 小v = 小.value;
-    小.innerHTML = opt(Array.from({ length: Math.max(1, t.最高阶) + 1 }, (_, i) => String(i)), '由 AI 定');
-    if ([...小.options].some(o => o.value === 小v)) 小.value = 小v;
+    更新选项(选('#季伯-阶位'), opt(Array.from({ length: Math.max(1, t.最高阶) + 1 }, (_, i) => String(i)), '由 AI 定'));
     // 聚落
-    const 规 = 选('#聚落规模'), 规v = 规.value;
-    规.innerHTML = opt(t.规模);
-    规.value = t.规模.includes(规v) ? 规v : t.规模[0];
+    const 规 = 选('#聚落规模');
+    更新选项(规, opt(t.规模));
     const 无聚落 = 规.value === '无';
     ['#聚落名称', '#聚落控制者', '#聚落人口', '#聚落觉醒者', '#聚落工事', '#聚落建筑', '#聚落物资'].forEach(s => { 选(s).disabled = 无聚落; });
     选('#聚落说明').textContent = t.灾前 ? `${t.名}没有聚落：只有主角和同行的人。`
@@ -58,7 +64,7 @@
     知.innerHTML = 名单.map(n => `<label><input type="checkbox" value="${esc(n)}"${已勾.has(n) ? ' checked' : ''}> ${esc(n)}</label>`).join('');
     // 契约对象
     const 女 = 女性名单();
-    选全('.c-对象').forEach(s => { const v = s.value; s.innerHTML = opt(女); if (女.includes(v)) s.value = v; });
+    选全('.c-对象').forEach(s => 更新选项(s, opt(女)));
     刷新开局按钮();
     const 同行名 = [...人物表.filter(p => p.名 !== '陆知行' && 选(`#${p.名}-同行`).checked).map(p => p.名), ...读同行者().filter(a => a.姓名 && a.状态 === '同行').map(a => a.姓名)];
     选('#开局摘要').innerHTML = `时间点：<b>${t.名}</b>（第 ${t.天} 天）<br>同行：${同行名.length ? esc(同行名.join('、')) : '无人'}<br>聚落：${规.value}`

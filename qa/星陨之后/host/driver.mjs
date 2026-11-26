@@ -146,7 +146,8 @@ async function guidedOpening(page, cdp, frame, config, record) {
   if (await settlement.inputValue({ timeout: stepTimeout }) !== '无' || await location.inputValue({ timeout: stepTimeout }) !== '') {
     throw Error('Expected the default no-settlement opening and empty location field. Start with a clean QA draft.');
   }
-  await action(jiTab);
+  // A player on 陆知行's dossier must never have to discover the other dossier to start.
+  await visible(launchLu);
   await withText(frame.locator('[id="开局摘要"]'), /灾变前一天[\s\S]*同行：无人[\s\S]*聚落：无/);
   await visible(frame.locator('[id="开局-季伯"]:disabled'));
   await freshChat(page, config);

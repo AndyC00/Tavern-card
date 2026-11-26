@@ -15,6 +15,7 @@
     <div class="stamp" id="头-章">绝密 · 开局</div>
   </header>
 
+  <p id="表单加载提示" class="note" role="status">正在加载开局表单。如果这行提示一直不消失，请启用酒馆助手并允许渲染消息中的界面，再重新打开聊天。</p>
   <div class="done-banner">
     <div id="开局进度" role="status"></div>
     <button class="btn small" id="重试第一幕" type="button" hidden>重试第一幕</button>
@@ -40,10 +41,11 @@
     <div class="hint" id="改名-提示">想换名字就填，只填姓或只填名也行；留空就用原名。其他人（父亲、陆家）不改。开局后不能再改。</div>
   </div>
 
-  <div class="tabs">
-    <div class="tab on" data-tab="wang">陆知行档案</div>
-    <div class="tab" data-tab="ono">季伯常档案</div>
+  <div class="tabs" role="group" aria-label="切换档案">
+    <button type="button" class="tab on" data-tab="wang" aria-controls="page-wang">陆知行档案</button>
+    <button type="button" class="tab" data-tab="ono" aria-controls="page-ono">季伯常档案</button>
   </div>
+  <p class="hint">可只填想设定的内容。填好后，在本页底部的「开始故事」选择主角，无需切换档案。</p>
 
   <!-- ============ 陆知行档案 ============ -->
   <div class="page on" id="page-wang">
@@ -201,27 +203,28 @@
       <button class="btn small" id="加契约" type="button">＋ 再添一份契约</button>
     </section>
 
-    <section class="launch">
-      <h2>五、开局</h2>
-      <div class="note" id="开局摘要"></div>
-      <button class="btn go plain-ono" id="开局-王" type="button">以 陆知行 开局</button>
-      <button class="pact" id="开局-季伯" type="button">
-        <svg viewBox="0 0 64 64" aria-hidden="true">
-          <path d="M20 14 C16 8 12 7 9 8 C13 10 15 13 16 18" fill="#ff4f86"/>
-          <path d="M44 14 C48 8 52 7 55 8 C51 10 49 13 48 18" fill="#ff4f86"/>
-          <path d="M32 50 C14 38 8 28 12 20 C16 12 27 13 32 21 C37 13 48 12 52 20 C56 28 50 38 32 50Z" fill="#c3104a" stroke="#ff8fb5" stroke-width="1.5"/>
-          <path d="M32 50 C33 55 38 57 42 55 C46 53 46 49 44 47" fill="none" stroke="#ff8fb5" stroke-width="1.6"/>
-          <path d="M44 47 L49 44 L46 50 Z" fill="#ff8fb5"/>
-          <circle cx="32" cy="31" r="3" fill="#ffe1ea"/>
-        </svg>
-        <div class="t1">魅魔契约</div>
-        <div class="t2">以 季伯常 开局</div>
-        <div class="clause">立约者以多年的等待为质，换取这个世界上一切能被欲望打开的门。<br>落笔即生效，此约不可撤回。</div>
-        <div class="sign"><span class="line">季伯常</span><span class="seal">契</span></div>
-      </button>
-      <div class="msg" id="提示" role="status"></div>
-    </section>
   </div>
+
+  <section class="launch">
+    <h2>开始故事</h2>
+    <div class="note" id="开局摘要"></div>
+    <button class="btn go plain-ono" id="开局-王" type="button">以 陆知行 开局</button>
+    <button class="pact" id="开局-季伯" type="button">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M20 14 C16 8 12 7 9 8 C13 10 15 13 16 18" fill="#ff4f86"/>
+        <path d="M44 14 C48 8 52 7 55 8 C51 10 49 13 48 18" fill="#ff4f86"/>
+        <path d="M32 50 C14 38 8 28 12 20 C16 12 27 13 32 21 C37 13 48 12 52 20 C56 28 50 38 32 50Z" fill="#c3104a" stroke="#ff8fb5" stroke-width="1.5"/>
+        <path d="M32 50 C33 55 38 57 42 55 C46 53 46 49 44 47" fill="none" stroke="#ff8fb5" stroke-width="1.6"/>
+        <path d="M44 47 L49 44 L46 50 Z" fill="#ff8fb5"/>
+        <circle cx="32" cy="31" r="3" fill="#ffe1ea"/>
+      </svg>
+      <div class="t1">魅魔契约</div>
+      <div class="t2">以 季伯常 开局</div>
+      <div class="clause">立约者以多年的等待为质，换取这个世界上一切能被欲望打开的门。<br>落笔即生效，此约不可撤回。</div>
+      <div class="sign"><span class="line">季伯常</span><span class="seal">契</span></div>
+    </button>
+    <div class="msg" id="提示" role="status"></div>
+  </section>
 </div>
 
 <script src="./index.js" data-inline></script>

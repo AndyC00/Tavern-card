@@ -4,27 +4,40 @@
   const 开局暂存键 = '星陨之后·开局写入中';
   const 聊天选项 = { type: 'chat' };
   const 楼层选项 = message_id => ({ type: 'message', message_id });
-  const 开局聊天 = SillyTavern.getCurrentChatId();
-  const 开局任务 = window.parent.__星陨开局任务__ ??= new Map();
+  const 助手提示 = '酒馆助手尚未就绪。你可以继续填写；请确认卡内脚本已启用，再点开局或重试。';
+  const 获取聊天 = () => typeof SillyTavern === 'undefined' ? undefined : SillyTavern?.getCurrentChatId?.();
+  let 开局聊天, 开局任务, 切换监听, 首幕监听, 取消框架等待;
   let 开局页有效 = true;
-  const 同一开局页 = () => 开局页有效 && 开局聊天 === SillyTavern.getCurrentChatId();
-  const 切换监听 = eventOn(tavern_events.CHAT_CHANGED, () => {
-    if (!同一开局页()) 开局页有效 = false;
-  });
-  const 首幕监听 = eventOn(tavern_events.MESSAGE_RECEIVED, 楼层 => {
-    if (楼层 === 2 && 同一开局页() && 已开局 && !开局任务.has(开局聊天)) 显示开局进度(读开局进度());
-  });
-  window.addEventListener('pagehide', () => {
+  const 同一开局页 = () => 开局页有效 && 开局聊天 != null && 开局聊天 === 获取聊天();
+  const 离开开局页 = () => {
     开局页有效 = false;
-    切换监听.stop();
-    首幕监听.stop();
-  }, { once: true });
+    取消框架等待?.();
+    切换监听?.stop(); 首幕监听?.stop();
+  };
+  window.addEventListener('pagehide', 离开开局页, { once: true });
+
+  // 只在表单就绪后连接酒馆；连接失败不得中断按钮绑定。重试前重新核对聊天身份。
+  const 连接酒馆 = () => {
+    if (!开局页有效) throw Error('聊天已切换，请回到原聊天继续。');
+    const 当前 = 获取聊天();
+    if (!当前) throw Error(助手提示);
+    开局聊天 ??= 当前;
+    检查开局页();
+    if (typeof eventOn !== 'function' || typeof tavern_events === 'undefined' || !tavern_events.CHAT_CHANGED || !tavern_events.MESSAGE_RECEIVED ||
+      typeof getLastMessageId !== 'function' || typeof getChatMessages !== 'function' || typeof getVariables !== 'function' ||
+      typeof createChatMessages !== 'function' || typeof updateVariablesWith !== 'function' || typeof triggerSlash !== 'function') throw Error(助手提示);
+    开局任务 = window.parent.__星陨开局任务__ ??= new Map();
+    切换监听 ??= eventOn(tavern_events.CHAT_CHANGED, () => { if (!同一开局页()) 离开开局页(); });
+    首幕监听 ??= eventOn(tavern_events.MESSAGE_RECEIVED, 楼层 => {
+      if (楼层 === 2 && 同一开局页() && 已开局 && !开局任务.has(开局聊天)) 显示开局进度(读开局进度());
+    });
+  };
 
   const 检查开局页 = () => {
     if (!同一开局页()) throw Error('聊天已切换，请回到原聊天继续。');
   };
   const 刷新开局按钮 = () => {
-    const 正忙 = 开局任务.has(开局聊天);
+    const 正忙 = 开局任务?.has(开局聊天) ?? false;
     选('#开局-王').disabled = 已开局 || 正忙;
     选('#开局-季伯').disabled = 已开局 || 正忙 || 时().灾前;
     选('#重试第一幕').disabled = 正忙;
@@ -126,14 +139,31 @@
     const 岁数 = 标准年龄(人.年龄);
     return 岁数 ? [[名, 岁数]] : [];
   }));
+  let 框架就绪;
   const 等待开局框架 = async () => {
-    if (typeof waitGlobalInitialized === 'function') await waitGlobalInitialized('Mvu');
+    const 未就绪 = 'MVU 尚未就绪，请启用酒馆助手与卡内四个脚本，稍后重试。';
+    if (typeof waitGlobalInitialized !== 'function') throw Error(未就绪);
+    // 框架就绪通知没有原生超时；重试复用同一次等待，迟到的通知本身绝不能写入聊天。
+    框架就绪 ??= waitGlobalInitialized('Mvu').catch(error => { 框架就绪 = undefined; throw error; });
+    let 定时器;
+    try {
+      await Promise.race([框架就绪, new Promise((_, reject) => {
+        定时器 = setTimeout(() => reject(Error(未就绪)), 5000);
+        取消框架等待 = () => reject(Error('聊天已切换，请回到原聊天继续。'));
+      })]);
+    } finally { clearTimeout(定时器); 取消框架等待 = undefined; }
     检查开局页();
-    if (typeof Mvu === 'undefined') throw Error('请先启用酒馆助手与 MVU 脚本。');
+    if (typeof Mvu === 'undefined' || typeof Mvu?.getMvuData !== 'function' || typeof Mvu?.replaceMvuData !== 'function' || typeof Mvu?.isDuringExtraAnalysis !== 'function') {
+      框架就绪 = undefined;
+      throw Error(未就绪);
+    }
   };
 
   const 执行开局任务 = async 操作 => {
-    if (!同一开局页() || 开局任务.has(开局聊天)) return;
+    try { 连接酒馆(); }
+    catch (error) { 提示(error?.message || 助手提示); return; }
+    if (开局任务.has(开局聊天)) return;
+    提示('正在连接开局脚本……');
     const 任务 = Promise.resolve().then(async () => {
       await 等待开局框架();
       if (window.parent.document.body.dataset.generating || Mvu.isDuringExtraAnalysis()) throw Error('请等当前回复和变量更新完成后再试。');
@@ -150,19 +180,21 @@
       开局任务.delete(开局聊天);
       if (同一开局页()) {
         刷新开局按钮();
-        if (typeof Mvu === 'undefined') 提示(失败);
-        else 显示开局进度(读开局进度(), 失败);
+        try { 显示开局进度(读开局进度(), 失败); }
+        catch (error) { 提示(失败 || 助手提示); console.error('[星陨之后·开局] 读取进度失败', error); }
       }
     }
   };
 
   const 初始化开局进度 = async () => {
     try {
-      await 等待开局框架();
-      await 开局任务.get(开局聊天)?.catch(() => {});
-      if (同一开局页()) 显示开局进度(读开局进度());
+      连接酒馆();
+      // 档案来自真实楼层，恢复按钮无需等待 MVU 远程脚本加载。
+      显示开局进度(读开局进度());
+      const 在途 = 开局任务.get(开局聊天);
+      if (在途) { await 在途.catch(() => {}); if (同一开局页()) 显示开局进度(读开局进度()); }
     } catch (error) {
-      if (同一开局页()) 提示(error?.message || error);
+      if (开局页有效) 提示(error?.message || 助手提示);
     }
   };
 
@@ -175,7 +207,7 @@
   });
 
   const 开局 = 路线 => {
-    if (已开局 || 开局任务.has(开局聊天)) return;
+    if (已开局 || 开局任务?.has(开局聊天)) return;
     const t = 时();
     if (路线 === '季伯常' && t.灾前) return 提示(`季伯常开局不能选择${t.名}：那时他还没到魔都。`);
     const 重名 = 读同行者().map(a => a.姓名).filter(Boolean).find((n, i, arr) => arr.indexOf(n) !== i || 人物表.some(p => p.名 === n));

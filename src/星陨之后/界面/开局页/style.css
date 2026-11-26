@@ -45,6 +45,9 @@ header.top { text-align: center; position: relative; padding-bottom: 12px; borde
 .stamp { position: absolute; right: 6px; top: 2px; border: 2px solid var(--c-accent); color: var(--c-accent); font-family: var(--f-mono); font-size: 11px; letter-spacing: .15em; padding: 3px 8px; transform: rotate(8deg); opacity: .8; }
 .tabs { display: flex; gap: 6px; margin: 0 0 14px; }
 .tab { flex: 1; cursor: pointer; padding: 9px 6px; text-align: center; font-size: 15px; letter-spacing: .1em; background: var(--c-tab); color: var(--c-ink-soft); border: 1px solid var(--c-ink); border-bottom-width: 3px; }
+.tab, .time { font-family: inherit; color: var(--c-ink); }
+.time { text-align: start; }
+.dossier button:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 .tab.on { background: var(--c-tab-on); color: var(--c-tab-on-text); }
 .page { display: none; }
 .page.on { display: block; }

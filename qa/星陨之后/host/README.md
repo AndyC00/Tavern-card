@@ -2,6 +2,10 @@
 
 This check drives the **actual TauriTavern WebView** with normal pointer input. It covers one guided branch: switch the opening time, check the early 季伯常 route is disabled, submit the default 陆知行 opening from `灾变前一天`, and see the first reply and working MVU status bar. It is not an uncoached usability result or the full player gate.
 
+## Local packed-greeting regression (not a client sign-off)
+
+From the repository root, `pnpm build:card` then `node "qa/星陨之后/host/opening-browser.mjs"` tests the PNG greeting in a fresh isolated Chromium iframe, first with a ready test bridge and again with a missing then late-arriving bridge. Set `CHROME_BIN` if your Chromium executable is not `google-chrome`. It covers the real dossier, date buttons, settlement dropdown (change to 庇护所 and back), adding a companion, visible feedback when the host is missing, and one launch from the default dossier. It never attaches to personal browser sessions. The chat/MVU bridge and first reply are fixtures, so this does **not** establish that TauriTavern can import the PNG or generate a model reply. Use the native check below for that host, or the player checklist.
+
 ## Prepare a disposable profile
 
 1. Use a **dedicated TauriTavern QA profile** without personal chats or live model keys. Build/import the recorded card PNG, allow the card's regexes, enable Tavern Helper and all four card scripts, then open a **new chat** for the exact `星陨之后` character. Leave the default protagonist names, no companions, and the location blank. Do not interact with the client while the driver runs.

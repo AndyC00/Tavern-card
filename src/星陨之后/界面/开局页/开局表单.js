@@ -1,5 +1,5 @@
   // ---------------- 渲染：时间点与卡片 ----------------
-  选('#times').innerHTML = 时间点表.map(t => `<div class="time" data-k="${t.键}"><b>${t.名}</b><span>第 ${t.天} 天｜${t.述}</span></div>`).join('');
+  选('#times').innerHTML = 时间点表.map(t => `<button type="button" class="time" data-k="${t.键}"><b>${t.名}</b><span>第 ${t.天} 天｜${t.述}</span></button>`).join('');
 
   const 伴侣栏 = (名, 列 = [], 可多人 = true) => `<div class="f wide"><span style="display:block;margin-bottom:2px;font-family:var(--f-mono)">名分伴侣（${可多人 ? '公开的妻子或恋人，可填多人' : '公开的丈夫或恋人，最多一人'}，没有可留空）</span>
         <div class="partners" data-owner="${esc(名)}">${(列.length ? 列 : ['']).map(v => `<input type="text" class="partner" value="${esc(v)}" placeholder="姓名">`).join('')}</div>

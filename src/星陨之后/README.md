@@ -55,15 +55,27 @@ pnpm build:card
 
 ## 在 TauriTavern 中实时开发
 
-此监听脚本面向 Windows 上使用默认数据目录的 TauriTavern。需先安装酒馆助手、导入角色和绑定世界书。监听脚本会安装「星陨之后 · 本地同步」扩展，保存后会把头像、开场白、正则、脚本和世界书同步到现有的《星陨之后》角色。正在生成回复时，客户端会等生成结束再应用更新。已有剧情的聊天沿用已保存的开场楼层和 MVU 进度。
+此监听脚本支持 Windows 和 Linux。需先在目标数据档安装酒馆助手、导入角色和绑定世界书。监听脚本会安装「星陨之后 · 本地同步」扩展，保存后会把头像、开场白、正则、脚本和世界书同步到现有的《星陨之后》角色。正在生成回复时，客户端会等生成结束再应用更新。已有剧情的聊天沿用已保存的开场楼层和 MVU 进度。
 
-电脑重启或监听停止后，从仓库根目录重新运行以下命令，并保持终端打开。打开 TauriTavern 中的现有角色即可继续开发。
+数据目录必须包含 `default-user/`，**不是程序或 AppImage 所在目录，也不是 `default-user/` 本身**。设置 `TAURITAVERN_DATA_ROOT` 绝对路径时优先使用它；未设置时，Windows 使用 `%APPDATA%/com.tauritavern.client/data`（没有 `APPDATA` 时回退到用户的 `AppData/Roaming`），Linux 使用 `${XDG_DATA_HOME:-~/.local/share}/com.tauritavern.client/data`。若默认运行配置已有 `data_root` 迁移记录，脚本会停止并要求显式指定目录，不会猜测或新建错误数据档。空值、相对路径、文件系统根目录、缺少原卡/世界书以及扩展目录通过符号链接指向档案外部都会拒绝；启动日志会显示选中的数据目录。
+
+电脑重启或监听停止后，从仓库根目录重新运行，并保持终端打开。打开 TauriTavern 中的现有角色即可继续开发。Windows 默认目录：
 
 ```powershell
 node "src/星陨之后/工具/TauriTavern/监听.mjs"
+# 自定义或便携数据档：
+$env:TAURITAVERN_DATA_ROOT = 'D:\TauriTavern\data'
+node "src/星陨之后/工具/TauriTavern/监听.mjs"
 ```
 
-首次同步前的角色卡和绑定世界书备份在 `导出/TauriTavern备份/`。要生成角色卡 PNG 和数据库表格模板，使用上面的打包命令。
+Linux 便携版示例（先确认该目录确有导入的角色与世界书，实际位置以客户端为准）：
+
+```bash
+TAURITAVERN_DATA_ROOT="/home/andychen/Projects/TauriTavern/data" \
+  node "src/星陨之后/工具/TauriTavern/监听.mjs"
+```
+
+加 `--once` 可只发布一次、不持续监听。首次同步前的角色卡和绑定世界书备份在 `导出/TauriTavern备份/`，已有备份不会覆盖。监听覆盖此角色卡目录下的全部源码（包括新增目录、`插件/` 和同步扩展源码），跳过 `导出/`，不跟随目录符号链接；输出没有变化时不会重复发布。修改打包器或监听器本身后需重启监听；修改同步扩展入口后需重新加载客户端扩展。`插件/` 中未被卡片引用的独立模板不会自动导入客户端，仍需运行上述打包命令并手动导入；本脚本不重写聊天存档。
 
 ## 源码和导出格式
 
