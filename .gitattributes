@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.{cmd,[cC][mM][dD]} text eol=crlf
+*.{bat,[bB][aA][tT]} text eol=crlf
+
+dist/** merge=ours
+
+# The card packer embeds CSS verbatim; preserve this source's original line endings.
+src/星陨之后/界面/底部状态栏/页签速写.css -text

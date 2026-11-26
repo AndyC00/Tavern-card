@@ -1,13 +1,17 @@
-# 星陨之后
+# 星陨之后 · Tavern Helper development workspace
 
-《星陨之后》角色卡源码。目录结构和导入方法见[角色卡开发说明](星陨之后/README.md)。
-
-在仓库根目录使用 Node.js 26 和 pnpm 运行以下命令。
+The editable card lives in [`src/星陨之后/`](src/星陨之后/README.md). From this repository root, use Node.js 26 and pnpm 10:
 
 ```sh
-pnpm install
+pnpm install --frozen-lockfile
 pnpm test
-pnpm build
+pnpm build:card
 ```
 
-打包器将可导入的角色卡 PNG 和插件配置写入 `星陨之后/导出/`。
+Import `src/星陨之后/导出/星陨之后.png` into SillyTavern. The optional database template is written beside it in `导出/插件/`. Edit the sources, not the exports; rebuild and re-import to try changes.
+
+The card uses its original packer for the worldbook, inline scripts, HTML and plugin files. `pnpm sync` and the template's webpack watcher do not rebuild this card. `pnpm build` runs the card packer and the template's production webpack build. For new standalone webpack projects, create a sibling directory under `src/`.
+
+## Upstream template
+
+The development environment is based on [StageDog/tavern_helper_template](https://github.com/StageDog/tavern_helper_template/tree/c264c1a620cdf0169281cbcc1ead53e3dcc7f4dc), under the [PolyForm Noncommercial License 1.0.0](LICENSE). See the [upstream guide](https://github.com/StageDog/tavern_helper_template#使用方法) for the template's standalone script and interface tooling. Tavern-card does not enable the template's automatic release, dependency-update or sync workflows.
