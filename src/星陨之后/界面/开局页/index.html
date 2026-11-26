@@ -21,31 +21,42 @@
     <button class="btn small" id="重试第一幕" type="button" hidden>重试第一幕</button>
   </div>
 
-  <div class="saves">
-    <span class="saves-h">存档</span>
-    <select id="存档-列表"></select>
-    <button class="btn small" type="button" id="存档-读">读取</button>
-    <button class="btn small" type="button" id="存档-删">删除</button>
-    <input type="text" id="存档-名" placeholder="存档名，例如：一年·基地·两人觉醒">
-    <button class="btn small" type="button" id="存档-存">保存当前填写</button>
-    <button class="btn small" type="button" id="存档-导出">导出文件</button>
-    <button class="btn small" type="button" id="存档-导入">导入文件</button>
-    <input type="file" id="存档-文件" accept=".json,application/json" hidden>
-    <div class="saves-msg" id="存档-提示">把整张表（时间点、每个人的设定、同行者、契约、聚落……）存起来，下次开新聊天直接读取。</div>
+  <div class="dossier-nav">
+    <div class="nav-caption">档案查阅 <span>切换下方要编辑的档案</span></div>
+    <div class="tabs" role="group" aria-label="切换编辑的档案">
+      <button type="button" class="tab on" data-tab="wang" aria-controls="page-wang">陆知行档案</button>
+      <button type="button" class="tab" data-tab="ono" aria-controls="page-ono">季伯常档案</button>
+    </div>
+    <p class="hint intro">只填你想决定的事，余下交给故事。<br>填好后，在底部「开始故事」选择开局主角。</p>
   </div>
 
-  <div class="names">
-    <span class="names-h">主角名字</span>
-    <div class="row"><b>陆知行</b><input type="text" id="改名-陆-姓" maxlength="2" placeholder="姓：陆"><input type="text" id="改名-陆-名" maxlength="3" placeholder="名：知行"></div>
-    <div class="row"><b>季伯常</b><input type="text" id="改名-季-姓" maxlength="2" placeholder="姓：季"><input type="text" id="改名-季-名" maxlength="3" placeholder="名：伯常"></div>
-    <div class="hint" id="改名-提示">想换名字就填，只填姓或只填名也行；留空就用原名。其他人（父亲、陆家）不改。开局后不能再改。</div>
-  </div>
+  <div class="dossier-tools">
+    <details class="tool">
+      <summary>存档管理 <span>读取 / 保存 / 导入导出</span></summary>
+      <div class="saves">
+        <span class="saves-h">存档</span>
+        <select id="存档-列表" aria-label="选择存档"></select>
+        <button class="btn small" type="button" id="存档-读">读取</button>
+        <button class="btn small" type="button" id="存档-删">删除</button>
+        <input type="text" id="存档-名" aria-label="存档名称" placeholder="存档名，例如：一年·基地·两人觉醒">
+        <button class="btn small" type="button" id="存档-存">保存当前填写</button>
+        <button class="btn small" type="button" id="存档-导出">导出文件</button>
+        <button class="btn small" type="button" id="存档-导入">导入文件</button>
+        <input type="file" id="存档-文件" accept=".json,application/json" hidden>
+        <div class="saves-msg" id="存档-提示">把整张表（时间点、每个人的设定、同行者、契约、聚落……）存起来，下次开新聊天直接读取。</div>
+      </div>
+    </details>
 
-  <div class="tabs" role="group" aria-label="切换档案">
-    <button type="button" class="tab on" data-tab="wang" aria-controls="page-wang">陆知行档案</button>
-    <button type="button" class="tab" data-tab="ono" aria-controls="page-ono">季伯常档案</button>
+    <details class="tool">
+      <summary>主角改名 <span>可选 · 留空沿用原名</span></summary>
+      <div class="names">
+        <span class="names-h">主角名字</span>
+        <div class="row"><b>陆知行</b><input type="text" id="改名-陆-姓" maxlength="2" aria-label="陆知行的姓" placeholder="姓：陆"><input type="text" id="改名-陆-名" maxlength="3" aria-label="陆知行的名" placeholder="名：知行"></div>
+        <div class="row"><b>季伯常</b><input type="text" id="改名-季-姓" maxlength="2" aria-label="季伯常的姓" placeholder="姓：季"><input type="text" id="改名-季-名" maxlength="3" aria-label="季伯常的名" placeholder="名：伯常"></div>
+        <div class="hint" id="改名-提示">想换名字就填，只填姓或只填名也行；留空就用原名。其他人（父亲、陆家）不改。开局后不能再改。</div>
+      </div>
+    </details>
   </div>
-  <p class="hint">可只填想设定的内容。填好后，在本页底部的「开始故事」选择主角，无需切换档案。</p>
 
   <!-- ============ 陆知行档案 ============ -->
   <div class="page on" id="page-wang">
@@ -207,7 +218,11 @@
 
   <section class="launch">
     <h2>开始故事</h2>
-    <div class="note" id="开局摘要"></div>
+    <div class="launch-review">
+      <div class="review-caption">落笔之前 <span>核对这份档案</span></div>
+      <div class="note" id="开局摘要"></div>
+    </div>
+    <p class="hint">选择你要成为的人，故事将从这里开始。</p>
     <button class="btn go plain-ono" id="开局-王" type="button">以 陆知行 开局</button>
     <button class="pact" id="开局-季伯" type="button">
       <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -218,8 +233,8 @@
         <path d="M44 47 L49 44 L46 50 Z" fill="#ff8fb5"/>
         <circle cx="32" cy="31" r="3" fill="#ffe1ea"/>
       </svg>
-      <div class="t1">魅魔契约</div>
       <div class="t2">以 季伯常 开局</div>
+      <div class="t1">魅魔契约</div>
       <div class="clause">立约者以多年的等待为质，换取这个世界上一切能被欲望打开的门。<br>落笔即生效，此约不可撤回。</div>
       <div class="sign"><span class="line">季伯常</span><span class="seal">契</span></div>
     </button>
