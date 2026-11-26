@@ -180,7 +180,7 @@ test('创建开局楼时切换聊天，不会在另一个聊天归档或生成',
   assert.deepEqual(env.指令, ['/trigger await=true']);
 });
 
-test('发布包开局页包含重试按钮且打包后的脚本可解析', () => {
+test('内存打包的开局模板包含重试按钮，脚本通过语法检查', () => {
   const html = buildCard().data.first_mes;
   assert.match(html, /id="重试第一幕"[^>]*>重试第一幕/);
   const [, js] = /<script>([\s\S]*?)<\/script>/.exec(html);

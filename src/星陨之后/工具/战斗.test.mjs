@@ -697,7 +697,7 @@ test('打包后的底栏从角色选择、穿戴、预览到确认部分维修',
   assert.match(html, /当前没有可换装的在场队友/);
 });
 
-test('底栏和新版世界书随角色卡打包', () => {
+test('内存打包含底栏脚本及世界书条目', () => {
   const 底栏 = card.extensions.regex_scripts.find(item => item.scriptName.endsWith('底部状态栏'));
   const js = 底栏.replaceString.match(/<script>([\s\S]+?)<\/script>/)[1];
   new Script(js);

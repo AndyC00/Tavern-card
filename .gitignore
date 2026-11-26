@@ -9,5 +9,8 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
+# Local QA evidence, recordings and deliberately broken card variants
+/qa-local/
+
 auto-imports.d.ts
 components.d.ts

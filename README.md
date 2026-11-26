@@ -4,13 +4,17 @@ The editable card lives in [`src/星陨之后/`](src/星陨之后/README.md). Fr
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm test
-pnpm build:card
+pnpm test         # logic, a fresh card build, PNG checks, and QA tool checks; not a player sign-off
+# To rebuild only the distributable later: pnpm build:card
 ```
 
 Import `src/星陨之后/导出/星陨之后.png` into SillyTavern. The optional database template is written beside it in `导出/插件/`. Edit the sources, not the exports; rebuild and re-import to try changes.
 
 The card uses its original packer for the worldbook, inline scripts, HTML and plugin files. `pnpm sync` and the template's webpack watcher do not rebuild this card. `pnpm build` runs the card packer and the template's production webpack build. For new standalone webpack projects, create a sibling directory under `src/`.
+
+## Testing the card as a player
+
+Use the [TauriTavern QA kit](qa/星陨之后/README.md) and the [Chinese tester sheet](qa/星陨之后/玩家验收.md). `pnpm test` is a local build and regression check, not proof that any player can click through the opening. Release sign-off additionally requires observed results for the exact PNG in a real TauriTavern test profile.
 
 ## Upstream template
 

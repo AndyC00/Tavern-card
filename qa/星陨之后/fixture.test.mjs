@@ -1,0 +1,190 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import test from 'node:test';
+import { runInNewContext } from 'node:vm';
+import _ from 'lodash';
+import { z } from 'zod';
+import { buildCard } from '../../src/星陨之后/工具/打包.mjs';
+import { 读取设施派工, 设施人手比例 } from '../../src/星陨之后/共用/设施派工.ts';
+
+const source = readFileSync(new URL('./fixtures/advanced-gameplay.jsonl', import.meta.url), 'utf8');
+const jsonl = records => records.map(record => JSON.stringify(record)).join('\n') + '\n';
+const parseChat = text => text.trimEnd().split('\n').map(line => JSON.parse(line));
+const { data: card } = buildCard();
+const scripts = card.extensions.tavern_helper.scripts;
+const script = suffix => scripts.find(({ name }) => name.endsWith(suffix)).content;
+let Schema;
+runInNewContext(script('_变量结构').replace(/^import .*\r?\n/m, '').replace(/^export /gm, ''), {
+  z, $: callback => callback(), registerMvuSchema: schema => { Schema = schema; },
+});
+const plain = value => JSON.parse(JSON.stringify(value));
+const location = '青竹';
+const opponent = '青竹试炼傀儡';
+const skill = '青竹护势';
+const food = '饼干';
+const base = '农场';
+const lead = state => state.人物.陆知行;
+
+// Offline validation only: adapt stored JSONL to Tavern Helper's floor API and run the packed settlement code.
+// The fixture itself, not mocks, supplies the starting state. Host import and clicking are manual checks.
+async function boot(text = source) {
+  const [header, ...rows] = parseChat(text);
+  const services = new Map();
+  const id = 'QA advanced gameplay';
+  const isChat = option => option.type === 'chat';
+  function getVariables(option) {
+    const row = rows.at(option.message_id ?? -1);
+    return structuredClone(isChat(option) ? header.chat_metadata.variables : (row?.variables?.[row.swipe_id ?? 0] ?? {}));
+  }
+  function replaceVariables(data, option) {
+    if (isChat(option)) header.chat_metadata.variables = plain(data);
+    else {
+      const row = rows.at(option.message_id ?? -1);
+      (row.variables ??= [])[row.swipe_id ?? 0] = plain(data);
+    }
+  }
+  function getChatMessages(index, { role } = {}) {
+    const indexes = typeof index === 'string' ? rows.map((_, i) => i).slice(0, Number(index.split('-').at(-1)) + 1)
+      : [index < 0 ? rows.length + index : index];
+    return indexes.flatMap(message_id => {
+      const row = rows[message_id];
+      if (!row) return [];
+      const currentRole = row.is_user ? 'user' : 'assistant';
+      if (role && currentRole !== role) return [];
+      return [{ role: currentRole, message: row.mes, message_id, is_hidden: row.is_system, swipe_id: row.swipe_id ?? 0,
+        swipes: row.swipes ?? [row.mes], extra: structuredClone(row.extra), data: getVariables({ type: 'message', message_id }) }];
+    });
+  }
+  const noOpListener = () => ({ stop() {} });
+  const context = {
+    _, z, Math: Object.assign(Object.create(Math), { random: () => assert.fail('this round should not roll') }),
+    crypto: { randomUUID }, setTimeout, clearTimeout, performance,
+    $: callback => typeof callback === 'function' ? callback() : { one() {} },
+    window: { parent: { document: { body: { dataset: {} } } } },
+    console: { debug() {}, info() {}, warn: (...args) => assert.fail(args.join(' ')), error: (...args) => assert.fail(args.join(' ')) },
+    Mvu: { events: {}, isDuringExtraAnalysis: () => false, getMvuData: getVariables, replaceMvuData: replaceVariables },
+    waitGlobalInitialized: async () => {},
+    initializeGlobal: (name, value) => services.set(name, value),
+    SillyTavern: { getCurrentChatId: () => id },
+    tavern_events: {}, eventOn: noOpListener, eventMakeFirst: noOpListener, eventMakeLast: noOpListener, eventEmit: async () => {},
+    getLastMessageId: () => rows.length - 1, getChatMessages, getVariables, replaceVariables,
+    generateRaw: () => assert.fail('an offline gameplay action called the model'),
+    createChatMessages: async messages => {
+      for (const { role, message, extra = {}, data } of messages) {
+        rows.push({ name: role === 'user' ? header.user_name : header.character_name, is_user: role === 'user', is_system: false,
+          mes: message, extra: plain(extra), swipe_id: 0, swipes: [message], variables: [data ? plain(data) : {}] });
+      }
+    },
+    setChatMessages: async changes => {
+      for (const { message_id, message, data, extra } of changes) {
+        const row = rows[message_id];
+        if (message !== undefined) row.mes = row.swipes[row.swipe_id] = message;
+        if (extra) row.extra = plain(extra);
+        if (data) replaceVariables(data, { type: 'message', message_id });
+      }
+    },
+  };
+  const settlement = script('_结算');
+  runInNewContext(settlement.replace('globalThis.__星陨结算__ = {',
+    'globalThis.__星陨结算__ = { 读状态楼层, 读状态编辑票据,'), context);
+  await new Promise(resolve => setImmediate(resolve));
+  const tools = context.__星陨结算__;
+  return { rows, services, state: () => tools.读状态楼层().状态,
+    editTicket: () => tools.读状态编辑票据(rows.length - 1), save: () => jsonl([header, ...rows]) };
+}
+
+test('native JSONL and active swipe have bounded synthetic state that round-trips through the card schema', () => {
+  assert.ok(source.endsWith('\n'));
+  const [header, ...rows] = parseChat(source);
+  assert.equal(jsonl([header, ...rows]), source);
+  assert.equal(header.user_name, 'Fixture Player');
+  assert.equal(header.character_name, card.name);
+  assert.deepEqual(header.chat_metadata, { variables: {} });
+  assert.deepEqual(rows.map(row => row.is_user), [false, true, false]);
+  assert.ok(rows.every(row => row.is_system === false && Date.parse(row.send_date) > 0));
+  assert.doesNotMatch(rows.map(row => row.mes).join('\n'), /https?:\/\/|<script\b|<UpdateVariable\b/);
+  for (const row of rows.filter(row => !row.is_user)) {
+    assert.equal(row.swipe_id, 0);
+    assert.deepEqual(row.swipes, [row.mes]);
+    assert.equal(row.swipe_info.length, row.swipes.length);
+    assert.equal(row.variables.length, row.swipes.length);
+    assert.ok(row.mes.endsWith('<StatusPlaceHolderImpl/>'));
+    const s = row.variables[row.swipe_id].stat_data;
+    assert.deepEqual(plain(Schema.parse(s)), s);
+    assert.deepEqual([s.世界.天数, s.世界.时间, s.世界.当前地点, s.全局.当前路线], [90, '06:00', location, '陆知行']);
+    assert.deepEqual([s.开局.已完成, s.开局.已结算首轮, s.开局.灵气冲击已发生, s.开局.脚本初始化实力], [true, true, true, true]);
+    assert.deepEqual([s.开局.待补全, s.开局.待补全明细], [[], []]);
+    assert.equal(s.战斗, undefined);
+  }
+  const latest = rows.at(-1);
+  const [encounter] = Object.values(latest.variables[0].stat_data.记录.遭遇);
+  assert.equal(encounter.对手.名称, opponent);
+  assert.equal(encounter.楼层, rows.length - 1);
+  assert.equal(encounter.页, latest.swipe_id);
+  assert.ok(latest.mes.includes(encounter.证据));
+});
+
+test('using one food portion increases satiety and persists without adding a floor', async () => {
+  const env = await boot();
+  const service = env.services.get('星陨之后_背包食水');
+  const read = (chat) => {
+    const view = chat.services.get('星陨之后_背包食水').查看(chat.state(), chat.rows.length - 1);
+    assert.equal(view.禁用, '');
+    assert.equal(view.目标, '陆知行');
+    return view;
+  };
+  const values = view => [view.选项.find(item => item.名称 === food).数量, view.饱食度, view.水分];
+  const initial = read(env);
+  assert.deepEqual(values(initial), [3, 35, 65]);
+  assert.equal(service.使用一份(initial.票据, food).恢复, 40);
+  assert.deepEqual(values(read(env)), [2, 75, 65]);
+  const reopened = await boot(env.save());
+  assert.deepEqual(values(read(reopened)), [2, 75, 65]);
+  assert.equal(reopened.rows.length, 3);
+});
+
+test('one staffing click saves a worker and renders half the daily output', async () => {
+  const env = await boot();
+  const phone = script('·状态栏');
+  const render = runInNewContext(phone.slice(phone.indexOf('  const 基地设施卡 ='), phone.indexOf('  const 基地页 =')) + '\n基地设施卡;', {
+    读取设施派工, 设施人手比例, 数值编辑属性: () => '', esc: String, num: (value, fallback) => value ?? fallback,
+  });
+  assert.equal(env.state().聚落.总人口, 2);
+  assert.match(render(env.state().聚落, true, true), /人手 0\/2[^]*人手折算日产 食物\+0/);
+  const originalInventory = env.state().物资.库存;
+  env.services.get('星陨数值编辑').调设施人手(env.editTicket(), location, base, 1);
+  const reopened = await boot(env.save());
+  assert.match(render(reopened.state().聚落, true, true), /人手 1\/2[^]*人手折算日产 食物\+5/);
+  assert.equal(reopened.rows.length, 3);
+  assert.deepEqual(reopened.state().物资.库存, originalInventory);
+  reopened.services.get('星陨数值编辑').调设施人手(reopened.editTicket(), location, base, 1);
+  assert.match(render(reopened.state().聚落, true, true), /人手 2\/2[^]*data-staff-delta="1"[^>]* disabled[^]*食物\+10/);
+});
+
+test('actual encounter starts at round zero and one deterministic guard settles and survives reopening', async () => {
+  const env = await boot();
+  const service = env.services.get('星陨之后_战斗');
+  const read = chat => chat.services.get('星陨之后_战斗').查看(chat.state(), chat.rows.length - 1);
+  const before = read(env);
+  const choice = before.对手.find(item => item.单位.名称 === opponent);
+  assert.match(choice.键, /^遭遇:/);
+  await service.开始(before.票据, choice.键);
+  const opened = read(env);
+  assert.equal(opened.战斗.回合, 0);
+  assert.deepEqual([opened.主角.能力池.体力, opened.主角.能力池.灵气值, opened.战斗.对手.能力池.体力], [80, 20, 0]);
+  const action = opened.动作.find(item => item.名称 === skill);
+  assert.deepEqual([action.禁用原因, action.体力, action.灵气], ['', 3, 2]);
+  await service.行动(opened.票据, action.键);
+  const after = env.state();
+  assert.equal(after.战斗.回合, 1);
+  assert.equal(after.战斗.结果, '交战中');
+  assert.deepEqual([lead(after).能力池.体力, lead(after).能力池.灵气值, after.战斗.对手.能力池.体力], [77, 18, 4]);
+  assert.deepEqual([lead(after).能力池.生命, after.战斗.对手.能力池.生命], [100, 100]);
+  assert.deepEqual(after.战斗.战报.map(step => [step.行动, step.骰点]), [[skill, []], ['防御', []]]);
+  assert.equal(env.rows.at(-1).variables[0].xingyun_snapshot_ref.楼层, env.rows.length - 2);
+  const reopened = await boot(env.save());
+  assert.equal(reopened.rows.length, 6);
+  assert.deepEqual(plain(reopened.state()), plain(after));
+  assert.equal(read(reopened).战斗.回合, 1);
+});

@@ -1,0 +1,50 @@
+# Optional guided opening check in TauriTavern
+
+This check drives the **actual TauriTavern WebView** with normal pointer input. It covers one guided branch: switch the opening time, check the early 季伯常 route is disabled, submit the default 陆知行 opening from `灾变前一天`, and see the first reply and working MVU status bar. It is not an uncoached usability result or the full player gate.
+
+## Prepare a disposable profile
+
+1. Use a **dedicated TauriTavern QA profile** without personal chats or live model keys. Build/import the recorded card PNG, allow the card's regexes, enable Tavern Helper and all four card scripts, then open a **new chat** for the exact `星陨之后` character. Leave the default protagonist names, no companions, and the location blank. Do not interact with the client while the driver runs.
+2. From the repository root, start a fresh fixture before each run:
+
+   ```sh
+   node "qa/星陨之后/model.mjs" --scenario happy --port 8787
+   ```
+
+   In the QA client, use the OpenAI-compatible custom base URL `http://127.0.0.1:8787/v1`, model `starfall-qa`, and dummy key `local-qa` if needed. Use the normal narration connection, and disable extra model analysis and automatic continuation for this one-turn scenario. Keep the fixture running.
+3. On your supported QA build, expose the native embedded WebView's **browser-level Chromium CDP** on numeric loopback only. Your environment must provide `/json/list` and `/json/version`; a browser WebSocket is required, not a page-only socket. Keep exactly one app page on this dedicated endpoint. Inspect its `/json/list` yourself and copy the exact `id` and `url` for that page; verify that it is the real app, not Chrome running the Tavern web site. Use your build's debugging setup; this driver does not launch a WebView, enable debugging, change the profile, or probe any default endpoint.
+4. Save a local configuration outside version control. Match `pngSha256` to the recorded artifact and import that same file. The driver can verify the bytes on disk, but the tester must confirm what was imported.
+
+   ```json
+   {
+     "dedicatedQaProfile": true,
+     "cdpEndpoint": "http://127.0.0.1:9222",
+     "targetId": "COPY-THE-EXACT-TARGET-ID",
+     "pageUrl": "http://tauri.localhost/",
+     "clientVersion": "REPLACE with the tested TauriTavern version and WebView build",
+     "pngPath": "/path/to/recorded-card.png",
+     "pngSha256": "REPLACE with the recorded PNG's 64-character SHA-256",
+     "fixturePort": 8787,
+     "input": "mouse",
+     "artifactsDir": "/path/to/local-qa-evidence"
+   }
+   ```
+
+   Paths can be absolute or relative to the config file; omit `artifactsDir` to use the OS temp directory. Set `input` to `touch` only on a live WebView that reports touch capability. Touch uses CDP pointer events after a normal actionability check; there is no device, viewport, or touch emulation. The rest of the flow and assertions are identical.
+
+## Run
+
+From the repository root, install the pinned driver dependency separately; this does not install or launch a test browser:
+
+```sh
+npm --prefix "qa/星陨之后/host" ci
+node "qa/星陨之后/host/driver.mjs" --config "/path/to/host.json"
+```
+
+- **PASS (0):** one opening user message and one fixture reply (`窗边的灰光落在木桌上。`); the greeting locks with `设定已保存，第一幕已写入。` and no retry button. One reply status bar shows day 0, `陆知行`, and `阴天` on floor 2; tapping/clicking `背包` reveals its load readout. The fixture accounts for exactly one valid opening request.
+- **FAIL (1):** a check failed after the intended fresh card/chat was identified and capture started. The driver writes a screenshot, Playwright trace, and JSON result when possible and prints their locations. Unavailable capture is reported, never counted as success.
+- **NOT RUN (2):** no config, no safely identifiable supported Tauri CDP target, wrong starting chat, missing dependency, or incomplete preflight. No automatic alternative target or browser fallback is attempted. Run the relevant case manually if native CDP is unavailable. Neither `NOT RUN` nor the local driver unit tests are live evidence.
+
+Use the bundled Playwright CLI locally to view `trace.zip`, for example `npm --prefix "qa/星陨之后/host" exec -- playwright-core show-trace "/path/to/trace.zip"`. Evidence may show everything rendered in the QA client and network details; inspect it before sharing. Shut down the QA fixture and debugging endpoint after testing. The driver disconnects without shutting down TauriTavern.
+
+This does **not** test importing the PNG, native chrome outside the WebView, uncoached discovery, the later 季伯常 route, interruption/retry, save/load, longer gameplay, or visual/touch behavior on other hosts. Record these separately on the real client. For driver configuration/selection unit tests only, run `node --test "qa/星陨之后/host/driver.test.mjs"`.
