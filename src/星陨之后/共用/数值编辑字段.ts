@@ -189,6 +189,8 @@ export function 数值编辑规格(组: string, 键: string[], 新建 = false): 
   if (组 === '校正时钟' && 键.length === 0) return { 路径: ['世界'], 必有: true, 字段: {
     天数: 整数('灾变天数', 1, 0), 时间: 文本('时间（24 小时制 HH:MM）', '08:00'),
   } };
+  // 工程册是建筑数据唯一写入口；旧楼携带的编辑属性也不能打开这些组。
+  if (['设施', '特殊建筑', '建造', '工事', '研究'].includes(组)) return null;
   const 是人物 = Object.hasOwn(人物组, 组);
   if (!是人物 && !Object.hasOwn(基地组, 组)) return null;
   const 规格 = (是人物 ? 人物组 : 基地组)[组];

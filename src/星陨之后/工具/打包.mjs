@@ -59,7 +59,16 @@ function load(path, parents = [], raw = false) {
         const content = load(resolve(dirname(path), file), [...parents, path], true);
         return `const ${name} = ${JSON.stringify(content)};\n`;
       })
-      .replace(/^import \{[^}\r\n]+\} from '(\.[^'\r\n]+)'; \/\/ @inline\r?\n/gm, (_, file) => read(file).replace(/^export (?=const |function )/gm, ''))
+      .replace(/^import \{([^}\r\n]+)\} from '(\.[^'\r\n]+)'; \/\/ @inline\r?\n/gm, (_, names, file) => {
+        // 旧 include 依赖展开后的隐式共享函数，保留其行为。
+        // 新建筑模块是自包含的 ES 模块，隔离重复依赖中的私有 const。
+        const moduleSource = load(resolve(dirname(path), file), [...parents, path], true);
+        if (!/^\/\/ @inline-module\r?$/m.test(moduleSource)) return read(file).replace(/^export (?=const |function )/gm, '');
+        // var 绑定允许同一个 include 作用域重复导入同一公共接口。
+        const bindings = names.trim().split(/\s*,\s*/).map(name => name.replace(/\s+as\s+/, ': ')).join(', ');
+        const exports = names.trim().split(/\s*,\s*/).map(name => name.split(/\s+as\s+/)[0]).join(', ');
+        return `var { ${bindings} } = (() => {\n${read(file).replace(/^export (?=const |function )/gm, '')}\nreturn { ${exports} };\n})();\n`;
+      })
       .replace(/^ *\/\/ @include ([^\r\n]+)\r?\n/gm, (_, file) => read(file));
   }
 

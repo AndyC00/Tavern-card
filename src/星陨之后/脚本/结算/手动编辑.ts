@@ -194,6 +194,7 @@ function 手动派生(stat: 快照记录, 目标: 编辑目标, 新值: Record<s
 function 保存手动编辑(会话: 编辑会话, 输入: Record<string, string>, 删除 = false) {
   if (window.parent.document.body.dataset.generating || Mvu.isDuringExtraAnalysis()) throw Error('请等当前回复和变量更新完成后再保存。');
   const { 目标, 楼层 } = 会话;
+  if (['设施', '特殊建筑', '建造', '工事', '研究'].includes(目标.组)) throw Error('建筑与工事由工程册管理，请在基地建筑界面操作。');
   校验编辑中的消息(会话);
   const 选项 = { type: 'message', message_id: 楼层 } as const;
   const 变量 = 读快照变量(选项);
@@ -269,22 +270,8 @@ function 保存手动编辑(会话: 编辑会话, 输入: Record<string, string>
   void eventEmit(数值编辑事件, 楼层).catch(error => console.warn('[星陨之后·编辑] 刷新事件失败', error));
 }
 
-function 调设施人手(票据: 状态编辑票据, 基地: string, 名称: string, 变化: -1 | 1) {
-  执行同步操作(() => {
-    校验编辑中的消息(票据);
-    const 选项 = { type: 'message', message_id: 票据.楼层 } as const;
-    const 变量 = 读快照变量(选项), stat = 变量.stat_data;
-    if (!基地 || 基地 === '无' || stat?.聚落?.名称 !== 基地) throw Error('当前基地已变化，请重新操作。');
-    const 聚 = clone(stat.聚落), 派工 = 读取设施派工(聚), 设施 = 派工.设施.get(名称);
-    if (!设施 || (变化 !== -1 && 变化 !== 1)) throw Error('设施派工已变化，请重新操作。');
-    const 人手 = 设施.人手 + 变化;
-    if (人手 < 0 || 人手 > 设施.上限) throw Error('人手已达到设施人数边界。');
-    if (变化 > 派工.剩余) throw Error('基地人口已全部分配给设施。');
-    设施.人手 = 人手;
-    写入设施派工(派工);
-    写快照变量({ ...变量, stat_data: { ...stat, 聚落: 聚 } }, 选项);
-    void eventEmit(数值编辑事件, 票据.楼层).catch(error => console.warn('[星陨之后·编辑] 刷新事件失败', error));
-  });
+function 调设施人手() {
+  throw Error('请在基地建筑界面的派工操作中调整人手。');
 }
 
 const 手动编辑服务: 数值编辑服务 = { 打开: 打开手动编辑, 保存: 保存手动编辑, 调设施人手 };

@@ -20,6 +20,13 @@
   };
 
   const 恢复受保护 = (stat, 前) => {
+    // 建筑只认可信前状态：开局待补也不是模型造建筑的授权。
+    // 旧值不存在时必须删除模型新增，而不是沿用 schema/补丁制造的值。
+    for (const 字段 of 建筑只读字段) {
+      if (plain(前?.聚落) && Object.hasOwn(前.聚落, 字段)) {
+        set(stat, ['聚落', 字段], clone(前.聚落[字段]));
+      } else if (plain(stat.聚落)) delete stat.聚落[字段];
+    }
     if (!plain(前)) return;
     for (const ks of 受保护) { const v = get(前, ks); if (v !== undefined) set(stat, ks, clone(v)); }
     // 开局完成后锁定

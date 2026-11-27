@@ -1,4 +1,19 @@
   // ---------- 一、命令改道 ----------
+  const 建筑只读字段 = ['设施', '特殊建筑', '建造队列', '建筑系统', '建筑开局草案', '防御工事', '工事耐久', '研究'];
+  // 在别名改道后调用。根与父级替换也可能覆盖建筑；move 的来源同样是写入。
+  const 过滤建筑命令 = commands => {
+    if (!Array.isArray(commands)) return;
+    for (let i = commands.length - 1; i >= 0; i--) {
+      const 命令 = commands[i];
+      if (!Array.isArray(命令?.args)) continue;
+      const 路径们 = 命令.type === 'move' ? 命令.args.slice(0, 2) : 命令.args.slice(0, 1);
+      if (路径们.some(路径 => {
+        const 键 = 拆路径(路径);
+        return !键.length || (键[0] === '聚落' && (键.length === 1 || 建筑只读字段.includes(键[1])));
+      })) commands.splice(i, 1);
+    }
+  };
+
   const 人物键别名 = {
     爱意: ['情感', '爱意'], 爱意值: ['情感', '爱意'], 好感: ['情感', '爱意'], 好感度: ['情感', '爱意'],
     堕落: ['情感', '堕落'], 堕落值: ['情感', '堕落'],

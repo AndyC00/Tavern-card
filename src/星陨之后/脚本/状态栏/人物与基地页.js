@@ -107,7 +107,7 @@ import { 物资所在场景, 同场同行队友 } from '../../共用/地点地�
   const 基地页 = (s, 可编辑, 可派工) => {
     const 改 = (组, ...键) => 数值编辑属性(可编辑, 组, ...键);
     const 聚 = s.聚落 || {};
-    if (!聚.名称 || 聚.名称 === '无') return '<div class="empty">还没有聚落。<br>主角一行仍在路上。</div>';
+    if (!聚.名称 || 聚.名称 === '无') return '<div class="empty">还没有聚落。<br>主角一行仍在路上。</div>' + 建筑面板.渲染();
     const 人口 = 读取聚落人口(聚, s.开局?.待补全);
     const 民 = num(聚.民心, 60), 民态 = 民 >= 80 ? '安定' : 民 >= 60 ? '正常' : 民 >= 40 ? '不满' : 民 >= 20 ? '动荡' : '崩溃';
     let h = `<div class="card who base-profile">${头像(聚.名称, true, '基地图标')}<div>
@@ -116,17 +116,11 @@ import { 物资所在场景, 同场同行队友 } from '../../共用/地点地�
     h += `<div class="card"><div class="kv population" data-phone-action="population-total"${改('人口')}><div><b>${人口.总人口}</b><span>总人口</span></div><div><b>${num(聚.觉醒者人数)}</b><span>觉醒者</span></div><div><b>${num(聚.普通人人数)}</b><span>普通人</span></div></div>
       ${人口.分项 ? 男女计数卡(人口.分项, 改('人口')) : `<div class="section-row t-soft population-note"${改('人口')}>男女计数未确认</div>`}</div>`;
     h += `<div class="card"><div class="section-row"${改('民心')}><div class="lbl"><b>民心<small>${民态}</small></b><em>${民}</em></div>${进度(民, 民 >= 60 ? '#34c759' : 民 >= 40 ? '#ffb020' : '#ff3b30')}</div>
-      <div class="section-row"${改('工事')}><div class="lbl"><b>防御工事<small>${esc(聚.防御工事)}</small></b><em>${num(聚.工事耐久, 100)}%</em></div>${进度(聚.工事耐久 ?? 100, 'var(--c-accent)')}</div></div>`;
+      <div class="section-row"><div class="lbl"><b>防御工事<small>${esc(聚.防御工事)}</small></b><em>${num(聚.工事耐久, 100)}%</em></div>${进度(聚.工事耐久 ?? 100, 'var(--c-accent)')}</div></div>`;
     h += 聚落条目卡('聚落规矩', 聚.规矩, 可编辑) + 聚落条目卡('聚落流言', 聚.流言, 可编辑);
     const 分 = 聚.分工 || {};
     h += `<div class="card"${改('分工')}><div class="h-title">人员分工</div><div class="kv">${Object.entries(分工显示名).map(([键, 标签]) => `<div><b>${num(分[键])}</b><span>${标签}</span></div>`).join('')}</div></div>`;
-    h += 基地设施卡(聚, 可编辑, 可派工);
-    const 特 = Object.entries(聚.特殊建筑 || {});
-    if (特.length) h += `<div class="card"><div class="h-title">特殊建筑</div>${特.map(([k, x]) => `<div class="li"${改('特殊建筑', k)}><span>${esc(k)} <span class="t-soft">Lv${num(x.等级, 1)} · ${esc(x.状态)}</span></span><span class="s">${esc(x.效果 || '')}</span></div>`).join('')}</div>`;
-    const 建 = Object.entries(聚.建造队列 || {});
-    if (建.length) h += `<div class="card"><div class="h-title">建造中</div>${建.map(([k, x]) => `<div style="margin-bottom:8px"${改('建造', k)}><div class="lbl"><b>${esc(k)}<small>${esc(x.目标)} · 人手 ${num(x.投入人手)}</small></b><small>${num(x.已进行天数)}/${num(x.工期天数, 1)} 天</small></div>${进度(num(x.已进行天数) / Math.max(1, num(x.工期天数, 1)) * 100, '#5ac8fa')}</div>`).join('')}</div>`;
-    const 研 = 聚.研究 || {};
-    if (研.当前项目 && 研.当前项目 !== '无') h += `<div class="card"${改('研究')}><div class="lbl"><b>研究<small>${esc(研.当前项目)}</small></b><em>${num(研.进度)}%</em></div>${进度(研.进度, '#af52de')}${(研.已解锁 || []).length ? `<div class="t-soft" style="margin-top:6px">已解锁：${(研.已解锁 || []).map(esc).join('、')}</div>` : ''}</div>`;
+    h += 建筑面板.渲染();
     const 库存 = 聚落库存(s);
     const 汇 = 汇总库存(库存.map(([, 物品]) => 物品));
     h += `<div class="card"><div class="h-title">公共库存</div><div class="kv">${[['食物', 汇.食物], ['水', 汇.水], ['药品', 汇.药品], ['燃料', 汇.燃料], ['建材', 汇.建材], ['晶核', Object.values(汇.晶核).reduce((a, b) => a + b, 0)]].map(([k, v]) => `<div><b>${num(v)}</b><span>${k}</span></div>`).join('')}</div></div>`;

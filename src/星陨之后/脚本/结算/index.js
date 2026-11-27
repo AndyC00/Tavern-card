@@ -60,6 +60,7 @@ import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终
 // @include 物资转移.ts
 // @include 攻城结算.ts
 // @include 聚落运营.ts
+// @include 建筑服务.ts
 // @include 跨日结算.js
 // @include 空补丁结算.ts
 // @include 改名同步.js
@@ -85,6 +86,7 @@ import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终
     挂背包交易服务();
     挂通讯委托服务();
     挂攻城服务();
+    挂建筑服务();
     挂玩家操作结算();
     挂纪要服务();
     挂剧情推进();
@@ -117,6 +119,7 @@ import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终
         }
         整理人物衣着(variables?.stat_data);
         改道命令(variables, commands);
+        过滤建筑命令(commands);
         库存顺序 = 读取库存顺序(commands);
         if (plain(variables.stat_data) && commands.some(命令 => 拆路径(命令.args?.[0])[0] === '修炼')) {
           const 案 = variables.stat_data.修炼 = 读修炼案(variables.stat_data);

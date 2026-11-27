@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { Schema } from '../schema.ts';
+import { 开局补全明细, 读开局缺项 } from '../共用/开局补全.ts';
+import { 预览建筑开局, 确认建筑开局 } from '../共用/建筑开局.ts';
+
+function 开局(人口 = 120) {
+  return { 世界: { 天数: 90 }, 聚落: { 名称: '临江据点', 控制者: '议事会', 总人口: 人口, 民心: 60,
+    防御工事: '木质围栏', 工事耐久: 73, 设施: {}, 特殊建筑: {}, 建造队列: {},
+    建筑开局草案: { 说明: '饥荒；想修一座塔', 规模: '基地', 已确认: false } },
+    物资: { 库存: { 空粮袋: { 名称: '食物', 数量: 0, 归属: '聚落', 位置: '仓库' } } } };
+}
+
+test('新旧开局待补均不给AI建筑、科技、工事及分工写入权', () => {
+  assert.deepEqual(开局补全明细(['聚落：设施与人员分工', '聚落：按玩家描述建立特殊建筑——塔']), []);
+  const 状态 = { 开局: { 已完成: true, 待补全明细: ['设施', '特殊建筑', '研究', '防御工事', '建筑系统', '分工', '控制者'].map(键 => ({ 路径: ['聚落', 键] })) } };
+  assert.deepEqual(读开局缺项(状态).map(x => x.路径[1]), ['控制者']);
+  const 源码 = readFileSync(new URL('../界面/开局页/生成开局状态.js', import.meta.url), 'utf8');
+  assert.ok(!源码.includes('待.push(`聚落：按玩家描述建立特殊建筑'));
+  assert.ok(源码.includes('聚落.建筑开局草案'));
+});
+
+test('旧档schema不凭空启用建筑系统，草案及引擎结构往返保留', () => {
+  assert.equal(Schema.parse({}).聚落.建筑系统, undefined);
+  const 初始 = 确认建筑开局(开局(), '基础').新状态;
+  初始.聚落.建筑系统.待领产出 = { 水: { 资源ID: '水', 名称: '净水', 单位: '份', 数量: 23 } };
+  const 已读 = Schema.parse(初始);
+  assert.equal(已读.聚落.建筑系统.待领产出.水.数量, 23);
+  assert.deepEqual(已读.聚落.建筑系统, Schema.parse(已读).聚落.建筑系统);
+  assert.equal(已读.聚落.建筑开局草案.已确认, true);
+  assert.equal(Object.keys(已读.聚落.建筑系统.实例).length, Object.keys(初始.聚落.建筑系统.实例).length);
+});
+
+test('基础存量只在确认时登记，不产生库存或特殊建筑，不能重复领取', () => {
+  const 状态 = 开局(), 原 = structuredClone(状态);
+  const 预览 = 预览建筑开局(状态);
+  assert.equal(预览.可执行, true);
+  assert.deepEqual(状态, 原);
+  assert.ok(预览.说明.some(x => x.includes('饥荒')));
+  const 结果 = 确认建筑开局(状态);
+  assert.equal(结果.成功, true);
+  assert.deepEqual(结果.新状态.物资, 状态.物资);
+  assert.equal(结果.新状态.聚落.控制者, '议事会');
+  assert.equal(结果.新状态.聚落.工事耐久, 73);
+  assert.deepEqual(结果.新状态.聚落.特殊建筑, {});
+  assert.equal(确认建筑开局(结果.新状态).成功, false);
+});
+
+test('饥荒可空白起步且不取消玩家原选工事，旧档不允许免费登记', () => {
+  const 状态 = 开局();
+  const 结果 = 确认建筑开局(状态, '空白');
+  assert.equal(结果.成功, true);
+  assert.equal(Object.keys(结果.新状态.聚落.建筑系统.实例).length, 1);
+  assert.equal(结果.新状态.聚落.防御工事, '木质围栏');
+  delete 状态.聚落.建筑开局草案;
+  assert.equal(确认建筑开局(状态).成功, false);
+});
+
+test('从庇护所到城市的预览按人口扩容，满员需求不超过人口', () => {
+  for (const 人口 of [120, 900, 8000, 60000]) {
+    const 预览 = 预览建筑开局(开局(人口));
+    assert.equal(预览.可执行, true);
+    assert.ok(预览.人手 <= 人口);
+    assert.ok(预览.项目.find(x => x.蓝图ID === 'rain').数量 > 0);
+    assert.ok(预览.项目.find(x => x.蓝图ID === 'gather').数量 > 0);
+  }
+});

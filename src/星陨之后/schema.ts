@@ -171,6 +171,30 @@ const 聚落 = object({
     操作: pick(['新建', '升级'], '新建'), 目标名称: text(''), 投入岗位: text('工匠'), 完工配置: z.record(z.string(), z.unknown()).optional().catch(undefined),
     工期余量: z.number().min(0).lt(1).optional().catch(undefined),
   })),
+  // 缺省保持 undefined：老档必须经过玩家迁移确认，不可因 schema 解析被当成新系统。
+  建筑开局草案: z.object({ 说明: text(''), 规模: text(''), 已确认: flag(false) }).optional(),
+  建筑系统: z.looseObject({
+    版本: z.literal(1), 目录版本: number(1, 1),
+    实例: record(object({
+      ID: text(''), 蓝图ID: text(''), 名称: text(''), 等级: number(1, 1),
+      状态: pick(['完好', '损坏'], '完好'), 投入人手: number(0), 耐久: percent(100),
+      实际人手: z.number().nonnegative().optional(), 运行日: z.number().nonnegative().optional(), 运行状态: z.string().optional(),
+      生效日: z.number().int().nonnegative().optional(), 前等级: z.number().int().nonnegative().optional(),
+    })),
+    工程: record(object({
+      ID: text(''), 实例ID: text(''), 蓝图ID: text(''), 类型: pick(['建造', '升级', '修缮'], '建造'),
+      目标等级: number(1, 1), 总人日: number(1, 1), 已完成人日: number(0), 投入人数: number(0),
+      最大施工人数: number(1, 1), 状态: pick(['施工中', '暂停'], '施工中'), 优先级: number(0),
+      已付材料: list(object({ 资源ID: text(''), 名称: text(''), 单位: text('份'), 数量: number(0), 阶位: z.number().nonnegative().optional() })),
+      开工日: number(0), 目录版本: number(1, 1),
+    })),
+    已解锁: list(text()), 环境: record(z.boolean()), 最后结算日: number(0), 序号: number(0),
+    回执: record(list(text())), 研究点: number(0),
+    待领产出: record(object({ 资源ID: text(''), 名称: text(''), 单位: text('份'), 数量: number(0), 阶位: z.number().nonnegative().optional() })),
+    // 迁移留档保留未知旧字段，不把它们当作可执行建筑数据。
+    迁移备份: z.record(z.string(), z.unknown()).optional(),
+    旧设施: z.record(z.string(), z.unknown()).optional(), 旧工程: z.record(z.string(), z.unknown()).optional(),
+  }).optional(),
   研究: object({ 当前项目: text('无'), 进度: percent(0), 已解锁: list(text()) }),
   分工: object({
     采集: number(0), 狩猎: number(0), 守卫: number(0), 巡逻: number(0), 农夫: number(0),

@@ -27,8 +27,7 @@ export function 开局补全明细(清单: string[], 人物: 开局资料 = {}, 
         if (项 === '名称' || 项 === '控制者') 记([名, 项], '地点');
         else if (项.startsWith('总人口')) 记([名, '总人口'], '整数');
         else if (项.startsWith('男女计数')) for (const 字段 of ['男性人数', '女性人数']) 记([名, 字段], '整数');
-        else if (项.startsWith('设施')) for (const 字段 of ['设施', '分工']) 记([名, 字段], '表');
-        else if (项.includes('特殊建筑')) 记([名, '特殊建筑'], '表', '立即', 项.startsWith('按玩家'));
+        // 设施、特殊建筑与人员派工改由玩家在工程册操作，不生成 AI 待补项。
         else if (项.startsWith('此前经历')) 记([名, '攻城', '记录'], '表');
         continue;
       }
@@ -86,9 +85,12 @@ export function 开局补全明细(清单: string[], 人物: 开局资料 = {}, 
 
 export function 读开局缺项(s?: 开局资料 | null): 开局缺项[] {
   if (!s?.开局?.已完成) return [];
-  return Array.isArray(s.开局.待补全明细) ? s.开局.待补全明细
+  const 清单 = Array.isArray(s.开局.待补全明细) ? s.开局.待补全明细
     : 开局补全明细(Array.isArray(s.开局.待补全) ? s.开局.待补全.filter((项: unknown) => typeof 项 === 'string') : [],
       s.人物, s.全局?.当前路线);
+  // 老聊天里存下的建筑待补清单也不再授予模型写入权限。
+  return 清单.filter((项: 开局缺项) => !(项.路径?.[0] === '聚落' &&
+    ['设施', '特殊建筑', '建造队列', '建筑系统', '建筑开局草案', '防御工事', '工事耐久', '研究', '分工'].includes(项.路径[1])));
 }
 
 export function 开局字段待补(s: 开局资料 | null | undefined, ...路径: string[]) {
