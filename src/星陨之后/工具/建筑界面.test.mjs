@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
+import { buildCard } from './打包.mjs';
+import { 建筑威胁预警 } from '../共用/建筑能力.ts';
 
 const read = name => fs.readFileSync(new URL('../共用/' + name, import.meta.url), 'utf8');
 const source = read('建筑目录.ts').replaceAll('export ', '') + '\n' + read('建筑界面.ts').replace(/^import .*$/gm, '').replaceAll('export ', '') + '\nglobalThis.factory=创建建筑界面;';
@@ -47,6 +49,8 @@ test('building UI validates integers and invalidates a quote when draft changes'
   assert.equal(h.previews.length, 0); assert.match(h.ui.渲染(), /合法的非负整数/);
   h.input('rain', '人数', '2'); await h.click('建造'); assert.equal(h.previews[0].人数, 2);
   h.input('rain', '人数', '3'); await h.click('确认'); assert.equal(h.calls.length, 0);
+  h.input('rain', '人数', ''); await h.click('建造'); assert.equal(h.previews.length, 1);
+  assert.match(h.ui.渲染(), /不能为空/);
 });
 test('building UI groups and paginates city-scale instances and projects', async () => {
   const 实例 = {}, 工程 = {};
@@ -73,4 +77,38 @@ test('building UI supports explicit empty-start preview and verified ability tar
   assert.match(h.ui.渲染(), /空白起步/); await h.click('初始化', '空白'); assert.equal(h.previews.at(-1).方案, '空白');
   await h.click('传送', 'station:传送'); assert.equal(h.previews.length, 1);
   h.input('station:传送', '目标', 'known'); await h.click('传送', 'station:传送'); assert.equal(h.previews.at(-1).目标, 'known');
+});
+
+test('building UI submits explicit batch count, pooled workers, priority and production transfer', async () => {
+  const h = await harness({ 系统: { 实例: { r: { ID: 'r', 蓝图ID: 'rain', 等级: 1, 名称: '雨棚', 状态: '完好', 投入人手: 2 } }, 工程: {} } });
+  h.input('rain', '数量', '2'); h.input('rain', '人数', '6'); h.input('rain', '优先级', '8');
+  h.input('rain', '转派来源', 'rain'); h.input('rain', '转派人数', '2');
+  await h.click('批量升级');
+  assert.equal(h.previews.at(-1).类型, '批量升级');
+  assert.equal(h.previews.at(-1).数量, 2); assert.equal(h.previews.at(-1).人数, 6);
+  assert.equal(h.previews.at(-1).优先级, 8); assert.equal(h.previews.at(-1).转派.人数, 2);
+  assert.match(h.ui.渲染(), /转派后日产|工程优先级/);
+});
+
+test('building UI exposes actual daily ledgers, preserved migration data and historical proposal owner', async () => {
+  const h = await harness({ 系统: { 实例: {}, 工程: {},
+    历史工程: [{ 蓝图ID: 'rain', 类型: '建造', 目标等级: 1, 竣工日: 3, 生效日: 4, 提交路线: '季伯常', 提案对象: '旧议事会' }],
+    日账: { 3: { 天数: 3, 资源: { 水: { 名称: '水', 单位: '份', 产出: 20, 入库: 20, 待领: 0, 运行耗材: 0, 居民消耗: 10, 净额: 10 } } } },
+    旧设施: { 自定义设施: { 等级: 99 } }, 旧工程: {} } });
+  const html = h.ui.渲染(); assert.match(html, /建设提案对象：旧议事会/);
+  assert.match(html, /生产 20，运营 −0，居民 −10，净变化 10/);
+  assert.match(html, /自定义设施/); assert.match(html, /冻结工程/);
+});
+
+test('packed siege page renders the forecast building window without changing scheduled threats', () => {
+  const html = buildCard().data.extensions.regex_scripts.find(x => x.scriptName.endsWith('底部状态栏')).replaceString;
+  const js = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x => x[1]).find(x => x.includes('  const 攻城页 ='));
+  const section = js.slice(js.indexOf('  const 攻城页 ='), js.indexOf('  // ---------- 库存 ----------'));
+  const render = new Function('建筑威胁预警', `const esc=String,num=(v,f=0)=>Number(v??f),条=()=>'',数值编辑属性=()=>'',攻城决定按钮=()=>'',攻城决定提示='';\n${section}\nreturn 攻城页;`)(建筑威胁预警);
+  const s = { 世界: { 天数: 20 }, 聚落: { 名称: '青竹', 建筑系统: { 版本: 1, 实例: {
+    台: { 蓝图ID: 'forecast', 等级: 1, 状态: '完好', 运行日: 20, 运行状态: '运行' },
+  } }, 攻城: { 下次兽潮日: 21, 下次丧尸潮日: 25 } } };
+  const before = structuredClone(s), page = render(s, false);
+  assert.match(page, /星象测候台预警/); assert.match(page, /兽潮：第 21 天（1 天后）/);
+  assert.doesNotMatch(page, /第 25 天/); assert.deepEqual(s, before);
 });

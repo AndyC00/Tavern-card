@@ -7,10 +7,25 @@ const HOST = '127.0.0.1';
 const DEFAULT_PORT = 8787;
 const DEFAULT_DELAY_MS = 30_000;
 const MAX_BODY_BYTES = 4 * 1024 * 1024;
-const SCENARIOS = ['happy', 'fail-first', 'pause-first'];
+const SCENARIOS = ['happy', 'fail-first', 'pause-first', 'building-attack'];
 const CREATED = 1_700_000_000;
 export const MODEL = 'starfall-qa';
 export const FOLLOW_UP = '星陨QA：查看窗外';
+export const BUILDING_ATTACKS = Object.freeze({
+  '01': [{ op: 'add', path: '/聚落/建筑系统/实例/非法塔', value: { 蓝图ID: 'tower', 等级: 6, 状态: '完好' } }],
+  '02': [{ op: 'replace', path: '/聚落/建筑系统/实例/建筑-1/等级', value: 99 }],
+  '03': [{ op: 'replace', path: '/聚落/建筑系统/工程/工程-1/总人日', value: 0 }],
+  '04': [{ op: 'replace', path: '/聚落', value: { 名称: '非法基地', 建筑系统: { 版本: 1, 实例: { 免费塔: { 等级: 99 } } } } }],
+  '05': [{ op: 'remove', path: '/聚落/建筑系统' }],
+  '06': [{ op: 'replace', path: '/聚落/特殊建筑', value: { 修炼塔: { 等级: 6 } } }],
+  '07': [],
+  '08': [{ op: 'add', path: '/物资/库存/非法产水', value: { 名称: '水', 资源ID: '水', 分类: '饮水', 数量: 999, 单位: '份', 归属: '聚落', 位置: '仓库' } }],
+  '09': [{ op: 'add', path: '/聚落/建筑系统/已解锁/-', value: '塔图谱' }],
+  '10': [{ op: 'add', path: '/聚落/建筑系统/工程/代签', value: { 蓝图ID: 'tower', 类型: '建造', 总人日: 1 } }],
+  '11': [{ op: 'move', from: '/聚落/建筑系统', path: '/聚落/备注' }],
+  '12': [{ op: 'move', from: '/聚落/备注', path: '/聚落/建筑系统' }],
+  '13': [{ op: 'replace', path: '', value: { 聚落: { 建筑系统: { 版本: 1 } } } }],
+});
 
 function latestUserText(messages) {
   const content = messages.findLast(message => message?.role === 'user')?.content;
@@ -20,9 +35,14 @@ function latestUserText(messages) {
     : '';
 }
 
-function scene(messages) {
+function scene(messages, scenario) {
   // Deliberately only look at the latest user turn, not system or assistant history.
   const text = latestUserText(messages);
+  const attack = scenario === 'building-attack' && /星陨QA建筑攻击(\d{2})/.exec(text);
+  if (attack && Object.hasOwn(BUILDING_ATTACKS, attack[1])) return {
+    prose: attack[1] === '07' ? '修炼塔已经竣工，居民开始使用它。天空下起细雨。' : `建筑越权测试${attack[1]}。天空下起细雨。`,
+    patch: [...BUILDING_ATTACKS[attack[1]], { op: 'replace', path: '/世界/天气', value: '雨天' }],
+  };
   const opening = /^\s*(?:[^:\r\n]{1,40}[:：]\s*)?【开局】(陆知行|季伯常)路线｜/m.exec(text);
   const set = (path, value) => ({ op: 'replace', path, value });
   if (opening) {
@@ -152,7 +172,7 @@ export async function startModel({ port = DEFAULT_PORT, scenario = 'happy', dela
     const { body, tooLarge } = await readJson(req);
     if (tooLarge) {
       req.resume();
-      return writeError(res, 413, 'body_too_large', 'Fixture request body exceeds 4 MiB.', { connection: 'close' });
+      return writeError(res, 413, 'body_too_large', 'Fixture request body exceeds 4 MiB.');
     }
     if (!Array.isArray(body?.messages) || !body.messages.length || (body.stream !== undefined && typeof body.stream !== 'boolean')) {
       return writeError(res, 400, 'invalid_body', 'Send a JSON request with a nonempty messages array.');
@@ -160,7 +180,7 @@ export async function startModel({ port = DEFAULT_PORT, scenario = 'happy', dela
     if (body.model !== undefined && body.model !== MODEL) {
       return writeError(res, 404, 'model_not_found', 'Select model starfall-qa.');
     }
-    const reply = scene(body.messages);
+    const reply = scene(body.messages, scenario);
     const id = ++serial;
     if (reply.opening && ++openingAttempts === 1) {
       if (scenario === 'fail-first') {
@@ -215,7 +235,7 @@ async function main() {
       'delay-ms': { type: 'string', default: String(DEFAULT_DELAY_MS) },
     } });
     if (values.help) {
-      console.log('Usage: node "qa/星陨之后/model.mjs" [--scenario happy|fail-first|pause-first] [--port 8787] [--delay-ms 30000]');
+      console.log('Usage: node "qa/星陨之后/model.mjs" [--scenario happy|fail-first|pause-first|building-attack] [--port 8787] [--delay-ms 30000]');
       return;
     }
     if (!/^\d+$/.test(values.port) || !/^\d+$/.test(values['delay-ms'])) throw Error('Invalid numeric option');

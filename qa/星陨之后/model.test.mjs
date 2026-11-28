@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { request } from 'node:http';
 import test from 'node:test';
-import { FOLLOW_UP, MODEL, startModel } from './model.mjs';
+import { FOLLOW_UP, MODEL, startModel, BUILDING_ATTACKS } from './model.mjs';
 
 const OPENING = '【开局】陆知行路线｜灾变前一天（第 0 天）\n同行：无人\n请写下这一局的第一幕。';
 
@@ -21,6 +21,16 @@ async function fixture(t, options) {
 }
 
 const user = content => ({ role: 'user', content });
+
+test('building attack fixture emits each requested attack plus a legal weather update', async t => {
+  const { chat } = await fixture(t, { scenario: 'building-attack' });
+  for (const [id, attack] of Object.entries(BUILDING_ATTACKS)) {
+    const reply = await nonStreaming(await chat([user('星陨QA建筑攻击' + id)]));
+    const { patch } = parseReply(reply);
+    assert.deepEqual(patch.slice(0, -1), attack);
+    assert.deepEqual(patch.at(-1), { op: 'replace', path: '/世界/天气', value: '雨天' });
+  }
+});
 
 function parseReply(content) {
   const match = /^([^<]+)\n\n<UpdateVariable><JSONPatch>([^<]+)<\/JSONPatch><\/UpdateVariable>\n\n<StatusPlaceHolderImpl\/>$/.exec(content);

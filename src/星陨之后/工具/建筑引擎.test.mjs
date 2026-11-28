@@ -1,23 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Schema } from '../schema.ts';
-import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
-const 源 = ['建筑目录.ts', '建筑引擎.ts']
-  .map(x =>
-    readFileSync(new URL('../共用/' + x, import.meta.url), 'utf8')
-      .replace(/^import .*$/gm, '')
-      .replace(/^export /gm, ''),
-  )
-  .join('\n');
-const ctx = {};
-runInNewContext(
-  源 +
-    '\nglobalThis.api={建筑蓝图表,建筑等级配置,初始化建筑系统,读取建筑系统,预览建筑操作,提交建筑操作,结算建筑日,预览建筑迁移,迁移建筑旧档,同步建筑镜像,读取建筑仓储,预览建筑收支};',
-  ctx,
-);
-const A = ctx.api,
-  plain = x => JSON.parse(JSON.stringify(x));
+import * as 引擎 from '../共用/建筑引擎.ts';
+import * as 目录 from '../共用/建筑目录.ts';
+const A = { ...引擎, ...目录 }, plain = x => JSON.parse(JSON.stringify(x));
 function 初始() {
   return A.初始化建筑系统({
     世界: { 天数: 0 },
@@ -53,6 +39,12 @@ test('22项双池、稳定ID与逐级有效配方', () => {
       assert.ok(c.材料.every(x => Number.isSafeInteger(x.数量) && x.数量 > 0));
     }
   assert.equal(A.建筑等级配置('rain', 4), null);
+  const visit = (ID, stack = []) => {
+    assert.ok(!stack.includes(ID), `前置循环：${[...stack, ID].join(' → ')}`);
+    const blueprint = A.获取建筑蓝图(ID);
+    for (const [dependency] of [...blueprint.前置, ...(blueprint.任选前置 ?? [])]) visit(dependency, [...stack, ID]);
+  };
+  for (const blueprint of A.建筑蓝图表) visit(blueprint.ID);
 });
 test('12人日派4人三天，派6人两天；不改输入', () => {
   for (const [人数, 天] of [

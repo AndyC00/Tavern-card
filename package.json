@@ -8,6 +8,7 @@
     "qa:artifact": "pnpm build:card && node qa/星陨之后/artifact.mjs",
     "qa:selftest": "node --test \"qa/星陨之后/*.test.mjs\" \"qa/星陨之后/host/*.test.mjs\"",
     "qa:model": "node qa/星陨之后/model.mjs",
+    "qa:economy": "node qa/星陨之后/economy.mjs",
     "qa:variants": "node qa/星陨之后/variants.mjs",
     "qa:host": "node qa/星陨之后/host/driver.mjs",
     "qa:report": "node qa/星陨之后/report.mjs new",

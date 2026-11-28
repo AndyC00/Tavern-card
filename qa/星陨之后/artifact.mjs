@@ -112,7 +112,7 @@ function validateHtmlBlock(block, title, markers) {
   requireCheck(/^```html\r?\n[ \t]*<!DOCTYPE html>/i.test(block) && /<\/html>[\s\r\n]+```$/.test(block), `${title}: missing complete fenced HTML`);
   requireCheck(block.includes(`<title>${title}</title>`) && markers.every(marker => block.includes(marker)), `${title}: expected DOM markers are missing`);
   requireCheck(!/\bdata-inline\b|^\s*\/\/ @include /m.test(block), `${title}: unresolved source include`);
-  const scripts = [...block.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
+  const scripts = [...block.matchAll(/<script(?: data-xingyun-startup)?>([\s\S]*?)<\/script>/gi)];
   requireCheck(scripts.length > 0 && scripts.every(([, source]) => source.trim()), `${title}: missing inline script`);
   for (const [, source] of scripts) new Script(source, { filename: title });
 }

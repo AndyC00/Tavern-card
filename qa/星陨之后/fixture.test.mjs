@@ -6,7 +6,6 @@ import { runInNewContext } from 'node:vm';
 import _ from 'lodash';
 import { z } from 'zod';
 import { buildCard } from '../../src/星陨之后/工具/打包.mjs';
-import { 读取设施派工, 设施人手比例 } from '../../src/星陨之后/共用/设施派工.ts';
 
 const source = readFileSync(new URL('./fixtures/advanced-gameplay.jsonl', import.meta.url), 'utf8');
 const jsonl = records => records.map(record => JSON.stringify(record)).join('\n') + '\n';
@@ -144,22 +143,26 @@ test('using one food portion increases satiety and persists without adding a flo
   assert.equal(reopened.rows.length, 3);
 });
 
-test('one staffing click saves a worker and renders half the daily output', async () => {
+test('migration then trusted staffing saves a worker and previews half the catalog output', async () => {
   const env = await boot();
-  const phone = script('·状态栏');
-  const render = runInNewContext(phone.slice(phone.indexOf('  const 基地设施卡 ='), phone.indexOf('  const 基地页 =')) + '\n基地设施卡;', {
-    读取设施派工, 设施人手比例, 数值编辑属性: () => '', esc: String, num: (value, fallback) => value ?? fallback,
-  });
   assert.equal(env.state().聚落.总人口, 2);
-  assert.match(render(env.state().聚落, true, true), /人手 0\/2[^]*人手折算日产 食物\+0/);
   const originalInventory = env.state().物资.库存;
-  env.services.get('星陨数值编辑').调设施人手(env.editTicket(), location, base, 1);
+  assert.throws(() => env.services.get('星陨数值编辑').调设施人手(env.editTicket(), location, base, 1), /建筑界面/);
+  const service = env.services.get('星陨之后_建筑');
+  const view = () => service.查看(env.state(), env.rows.length - 1);
+  await service.提交(view().票据, { 类型: '迁移' });
+  const id = Object.values(view().系统.实例).find(x => x.名称 === base).ID;
+  await service.提交(view().票据, { 类型: '派工', 实例ID: id, 人数: 1 });
   const reopened = await boot(env.save());
-  assert.match(render(reopened.state().聚落, true, true), /人手 1\/2[^]*人手折算日产 食物\+5/);
+  const reopenService = reopened.services.get('星陨之后_建筑');
+  const reopenView = () => reopenService.查看(reopened.state(), reopened.rows.length - 1);
+  assert.equal(reopenView().系统.实例[id].投入人手, 1);
+  assert.equal(reopenView().收支.资源.find(x => x.资源ID === '食物').产出, 6);
   assert.equal(reopened.rows.length, 3);
   assert.deepEqual(reopened.state().物资.库存, originalInventory);
-  reopened.services.get('星陨数值编辑').调设施人手(reopened.editTicket(), location, base, 1);
-  assert.match(render(reopened.state().聚落, true, true), /人手 2\/2[^]*data-staff-delta="1"[^>]* disabled[^]*食物\+10/);
+  await reopenService.提交(reopenView().票据, { 类型: '派工', 实例ID: id, 人数: 2 });
+  assert.equal(reopenView().收支.资源.find(x => x.资源ID === '食物').产出, 12);
+  await assert.rejects(reopenService.提交(reopenView().票据, { 类型: '派工', 实例ID: id, 人数: 3 }), /超出上限/);
 });
 
 test('actual encounter starts at round zero and one deterministic guard settles and survives reopening', async () => {

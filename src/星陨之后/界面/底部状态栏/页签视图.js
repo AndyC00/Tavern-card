@@ -1,6 +1,7 @@
 import { 挂衣着编辑, 衣着显示 } from '../../共用/衣着编辑.ts'; // @inline
 import { 挂数值编辑, 数值编辑属性, 数值编辑显示 } from '../../共用/数值编辑界面.ts'; // @inline
 import { 地图路段清单, 读取世界场景, 物资所在场景, 同场同行队友 } from '../../共用/地点地图.ts'; // @inline
+import { 建筑威胁预警 } from '../../共用/建筑能力.ts'; // @inline
 
   // ---------- 人物页 ----------
   const 人物页 = (s, 名, 可编辑, 登记表) => {
@@ -108,7 +109,9 @@ import { 地图路段清单, 读取世界场景, 物资所在场景, 同场同�
   const 攻城页 = (s, 可编辑) => {
     const 改 = (组, ...键) => 数值编辑属性(可编辑 && Boolean(s.聚落?.名称 && s.聚落.名称 !== '无'), 组, ...键);
     const 聚 = s.聚落 || {}, 攻 = 聚.攻城 || {}, 威 = s.世界?.威胁对比 || {}, 天 = num(s.世界?.天数);
+    const 测候预警 = 建筑威胁预警(s);
     let h = `<div class="row"><span class="name"${改('基地资料')}>${esc(聚.名称 && 聚.名称 !== '无' ? 聚.名称 : '无聚落')}</span><span class="tag">${esc(聚.类型 || '无')}</span><span class="sub"${改('工事')}>防御工事：${esc(聚.防御工事 || '无')}（耐久 ${num(聚.工事耐久, 100)}%）</span></div>`;
+    if (测候预警.length) h += `<div class="sec"><div class="sec-h">星象测候台预警</div>${测候预警.map(x => `<p>${esc(x.类型)}：第 ${x.天数} 天（${x.剩余天数} 天后）</p>`).join('')}</div>`;
     const 待 = Object.entries(攻.待处理 || {}).filter(([, 项]) => !项.已处理).sort(([, a], [, b]) => a.日期 - b.日期);
     if (待.length) h += `<div class="sec"><div class="sec-h">待处理攻城</div><div class="list">${待.map(([编号, 项]) => `<div class="item"><span class="q">第 ${num(项.日期)} 天</span><span class="n">${esc(编号)} · ${esc(项.规模)}</span><span class="d">${项.历史待核对 ? '历史战况待核对' : 项.决定 ? esc(项.决定) + '，等待战果' : 项.远程 ? '等待远程决定' : '等待玩家决定'}</span>${攻城决定按钮(编号)}</div>`).join('')}</div></div>`;
     if (待.length || 攻城决定提示) h += `<div class="sub" role="status" data-siege-status>${esc(攻城决定提示)}</div>`;
@@ -132,7 +135,7 @@ import { 地图路段清单, 读取世界场景, 物资所在场景, 同场同�
   // ---------- 库存 ----------
   const 库存页 = (s, 可编辑) => {
     const { 在基地 } = 物资所在场景(s);
-    const 改 = (组, ...键) => 数值编辑属性(可编辑 && 在基地, 组, ...键);
+    const 改 = (组, ...键) => 数值编辑属性(可编辑 && 在基地 && (组 !== '仓库数量' || s.聚落?.建筑系统?.版本 !== 1), 组, ...键);
     const 项 = 聚落库存(s);
     const 汇 = 汇总库存(项.map(([, 物]) => 物)), 晶 = 汇.晶核, 贡 = s.物资?.贡献点 || {};
     let h = 待确认交易视图(s) + (在基地 ? '' : '<div class="sub">回到基地后可操作仓库。</div>') + `<div class="sec-h">仓库库存汇总</div><div class="tiles">${[['食物', 汇.食物], ['水', 汇.水], ['药品', 汇.药品], ['燃料', 汇.燃料], ['建材', 汇.建材]].map(([k, v]) => `<div class="tile"><b>${num(v)}</b><small>${k}</small></div>`).join('')}

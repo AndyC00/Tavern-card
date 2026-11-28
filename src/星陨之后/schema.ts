@@ -180,6 +180,7 @@ const 聚落 = object({
       状态: pick(['完好', '损坏'], '完好'), 投入人手: number(0), 耐久: percent(100),
       实际人手: z.number().nonnegative().optional(), 运行日: z.number().nonnegative().optional(), 运行状态: z.string().optional(),
       生效日: z.number().int().nonnegative().optional(), 前等级: z.number().int().nonnegative().optional(),
+      当日产出: z.record(z.string(), z.number().nonnegative()).optional(),
     })),
     工程: record(object({
       ID: text(''), 实例ID: text(''), 蓝图ID: text(''), 类型: pick(['建造', '升级', '修缮'], '建造'),
@@ -187,6 +188,7 @@ const 聚落 = object({
       最大施工人数: number(1, 1), 状态: pick(['施工中', '暂停'], '施工中'), 优先级: number(0),
       已付材料: list(object({ 资源ID: text(''), 名称: text(''), 单位: text('份'), 数量: number(0), 阶位: z.number().nonnegative().optional() })),
       开工日: number(0), 目录版本: number(1, 1),
+      提交路线: z.string().optional(), 提案对象: z.string().optional(),
     })),
     已解锁: list(text()), 环境: record(z.boolean()), 最后结算日: number(0), 序号: number(0),
     回执: record(list(text())), 研究点: number(0),
@@ -350,6 +352,7 @@ const 单件重量 = z.preprocess(v => 物品重量克(v) / 1000, z.number());
 const 物资 = object({
   库存: record(object({                        // 键 = 物品唯一 id 或名称；唯一事实源
     名称: text(''), 分类: pick(物品分类, '其他'),
+    资源ID: z.string().optional(),
     阶位: number(0, 0, 11), 品质: pick(品质, '无'),
     数量: number(1), 单位: text('个'), 重量: 单件重量.prefault(默认物品重量),
     归属: text('聚落'), 位置: text('仓库'),

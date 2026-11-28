@@ -20,6 +20,7 @@ test('空白报告和未运行用例不会获得玩家签发', () => {
   const errors = review(blank, hashes);
   assert.ok(errors.includes('OPEN-01: NOT RUN'));
   assert.ok(errors.includes('NEG-START: NOT RUN'));
+  assert.ok(errors.includes('BLD-10: NOT RUN'));
   assert.ok(errors.includes('缺少：测试员'));
 });
 
@@ -29,6 +30,7 @@ test('要求真实目标、完整用例、独立故障结果、观察与当前�
   for (const bad of [
     full.replace('目标: TauriTavern', '目标: browser'),
     full.replace(/.*\| PHONE-01 .*\n/, ''),
+    full.replace(/.*\| BLD-09 .*\n/, ''),
     full + full.split('\n').find(line => line.startsWith('| BAG-01')),
     full.replace('DETECTED | 合成', 'PASS | 合成'),
     full.replace('PASS | 合成观察用于验证格式', 'PASS | '),

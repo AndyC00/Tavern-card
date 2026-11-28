@@ -113,6 +113,7 @@ import { 物资所在场景, 同场同行队友 } from '../../共用/地点地�
     let h = `<div class="card who base-profile">${头像(聚.名称, true, '基地图标')}<div>
       <h3 data-phone-action="base-name"${改('基地资料')}>${esc(聚.名称)}</h3><p data-phone-action="base-controller">${esc(聚.类型)} · ${数值编辑显示(可编辑, '控制者：' + esc(聚.控制者), '基地资料')}</p>
       ${聚.领地面积 ? `<div><span class="pill gray" data-phone-action="base-territory"${改('基地资料')}>领地 ${esc(聚.领地面积)}</span></div>` : ''}</div></div>`;
+    h += 建筑面板.渲染();
     h += `<div class="card"><div class="kv population" data-phone-action="population-total"${改('人口')}><div><b>${人口.总人口}</b><span>总人口</span></div><div><b>${num(聚.觉醒者人数)}</b><span>觉醒者</span></div><div><b>${num(聚.普通人人数)}</b><span>普通人</span></div></div>
       ${人口.分项 ? 男女计数卡(人口.分项, 改('人口')) : `<div class="section-row t-soft population-note"${改('人口')}>男女计数未确认</div>`}</div>`;
     h += `<div class="card"><div class="section-row"${改('民心')}><div class="lbl"><b>民心<small>${民态}</small></b><em>${民}</em></div>${进度(民, 民 >= 60 ? '#34c759' : 民 >= 40 ? '#ffb020' : '#ff3b30')}</div>
@@ -120,11 +121,10 @@ import { 物资所在场景, 同场同行队友 } from '../../共用/地点地�
     h += 聚落条目卡('聚落规矩', 聚.规矩, 可编辑) + 聚落条目卡('聚落流言', 聚.流言, 可编辑);
     const 分 = 聚.分工 || {};
     h += `<div class="card"${改('分工')}><div class="h-title">人员分工</div><div class="kv">${Object.entries(分工显示名).map(([键, 标签]) => `<div><b>${num(分[键])}</b><span>${标签}</span></div>`).join('')}</div></div>`;
-    h += 建筑面板.渲染();
     const 库存 = 聚落库存(s);
     const 汇 = 汇总库存(库存.map(([, 物品]) => 物品));
     h += `<div class="card"><div class="h-title">公共库存</div><div class="kv">${[['食物', 汇.食物], ['水', 汇.水], ['药品', 汇.药品], ['燃料', 汇.燃料], ['建材', 汇.建材], ['晶核', Object.values(汇.晶核).reduce((a, b) => a + b, 0)]].map(([k, v]) => `<div><b>${num(v)}</b><span>${k}</span></div>`).join('')}</div></div>`;
-    const 仓库可编辑 = 可编辑 && 物资所在场景(s).在基地;
+    const 仓库可编辑 = 可编辑 && 物资所在场景(s).在基地 && s.聚落?.建筑系统?.版本 !== 1;
     if (库存.length) h += `<div class="card"><details data-phone-key="warehouse-details"><summary>仓库明细</summary>${库存.map(([键, 物品]) => `<div class="li"><span>${esc(物品.名称 || 键)}</span><span class="s"${数值编辑属性(仓库可编辑, '仓库数量', 键)}>×${num(物品.数量)} ${esc(物品.单位)}</span></div>`).join('')}</details></div>`;
     return h;
   };

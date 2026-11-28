@@ -8,6 +8,15 @@ import { parse } from 'yaml';
 export const root = resolve(import.meta.dirname, '..');
 const output = resolve(root, '导出');
 
+// 正文渲染会先还原代码块中的 &amp;，再由 DOM 解码一次实体；
+// 脚本里的 &#39; 等原文必须保留，否则会变成引号并使整段脚本无法解析。
+// 同时保护脚本内部的 $1 等替换文本，避免被酒馆正则当作捕获组。
+export function protectInlineScript(source) {
+  return source
+    .replace(/&(?=#[0-9]+;|#x[0-9a-f]+;|[a-z][a-z0-9]+;)/gi, '\\u0026')
+    .replace(/\$(?=\d+|<[^>]+>)/g, '\\u0024');
+}
+
 function load(path, parents = [], raw = false) {
   const local = relative(root, path);
   if (local === '..' || local.startsWith(`..${sep}`) || isAbsolute(local)) {
@@ -45,7 +54,7 @@ function load(path, parents = [], raw = false) {
   if (extension === '.html') {
     return source
       .replace(/<link rel="stylesheet" href="([^"]+)" data-inline>/g, (_, file) => `<style>${read(file)}</style>`)
-      .replace(/<script src="([^"]+)" data-inline><\/script>/g, (_, file) => `<script>${read(file)}</script>`);
+      .replace(/<script src="([^"]+)" data-inline([^>]*)><\/script>/g, (_, file, attributes) => `<script${attributes}>${protectInlineScript(read(file))}</script>`);
   }
 
   if (extension === '.js' || extension === '.ts') {

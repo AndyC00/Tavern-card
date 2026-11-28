@@ -8,6 +8,10 @@ From the repository root, `pnpm build:card` then `node "qa/星陨之后/host/ope
 
 ## Prepare a disposable profile
 
+`node qa/星陨之后/host/status-browser.mjs` 检查正式PNG中的完整底部状态栏：用真实DOM回放代码块实体解码，先重现旧版 `&#39;` 造成的语法错误，再验证修复版的日期、八个页签、实际鼠标切页及状态文字的HTML转义。使用独立临时Chromium，`CHROME_BIN` 指定本机浏览器；MVU桥为夹具，服务保持未就绪以检查UI不会等待后台才能启动。截图写入 `qa-local/status-dom/`。此检查不连接TauriTavern，不能代替真实客户端验收。
+
+建筑界面另有 `node qa/星陨之后/host/building-browser.mjs`：用独立临时 Chromium 检查375px布局、真实键盘输入、批量报价及确认。纯计算器来自源码，宿主桥为夹具，结果和截图写入忽略目录 `qa-local/building-dom`；此检查不连接个人浏览器，也不作为 TauriTavern 或 PNG 导入通过记录。Windows 可先设置 `CHROME_BIN` 为已安装的 Chrome/Edge 路径。
+
 1. Use a **dedicated TauriTavern QA profile** without personal chats or live model keys. Build/import the recorded card PNG, allow the card's regexes, enable Tavern Helper and all four card scripts, then open a **new chat** for the exact `星陨之后` character. Leave the default protagonist names, no companions, and the location blank. Do not interact with the client while the driver runs.
 2. From the repository root, start a fresh fixture before each run:
 

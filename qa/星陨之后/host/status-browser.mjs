@@ -1,0 +1,84 @@
+// Isolated PNG/DOM regression. The actual native client and its MVU bridge are not driven here.
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+import { mkdir, readFile } from 'node:fs/promises';
+import { chromium } from 'playwright-core';
+import { defaultPngPath, readCardPng } from '../artifact.mjs';
+
+const card = readCardPng(await readFile(process.argv[2] ?? defaultPngPath)).card.data;
+const rule = card.extensions.regex_scripts.find(x => x.scriptName.endsWith('底部状态栏'));
+const html = /^```html\r?\n([\s\S]+)\r?\n```\s*$/.exec(rule.replaceString)?.[1];
+assert.ok(html, 'Missing packed status HTML');
+const rows = (await readFile(new URL('../fixtures/advanced-gameplay.jsonl', import.meta.url), 'utf8')).trim().split('\n').slice(1).map(JSON.parse);
+const probe = '晴 <img src=x onerror="window.__unexpected=1">';
+rows[2].variables[0].stat_data.世界.天气 = probe;
+function installBridge(rows) {
+  Object.assign(window, {
+    getCurrentMessageId: () => 2, getLastMessageId: () => 2,
+    getVariables: ({ type, message_id }) => type === 'message' ? structuredClone(rows.at(message_id ?? -1)?.variables?.[0] ?? {}) : {},
+    getChatMessages(id, options = {}) {
+      const selected = typeof id === 'string' ? rows.slice(0, Number(id.split('-').at(-1)) + 1) : [rows.at(id)].filter(Boolean);
+      return selected.map((r, i) => ({ role: r.is_user ? 'user' : 'assistant', message: r.mes,
+        message_id: typeof id === 'number' ? id : i, swipe_id: 0, extra: r.extra ?? {}, is_hidden: false, swipes: [r.mes] }))
+        .filter(r => !options.role || r.role === options.role);
+    },
+    SillyTavern: { getCurrentChatId: () => 'isolated-status-regression' },
+    // Backend services can arrive later; the UI must render before they resolve.
+    waitGlobalInitialized: () => new Promise(() => {}), eventOn: () => ({ stop() {} }),
+    tavern_events: { CHAT_CHANGED: 'chat', MESSAGE_SWIPED: 'swipe' },
+  });
+}
+const lodash = await readFile(createRequire(import.meta.url).resolve('lodash/lodash.js'));
+const withBridge = source => source.replace('<head>', '<head><script src="/lodash.js"></script><script src="/bridge.js"></script>');
+// Replay the failing host boundary: escape code for Markdown, restore &amp; in <code>,
+// then let the REAL DOM decode textContent before Tavern Helper mounts the iframe.
+const messageCode = source => source.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/&amp;/g, '&');
+const server = createServer((req, res) => {
+  const url = new URL(req.url, 'http://localhost'), mode = url.searchParams.get('mode');
+  const source = mode === 'broken' ? html.replaceAll('\\u0026#39;', '&#39;') : html;
+  const files = {
+    '/': ['text/html', mode === 'direct' ? '<iframe src="/status"></iframe>' : `<pre><code>${messageCode(source)}</code></pre><script src="/mount.js"></script>`],
+    '/status': ['text/html', withBridge(html)],
+    '/mount.js': ['text/javascript', `const frame=document.createElement('iframe');frame.srcdoc=(${withBridge.toString()})(document.querySelector('pre code').textContent);document.body.prepend(frame);document.querySelector('pre').hidden=true;`],
+    '/lodash.js': ['text/javascript', lodash], '/bridge.js': ['text/javascript', `(${installBridge.toString()})(${JSON.stringify(rows)});`],
+  };
+  const file = files[url.pathname];
+  res.writeHead(file ? 200 : 404, { 'Content-Type': (file?.[0] ?? 'text/plain') + '; charset=utf-8' });
+  const content = file?.[1] ?? 'Not found';
+  res.end(url.pathname === '/' ? '<style>body{margin:0}iframe{width:100%;height:1200px;border:0;display:block}</style>' + content : content);
+});
+await new Promise((ok, fail) => server.once('error', fail).listen(0, '127.0.0.1', ok));
+let browser;
+try {
+  browser = await chromium.launch({ executablePath: process.env.CHROME_BIN, headless: true });
+  const page = await browser.newPage({ viewport: { width: 900, height: 900 } }), errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  for (const mode of ['broken', 'direct', 'message']) {
+    const before = errors.length;
+    await page.goto(`http://127.0.0.1:${server.address().port}/?mode=${mode}`);
+    const frame = page.frameLocator('iframe');
+    if (mode === 'broken') {
+      await frame.locator('#head').filter({ hasText: '状态栏启动失败' }).waitFor();
+      assert.equal(await frame.locator('#tabs button').count(), 0);
+      assert.ok(errors.slice(before).some(x => /Invalid or unexpected token/.test(x)), 'Negative control did not reproduce the parse error');
+    } else {
+      await frame.locator('#tabs button').first().waitFor();
+      assert.equal(await frame.locator('#tabs button').count(), 8);
+      assert.match(await frame.locator('#head').textContent(), /第\s*90\s*天/);
+      assert.ok((await frame.locator('#head .meta').textContent()).includes(probe), 'HTML in state must remain text');
+      assert.equal(await frame.locator('#head img').count(), 0, 'State escaped into HTML');
+      for (const name of ['背包', '基地', '陆知行']) {
+        await frame.getByRole('button', { name, exact: true }).click();
+        assert.equal(await frame.getByRole('button', { name, exact: true }).getAttribute('aria-pressed'), 'true');
+        assert.ok((await frame.locator('#panes').textContent()).trim());
+      }
+      assert.deepEqual(errors.slice(before), [], 'UI raised an uncaught error');
+    }
+    console.log('PASS', mode, mode === 'broken' ? '— reproduced original failure with diagnostics' : '— day, tabs, pointer input and HTML escaping');
+  }
+  await mkdir('qa-local/status-dom', { recursive: true });
+  await page.screenshot({ path: 'qa-local/status-dom/fixed.png', fullPage: true });
+} finally {
+  await browser?.close(); server.closeAllConnections(); await new Promise(ok => server.close(ok));
+}

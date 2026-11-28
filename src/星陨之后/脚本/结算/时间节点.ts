@@ -95,6 +95,8 @@ function 写时间节点变化(s: 状态提示记录, 变: 时间节点变化) {
   }
   if (组 === '物资' && 名 === '库存' && !余.length) {
     const 库 = ensure(s, ['物资', '库存']);
+    if (s.聚落?.建筑系统?.版本 === 1 &&
+      (是聚落库存(s, 字段, 库[字段]) || 是聚落库存(s, 字段, 变.值))) return false;
     if (路.length === 4 && 子 === '数量' && Object.hasOwn(库, 字段) && Number.isSafeInteger(变.增减)) {
       const 值 = num(库[字段].数量) + 变.增减!;
       if (值 < 0 || 值 > 999999999) return false;

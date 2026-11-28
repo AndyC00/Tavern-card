@@ -9,10 +9,11 @@ import { mkdtempDisposable } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
+import { pathToFileURL } from 'node:url';
 import { defaultPngPath, readCardPng } from '../artifact.mjs';
 
 // Use a private Chrome DevTools pipe, never a personal debugging session or TCP port.
-function launch(chrome, profile) {
+export function launch(chrome, profile) {
   const proc = spawn(chrome, ['--headless', '--disable-dev-shm-usage', '--disable-gpu', '--disable-background-networking', '--disable-extensions', '--no-first-run', ...(process.env.STARFALL_CHROME_NO_SANDBOX === '1' ? ['--no-sandbox'] : []), '--user-data-dir=' + profile, '--remote-debugging-pipe', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'], env: { ...process.env, HOME: profile, XDG_CONFIG_HOME: profile, XDG_CACHE_HOME: profile } });
   let id = 0, buffer = '', stderr = '';
   const pending = new Map(), errors = [];
@@ -149,9 +150,11 @@ async function main() {
         assert.deepEqual(browser.errors.slice(startErrors), [], 'Uncaught form errors during player actions');
         console.log('PASS', ready ? 'ready bridge' : 'bridge absent at load, supplied late', '— form, date, companion, dossier tabs and default-panel submission');
       } catch (error) { failures.push(`${ready ? 'ready' : 'late'} bridge: ${error.message}; uncaught: ${browser.errors.slice(startErrors).join('; ') || '(none)'}`); }
-      finally { await browser.send('Target.closeTarget', { targetId }); }
+      finally { try { await browser.send('Target.closeTarget', { targetId }); } catch (error) { failures.push(`target cleanup: ${error.message}`); } }
     }
   } finally { await browser.close(); server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); }
   if (failures.length) throw Error(failures.join('\n'));
 }
-try { await main(); } catch (error) { console.error(error.message); process.exitCode = 1; }
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try { await main(); } catch (error) { console.error(error.message); process.exitCode = 1; }
+}

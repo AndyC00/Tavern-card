@@ -62,7 +62,7 @@ test('rejects a local-sync extension symlink escaping the selected profile', t =
   const { directory, dataRoot } = fixture(t);
   const extensions = join(dataRoot, 'default-user', 'extensions');
   mkdirSync(extensions);
-  symlinkSync(directory, join(extensions, 'xingyun-live'), 'dir');
+  symlinkSync(directory, join(extensions, 'xingyun-live'), process.platform === 'win32' ? 'junction' : 'dir');
   assert.throws(() => validateDataRoot(dataRoot), /符号链接/);
 });
 

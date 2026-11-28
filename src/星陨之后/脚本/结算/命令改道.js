@@ -1,7 +1,7 @@
   // ---------- 一、命令改道 ----------
   const 建筑只读字段 = ['设施', '特殊建筑', '建造队列', '建筑系统', '建筑开局草案', '防御工事', '工事耐久', '研究'];
   // 在别名改道后调用。根与父级替换也可能覆盖建筑；move 的来源同样是写入。
-  const 过滤建筑命令 = commands => {
+  const 过滤建筑命令 = (commands, stat) => {
     if (!Array.isArray(commands)) return;
     for (let i = commands.length - 1; i >= 0; i--) {
       const 命令 = commands[i];
@@ -9,6 +9,17 @@
       const 路径们 = 命令.type === 'move' ? 命令.args.slice(0, 2) : 命令.args.slice(0, 1);
       if (路径们.some(路径 => {
         const 键 = 拆路径(路径);
+        if (stat?.聚落?.建筑系统?.版本 === 1 && 键[0] === '物资') {
+          if (键.length === 1 || 键[1] === '库存' && 键.length === 2) return true;
+          if (键[1] === '库存') {
+            if (String(键[2]).startsWith('仓库_') || 是聚落库存(stat, 键[2], stat.物资?.库存?.[键[2]])) return true;
+            try {
+              const 值 = JSON.parse(命令.args.at(-1));
+              if (键.length === 3 && 是聚落库存(stat, 键[2], 值)) return true;
+              if (键.length === 4 && 键[3] === '归属' && ['聚落', stat.聚落.名称].includes(值)) return true;
+            } catch { /* move 的路径不是 JSON；旧库存已在上面核验。 */ }
+          }
+        }
         return !键.length || (键[0] === '聚落' && (键.length === 1 || 建筑只读字段.includes(键[1])));
       })) commands.splice(i, 1);
     }

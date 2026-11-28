@@ -119,7 +119,7 @@ import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终
         }
         整理人物衣着(variables?.stat_data);
         改道命令(variables, commands);
-        过滤建筑命令(commands);
+        过滤建筑命令(commands, variables?.stat_data);
         库存顺序 = 读取库存顺序(commands);
         if (plain(variables.stat_data) && commands.some(命令 => 拆路径(命令.args?.[0])[0] === '修炼')) {
           const 案 = variables.stat_data.修炼 = 读修炼案(variables.stat_data);

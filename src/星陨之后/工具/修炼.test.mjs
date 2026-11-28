@@ -4,6 +4,7 @@ import { runInNewContext } from 'node:vm';
 import _ from 'lodash';
 import { z } from 'zod';
 import { buildCard } from './打包.mjs';
+import { 初始化建筑系统 } from '../共用/建筑引擎.ts';
 
 const { data } = buildCard();
 const 脚本 = data.extensions.tavern_helper.scripts;
@@ -103,6 +104,20 @@ test('打坐按功法、设施和环境计算，小进度跨 MVU 保存', () => 
   assert.ok(新.人物[主].实力.修炼进度 > 0 && 新.人物[主].实力.修炼进度 < 0.01);
   assert.equal(Schema.parse(新).人物[主].实力.修炼进度, 新.人物[主].实力.修炼进度);
   assert.equal(s.人物[主].实力.修炼进度, 0);
+});
+
+test('新版修炼塔在修炼页提升一档灵气并应用独立倍率，不与修炼室叠加', async () => {
+  const s = 初始化建筑系统(状态());
+  s.聚落.建筑系统.实例 = {
+    室: { ID: '室', 蓝图ID: 'training', 名称: '修炼室', 等级: 3, 状态: '完好', 投入人手: 0 },
+    塔: { ID: '塔', 蓝图ID: 'tower', 名称: '修炼塔', 等级: 1, 状态: '完好', 投入人手: 0 },
+  };
+  const env = 环境(s), 原 = env.api.预览修炼(s, { 类型: '打坐' }), 塔 = env.api.预览修炼(s, { 类型: '打坐', 设施: '塔' });
+  assert.equal(塔.场地.名称, '浓郁'); assert.equal(塔.场地.倍率, 2.25);
+  assert.equal(塔.收益, 原.收益 * 2.25);
+  await env.执行({ 类型: '打坐', 设施: '塔' });
+  assert.equal(env.读().人物[主].实力.修炼进度, 塔.收益);
+  assert.equal(env.请求.length, 0);
 });
 
 test('旧档修炼没有契机表或来源数组时，仍能打开修炼页并保存结果', async () => {
