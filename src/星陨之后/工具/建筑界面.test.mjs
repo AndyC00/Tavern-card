@@ -19,13 +19,14 @@ async function harness(extra = {}) {
     预览: (_ticket, action) => { previews.push(action); return { 可执行: true, 材料: [], 总人日: 6, 最大施工人数: 3, 投入人数: 3, 预计天数: 2 }; },
     提交: (_ticket, action) => { calls.push(action); return '已完成'; },
   };
-  const ctx = { console, waitGlobalInitialized: async () => service };
+  const ctx = { console, 星陨之后_建筑: service, waitGlobalInitialized: async () => {} };
   vm.createContext(ctx); vm.runInContext(code.outputText, ctx);
   const container = { addEventListener: (n, f) => events[n] = f, removeEventListener: () => {}, querySelector: () => null };
   const state = { 全局: { 当前路线: '季伯常' }, 聚落: { 名称: '铁港', 控制者: '铁港议事会' } };
   const ui = ctx.factory(container, () => ui.读取(state, 4));
   await Promise.resolve(); ui.读取(state, 4);
-  return { ui, calls, previews, view, state,
+  return { ui, calls, previews, view, state, service,
+    replaceService: next => { ctx.星陨之后_建筑 = next; },
     readonly: () => { readOnly = true; ui.读取(state, 1); },
     click: (action, id = 'rain') => events.click({ target: { closest: () => ({ disabled: false, dataset: { buildingAction: action, buildingId: id } }) } }),
     page: (key, offset) => events.click({ target: { closest: () => ({ disabled: false, dataset: { buildingPage: key, buildingOffset: String(offset) } }) } }),
@@ -33,6 +34,43 @@ async function harness(extra = {}) {
     input: (key, field, value) => events.input({ target: { matches: () => true, dataset: { buildingKey: key, buildingField: field }, value } }),
   };
 }
+
+test('建筑服务热重载后使用新实例，丢弃旧报价并重新预览、确认', async () => {
+  const h = await harness();
+  await h.click('建造');
+  let previews = 0, commits = 0;
+  const next = {
+    查看: () => ({ 票据: { 聊天: 'a', 版本: 2 }, 只读原因: '新版服务' }),
+    预览: () => { previews++; return { 可执行: true }; },
+    提交: () => { commits++; return '新版已确认'; },
+  };
+  h.service.查看 = () => { throw TypeError("Cannot read properties of undefined (reading 'getContext')"); };
+  h.replaceService(next);
+  assert.doesNotThrow(() => h.ui.读取(h.state, 4));
+  assert.match(h.ui.渲染(), /新版服务/);
+  await h.click('确认');
+  assert.equal(commits, 0);
+  await h.click('建造');
+  await h.click('确认');
+  assert.equal(previews, 1);
+  assert.equal(commits, 1);
+  assert.equal(h.calls.length, 0);
+});
+
+test('建筑服务失效时保留可读界面，下一次读取可恢复', async () => {
+  const h = await harness();
+  const read = h.service.查看;
+  h.service.查看 = () => { throw TypeError("Cannot read properties of undefined (reading 'getContext')"); };
+  assert.doesNotThrow(() => h.ui.读取(h.state, 4));
+  assert.match(h.ui.渲染(), /建筑功能暂时不可用/);
+  await h.click('建造');
+  assert.equal(h.previews.length, 0);
+  h.service.查看 = read;
+  h.ui.读取(h.state, 4);
+  assert.doesNotMatch(h.ui.渲染(), /建筑功能暂时不可用/);
+  await h.click('建造');
+  assert.equal(h.previews.length, 1);
+});
 test('building UI uses actual owner, quotes then confirms without duplicate execution', async () => {
   const h = await harness();
   assert.match(h.ui.渲染(), /向据点拥有者推动建设/);

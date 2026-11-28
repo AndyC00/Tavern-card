@@ -28,6 +28,17 @@ test('正文双重实体解码曾使建筑转义表变成非法脚本；保护�
   assert.equal(after.result[0], '&lt;img title=&quot;甲&#39;乙&quot;&gt;&amp;');
 });
 
+test('压缩代码的逻辑与运算符保留，模板和正则中的实体仍安全', () => {
+  const source = "const window=7,copy=3;const a=true&&window;const b=true&&copy;globalThis.result=[a,b,`&amp;${a}&#39;`,/\\&amp;/.test('&amp;')];";
+  const protectedSource = protectInlineScript(source);
+  assert.match(protectedSource, /true&&window;/);
+  assert.match(protectedSource, /true&&copy;/);
+  const before = {}, after = {};
+  runInNewContext(source, before);
+  runInNewContext(roundTrip(protectedSource), after);
+  assert.deepEqual(Array.from(after.result), Array.from(before.result));
+});
+
 test('脚本自己的替换组不被宿主正则消费，text/plain 中的真实捕获组保留', () => {
   const source = "globalThis.result='甲'.replace(/(甲)/, '$1乙');";
   const protectedSource = protectInlineScript(source);

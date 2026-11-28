@@ -1,0 +1,138 @@
+// Packed phone script in real Chromium frames. The host/service bridge is simulated;
+// this checks detached-frame services and pointer behavior, not native Tauri acceptance.
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+import { readFile } from 'node:fs/promises';
+import { chromium } from 'playwright-core';
+import { buildCard } from '../../../src/星陨之后/工具/打包.mjs';
+
+const script = buildCard().data.extensions.tavern_helper.scripts.find(x => x.name.endsWith('状态栏')).content;
+const rows = (await readFile(new URL('../fixtures/advanced-gameplay.jsonl', import.meta.url), 'utf8')).trim().split('\n').slice(1).map(JSON.parse);
+// The fixture contains only the player, so the phone opens directly on the base page.
+const lodash = await readFile(createRequire(import.meta.url).resolve('lodash/lodash.js'));
+function installBridge() {
+  window._ = parent._;
+  Object.defineProperty(window, 'SillyTavern', { get: () => parent.SillyTavern.getContext() });
+  Object.defineProperty(window, '星陨之后_建筑', { get: () => parent.星陨之后_建筑 });
+  Object.assign(window, {
+    getLastMessageId: () => parent.rows.length - 1,
+    getVariables: ({ type, message_id }) => type === 'message' ? structuredClone(parent.rows.at(message_id)?.variables?.[0] ?? {}) : {},
+    getChatMessages: id => {
+      const r = parent.rows.at(id);
+      return r ? [{ message_id: id, message: r.mes, role: r.is_user ? 'user' : 'assistant', swipe_id: 0, is_hidden: false, extra: r.extra ?? {} }] : [];
+    },
+    waitGlobalInitialized: name => name === '星陨之后_建筑' ? Promise.resolve() : new Promise(() => {}),
+    eventOn: () => ({ stop() {} }), tavern_events: {},
+  });
+}
+function installService() {
+  // Same lazy parent access as Tavern Helper's SillyTavern iframe bridge.
+  Object.defineProperty(window, 'SillyTavern', { get: () => {
+    const host = parent?.SillyTavern;
+    const getContext = () => host.getContext();
+    return { ...getContext(), getContext };
+  } });
+  const generation = new URL(location.href).searchParams.get('generation');
+  parent.星陨之后_建筑 = {
+    查看: () => ({ 票据: { 聊天: SillyTavern.getCurrentChatId(), generation }, 只读原因: `服务代数 ${generation}`, 迁移: { 需要迁移: false } }),
+    预览: () => ({ 可执行: true }), 提交: () => '已保存',
+  };
+}
+const server = createServer((req, res) => {
+  const url = new URL(req.url, 'http://localhost');
+  const files = {
+    '/': ['text/html', '<!doctype html><meta charset="utf-8"><style>iframe{display:none}</style><script src="/lodash.js"></script><script src="/host.js"></script><iframe id="service" src="/service?generation=1"></iframe>'],
+    '/host.js': ['text/javascript', `window.rows=${JSON.stringify(rows)}; window.SillyTavern={getContext:()=>({getCurrentChatId:()=>'phone-regression'})};`],
+    '/service': ['text/html', '<!doctype html><body><script src="/service.js"></script>'],
+    '/service.js': ['text/javascript', `(${installService.toString()})();`],
+    '/phone': ['text/html', '<!doctype html><body><script src="/bridge.js"></script><script src="/phone.js"></script>'],
+    '/bridge.js': ['text/javascript', `(${installBridge.toString()})();`],
+    '/phone.js': ['text/javascript', script], '/lodash.js': ['text/javascript', lodash],
+  };
+  const file = files[url.pathname];
+  res.writeHead(file ? 200 : 404, { 'Content-Type': `${file?.[0] ?? 'text/plain'}; charset=utf-8`, 'Cache-Control': 'no-store' });
+  res.end(file?.[1] ?? 'Not found');
+});
+await new Promise((ok, fail) => server.once('error', fail).listen(0, '127.0.0.1', ok));
+let browser;
+try {
+  browser = await chromium.launch({ executablePath: process.env.CHROME_BIN, headless: true });
+  for (const [width, input] of [[1280, 'mouse'], [375, 'touch']]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: input === 'touch' });
+    const page = await context.newPage(), errors = [];
+    page.setDefaultTimeout(8000);
+    page.on('pageerror', e => { errors.push(e.message); console.error('Page error:', e.message); });
+    page.on('console', message => { if (message.type() === 'error') console.error('Console:', message.text()); });
+    await page.goto(`http://127.0.0.1:${server.address().port}/`);
+    await page.waitForFunction(() => Boolean(window.星陨之后_建筑));
+    await page.evaluate(() => { const frame = document.createElement('iframe'); frame.src = '/phone'; document.body.append(frame); });
+    const ball = page.locator('#星陨手机宿主 #ball'), phone = page.locator('#星陨手机宿主 #phone');
+    const body = page.locator('#星陨手机宿主 #body');
+    await ball.waitFor({ state: 'visible' });
+    const position = () => ball.evaluate(el => ({ left: el.style.left, top: el.style.top }));
+    const activate = locator => input === 'touch' ? locator.tap() : locator.click();
+    const close = () => activate(page.locator('#星陨手机宿主 #close'));
+    const before = await position();
+    await activate(ball);
+    await body.getByText('服务代数 1', { exact: false }).waitFor();
+    assert.match(await body.innerText(), /青竹/);
+    await page.evaluate(() => { window.__StarfallBasePanorama = { createBridge() { throw Error('stale cached renderer'); } }; window.__StarfallBasePanoramaVersion = 'outdated'; });
+    await activate(body.getByRole('button', { name: '进入聚落全景' }));
+    try { await page.locator('dialog[data-starfall-base] .scene canvas').last().waitFor(); }
+    catch (error) { console.error(await page.evaluate(() => ({ dialogs: [...document.querySelectorAll('dialog')].map(x => ({ html: x.innerHTML.slice(0,150), rect: x.getBoundingClientRect().toJSON() })), summary: document.getElementById('星陨手机宿主')?.shadowRoot?.querySelector('#body')?.innerText }))); throw error; }
+    await page.getByRole('button', { name: '建造', exact: true }).click();
+    assert.equal(await page.locator('.scene canvas').count(), 1, 'exactly one canvas in the host realm');
+    assert.equal(await page.locator('.blueprint-card').count(), 22);
+    await page.getByRole('button', { name: '返回原页面' }).click();
+    assert.equal(await page.locator('dialog[data-starfall-base]').count(), 0);
+    await close();
+    await page.mouse.move(20, 20);
+    assert.deepEqual(await position(), before, 'click/open/close/hover must not move the ball');
+
+    // Keep the phone alive while replacing the service's actual iframe.
+    await page.evaluate(() => {
+      window.oldService = window.星陨之后_建筑;
+      document.getElementById('service').remove();
+      const frame = document.createElement('iframe'); frame.id = 'service'; frame.src = '/service?generation=2'; document.body.append(frame);
+    });
+    await page.waitForFunction(() => window.星陨之后_建筑 !== window.oldService);
+    const oldError = await page.evaluate(() => { try { window.oldService.查看(); } catch (e) { return e.message; } });
+    assert.match(oldError, /getContext/, 'removed service must reproduce the actual Tauri log error');
+    await activate(ball);
+    await body.getByText('服务代数 2', { exact: false }).waitFor();
+    assert.match(await body.innerText(), /青竹/);
+    await close();
+
+    const rect = await ball.boundingBox(), x = rect.x + rect.width / 2, y = rect.y + rect.height / 2;
+    if (input === 'mouse') {
+      await page.mouse.move(x, y); await page.mouse.down();
+      // An interrupted gesture used to leave a stale drag attached to later moves.
+      await ball.dispatchEvent('pointercancel', { pointerId: 1, isPrimary: true });
+      await page.mouse.move(x - 40, y + 20); await page.mouse.up();
+      assert.deepEqual(await position(), before, 'cancelled gesture must not move the ball');
+      await page.mouse.move(x, y); await page.mouse.down();
+      await page.mouse.move(x - 80, y + 20, { steps: 5 }); await page.mouse.up();
+    } else {
+      const cdp = await context.newCDPSession(page);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+      assert.deepEqual(await position(), before, 'cancelled touch must not move the ball');
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x - 80, y: y + 20 }] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    }
+    assert.notDeepEqual(await position(), before, 'manual dragging must remain available');
+    assert.equal(await phone.isVisible(), false, 'ending a drag must not open the phone');
+    const dragged = await position();
+    await activate(ball);
+    await body.getByText('服务代数 2', { exact: false }).waitFor(); await close();
+    assert.deepEqual(await position(), dragged, 'clicking a dragged ball must keep its position');
+    assert.deepEqual(errors, []);
+    console.log(`PASS ${width}px ${input}: click stays put, manual drag, cancel, detached service hot reload, readable base`);
+    await context.close();
+  }
+} finally {
+  await browser?.close();
+  await new Promise(resolve => server.close(resolve));
+}

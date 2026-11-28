@@ -1,9 +1,12 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { stripTypeScriptTypes } from 'node:module';
 import { dirname, extname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { crc32 } from 'node:zlib';
 import { parse } from 'yaml';
+import ts from 'typescript';
+import { baseBundle, baseWorkerSource } from './打包基地全景.mjs';
 
 export const root = resolve(import.meta.dirname, '..');
 const output = resolve(root, '导出');
@@ -12,9 +15,23 @@ const output = resolve(root, '导出');
 // 脚本里的 &#39; 等原文必须保留，否则会变成引号并使整段脚本无法解析。
 // 同时保护脚本内部的 $1 等替换文本，避免被酒馆正则当作捕获组。
 export function protectInlineScript(source) {
-  return source
-    .replace(/&(?=#[0-9]+;|#x[0-9a-f]+;|[a-z][a-z0-9]+;)/gi, '\\u0026')
-    .replace(/\$(?=\d+|<[^>]+>)/g, '\\u0024');
+  // Only literals contain text that needs HTML-entity protection. A whole-source
+  // replacement mistakes expressions such as `a&&window;` for named entities.
+  const parsed = ts.createSourceFile('inline.js', source, ts.ScriptTarget.ESNext, true, ts.ScriptKind.JS);
+  const edits = [];
+  function visit(node) {
+    if (ts.isStringLiteralLike(node) || [ts.SyntaxKind.TemplateHead, ts.SyntaxKind.TemplateMiddle, ts.SyntaxKind.TemplateTail, ts.SyntaxKind.RegularExpressionLiteral].includes(node.kind)) {
+      const start = node.getStart(parsed), end = node.end, old = source.slice(start, end);
+      const value = old.replace(/(\\*)(&(?=#[0-9]+;|#x[0-9a-f]+;|[a-z][a-z0-9]+;)|\$(?=\d+|<[^>]+>))/gi,
+        (_, slashes, character) => (slashes.length % 2 ? slashes.slice(0, -1) : slashes) + (character === '&' ? '\\u0026' : '\\u0024'));
+      if (value !== old) edits.push({ start, end, value });
+      return;
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(parsed);
+  for (const { start, end, value } of edits.sort((a, b) => b.start - a.start)) source = source.slice(0, start) + value + source.slice(end);
+  return source.replace(/<\/script/gi, '<\\/script');
 }
 
 function load(path, parents = [], raw = false) {
@@ -64,6 +81,15 @@ function load(path, parents = [], raw = false) {
       script = script.replace(/^import z from ['"]zod['"];?\r?\n/m, '');
     }
     return script
+      // Tavern treats the entire HTML as a regex replacement: React's $$typeof
+      // and Pixi's $& expressions must survive that boundary unchanged. Keep the
+      // trusted local bundle as a serialized program until the player opens it.
+      .replace(/^\/\/ @base-panorama\r?$/gm, () => {
+        const bundle = baseBundle(), version = createHash('sha256').update(bundle).digest('hex');
+        const program = JSON.stringify(bundle).replaceAll('$', '\\u0024').replaceAll('&', '\\u0026').replaceAll('<', '\\u003c');
+        return `function 加载基地全景运行时(目标窗 = globalThis) { if (!目标窗.__StarfallBasePanorama || 目标窗.__StarfallBasePanoramaVersion !== '${version}') { new 目标窗.Function(${program})(); 目标窗.__StarfallBasePanoramaVersion = '${version}'; } return 目标窗.__StarfallBasePanorama; }`;
+      })
+      .replace("const 建筑预测线程源码 = ''; // @base-worker", () => `const 建筑预测线程源码 = ${JSON.stringify(baseWorkerSource())};`)
       .replace(/^import (\S+) from '(\.[^'\r\n]+)\?raw';\r?\n/gm, (_, name, file) => {
         const content = load(resolve(dirname(path), file), [...parents, path], true);
         return `const ${name} = ${JSON.stringify(content)};\n`;

@@ -20,17 +20,44 @@
     if (开) { 球.classList.remove('new'); 摆机(); 渲染(true); }
   };
   let 拖 = null;
-  球.addEventListener('pointerdown', e => { 拖 = { sx: e.clientX, sy: e.clientY, x: 位.x, y: 位.y, 动: false }; 球.setPointerCapture(e.pointerId); });
+  const 屏蔽兼容点击 = e => {
+    // A touch may synthesize its click after the ball hides. Consume only this
+    // gesture's click at the host window before it can hit newly shown controls.
+    const 捕获 = event => {
+      if (event.pointerId !== e.pointerId) return;
+      event.preventDefault(); event.stopImmediatePropagation(); 清理();
+    };
+    const 清理 = () => { 宿窗.removeEventListener('click', 捕获, true); 宿窗.clearTimeout(定时); };
+    const 定时 = 宿窗.setTimeout(清理, 500);
+    宿窗.addEventListener('click', 捕获, true);
+  };
+  球.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    拖 = { id: e.pointerId, sx: e.clientX, sy: e.clientY, x: 位.x, y: 位.y, 动: false };
+    球.setPointerCapture(e.pointerId);
+  });
   球.addEventListener('pointermove', e => {
-    if (!拖) return;
+    if (!拖 || 拖.id !== e.pointerId) return;
+    if (!(e.buttons & 1)) { 拖 = null; return; }
     const dx = e.clientX - 拖.sx, dy = e.clientY - 拖.sy;
     if (Math.hypot(dx, dy) > 5) 拖.动 = true;
     if (拖.动) { 位.x = 拖.x + dx; 位.y = 拖.y + dy; 摆球(); if (机.classList.contains('on')) 摆机(); }
   });
-  球.addEventListener('pointerup', () => {
-    if (!拖) return;
-    if (拖.动) 存.放('星陨手机·位置', JSON.stringify(位)); else 开关(!机.classList.contains('on'));
+  球.addEventListener('pointerup', e => {
+    if (!拖 || 拖.id !== e.pointerId) return;
+    const 结束 = 拖;
+    // 打开时的渲染即使抛错，也不能留下随鼠标移动的拖动态。
     拖 = null;
+    屏蔽兼容点击(e);
+    if (结束.动) 存.放('星陨手机·位置', JSON.stringify(位));
+    else 开关(!机.classList.contains('on'));
+  });
+  // 点击只开关手机；取消手势或丢失捕获后，悬停移动不能继续拖动。
+  for (const 事件 of ['pointercancel', 'lostpointercapture']) 球.addEventListener(事件, e => {
+    if (拖?.id === e.pointerId) 拖 = null;
+  });
+  球.addEventListener('click', e => {
+    if (e.detail === 0) 开关(!机.classList.contains('on'));
   });
   选('#close').addEventListener('click', () => 开关(false));
   const 改尺寸 = () => { 摆球(); if (机.classList.contains('on')) 摆机(); };

@@ -73,6 +73,14 @@ try {
         assert.equal(await frame.getByRole('button', { name, exact: true }).getAttribute('aria-pressed'), 'true');
         assert.ok((await frame.locator('#panes').textContent()).trim());
       }
+      await frame.getByRole('button', { name: '基地', exact: true }).click();
+      await frame.getByRole('button', { name: '进入聚落全景' }).click();
+      await page.locator('dialog[data-starfall-base] .scene canvas').last().waitFor();
+      assert.equal(await page.locator('dialog[data-starfall-base] .scene canvas').count(), 1);
+      await page.getByRole('button', { name: '建造', exact: true }).click();
+      assert.equal(await page.locator('.blueprint-card').count(), 22);
+      await page.getByRole('button', { name: '返回原页面' }).click();
+      assert.equal(await page.locator('dialog[data-starfall-base]').count(), 0);
       assert.deepEqual(errors.slice(before), [], 'UI raised an uncaught error');
     }
     console.log('PASS', mode, mode === 'broken' ? '— reproduced original failure with diagnostics' : '— day, tabs, pointer input and HTML escaping');

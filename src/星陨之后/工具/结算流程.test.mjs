@@ -628,7 +628,7 @@ test('旧设施直接编辑被关闭，迁移后工程册派工并拒绝旧票�
   await 服务.提交(迁移票, { 类型: '迁移' });
   const ID = Object.keys(查看().系统.实例)[0];
   const 票据 = 查看().票据, 操作 = { 类型: '派工', 实例ID: ID, 人数: 1 };
-  assert.equal(服务.预览(票据, 操作).可执行, true);
+  assert.equal((await 服务.预览(票据, 操作)).可执行, true);
   await 服务.提交(票据, 操作);
   assert.equal(查看().系统.实例[ID].投入人手, 1);
   await assert.rejects(服务.提交(票据, 操作), /状态已变化/);
@@ -2117,7 +2117,7 @@ test('模型声明开工不能扣材料或造楼，工程册确认才原子扣�
   const 服务 = 环.服务.get('星陨之后_建筑'), 看 = () => 服务.查看(环.末状态(), 环.楼.length - 1);
   await 服务.提交(看().票据, { 类型: '迁移' });
   const 操作 = { 类型: '建造', 蓝图ID: 'rain', 人数: 3 }, 票据 = 看().票据;
-  const 预览 = 服务.预览(票据, 操作);
+  const 预览 = await 服务.预览(票据, 操作);
   assert.equal(预览.可执行, true);
   assert.equal(预览.总人日, 6);
   assert.equal(预览.预计天数, 2);
@@ -2142,7 +2142,7 @@ test('目录材料按精确名称和单位核对，石材与木材不能冒充�
     const 服务 = 环.服务.get('星陨之后_建筑'), 看 = () => 服务.查看(环.末状态(), 环.楼.length - 1);
     await 服务.提交(看().票据, { 类型: '迁移' });
     const 原库 = structuredClone(环.末状态().物资.库存), 票据 = 看().票据, 操作 = { 类型: '建造', 蓝图ID: 'rain', 人数: 3 };
-    assert.equal(服务.预览(票据, 操作).可执行, false);
+    assert.equal((await 服务.预览(票据, 操作)).可执行, false);
     await assert.rejects(服务.提交(票据, 操作), /缺少建材/);
     assert.deepEqual(环.末状态().物资.库存, 原库);
     assert.equal(Object.keys(看().系统.工程).length, 0);

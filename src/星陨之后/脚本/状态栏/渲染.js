@@ -45,6 +45,11 @@ import { 创建手机交互状态 } from './手机交互状态.ts'; // @inline
     const 楼 = 读状态楼层(), s = 读(楼);
     const 票据 = 楼 && s?.聚落?.名称 && s.聚落.名称 !== '无' ? 读状态编辑票据(楼.选项.message_id) : undefined;
     const 登记表 = 已确认年龄();
+    const 单 = s ? 名单(s) : [];
+    if (s) {
+      if (当前.startsWith('NPC:') && !是NPC(s, 当前.slice(4))) 当前 = 'NPC';
+      if (当前 !== '基地' && !当前.startsWith('NPC') && !单.some(([n]) => n === 当前)) 当前 = 单[0]?.[0] || '基地';
+    }
     const 建筑视图 = s && 当前 === '基地' ? 建筑面板.读取(s, 楼?.选项.message_id ?? -1) : null;
     const 签 = JSON.stringify([楼?.选项.message_id, s, 当前, 登记表, 票据, 建筑视图]);
     if (!强制 && 签 === 上次) return;
@@ -65,9 +70,6 @@ import { 创建手机交互状态 } from './手机交互状态.ts'; // @inline
     选('#day').textContent = `第 ${num(世.天数)} 天${楼 ? ` · 第 ${楼.选项.message_id} 楼` : ''}`;
     const 主 = s.人物?.[s.全局?.当前路线]?.能力池 || {};
     选('#battery').style.width = `${Math.max(5, Math.min(100, num(主.体力, 80) / Math.max(1, num(主.体力上限, 100)) * 100))}%`;
-    const 单 = 名单(s);
-    if (当前.startsWith('NPC:') && !是NPC(s, 当前.slice(4))) 当前 = 'NPC';
-    if (当前 !== '基地' && !当前.startsWith('NPC') && !单.some(([n]) => n === 当前)) 当前 = 单[0]?.[0] || '基地';
     const NPC详情 = 当前.startsWith('NPC:');
     const 通讯录页 = 当前 === 'NPC' || NPC详情;
     const 是基地页 = 当前 === '基地';

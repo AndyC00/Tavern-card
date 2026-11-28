@@ -5,6 +5,36 @@ import { 建筑蓝图表, 建筑目录版本 } from '../../共用/建筑目录.t
 
 // 建筑确认不发聊天消息、不触发生成；沿用已有楼层/分支票据和同步写锁。
 const 建筑服务名 = '星陨之后_建筑';
+const 建筑预测线程源码 = ''; // @base-worker
+let 建筑预测线程: Worker | undefined, 建筑预测序号 = 0;
+let 建筑查看缓存: { 签名: string; 结果: any; 重试时间?: number } | undefined;
+const 建筑预测等待 = new Map<number, { resolve: (value: any) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> }>();
+function 释放建筑预测线程() {
+  建筑预测线程?.terminate(); 建筑预测线程 = undefined;
+  for (const 等待 of 建筑预测等待.values()) { clearTimeout(等待.timer); 等待.reject(Error('建筑预测已中止，请重新核算。')); }
+  建筑预测等待.clear();
+}
+function 异步建筑预测(s: any, 操作: any, 人口: number): Promise<any> {
+  // Raw-source harnesses do not embed the worker. Packed production always does.
+  if (!建筑预测线程源码 || typeof Worker === 'undefined') return Promise.resolve(预览建筑决策(s, 操作, 人口));
+  if (!建筑预测线程) {
+    const 链接 = URL.createObjectURL(new Blob([建筑预测线程源码], { type: 'text/javascript' }));
+    try { 建筑预测线程 = new Worker(链接); $(window).one('pagehide', 释放建筑预测线程); } finally { URL.revokeObjectURL(链接); }
+    建筑预测线程.onmessage = e => {
+      const 等待 = 建筑预测等待.get(e.data.id); if (!等待) return;
+      clearTimeout(等待.timer); 建筑预测等待.delete(e.data.id);
+      if (e.data.error) 等待.reject(Error(e.data.error)); else 等待.resolve(e.data.result);
+    };
+    建筑预测线程.onerror = event => { console.warn('[星陨之后·建筑] 预测线程异常', event.message); event.preventDefault(); 释放建筑预测线程(); };
+    建筑预测线程.onmessageerror = () => 释放建筑预测线程();
+  }
+  return new Promise((resolve, reject) => {
+    const id = ++建筑预测序号, timer = setTimeout(释放建筑预测线程, 60000);
+    建筑预测等待.set(id, { resolve, reject, timer });
+    try { 建筑预测线程!.postMessage({ id, state: s, action: 操作, population: 人口 }); }
+    catch (error) { clearTimeout(timer); 建筑预测等待.delete(id); reject(error); }
+  });
+}
 function 建筑操作限制(s: 状态提示记录) {
   return !s?.开局?.已完成 ? '请先完成开局。'
     : !s.聚落?.名称 || s.聚落.名称 === '无' ? '建立据点后才能签发工程单。'
@@ -14,16 +44,37 @@ function 查看建筑(s: 状态提示记录, 楼层: number) {
   const 档案 = 读物资操作档案(楼层);
   s = 档案?.s ?? s;
   const 只读原因 = !档案 ? '历史楼层仅供查看，请在最新回复操作。' : 建筑操作限制(s);
+  const 状态签名 = JSON.stringify(s), 上下文 = { 聊天: SillyTavern.getCurrentChatId(), 楼层, 页: 读当前消息页(楼层)?.swipe_id ?? 0 };
+  const 查看签名 = JSON.stringify([上下文, 档案?.票据, 只读原因, 状态签名]);
+  if (建筑查看缓存?.签名 === 查看签名 && (!建筑查看缓存.重试时间 || Date.now() < 建筑查看缓存.重试时间)) return 建筑查看缓存.结果;
   const 基础 = 预览建筑开局(s, '基础'), 空白 = 预览建筑开局(s, '空白');
   const 可初始化 = 基础.可执行 || 空白.可执行;
-  return { 票据: !只读原因 ? { ...档案!.票据, 建筑状态签名: JSON.stringify(s), 建筑报价版本: 建筑目录版本 } : undefined,
+  const 后台预测 = !!建筑预测线程源码 && typeof Worker !== 'undefined' && !!读取建筑系统(s);
+  const 收支 = !后台预测 && 读取建筑系统(s) ? 预览建筑收支(s, 公共口粮人数(s)) : undefined;
+  const 结果 = { 票据: !只读原因 ? { ...档案!.票据, 建筑状态签名: 状态签名, 建筑报价版本: 建筑目录版本 } : undefined,
+    状态: s, 设施运行预测: 收支?.设施运行预测,
+    上下文,
     只读原因, 系统: 读取建筑系统(s), 迁移: 可初始化 ? { 需要迁移: false } : 预览建筑迁移(s),
     开局: { 可初始化, 需确认: 可初始化, 基础, 空白 }, 能力: 建筑能力选项(s),
-    工期: 预测建筑工期(s),
+    预测中: 后台预测,
+    工期: 后台预测 ? {} : 预测建筑工期(s),
     蓝图状态: Object.fromEntries(建筑蓝图表.map(x => [x.ID, 预览建筑操作(s, { 类型: '建造', 蓝图ID: x.ID, 人数: 0 })])),
-    收支: 读取建筑系统(s) ? 预览建筑收支(s, 公共口粮人数(s)) : undefined,
+    收支,
     仓储: 读取建筑系统(s) ? 读取建筑仓储(s) : undefined,
     劳动力: 预览建筑操作(s, { 类型: '建造', 蓝图ID: 'rain', 人数: 0 }).劳动力 ?? 建筑可用劳动力(s) };
+  建筑查看缓存 = { 签名: 查看签名, 结果 };
+  if (后台预测) 异步建筑预测(s, { 类型: '__总览预测' }, 公共口粮人数(s)).then(预测 => {
+    if (建筑查看缓存?.签名 !== 查看签名) return;
+    建筑查看缓存.结果 = { ...结果, ...预测, 设施运行预测: 预测.收支?.设施运行预测, 预测中: false };
+    通知底栏刷新(楼层);
+  }).catch(error => {
+    if (建筑查看缓存?.签名 !== 查看签名) return;
+    console.warn('[星陨之后·建筑] 总览预测失败', error);
+    建筑查看缓存.重试时间 = Date.now() + 10000;
+    建筑查看缓存.结果 = { ...结果, 预测中: false, 预测错误: '收支预测暂不可用；请稍后重新打开基地重试。' };
+    通知底栏刷新(楼层);
+  });
+  return 结果;
 }
 function 校验建筑票据(票据: 物资操作票据 & { 建筑状态签名: string; 建筑报价版本: number }) {
   const { 建筑状态签名, 建筑报价版本, ...位置票据 } = 票据;
@@ -45,7 +96,7 @@ function 预览建筑(票据: Parameters<typeof 校验建筑票据>[0], 操作: 
     const 结果 = 计算建筑能力操作(s, 操作);
     return { 可执行: 结果.成功, 原因: 结果.原因, 说明: 结果.事实 ? [结果.事实] : [] };
   }
-  return 预览建筑决策(s, 操作, 公共口粮人数(s));
+  return 异步建筑预测(s, 操作, 公共口粮人数(s)).then(结果 => { 校验建筑票据(票据); return 结果; });
 }
 function 计算建筑能力操作(s: 状态提示记录, 操作: any) {
   // 尚无可信探索奖励源，按玩家决定锁定；旧档也不得绕过。

@@ -23,7 +23,8 @@ const service={
 预览:(ticket,action)=>{if(ticket.版本!==version)throw Error('状态已变化');return 预览建筑决策(state,action,20)},
 提交:async(ticket,action)=>{if(ticket.版本!==version)throw Error('状态已变化');const r=提交建筑操作(state,action);if(!r.成功)throw Error(r.原因);state=r.新状态;version++;commits++;return r}
 };
-globalThis.waitGlobalInitialized=async()=>service;
+globalThis.星陨之后_建筑=service;
+globalThis.waitGlobalInitialized=async()=>{};
 const container=document.getElementById('app');
 const ui=创建建筑界面(container,()=>{ui.读取(state,4);container.innerHTML=ui.渲染()});
 globalThis.qa={read:()=>({commits,state}),readonly:()=>{readonly=true;version++;ui.读取(state,4);container.innerHTML=ui.渲染()}};

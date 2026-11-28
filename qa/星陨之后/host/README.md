@@ -12,6 +12,8 @@ From the repository root, `pnpm build:card` then `node "qa/星陨之后/host/ope
 
 建筑界面另有 `node qa/星陨之后/host/building-browser.mjs`：用独立临时 Chromium 检查375px布局、真实键盘输入、批量报价及确认。纯计算器来自源码，宿主桥为夹具，结果和截图写入忽略目录 `qa-local/building-dom`；此检查不连接个人浏览器，也不作为 TauriTavern 或 PNG 导入通过记录。Windows 可先设置 `CHROME_BIN` 为已安装的 Chrome/Edge 路径。
 
+`node qa/星陨之后/host/phone-browser.mjs` 从当前源码打包完整手机脚本，在独立 Chromium 中检查桌面鼠标与375px触屏的点击定位、手动拖动、取消手势，以及后台服务 iframe 被卸载并替换后的基地内容。宿主桥和建筑服务为夹具；旧 iframe 会真实销毁，以复现失效服务的 `getContext` 报错，不作为 TauriTavern 验收记录。
+
 1. Use a **dedicated TauriTavern QA profile** without personal chats or live model keys. Build/import the recorded card PNG, allow the card's regexes, enable Tavern Helper and all four card scripts, then open a **new chat** for the exact `星陨之后` character. Leave the default protagonist names, no companions, and the location blank. Do not interact with the client while the driver runs.
 2. From the repository root, start a fresh fixture before each run:
 

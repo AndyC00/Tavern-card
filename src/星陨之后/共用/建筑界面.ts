@@ -1,5 +1,8 @@
 // @inline-module
+// @base-panorama
 import { 建筑蓝图表, 获取建筑蓝图, 建筑等级配置 } from './建筑目录.ts'; // @inline
+import { 创建基地摘要 } from './基地摘要.ts'; // @inline
+declare function 加载基地全景运行时(目标窗?: Window): any;
 
 type 建筑界面记录 = Record<string, any>;
 type 建筑界面服务 = {
@@ -13,7 +16,17 @@ const 建筑资源文本 = (表: 建筑界面记录 = {}) => Object.entries(表)
 
 /** 两个宿主共用同一套纯脚本工程操作；每个挂载点拥有独立草稿与报价。 */
 export function 创建建筑界面(容器: HTMLElement, 刷新: () => void) {
-  let 服务: 建筑界面服务 | undefined;
+  if (typeof 加载基地全景运行时 === 'function') return 创建基地摘要(容器, 刷新, 加载基地全景运行时);
+  const 全景 = (globalThis as any).__StarfallBasePanorama;
+  if (全景) return 全景.createBridge(容器, 刷新, {
+    getService: () => (globalThis as any).星陨之后_建筑,
+    ready: () => waitGlobalInitialized('星陨之后_建筑'),
+    context: () => typeof SillyTavern !== 'undefined' ? SillyTavern.getCurrentChatId() : '',
+  });
+  let 已连接 = false, 连接错误 = '';
+  let 上次服务: 建筑界面服务 | undefined;
+  // 酒馆助手会在热重载时替换共享接口；不能继续持有已卸载 iframe 的函数。
+  const 取服务 = () => 已连接 ? (globalThis as any).星陨之后_建筑 as 建筑界面服务 | undefined : undefined;
   let 界面: 建筑界面记录 | undefined, 状态: 建筑界面记录 = {};
   let 上下文 = '', 池 = '基地', 提示 = '', 忙碌 = false, 已销毁 = false;
   let 请求序号 = 0;
@@ -29,11 +42,20 @@ export function 创建建筑界面(容器: HTMLElement, 刷新: () => void) {
 
   function 读取(s: 建筑界面记录, 楼层: number) {
     状态 = s;
-    const 新 = 服务?.查看(s, 楼层);
+    const 服务 = 取服务();
+    let 新: 建筑界面记录 | undefined;
+    try {
+      新 = 服务?.查看(s, 楼层);
+      连接错误 = '';
+    } catch (error) {
+      if (!连接错误) console.warn('[星陨之后·建筑界面] 读取失败', error);
+      连接错误 = '建筑功能暂时不可用，请稍后再试。';
+    }
     const 签 = JSON.stringify([楼层, 新?.票据 ?? null, s?.全局?.当前路线, s?.聚落?.名称]);
-    if (上下文 !== 签) {
+    if (上下文 !== 签 || 上次服务 !== 服务) {
       上下文 = 签; 报价 = undefined; 草稿.clear(); 分组页.clear(); 提示 = ''; 请求序号++; 忙碌 = false;
     }
+    上次服务 = 服务;
     界面 = 新;
     return [新, 提示, 忙碌, 池, 报价?.结果];
   }
@@ -43,7 +65,7 @@ export function 创建建筑界面(容器: HTMLElement, 刷新: () => void) {
     const 季线 = 状态.全局?.当前路线 === '季伯常';
     const 拥有者 = 聚.控制者 && !['无', '待定', '未知'].includes(聚.控制者) ? 聚.控制者 : '据点拥有者';
     const 说明 = 季线 ? `向据点拥有者推动建设 · 当前对象：${拥有者}` : '签发工程单';
-    const 只读 = !服务 ? '正在连接建筑服务…' : 界面?.只读原因 || (!有基地 ? '尚无据点：可浏览蓝图，建立据点后才能开工。' : !界面?.票据 ? '历史楼层只读，请到最新楼层操作。' : '');
+    const 只读 = 连接错误 || (!取服务() ? '正在连接建筑服务…' : 界面?.只读原因 || (!有基地 ? '尚无据点：可浏览蓝图，建立据点后才能开工。' : !界面?.票据 ? '历史楼层只读，请到最新楼层操作。' : ''));
     const 实例 = Object.values(系统.实例 ?? {}) as 建筑界面记录[];
     const 转派来源 = [...new Set(实例.filter(x => x.状态 === '完好' && x.投入人手 > 0).map(x => x.蓝图ID))];
     const 转派表单 = (键: string) => `<details><summary>从运营岗位转派施工（可选）</summary><label>来源设施群<select data-building-field="转派来源" data-building-key="${esc(键)}" ${禁用() ? 'disabled' : ''}><option value="">使用空闲人员</option>${转派来源.map(ID => `<option value="${esc(ID)}" ${草稿.get(键)?.转派来源 === ID ? 'selected' : ''}>${esc(获取建筑蓝图(ID)?.名称)}</option>`).join('')}</select></label>${输入(键, '转派人数', '转出运营人数', 0)}<small>转出人数包含在施工总人数内；确认时一次保存，先看生产损失。</small></details>`;
@@ -130,7 +152,9 @@ export function 创建建筑界面(容器: HTMLElement, 刷新: () => void) {
     if (目标.dataset.buildingPool) { 池 = 目标.dataset.buildingPool; 刷新(); return; }
     const 类型 = 目标.dataset.buildingAction!, ID = 目标.dataset.buildingId!;
     if (类型 === '返回') { 报价 = undefined; 刷新(); return; }
+    const 服务 = 取服务();
     if (!服务 || !界面?.票据 || 忙碌) return;
+    if (服务 !== 上次服务) { 报价 = undefined; 请求序号++; 刷新(); return; }
     if (类型 !== '确认') {
       const 数字键 = ['批量派工', '批量施工派工'].includes(类型) ? '批量:' + ID : ID;
       const 数字字段 = ['建造', '批量升级'].includes(类型) ? ['人数', '数量', '优先级']
@@ -179,9 +203,9 @@ export function 创建建筑界面(容器: HTMLElement, 刷新: () => void) {
   容器.addEventListener('toggle', 切换展开, true);
   容器.addEventListener('input', 改输入);
   容器.addEventListener('click', 点击);
-  waitGlobalInitialized<建筑界面服务>('星陨之后_建筑').then(已连接 => {
+  waitGlobalInitialized('星陨之后_建筑').then(() => {
     if (已销毁) return;
-    服务 = (globalThis as any).星陨之后_建筑 ?? 已连接;
+    已连接 = true;
     刷新();
   }).catch(error => { 提示 = '建筑服务连接失败，请检查结算脚本。'; console.warn('[星陨之后·建筑界面]', error); if (!已销毁) 刷新(); });
   return { 读取, 渲染, 销毁: () => { 已销毁 = true; 请求序号++; 容器.removeEventListener('toggle', 切换展开, true); 容器.removeEventListener('input', 改输入); 容器.removeEventListener('click', 点击); } };
