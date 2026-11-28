@@ -44,7 +44,7 @@ const Building = React.memo(function Building({
       <pixiGraphics
         x={item.x}
         y={item.y}
-        draw={(g) => {
+        draw={g => {
           g.clear()
             .poly([-54, 0, 0, -34, 54, 0, 0, 34])
             .fill(selected ? 0xf5c37e : needsAttention(item) ? 0xbe9468 : 0xa3ac8b);
@@ -55,7 +55,7 @@ const Building = React.memo(function Building({
   return (
     <pixiContainer x={item.x} y={item.y}>
       <pixiGraphics
-        draw={(g) => {
+        draw={g => {
           g.clear().ellipse(0, 5, 69, 25).fill({ color: 0x101b18, alpha: 0.3 });
           g.poly([-78, 0, 0, -43, 78, 0, 0, 43]).fill({
             color: selected ? 0xb49151 : 0x77765b,
@@ -159,7 +159,7 @@ export function Scene({
   });
   const visible = useMemo(
     () =>
-      items.filter((item) => {
+      items.filter(item => {
         const p = screen(item);
         return (
           p.x > -190 &&
@@ -172,9 +172,9 @@ export function Scene({
     [items, camera, size, attention, selected],
   );
   const assetKeys =
-    camera.zoom < 0.35 ? '' : [...new Set(visible.map((x) => `${x.blueprint}:${x.level}`))].sort().join('|');
+    camera.zoom < 0.35 ? '' : [...new Set(visible.map(x => `${x.blueprint}:${x.level}`))].sort().join('|');
   const minimapExtent = useMemo(
-    () => Math.max(200, ...items.map((x) => Math.max(Math.abs(x.x), Math.abs(x.y)))),
+    () => Math.max(200, ...items.map(x => Math.max(Math.abs(x.x), Math.abs(x.y)))),
     [items],
   );
   useEffect(() => {
@@ -188,10 +188,10 @@ export function Scene({
   }, []);
   useEffect(() => {
     let alive = true;
-    const keys = assetKeys.split('|').filter((k) => assetData[k]);
+    const keys = assetKeys.split('|').filter(k => assetData[k]);
     const entries: Record<string, Texture> = {};
     Promise.all(
-      keys.map(async (key) => {
+      keys.map(async key => {
         try {
           entries[key] = await Assets.load<Texture>({ src: assetData[key], parser: 'loadTextures' });
         } catch (error) {
@@ -257,7 +257,7 @@ export function Scene({
       const rect = event.currentTarget.getBoundingClientRect(),
         x = event.clientX - rect.left,
         y = event.clientY - rect.top;
-      const hit = [...visible].reverse().find((item) => {
+      const hit = [...visible].reverse().find(item => {
         const p = screen(item);
         return (
           Math.abs(p.x - x) < Math.max(24, 74 * camera.zoom) &&
@@ -277,8 +277,8 @@ export function Scene({
     }
   }
   const fit = () => {
-    const maxX = Math.max(150, ...items.map((x) => Math.abs(x.x) + 110)),
-      maxY = Math.max(130, ...items.map((x) => Math.abs(x.y) + 110));
+    const maxX = Math.max(150, ...items.map(x => Math.abs(x.x) + 110)),
+      maxY = Math.max(130, ...items.map(x => Math.abs(x.y) + 110));
     onCamera({ x: 0, y: 0, zoom: clampZoom(Math.min(1, size.width / (maxX * 2), size.height / (maxY * 2))) });
   };
   return (
@@ -290,9 +290,9 @@ export function Scene({
         aria-label={`聚落全景，${items.length}座建筑。可通过设施列表定位和操作。`}
         onPointerDown={down}
         onPointerMove={move}
-        onPointerUp={(event) => up(event)}
-        onPointerCancel={(event) => up(event, true)}
-        onWheel={(event) => {
+        onPointerUp={event => up(event)}
+        onPointerCancel={event => up(event, true)}
+        onWheel={event => {
           const zoom = clampZoom(camera.zoom * (event.deltaY > 0 ? 0.9 : 1.1));
           const rect = event.currentTarget.getBoundingClientRect(),
             x = event.clientX - rect.left - size.width / 2,
@@ -316,7 +316,7 @@ export function Scene({
               y={size.height / 2 + camera.y * camera.zoom}
               scale={camera.zoom}
             >
-              {visible.map((item) => (
+              {visible.map(item => (
                 <Building
                   key={item.id}
                   item={item}
@@ -356,7 +356,7 @@ export function Scene({
         </button>
       </div>
       <svg className="minimap" viewBox="0 0 100 70" role="img" aria-label="基地缩略地图">
-        {items.map((item) => {
+        {items.map(item => {
           const extent = minimapExtent;
           return (
             <circle

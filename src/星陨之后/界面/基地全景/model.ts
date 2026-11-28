@@ -49,14 +49,14 @@ export const formatResources = (value: RecordData = {}) =>
     .map(([name, amount]) => `${name} ${amount}`)
     .join(' · ') || '无';
 export const formatMaterials = (value: RecordData[] = []) =>
-  value.map((x) => `${x.阶位 ? x.阶位 + '阶' : ''}${x.名称 ?? x.资源ID} ${x.数量} ${x.单位 ?? ''}`).join(' · ') || '无';
+  value.map(x => `${x.阶位 ? x.阶位 + '阶' : ''}${x.名称 ?? x.资源ID} ${x.数量} ${x.单位 ?? ''}`).join(' · ') || '无';
 
 export function sceneItems(snapshot: Snapshot): SceneItem[] {
   const system = snapshot.view.系统 ?? {},
     projects = Object.values<RecordData>(system.工程 ?? {});
-  const projectByInstance = new Map(projects.map((project) => [project.实例ID, project]));
+  const projectByInstance = new Map(projects.map(project => [project.实例ID, project]));
   const day = Number(snapshot.state.世界?.天数 ?? 0);
-  const items = Object.values<RecordData>(system.实例 ?? {}).map((item) => {
+  const items = Object.values<RecordData>(system.实例 ?? {}).map(item => {
     const project = projectByInstance.get(item.ID);
     const prediction = snapshot.view.设施运行预测?.[item.ID];
     const status = project
@@ -80,7 +80,7 @@ export function sceneItems(snapshot: Snapshot): SceneItem[] {
       raw: item,
     };
   });
-  const ids = new Set(items.map((x) => x.id));
+  const ids = new Set(items.map(x => x.id));
   for (const project of projects)
     if (!ids.has(project.实例ID))
       items.push({
@@ -112,7 +112,10 @@ export function validateAction(action: RecordData): string {
       return key === '数量' ? '建造数量须为至少 1 的整数。' : `${key}须为非负整数。`;
   if (
     action.转派 &&
-    (!action.转派.蓝图ID || action.转派.人数 === '' || !Number.isSafeInteger(Number(action.转派.人数)) || Number(action.转派.人数) < 0)
+    (!action.转派.蓝图ID ||
+      action.转派.人数 === '' ||
+      !Number.isSafeInteger(Number(action.转派.人数)) ||
+      Number(action.转派.人数) < 0)
   )
     return '请选择转派来源并填写非负整数人数。';
   return '';

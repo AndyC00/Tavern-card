@@ -64,5 +64,21 @@
   "training:2": "assets/training-2.webp",
   "training:3": "assets/training-3.webp",
   "wall:2": "assets/wall-2.webp",
-  "wall:5": "assets/wall-5.webp"
+  "wall:5": "assets/wall-5.webp",
+  "forecast:1": "assets/forecast-1.webp",
+  "forecast:2": "assets/forecast-2.webp",
+  "forecast:3": "assets/forecast-3.webp",
+  "hospital:1": "assets/hospital-1.webp",
+  "hospital:2": "assets/hospital-2.webp",
+  "hospital:3": "assets/hospital-3.webp",
+  "hospital:4": "assets/hospital-4.webp",
+  "identify:1": "assets/identify-1.webp",
+  "identify:2": "assets/identify-2.webp",
+  "identify:3": "assets/identify-3.webp",
+  "signal:1": "assets/signal-1.webp",
+  "signal:2": "assets/signal-2.webp",
+  "signal:3": "assets/signal-3.webp",
+  "teleport:1": "assets/teleport-1.webp",
+  "teleport:2": "assets/teleport-2.webp",
+  "teleport:3": "assets/teleport-3.webp"
 }

@@ -25,14 +25,40 @@ export type Bridge = {
   restore(): { camera: Camera; selected?: string; tab: string } | undefined;
 };
 const signed = (n: number) => `${n > 0 ? '+' : ''}${n}`;
-function RecordPages({ rows, label, children, size = 20 }: { rows: RecordData[]; label: string; children(row: RecordData): React.ReactNode; size?: number }) {
+function RecordPages({
+  rows,
+  label,
+  children,
+  size = 20,
+}: {
+  rows: RecordData[];
+  label: string;
+  children(row: RecordData): React.ReactNode;
+  size?: number;
+}) {
   const [page, setPage] = useState(0);
-  const pages = Math.max(1, Math.ceil(rows.length / size)), current = Math.min(page, pages - 1);
-  return <section aria-label={label}>
-    <p className="muted">{label} · {rows.length} 条{pages > 1 ? ` · 第 ${current + 1} / ${pages} 页` : ''}</p>
-    {rows.slice(current * size, (current + 1) * size).map((row, index) => <React.Fragment key={row.ID ?? current * size + index}>{children(row)}</React.Fragment>)}
-    {pages > 1 && <div className="pagination"><button aria-label={`${label}上一页`} disabled={current === 0} onClick={() => setPage(current - 1)}>上一页</button><button aria-label={`${label}下一页`} disabled={current === pages - 1} onClick={() => setPage(current + 1)}>下一页</button></div>}
-  </section>;
+  const pages = Math.max(1, Math.ceil(rows.length / size)),
+    current = Math.min(page, pages - 1);
+  return (
+    <section aria-label={label}>
+      <p className="muted">
+        {label} · {rows.length} 条{pages > 1 ? ` · 第 ${current + 1} / ${pages} 页` : ''}
+      </p>
+      {rows.slice(current * size, (current + 1) * size).map((row, index) => (
+        <React.Fragment key={row.ID ?? current * size + index}>{children(row)}</React.Fragment>
+      ))}
+      {pages > 1 && (
+        <div className="pagination">
+          <button aria-label={`${label}上一页`} disabled={current === 0} onClick={() => setPage(current - 1)}>
+            上一页
+          </button>
+          <button aria-label={`${label}下一页`} disabled={current === pages - 1} onClick={() => setPage(current + 1)}>
+            下一页
+          </button>
+        </div>
+      )}
+    </section>
+  );
 }
 function Picture({ id, level = 1 }: { id: string; level?: number }) {
   const url = art(id, level);
@@ -77,7 +103,7 @@ function NumberField({
           min={min}
           max={max}
           value={value}
-          onChange={(event) => onChange(event.target.value === '' ? '' : Number(event.target.value))}
+          onChange={event => onChange(event.target.value === '' ? '' : Number(event.target.value))}
         />
         <button
           type="button"
@@ -174,7 +200,7 @@ function Quote({ value, action }: { value: RecordData; action: RecordData }) {
           产出影响：{row.资源ID} 日产减少 {row.数量} {row.单位}
         </p>
       ))}
-      {Object.values(value.缺口 ?? {}).some((x) => Number(x) > 0) && (
+      {Object.values(value.缺口 ?? {}).some(x => Number(x) > 0) && (
         <p className="notice danger">竣工前预计缺口：{formatResources(value.缺口)}</p>
       )}
       {value.完工后收支 && (
@@ -205,14 +231,23 @@ function Quote({ value, action }: { value: RecordData; action: RecordData }) {
         <details open>
           <summary>核对迁移内容</summary>
           <h3>设施 · {value.迁移.建筑?.length ?? 0} 座</h3>
-          {value.迁移.建筑?.map((item: RecordData) => <p key={`${item.表}:${item.键}`}>
-            {item.名称} · {item.等级 ?? '未知'} 级 · {item.蓝图ID ? '登记为独立建筑' : '保留旧资料，暂停运营'}
-          </p>)}
+          {value.迁移.建筑?.map((item: RecordData) => (
+            <p key={`${item.表}:${item.键}`}>
+              {item.名称} · {item.等级 ?? '未知'} 级 · {item.蓝图ID ? '登记为独立建筑' : '保留旧资料，暂停运营'}
+            </p>
+          ))}
           <h3>工程 · {value.迁移.工程?.length ?? 0} 项</h3>
-          {value.迁移.工程?.map((item: RecordData) => <p key={item.键}>
-            {item.键} · {item.映射 ? `继续施工 · ${item.映射.已完成人日}/${item.映射.总人日} 人日` : '保留付款记录，冻结待核对'}
-          </p>)}
-          {value.迁移.警告?.map((warning: string, index: number) => <p className="notice" key={index}>{warning}</p>)}
+          {value.迁移.工程?.map((item: RecordData) => (
+            <p key={item.键}>
+              {item.键} ·{' '}
+              {item.映射 ? `继续施工 · ${item.映射.已完成人日}/${item.映射.总人日} 人日` : '保留付款记录，冻结待核对'}
+            </p>
+          ))}
+          {value.迁移.警告?.map((warning: string, index: number) => (
+            <p className="notice" key={index}>
+              {warning}
+            </p>
+          ))}
         </details>
       )}
       <details>
@@ -250,7 +285,7 @@ export function App({ bridge }: { bridge: Bridge }) {
   const request = useRef(0),
     commitLock = useRef(false);
   const identity = useRef(snapshot.identity);
-  const current = items.find((x) => x.id === selected),
+  const current = items.find(x => x.id === selected),
     actionKey = JSON.stringify(action);
   const readonly = view.只读原因 || (!view.票据 ? '当前记录仅供查看。' : '');
   const currentBlueprint = blueprint(action?.蓝图ID ?? current?.blueprint);
@@ -277,10 +312,10 @@ export function App({ bridge }: { bridge: Bridge }) {
     const timer = setTimeout(() => {
       bridge
         .preview(action)
-        .then((result) => {
+        .then(result => {
           if (id === request.current) setQuote({ result, ticket: view.票据, revision: snapshot.revision, actionKey });
         })
-        .catch((error) => {
+        .catch(error => {
           if (id === request.current) setNotice(error.message || '暂时无法计算，请稍后再试。');
         })
         .finally(() => {
@@ -293,7 +328,7 @@ export function App({ bridge }: { bridge: Bridge }) {
     };
   }, [actionKey, snapshot.revision, snapshot.service, readonly, retry]);
   useEffect(() => {
-    if (selected && !items.some((x) => x.id === selected)) {
+    if (selected && !items.some(x => x.id === selected)) {
       setSelected(undefined);
       setAction(undefined);
     }
@@ -313,7 +348,7 @@ export function App({ bridge }: { bridge: Bridge }) {
     setNotice('');
   };
   const locate = (id: string) => {
-    const item = items.find((x) => x.id === id);
+    const item = items.find(x => x.id === id);
     if (item) {
       setCamera({ x: -item.x, y: -item.y, zoom: 1 });
       select(id);
@@ -335,7 +370,7 @@ export function App({ bridge }: { bridge: Bridge }) {
     setQuote(undefined);
     setNotice('');
   };
-  const field = (key: string, value: any) => setAction((old) => (old ? { ...old, [key]: value } : old));
+  const field = (key: string, value: any) => setAction(old => (old ? { ...old, [key]: value } : old));
   const beginBuild = (id: string) => {
     setSelected(undefined);
     begin({ 类型: '建造', 蓝图ID: id, 数量: 1, 人数: suggestedWorkers(snapshot, id), 优先级: 0 });
@@ -404,7 +439,7 @@ export function App({ bridge }: { bridge: Bridge }) {
         <span className="day">第 {state.世界?.天数 ?? 0} 天</span>
       </header>
       <div className="resources">
-        {['食物', '水', '建材'].map((id) => {
+        {['食物', '水', '建材'].map(id => {
           const row = resource(id);
           return (
             <button key={id} onClick={() => openTab('账目')}>
@@ -506,7 +541,7 @@ export function App({ bridge }: { bridge: Bridge }) {
                   {actionBlueprint &&
                     (actionTarget && action.类型 === '升级' ? (
                       <div className="upgrade-comparison" aria-label="升级前后对照">
-                        {[actionTarget.等级, actionTarget.等级 + 1].map((level) => (
+                        {[actionTarget.等级, actionTarget.等级 + 1].map(level => (
                           <div key={level}>
                             <Picture id={actionBlueprint.ID} level={level} />
                             <b>
@@ -532,7 +567,7 @@ export function App({ bridge }: { bridge: Bridge }) {
                       label="数量"
                       min={1}
                       value={action.数量}
-                      onChange={(value) => {
+                      onChange={value => {
                         setAction({
                           ...action,
                           数量: value,
@@ -547,7 +582,7 @@ export function App({ bridge }: { bridge: Bridge }) {
                     <NumberField
                       label={action.类型.includes('批量') || action.类型 === '建造' ? '合计人数' : '投入人数'}
                       value={action.人数}
-                      onChange={(value) => field('人数', value)}
+                      onChange={value => field('人数', value)}
                     />
                   )}
                   {['建造', '升级', '修缮', '施工派工', '批量升级', '调序'].includes(action.类型) && (
@@ -557,7 +592,7 @@ export function App({ bridge }: { bridge: Bridge }) {
                         <NumberField
                           label="工程优先级"
                           value={action.优先级 ?? 0}
-                          onChange={(value) => field('优先级', value)}
+                          onChange={value => field('优先级', value)}
                         />
                       )}
                       {action.类型 !== '调序' && (
@@ -566,18 +601,16 @@ export function App({ bridge }: { bridge: Bridge }) {
                             转派来源
                             <select
                               value={action.转派?.蓝图ID ?? ''}
-                              onChange={(event) =>
+                              onChange={event =>
                                 field('转派', event.target.value ? { 蓝图ID: event.target.value, 人数: 0 } : undefined)
                               }
                             >
                               <option value="">只使用空闲人员</option>
                               {[
                                 ...new Set(
-                                  items
-                                    .filter((x) => x.raw.投入人手 > 0 && x.raw.状态 === '完好')
-                                    .map((x) => x.blueprint),
+                                  items.filter(x => x.raw.投入人手 > 0 && x.raw.状态 === '完好').map(x => x.blueprint),
                                 ),
-                              ].map((id) => (
+                              ].map(id => (
                                 <option key={id} value={id}>
                                   {blueprint(id)?.名称}
                                 </option>
@@ -588,7 +621,7 @@ export function App({ bridge }: { bridge: Bridge }) {
                             <NumberField
                               label="转出运营人数"
                               value={action.转派.人数}
-                              onChange={(value) => field('转派', { ...action.转派, 人数: value })}
+                              onChange={value => field('转派', { ...action.转派, 人数: value })}
                             />
                           )}
                           <p className="muted">转派人数包含在施工人数中；减少的产出会列在确认信息中。</p>
@@ -642,9 +675,9 @@ export function App({ bridge }: { bridge: Bridge }) {
                             aria-label="搜索建筑蓝图"
                             placeholder="寻找建筑…"
                             value={query}
-                            onChange={(e) => setQuery(e.target.value)}
+                            onChange={e => setQuery(e.target.value)}
                           />
-                          <select aria-label="建筑池" value={pool} onChange={(e) => setPool(e.target.value)}>
+                          <select aria-label="建筑池" value={pool} onChange={e => setPool(e.target.value)}>
                             <option>全部</option>
                             <option>基地</option>
                             <option>特殊</option>
@@ -652,8 +685,8 @@ export function App({ bridge }: { bridge: Bridge }) {
                         </div>
                         <div className="catalog">
                           {blueprints
-                            .filter((b) => (pool === '全部' || b.池 === pool) && b.名称.includes(query))
-                            .map((b) => {
+                            .filter(b => (pool === '全部' || b.池 === pool) && b.名称.includes(query))
+                            .map(b => {
                               const available = view.蓝图状态?.[b.ID],
                                 cfg = configuration(b.ID, 1)!;
                               return (
@@ -785,7 +818,7 @@ export function App({ bridge }: { bridge: Bridge }) {
                           <section>
                             <h3>远端联系</h3>
                             {[...new Set<string>([...(view.能力?.绑定 ?? []), ...(view.能力?.远端候选 ?? [])])].map(
-                              (target) => (
+                              target => (
                                 <button
                                   className="list-row"
                                   key={target}
@@ -807,11 +840,18 @@ export function App({ bridge }: { bridge: Bridge }) {
                         {current.blueprint === 'forecast' && (
                           <section>
                             <h3>威胁预警</h3>
-                            {Array.isArray(view.能力?.预警) && view.能力.预警.length > 0
-                              ? view.能力.预警.map((event: RecordData, index: number) => <p className="notice danger" key={index}>
-                                  <b>{event.类型}</b> · 第 {event.天数} 天 · {event.剩余天数 === 0 ? '今日到来' : `还有 ${event.剩余天数} 天`}
-                                </p>)
-                              : <p className="muted">{typeof view.能力?.预警 === 'string' ? view.能力.预警 : '当前测候窗口内暂无已知威胁。'}</p>}
+                            {Array.isArray(view.能力?.预警) && view.能力.预警.length > 0 ? (
+                              view.能力.预警.map((event: RecordData, index: number) => (
+                                <p className="notice danger" key={index}>
+                                  <b>{event.类型}</b> · 第 {event.天数} 天 ·{' '}
+                                  {event.剩余天数 === 0 ? '今日到来' : `还有 ${event.剩余天数} 天`}
+                                </p>
+                              ))
+                            ) : (
+                              <p className="muted">
+                                {typeof view.能力?.预警 === 'string' ? view.能力.预警 : '当前测候窗口内暂无已知威胁。'}
+                              </p>
+                            )}
                           </section>
                         )}
                         <details>
@@ -838,7 +878,7 @@ export function App({ bridge }: { bridge: Bridge }) {
                             aria-label="搜索设施或工程"
                             placeholder="名称或编号…"
                             value={query}
-                            onChange={(e) => {
+                            onChange={e => {
                               setQuery(e.target.value);
                               setPage(0);
                             }}
@@ -846,7 +886,7 @@ export function App({ bridge }: { bridge: Bridge }) {
                           <select
                             aria-label="筛选建筑池"
                             value={pool}
-                            onChange={(e) => {
+                            onChange={e => {
                               setPool(e.target.value);
                               setPage(0);
                             }}
@@ -891,8 +931,8 @@ export function App({ bridge }: { bridge: Bridge }) {
                         <details>
                           <summary>同型建筑批量管理</summary>
                           {blueprints
-                            .filter((b) => items.some((x) => x.blueprint === b.ID))
-                            .map((b) => (
+                            .filter(b => items.some(x => x.blueprint === b.ID))
+                            .map(b => (
                               <section key={b.ID}>
                                 <h3>{b.名称}</h3>
                                 <div className="action-grid">
@@ -903,7 +943,7 @@ export function App({ bridge }: { bridge: Bridge }) {
                                         类型: '批量派工',
                                         蓝图ID: b.ID,
                                         人数: items
-                                          .filter((x) => x.blueprint === b.ID)
+                                          .filter(x => x.blueprint === b.ID)
                                           .reduce((n, x) => n + (x.raw.投入人手 ?? 0), 0),
                                       })
                                     }
@@ -917,7 +957,7 @@ export function App({ bridge }: { bridge: Bridge }) {
                                         类型: '批量施工派工',
                                         蓝图ID: b.ID,
                                         人数: projects
-                                          .filter((x) => x.蓝图ID === b.ID)
+                                          .filter(x => x.蓝图ID === b.ID)
                                           .reduce((n, x) => n + x.投入人数, 0),
                                       })
                                     }
@@ -950,9 +990,11 @@ export function App({ bridge }: { bridge: Bridge }) {
                       <>
                         <h3>下一次跨日预测</h3>
                         <p className="notice">
-                          {!view.收支 ? (view.预测错误 || '正在核算食水，请稍候…') : view.收支.可撑天数 == null
-                            ? '当前配置下，食水预测无净消耗。'
-                            : `食水约可撑 ${view.收支.可撑天数} 天。`}
+                          {!view.收支
+                            ? view.预测错误 || '正在核算食水，请稍候…'
+                            : view.收支.可撑天数 == null
+                              ? '当前配置下，食水预测无净消耗。'
+                              : `食水约可撑 ${view.收支.可撑天数} 天。`}
                         </p>
                         <ResourceRows rows={view.收支?.资源 ?? []} />
                         <p className="muted">{view.收支?.说明}</p>
@@ -986,7 +1028,11 @@ export function App({ bridge }: { bridge: Bridge }) {
                         )}
                         <details>
                           <summary>已结算账目</summary>
-                          <RecordPages rows={Object.values<RecordData>(system.日账 ?? {}).sort((a, b) => b.天数 - a.天数)} label="日账" size={7}>
+                          <RecordPages
+                            rows={Object.values<RecordData>(system.日账 ?? {}).sort((a, b) => b.天数 - a.天数)}
+                            label="日账"
+                            size={7}
+                          >
                             {day => (
                               <section key={day.天数}>
                                 <h3>第 {day.天数} 天</h3>
@@ -994,14 +1040,18 @@ export function App({ bridge }: { bridge: Bridge }) {
                                 <details>
                                   <summary>岗位与施工明细</summary>
                                   <RecordPages rows={day.运营 ?? []} label={`第${day.天数}天运营`}>
-                                    {x => <p>
-                                      {x.名称} · {x.人手} 人 · {x.状态} · {formatResources(x.产出)}
-                                    </p>}
+                                    {x => (
+                                      <p>
+                                        {x.名称} · {x.人手} 人 · {x.状态} · {formatResources(x.产出)}
+                                      </p>
+                                    )}
                                   </RecordPages>
                                   <RecordPages rows={day.工程 ?? []} label={`第${day.天数}天施工`}>
-                                    {x => <p>
-                                      {x.工程ID} · 实到 {x.实到人数} · {x.已完成人日}/{x.总人日} 人日
-                                    </p>}
+                                    {x => (
+                                      <p>
+                                        {x.工程ID} · 实到 {x.实到人数} · {x.已完成人日}/{x.总人日} 人日
+                                      </p>
+                                    )}
                                   </RecordPages>
                                 </details>
                               </section>
@@ -1011,16 +1061,20 @@ export function App({ bridge }: { bridge: Bridge }) {
                         <details>
                           <summary>历史工程与操作回执</summary>
                           <RecordPages rows={[...(system.历史工程 ?? [])].reverse()} label="历史工程">
-                            {x => <p>
+                            {x => (
+                              <p>
                                 第 {x.竣工日} 天 · {blueprint(x.蓝图ID)?.名称} · {x.类型} ·{' '}
                                 {x.提交路线 === '季伯常' ? `提案对象：${x.提案对象 || '据点拥有者'}` : '签发工程单'} ·
                                 第 {x.生效日} 天生效
-                              </p>}
+                              </p>
+                            )}
                           </RecordPages>
                           <RecordPages rows={[...(system.操作记录 ?? [])].reverse()} label="操作回执">
-                            {x => <p>
+                            {x => (
+                              <p>
                                 第 {x.天数} 天 · {x.对象} · {x.事实?.join('；')}
-                              </p>}
+                              </p>
+                            )}
                           </RecordPages>
                         </details>
                         <details>
@@ -1095,7 +1149,7 @@ export function App({ bridge }: { bridge: Bridge }) {
         </p>
       )}
       <nav className="base-nav" aria-label="基地功能">
-        {['建造', '设施', '工程', '账目'].map((value) => (
+        {['建造', '设施', '工程', '账目'].map(value => (
           <button
             key={value}
             aria-label={value}

@@ -1,0 +1,497 @@
+{
+  "style": "写实手绘废土建筑，旧木、帆布、锈铁与低饱和卡其色，温暖灯光；等距俯视，完整建筑，透明背景；升级通过结构与设施扩展体现。",
+  "records": [
+    {
+      "key": "rain:1",
+      "file": "assets/rain-1.webp",
+      "tool": "built-in imagegen",
+      "note": "早期样张；原始提示词未保存在工作区。沿用用户已确认的旧木、帆布与锈铁画风。"
+    },
+    {
+      "key": "rain:3",
+      "file": "assets/rain-3.webp",
+      "tool": "built-in imagegen",
+      "note": "早期样张；原始提示词未保存在工作区。沿用用户已确认的旧木、帆布与锈铁画风。"
+    },
+    {
+      "key": "rain:2",
+      "file": "assets/rain-2.webp",
+      "tool": "built-in imagegen",
+      "note": "早期样张；原始提示词未保存在工作区。沿用用户已确认的旧木、帆布与锈铁画风。"
+    },
+    {
+      "key": "power:1",
+      "file": "assets/power-1.webp",
+      "tool": "built-in imagegen",
+      "note": "早期样张；原始提示词未保存在工作区。沿用用户已确认的旧木、帆布与锈铁画风。"
+    },
+    {
+      "key": "fish:1",
+      "file": "assets/fish-1.webp",
+      "tool": "built-in imagegen",
+      "note": "早期样张；原始提示词未保存在工作区。沿用用户已确认的旧木、帆布与锈铁画风。"
+    },
+    {
+      "key": "fish:2",
+      "file": "assets/fish-2.webp",
+      "tool": "built-in imagegen",
+      "note": "早期样张；原始提示词未保存在工作区。沿用用户已确认的旧木、帆布与锈铁画风。"
+    },
+    {
+      "key": "fish:3",
+      "file": "assets/fish-3.webp",
+      "tool": "built-in imagegen",
+      "note": "早期样张；原始提示词未保存在工作区。沿用用户已确认的旧木、帆布与锈铁画风。"
+    },
+    {
+      "key": "gather:1",
+      "file": "assets/gather-1.webp",
+      "tool": "built-in imagegen",
+      "note": "早期样张；原始提示词未保存在工作区。沿用用户已确认的旧木、帆布与锈铁画风。"
+    },
+    {
+      "key": "gather:2",
+      "file": "assets/gather-2.webp",
+      "tool": "built-in imagegen",
+      "note": "早期样张；原始提示词未保存在工作区。沿用用户已确认的旧木、帆布与锈铁画风。"
+    },
+    {
+      "key": "gather:3",
+      "file": "assets/gather-3.webp",
+      "tool": "built-in imagegen",
+      "note": "早期样张；原始提示词未保存在工作区。沿用用户已确认的旧木、帆布与锈铁画风。"
+    },
+    {
+      "key": "herb:1",
+      "file": "assets/herb-1.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Medicinal herb garden level 1/3: tiny fenced medicinal nursery, two raised herb beds, small timber potting shelter with patched canvas, hanging drying herbs, ceramic plant pots and a watering barrel."
+    },
+    {
+      "key": "power:2",
+      "file": "assets/power-2.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, entire architecture centered in a square composition with 10% empty margins, actual transparent background. Old salvaged timber, patched khaki canvas, rusted corrugated iron and worn masonry; subdued earth colors and small warm lanterns. Readable crisp silhouette at small size. No text, labels, UI, watermark, people, backdrop, scenic landscape, or modern pristine sci-fi surfaces. Generator house level 2/4: medium timber-and-corrugated-iron shed with TWO salvaged diesel generators visible in two open bays, two exhaust pipes and organized small fuel barrels. Rustic repairable industrial technology."
+    },
+    {
+      "key": "power:3",
+      "file": "assets/power-3.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, entire architecture centered in a square composition with 10% empty margins, actual transparent background. Old salvaged timber, patched khaki canvas, rusted corrugated iron and worn masonry; subdued earth colors and small warm lanterns. Readable crisp silhouette at small size. No text, labels, UI, watermark, people, backdrop, scenic landscape, or modern pristine sci-fi surfaces. Generator house level 3/4: reinforced brick and reclaimed-timber power house, THREE visible diesel engine bays, three exhaust stacks, side fuel tank, exterior copper cabling and old switchboard. Expanded medium industrial facility."
+    },
+    {
+      "key": "power:4",
+      "file": "assets/power-4.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, entire architecture centered in a square composition with 10% empty margins, actual transparent background. Old salvaged timber, patched khaki canvas, rusted corrugated iron and worn masonry; subdued earth colors and small warm lanterns. Readable crisp silhouette at small size. No text, labels, UI, watermark, people, backdrop, scenic landscape, or modern pristine sci-fi surfaces. Generator house level 4/4: largest developed settlement diesel power house, broad sturdy rusted iron roof over FOUR large salvaged generator bays, tall grouped exhaust stacks, two safe exterior fuel tanks, fenced old transformer beside a control annex. Visibly more extensive structure than earlier stages, modest practical infrastructure."
+    },
+    {
+      "key": "salvage:1",
+      "file": "assets/salvage-1.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, entire architecture centered in a square composition with 10% empty margins, actual transparent background. Old salvaged timber, patched khaki canvas, rusted corrugated iron and worn masonry; subdued earth colors and small warm lanterns. Readable crisp silhouette at small size. No text, labels, UI, watermark, people, backdrop, scenic landscape, or modern pristine sci-fi surfaces. Salvage yard level 1/4: compact timber lean-to over a dismantling workbench, small pile of scrap planks and rusted steel panels, hanging hand tools and one low materials rack."
+    },
+    {
+      "key": "salvage:2",
+      "file": "assets/salvage-2.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, entire architecture centered in a square composition with 10% empty margins, actual transparent background. Old salvaged timber, patched khaki canvas, rusted corrugated iron and worn masonry; subdued earth colors and small warm lanterns. Readable crisp silhouette at small size. No text, labels, UI, watermark, people, backdrop, scenic landscape, or modern pristine sci-fi surfaces. Salvage yard level 2/4: doubled timber dismantling shed with two workbenches, hand-operated metal cutting wheel, sorted piles of beams and sheet metal, open material bins, patched canvas awning."
+    },
+    {
+      "key": "salvage:3",
+      "file": "assets/salvage-3.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, entire architecture centered in a square composition with 10% empty margins, actual transparent background. Old salvaged timber, patched khaki canvas, rusted corrugated iron and worn masonry; subdued earth colors and small warm lanterns. Readable crisp silhouette at small size. No text, labels, UI, watermark, people, backdrop, scenic landscape, or modern pristine sci-fi surfaces. Salvage yard level 3/4: developed recycling yard with a sturdy corrugated iron workshop, timber gantry hoist lifting scrap, mechanical cutting bench, three neatly divided scrap bays and wheeled cart, wider footprint."
+    },
+    {
+      "key": "salvage:4",
+      "file": "assets/salvage-4.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, entire architecture centered in a square composition with 10% empty margins, actual transparent background. Old salvaged timber, patched khaki canvas, rusted corrugated iron and worn masonry; subdued earth colors and small warm lanterns. Readable crisp silhouette at small size. No text, labels, UI, watermark, people, backdrop, scenic landscape, or modern pristine sci-fi surfaces. Salvage yard level 4/4: large efficient salvage works with twin roofed dismantling bays, tall reclaimed-steel gantry crane, a rugged scrap press, organized stacks of salvaged beams and metal sheets, side sorting platform. Largest tier, robust industrial architecture still built from reused materials."
+    },
+    {
+      "key": "fuel:1",
+      "file": "assets/fuel-1.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Fuel reclamation station level 1/3: compact corrugated-metal lean-to containing a single old still and oil drum furnace, coiled condenser pipe, a few sealed fuel cans, simple non-burning safe workbench."
+    },
+    {
+      "key": "fuel:2",
+      "file": "assets/fuel-2.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Fuel reclamation station level 2/3: medium salvaged industrial workshop with two distillation stills and condensers, enlarged covered drum storage, linked piping, small collection tanks and timber support platforms."
+    },
+    {
+      "key": "fuel:3",
+      "file": "assets/fuel-3.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Fuel reclamation station level 3/3: largest fuel recovery facility with three tall distillation columns, broad roofed processing bays, external cylindrical storage tanks, service walkways and organized used-oil drums; warm muted industrial details."
+    },
+    {
+      "key": "herb:2",
+      "file": "assets/herb-2.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Medicinal herb garden level 2/3: expanded nursery with four organized raised herb beds, timber potting workshop and drying canopy, irrigation barrel, shelves of seedlings and several flowering medicinal plants."
+    },
+    {
+      "key": "herb:3",
+      "file": "assets/herb-3.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Medicinal herb garden level 3/3: mature large medicinal nursery with six clearly organized planted beds, reclaimed window-glass greenhouse wing, spacious rustic preparation and drying house, irrigation channels and seedling racks."
+    },
+    {
+      "key": "water:1",
+      "file": "assets/water-1.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Water purification station level 1/4: simple small open-sided timber shed containing one large blue recycled barrel filter, sand-and-gravel filtration barrels connected with pipes, covered clean water tank and hand valve."
+    },
+    {
+      "key": "water:2",
+      "file": "assets/water-2.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Water purification station level 2/4: expanded two-bay timber and iron shed, two cylindrical filter columns, linked settling troughs, two blue clean water tanks, mechanical pump and organized pipework."
+    },
+    {
+      "key": "water:3",
+      "file": "assets/water-3.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Water purification station level 3/4: sturdy reclaimed-brick purification workshop with three upright filter columns, elevated water tank, visible settling basins, rusty pump equipment and roof maintenance platform."
+    },
+    {
+      "key": "water:4",
+      "file": "assets/water-4.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Water purification station level 4/4: large developed purification plant with four clearly distinct filter columns, multi-bay brick and timber pump house, elevated reservoir, two settling pools, service catwalks and extensive practical pipes. Largest tier."
+    },
+    {
+      "key": "housing:1",
+      "file": "assets/housing-1.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Residential quarter level 1/4: one modest patched timber dwelling with a khaki canvas porch, warm small windows, clay cooking stove, folded laundry and a rain barrel. Cozy practical survivor shelter."
+    },
+    {
+      "key": "housing:2",
+      "file": "assets/housing-2.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Residential quarter level 2/4: a pair of linked timber-and-plaster family dwellings with corrugated roofs, shared covered porch and small enclosed common courtyard, warm windows, laundry line and water pots."
+    },
+    {
+      "key": "housing:3",
+      "file": "assets/housing-3.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Residential quarter level 3/4: three connected two-story reclaimed timber and brick homes around a compact communal courtyard, small external stairs, balconies, warm windows, patched roofs and laundry."
+    },
+    {
+      "key": "housing:4",
+      "file": "assets/housing-4.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Residential quarter level 4/4: mature dense but cozy residential compound, four connected sturdy two-story timber-and-brick residences, shared courtyard, upper balconies, sheltered walkways and warm lanterns. Biggest habitation tier without becoming a modern apartment block."
+    },
+    {
+      "key": "workshop:1",
+      "file": "assets/workshop-1.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Artisan workshop level 1/4: small open timber smith-and-carpenter hut, simple workbench, tools hanging on wall, tiny stone forge with warm embers, metal parts on shelves."
+    },
+    {
+      "key": "workshop:2",
+      "file": "assets/workshop-2.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Artisan workshop level 2/4: expanded two-bay timber workshop with patched corrugated roof, improved forge and bellows, lathe, two workbenches and organized racks of standard machine parts."
+    },
+    {
+      "key": "workshop:3",
+      "file": "assets/workshop-3.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Artisan workshop level 3/4: sturdy brick and timber fabrication workshop, THREE open production bays, a tall forge chimney, belt-driven lathe, small overhead lifting beam and organized component storage."
+    },
+    {
+      "key": "workshop:4",
+      "file": "assets/workshop-4.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Artisan workshop level 4/4: largest developed settlement machine shop, four work bays under broad rusted iron roofing, reinforced brick forge, large overhead hoist, paired lathes, upper loft and well-organized metal component racks."
+    },
+    {
+      "key": "ranch:1",
+      "file": "assets/ranch-1.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game BUILDING SPRITE, realistic hand-painted Chinese post-apocalyptic settlement architecture. Isometric three-quarter view from above, entire building and its small foundation centered in SQUARE composition with 10% empty margins, TRUE TRANSPARENT BACKGROUND. Isolated cutout like a strategy game building icon, not a landscape painting. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and small warm lanterns. Readable architectural silhouette at small scale. No text, labels, UI, watermark, humans, backdrop, sky, horizon, surrounding landscape, photoreal outdoor scene, modern pristine sci-fi. Livestock farm level 1/4: tiny rustic timber barn with patched canvas roof, small fenced chicken run and rabbit hutches, feed sacks, drinking trough and a few small hens; no humans."
+    },
+    {
+      "key": "ranch:2",
+      "file": "assets/ranch-2.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game BUILDING SPRITE, realistic hand-painted Chinese post-apocalyptic settlement architecture. Isometric three-quarter view from above, entire building and its small foundation centered in SQUARE composition with 10% empty margins, TRUE TRANSPARENT BACKGROUND. Isolated cutout like a strategy game building icon, not a landscape painting. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and small warm lanterns. Readable architectural silhouette at small scale. No text, labels, UI, watermark, humans, backdrop, sky, horizon, surrounding landscape, photoreal outdoor scene, modern pristine sci-fi. Livestock farm level 2/4: enlarged timber barn with corrugated iron roof, separate chicken run and goat pen, raised hay rack, two modest goats, troughs and organized feed store; no humans."
+    },
+    {
+      "key": "ranch:3",
+      "file": "assets/ranch-3.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game BUILDING SPRITE, realistic hand-painted Chinese post-apocalyptic settlement architecture. Isometric three-quarter view from above, entire building and its small foundation centered in SQUARE composition with 10% empty margins, TRUE TRANSPARENT BACKGROUND. Isolated cutout like a strategy game building icon, not a landscape painting. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and small warm lanterns. Readable architectural silhouette at small scale. No text, labels, UI, watermark, humans, backdrop, sky, horizon, surrounding landscape, photoreal outdoor scene, modern pristine sci-fi. Livestock farm level 3/4: substantial rural livestock compound with two adjoining barn bays, two fenced pens for goats and pigs, hay loft, feed storage lean-to, water barrels and cart; few small animals only, no humans."
+    },
+    {
+      "key": "ranch:4",
+      "file": "assets/ranch-4.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game BUILDING SPRITE, realistic hand-painted Chinese post-apocalyptic settlement architecture. Isometric three-quarter view from above, entire building and its small foundation centered in SQUARE composition with 10% empty margins, TRUE TRANSPARENT BACKGROUND. Isolated cutout like a strategy game building icon, not a landscape painting. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and small warm lanterns. Readable architectural silhouette at small scale. No text, labels, UI, watermark, humans, backdrop, sky, horizon, surrounding landscape, photoreal outdoor scene, modern pristine sci-fi. Livestock farm level 4/4: largest organized livestock farm with broad three-bay barn, elevated hayloft, poultry wing, three distinct fenced pens and troughs, central feed preparation shed; few small livestock and no humans. Complex must remain readable as one building sprite."
+    },
+    {
+      "key": "spirit-farm:1",
+      "file": "assets/spirit-farm-1.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game BUILDING SPRITE, realistic hand-painted Chinese post-apocalyptic settlement architecture. Isometric three-quarter view from above, entire building and its small foundation centered in SQUARE composition with 10% empty margins, TRUE TRANSPARENT BACKGROUND. Isolated cutout like a strategy game building icon, not a landscape painting. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and small warm lanterns. Readable architectural silhouette at small scale. No text, labels, UI, watermark, humans, backdrop, sky, horizon, surrounding landscape, photoreal outdoor scene, modern pristine sci-fi. Spiritual crop field level 1/5: a tiny raised cultivation plot of pale green grain with faint muted teal glimmers, low stone borders, a primitive timber tool lean-to, one small worn stone focus and a water barrel. Restrained low magic in a practical wasteland farm, not high fantasy."
+    },
+    {
+      "key": "spirit-farm:2",
+      "file": "assets/spirit-farm-2.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game BUILDING SPRITE, realistic hand-painted Chinese post-apocalyptic settlement architecture. Isometric three-quarter view from above, entire building and its small foundation centered in SQUARE composition with 10% empty margins, TRUE TRANSPARENT BACKGROUND. Isolated cutout like a strategy game building icon, not a landscape painting. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and small warm lanterns. Readable architectural silhouette at small scale. No text, labels, UI, watermark, humans, backdrop, sky, horizon, surrounding landscape, photoreal outdoor scene, modern pristine sci-fi. Spiritual crop field level 2/5: two terraced grain plots with low stone irrigation channels, enlarged rustic timber canopy, TWO small weathered teal-glowing stone focuses, healthy pale green crops. Subtle spiritual technology, no large magical effects."
+    },
+    {
+      "key": "spirit-farm:3",
+      "file": "assets/spirit-farm-3.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game BUILDING SPRITE, realistic hand-painted Chinese post-apocalyptic settlement architecture. Isometric three-quarter view from above, entire building and its small foundation centered in SQUARE composition with 10% empty margins, TRUE TRANSPARENT BACKGROUND. Isolated cutout like a strategy game building icon, not a landscape painting. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and small warm lanterns. Readable architectural silhouette at small scale. No text, labels, UI, watermark, humans, backdrop, sky, horizon, surrounding landscape, photoreal outdoor scene, modern pristine sci-fi. Spiritual crop field level 3/5: three terraced cultivated grain beds, a sturdier timber and tile-roof seed storehouse, branching irrigation channels, THREE small stone focuses linked by dim teal inlays. Practical agricultural architecture, restrained glow."
+    },
+    {
+      "key": "spirit-farm:4",
+      "file": "assets/spirit-farm-4.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game BUILDING SPRITE, realistic hand-painted Chinese post-apocalyptic settlement architecture. Isometric three-quarter view from above, entire building and its small foundation centered in SQUARE composition with 10% empty margins, TRUE TRANSPARENT BACKGROUND. Isolated cutout like a strategy game building icon, not a landscape painting. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and small warm lanterns. Readable architectural silhouette at small scale. No text, labels, UI, watermark, humans, backdrop, sky, horizon, surrounding landscape, photoreal outdoor scene, modern pristine sci-fi. Spiritual crop field level 4/5: broad four-plot tiered cultivation garden, stone retaining walls, reclaimed-glass seedling greenhouse beside a timber granary, FOUR small teal stone focuses and controlled irrigation. Visibly developed spiritual agriculture, muted restrained light."
+    },
+    {
+      "key": "spirit-farm:5",
+      "file": "assets/spirit-farm-5.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game BUILDING SPRITE, realistic hand-painted Chinese post-apocalyptic settlement architecture. Isometric three-quarter view from above, entire building and its small foundation centered in SQUARE composition with 10% empty margins, TRUE TRANSPARENT BACKGROUND. Isolated cutout like a strategy game building icon, not a landscape painting. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and small warm lanterns. Readable architectural silhouette at small scale. No text, labels, UI, watermark, humans, backdrop, sky, horizon, surrounding landscape, photoreal outdoor scene, modern pristine sci-fi. Spiritual crop field level 5/5: largest mature spiritual agriculture complex with five clearly organized terraced crop beds, central robust timber-and-worn-stone granary, greenhouse wing, raised irrigation reservoir and FIVE small spiritual stone focuses with subtle teal channels. Rich green grain, practical settlement setting and restrained magic."
+    },
+    {
+      "key": "warehouse:1",
+      "file": "assets/warehouse-1.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game BUILDING SPRITE, realistic hand-painted Chinese post-apocalyptic settlement architecture. Isometric three-quarter view from above, entire building centered on a compact foundation in a SQUARE composition with 10% empty margins, true transparent background. Isolated cutout, not a landscape. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, muted earth colors, small warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, sky, surrounding scenery, pristine sci-fi. Public warehouse level 1/4: small raised wooden storehouse with patched corrugated roof, open doorway showing stacked crates and sacks, front loading platform and one barrel."
+    },
+    {
+      "key": "warehouse:2",
+      "file": "assets/warehouse-2.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game BUILDING SPRITE, realistic hand-painted Chinese post-apocalyptic settlement architecture. Isometric three-quarter view from above, entire building centered on a compact foundation in a SQUARE composition with 10% empty margins, true transparent background. Isolated cutout, not a landscape. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, muted earth colors, small warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, sky, surrounding scenery, pristine sci-fi. Public warehouse level 2/4: medium two-bay storehouse with reinforced timber walls, loft windows, covered loading porch, organized stacks of crates, grain sacks and barrels."
+    },
+    {
+      "key": "warehouse:3",
+      "file": "assets/warehouse-3.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game BUILDING SPRITE, realistic hand-painted Chinese post-apocalyptic settlement architecture. Isometric three-quarter view from above, entire building centered on a compact foundation in a SQUARE composition with 10% empty margins, true transparent background. Isolated cutout, not a landscape. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, muted earth colors, small warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, sky, surrounding scenery, pristine sci-fi. Public warehouse level 3/4: large sturdy two-story reclaimed brick and timber warehouse, tall central loading door, side storage annex, a simple hoist and sheltered loading platform with organized supply crates."
+    },
+    {
+      "key": "warehouse:4",
+      "file": "assets/warehouse-4.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One standalone production game BUILDING SPRITE, realistic hand-painted Chinese post-apocalyptic settlement architecture. Isometric three-quarter view from above, entire building centered on a compact foundation in a SQUARE composition with 10% empty margins, true transparent background. Isolated cutout, not a landscape. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, muted earth colors, small warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, sky, surrounding scenery, pristine sci-fi. Public warehouse level 4/4: largest settlement supply depot with three connected reinforced storehouse wings, multiple loading doors, roof hoist, elevated walkways and broad covered loading platforms, neatly separated sacks, barrels and crates."
+    },
+    {
+      "key": "research:1",
+      "file": "assets/research-1.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Research institute level 1/4: small timber and brick study workshop, patched tiled roof, open bay with a study desk, books, old microscope and a subtle teal crystal in a small apparatus; a modest scholar's workshop."
+    },
+    {
+      "key": "wall:1",
+      "file": "assets/wall-1.webp",
+      "tool": "built-in imagegen",
+      "prompt": "One isolated game building sprite on a TRUE TRANSPARENT background, square canvas, isometric three-quarter camera from above, entire structure visible with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal, warm lanterns, muted brown and olive palette. Subject: settlement fortification level 1 of 5, a modest central gate built from rough sharpened timber with short angled palisade sections, a few low sandbags and one lantern. Small primitive footprint. No people, no text, no labels, no background landscape, no sky, no border."
+    },
+    {
+      "key": "wall:3",
+      "file": "assets/wall-3.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Fortification level 3/5: heavy timber and iron gate between TWO short masonry towers, short stone-base ramparts with wooden fighting platforms, patched watch canopies. Stronger and wider than palisade."
+    },
+    {
+      "key": "wall:4",
+      "file": "assets/wall-4.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Fortification level 4/5: broad fortified masonry gatehouse with upper covered watch chamber, two sturdy side towers, reinforced iron gates and crenellated short rampart wings."
+    },
+    {
+      "key": "research:2",
+      "file": "assets/research-2.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Research institute level 2/4: expanded two-wing reclaimed timber laboratory with tiled-and-iron roof, two study benches, shelves of records, salvage instruments and a small teal crystal testing chamber."
+    },
+    {
+      "key": "research:3",
+      "file": "assets/research-3.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Research institute level 3/4: large two-story stone and timber research house with archive loft, glass-window experiment wing, modest copper antenna apparatus and several workstations with restrained teal crystal accents."
+    },
+    {
+      "key": "research:4",
+      "file": "assets/research-4.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Research institute level 4/4: highest-tier scholarly research complex with sturdy two-story archive hall, two attached glass-roof laboratory bays, rooftop brass observation instruments and protected teal crystal experiment apparatus. Reused practical materials and warm lamps."
+    },
+    {
+      "key": "tower:1",
+      "file": "assets/tower-1.webp",
+      "tool": "built-in imagegen",
+      "prompt": "One production game BUILDING SPRITE, realistic hand-painted Chinese post-collapse settlement style. Isolated on true transparent background, square canvas, complete structure centered with generous empty margins, three-quarter isometric view from above. Weathered reused timber, worn stone, khaki canvas, patched iron and traditional roof tiles, muted brown/olive palette, warm lanterns and restrained teal spiritual details. Crisp silhouette readable at small scale. No humans, text, numbers, labels, watermark, sky, surrounding landscape, scenic backdrop or pristine sci-fi. Cultivation tower level 1/6: squat TWO-story Chinese-style square timber and stone tower, old tiled double roof, compact foundation, a single small teal spiritual focus by the entrance. Clearly lowest tier of a vertical tower upgrade series."
+    },
+    {
+      "key": "tower:2",
+      "file": "assets/tower-2.webp",
+      "tool": "built-in imagegen",
+      "prompt": "One production game BUILDING SPRITE, realistic hand-painted Chinese post-collapse settlement style. Isolated on true transparent background, square canvas, complete structure centered with generous empty margins, three-quarter isometric view from above. Weathered reused timber, worn stone, khaki canvas, patched iron and traditional roof tiles, muted brown/olive palette, warm lanterns and restrained teal spiritual details. Crisp silhouette readable at small scale. No humans, text, numbers, labels, watermark, sky, surrounding landscape, scenic backdrop or pristine sci-fi. Cultivation tower level 2/6: THREE-story square timber and stone pagoda-like practice tower, weathered tiled roofs, exterior stair to first balcony, two small teal crystal accents. Distinctively taller than tier1."
+    },
+    {
+      "key": "tower:3",
+      "file": "assets/tower-3.webp",
+      "tool": "built-in imagegen",
+      "prompt": "One production game BUILDING SPRITE, realistic hand-painted Chinese post-collapse settlement style. Isolated on true transparent background, square canvas, complete structure centered with generous empty margins, three-quarter isometric view from above. Weathered reused timber, worn stone, khaki canvas, patched iron and traditional roof tiles, muted brown/olive palette, warm lanterns and restrained teal spiritual details. Crisp silhouette readable at small scale. No humans, text, numbers, labels, watermark, sky, surrounding landscape, scenic backdrop or pristine sci-fi. Cultivation tower level 3/6: FOUR-story practice tower with sturdy stone lower levels and timber upper balconies, tiered worn tile roofs, three small teal spiritual focuses and compact base."
+    },
+    {
+      "key": "tower:4",
+      "file": "assets/tower-4.webp",
+      "tool": "built-in imagegen",
+      "prompt": "One production game BUILDING SPRITE, realistic hand-painted Chinese post-collapse settlement style. Isolated on true transparent background, square canvas, complete structure centered with generous empty margins, three-quarter isometric view from above. Weathered reused timber, worn stone, khaki canvas, patched iron and traditional roof tiles, muted brown/olive palette, warm lanterns and restrained teal spiritual details. Crisp silhouette readable at small scale. No humans, text, numbers, labels, watermark, sky, surrounding landscape, scenic backdrop or pristine sci-fi. Cultivation tower level 4/6: FIVE-story practice tower, reinforced worn stone base, rich but practical timber galleries and five tiered old tiled roofs, small side annex and four restrained teal focuses."
+    },
+    {
+      "key": "tower:5",
+      "file": "assets/tower-5.webp",
+      "tool": "built-in imagegen",
+      "prompt": "One production game BUILDING SPRITE, realistic hand-painted Chinese post-collapse settlement style. Isolated on true transparent background, square canvas, complete structure centered with generous empty margins, three-quarter isometric view from above. Weathered reused timber, worn stone, khaki canvas, patched iron and traditional roof tiles, muted brown/olive palette, warm lanterns and restrained teal spiritual details. Crisp silhouette readable at small scale. No humans, text, numbers, labels, watermark, sky, surrounding landscape, scenic backdrop or pristine sci-fi. Cultivation tower level 5/6: SIX-story tall cultivation tower with sturdy stone buttresses, intricate weathered timber balconies, six roof tiers, two small training annexes and five subtle teal focuses. Full tower visible, generous top margin."
+    },
+    {
+      "key": "tower:6",
+      "file": "assets/tower-6.webp",
+      "tool": "built-in imagegen",
+      "prompt": "One production game BUILDING SPRITE, realistic hand-painted Chinese post-collapse settlement style. Isolated on true transparent background, square canvas, complete structure centered with generous empty margins, three-quarter isometric view from above. Weathered reused timber, worn stone, khaki canvas, patched iron and traditional roof tiles, muted brown/olive palette, warm lanterns and restrained teal spiritual details. Crisp silhouette readable at small scale. No humans, text, numbers, labels, watermark, sky, surrounding landscape, scenic backdrop or pristine sci-fi. Cultivation tower level 6/6: SEVEN-story monumental but rustic Chinese cultivation tower, tallest tier, weathered stone and timber, seven clear old tiled roof tiers, reinforced raised foundation, symmetrical small side halls, six discreet teal focuses. Entire tower including peak in frame, generous margins."
+    },
+    {
+      "key": "training:1",
+      "file": "assets/training-1.webp",
+      "tool": "built-in imagegen",
+      "prompt": "One production game BUILDING SPRITE, realistic hand-painted Chinese post-collapse settlement style. Isolated on true transparent background, square canvas, complete structure centered with generous empty margins, three-quarter isometric view from above. Weathered reused timber, worn stone, khaki canvas, patched iron and traditional roof tiles, muted brown/olive palette, warm lanterns and restrained teal spiritual details. Crisp silhouette readable at small scale. No humans, text, numbers, labels, watermark, sky, surrounding landscape, scenic backdrop or pristine sci-fi. Cultivation practice room level 1/3: small rustic meditation hall with open sliding wooden doors showing two straw meditation mats, low incense table, weathered stone foundation and a very subtle teal stone focus."
+    },
+    {
+      "key": "training:2",
+      "file": "assets/training-2.webp",
+      "tool": "built-in imagegen",
+      "prompt": "One production game BUILDING SPRITE, realistic hand-painted Chinese post-collapse settlement style. Isolated on true transparent background, square canvas, complete structure centered with generous empty margins, three-quarter isometric view from above. Weathered reused timber, worn stone, khaki canvas, patched iron and traditional roof tiles, muted brown/olive palette, warm lanterns and restrained teal spiritual details. Crisp silhouette readable at small scale. No humans, text, numbers, labels, watermark, sky, surrounding landscape, scenic backdrop or pristine sci-fi. Cultivation practice room level 2/3: expanded timber and stone meditation hall with a higher tiled roof, adjoining sheltered practice veranda, four straw mats, protected incense brazier and two dim teal stone focuses."
+    },
+    {
+      "key": "training:3",
+      "file": "assets/training-3.webp",
+      "tool": "built-in imagegen",
+      "prompt": "One production game BUILDING SPRITE, realistic hand-painted Chinese post-collapse settlement style. Isolated on true transparent background, square canvas, complete structure centered with generous empty margins, three-quarter isometric view from above. Weathered reused timber, worn stone, khaki canvas, patched iron and traditional roof tiles, muted brown/olive palette, warm lanterns and restrained teal spiritual details. Crisp silhouette readable at small scale. No humans, text, numbers, labels, watermark, sky, surrounding landscape, scenic backdrop or pristine sci-fi. Cultivation practice room level 3/3: mature well-built meditation courtyard hall with three connected practice rooms, raised stone platform, covered timber veranda, six mats, calm lantern light and a restrained circular teal inlay in the courtyard."
+    },
+    {
+      "key": "wall:2",
+      "file": "assets/wall-2.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Fortification level 2/5: reinforced central timber gate with rusty metal plates, thicker short palisade wings and a raised timber watch platform beside it, sandbags and lanterns. Compact defensive gate segment."
+    },
+    {
+      "key": "wall:5",
+      "file": "assets/wall-5.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Fortification level 5/5: strongest reclaimed-stone fortress gate segment, tall central two-story gatehouse, twin reinforced watchtowers, thick short angled ramparts, timber fighting galleries and massive iron-banded gate. Practical survivor construction, not a whole city."
+    },
+    {
+      "key": "forecast:1",
+      "file": "assets/forecast-1.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Astrological weather watch station level 1/3: low circular rough stone observation platform with small worn timber canopy, one old brass telescope and simple wind vane, chart desk and a lantern. A compact practical survivor lookout."
+    },
+    {
+      "key": "forecast:2",
+      "file": "assets/forecast-2.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Astrological weather watch station level 2/3: elevated square masonry-and-timber observation pavilion with open rooftop, two brass observation instruments, wind vane, patched canvas shelter and weather station equipment. Larger platform and protected chart room below."
+    },
+    {
+      "key": "forecast:3",
+      "file": "assets/forecast-3.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Astrological weather watch station level 3/3: substantial two-story octagonal stone-and-timber observatory with broad open roof deck, large brass armillary sphere, telescope and separate weather mast, enclosed chart room with warm windows. Highest-tier yet weathered reclaimed architecture."
+    },
+    {
+      "key": "hospital:1",
+      "file": "assets/hospital-1.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Settlement clinic level 1/4: small weathered timber clinic beneath a patched canvas roof, one herb preparation bench, clay medicine jars and a small cot under a side awning. Simple practical early settlement building."
+    },
+    {
+      "key": "hospital:2",
+      "file": "assets/hospital-2.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Settlement clinic level 2/4: expanded timber medical building with tiled main roof, attached canvas ward, two medicine preparation benches, clean cloth bundles, extra storage cupboards and water barrel. Clearly larger floor plan than a single clinic hut."
+    },
+    {
+      "key": "hospital:3",
+      "file": "assets/hospital-3.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Settlement hospital level 3/4: substantial two-wing brick and timber hospital with glass-roof medicine preparation bay, three sheltered treatment stations, water tank and rusty power conduit. Distinct practical expanded hospital architecture."
+    },
+    {
+      "key": "hospital:4",
+      "file": "assets/hospital-4.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Settlement hospital level 4/4: highest-tier compact two-story brick and timber hospital complex with two attached ward wings, broad covered dispensary, herb drying racks, rooftop water tanks and backup power shed, warm light. Weathered reclaimed materials."
+    },
+    {
+      "key": "identify:1",
+      "file": "assets/identify-1.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Relic appraisal workshop level 1/3: small timber shop with patched canvas awning, single jeweler-style relic examination bench, magnifying lens on brass arm, brushes and ceramic shards, locked wooden specimen chest. Weathered practical survivor workshop."
+    },
+    {
+      "key": "identify:2",
+      "file": "assets/identify-2.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Relic appraisal workshop level 2/3: expanded brick-and-timber shop with tiled roof, two side-by-side examination stations under canvas awning, brass magnifying lenses, ceramic shards in sorting trays and reinforced specimen cabinet."
+    },
+    {
+      "key": "identify:3",
+      "file": "assets/identify-3.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Relic appraisal institute level 3/3: compact two-story weathered archive workshop with attached glass-roof examination hall, multiple brass magnifying lens stations, protected artifact display cases and locked storage annex. Practical reclaimed materials and archaeological tools."
+    },
+    {
+      "key": "signal:1",
+      "file": "assets/signal-1.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Spiritual communication tower level 1/3: compact timber and rusty steel lattice tower rising from a small patched-canvas operator hut, one protected turquoise crystal resonator at top and thick cables into a generator box. Clearly communication equipment, not temple."
+    },
+    {
+      "key": "signal:2",
+      "file": "assets/signal-2.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Spiritual communication tower level 2/3: medium-height reinforced lattice tower with two separate turquoise crystal resonator frames, small dish and copper cabling, expanded timber communications cabin with side equipment bay. Reclaimed machinery and patched canvas."
+    },
+    {
+      "key": "signal:3",
+      "file": "assets/signal-3.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Spiritual communication tower level 3/3: advanced reinforced lattice communications tower on solid masonry base, three protected crystal resonator rings at different heights, multiple copper cable runs and two connected operator cabins. Strong distinctive silhouette, rusty steel and wood."
+    },
+    {
+      "key": "teleport:1",
+      "file": "assets/teleport-1.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Dormant ancient-array waystation level 1/3: one broken engraved circular stone platform with cracked upright ring fragments, small timber guard hut and patched canvas covering, dim dormant turquoise stone in center. Archaeological survivor infrastructure, no active portal or magical beams."
+    },
+    {
+      "key": "teleport:2",
+      "file": "assets/teleport-2.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Dormant ancient-array waystation level 2/3: partially restored engraved stone ring platform with three standing arch segments braced by rusty iron, expanded timber shelter and crystal control bench, tidy supply crates. Dormant faint turquoise stones only, no active portal."
+    },
+    {
+      "key": "teleport:3",
+      "file": "assets/teleport-3.webp",
+      "tool": "built-in imagegen",
+      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Dormant ancient-array waystation level 3/3: fully reinforced circular ancient stone ring platform beneath a large broken arch stabilized with metal braces, twin weathered timber service cabins, protected crystal console and broad masonry foundation. An advanced restored ruin waystation, no active portal."
+    }
+  ]
+}

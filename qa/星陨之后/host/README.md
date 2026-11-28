@@ -2,6 +2,14 @@
 
 This check drives the **actual TauriTavern WebView** with normal pointer input. It covers one guided branch: switch the opening time, check the early 季伯常 route is disabled, submit the default 陆知行 opening from `灾变前一天`, and see the first reply and working MVU status bar. It is not an uncoached usability result or the full player gate.
 
+## 基地全景界面回归
+
+`pnpm.cmd qa:base` 依次运行全景交互、真实 Web Worker 与管理操作检查，使用正式 React/Pixi 运行时和建筑计算器，宿主为隔离夹具。覆盖 375px、430px 矮屏及桌面布局，2,000 座独立建筑和 2,000 项工程，搜索定位、拖动与触屏捏合、即时预览、过期报价、单次扣料、只读与关闭清理，以及升级、修缮、工程调整、研究、通信、预警、账目、开局和迁移。输出位于 `qa-local/base-panorama/`。
+
+`pnpm.cmd qa:base-assets` 检查 22 种蓝图的全部 82 张等级插画、独立路径、独立文件内容及文件完整性；`node qa/星陨之后/host/base-art-browser.mjs` 解码全部离线 WebP、检查透明背景并生成 `gallery.html` 和五张审阅图。素材与实际保存的提示词在 `src/星陨之后/界面/基地全景/`；早期四张样张的原始提示词未保存，清单对此有明确标注。
+
+手机与正文入口另外运行 `phone-browser.mjs` 和 `status-browser.mjs`，检查正式打包内容及热更新。以上独立 Chromium 检查均不自动签发真实 TauriTavern 验收。
+
 ## Local packed-greeting regression (not a client sign-off)
 
 From the repository root, `pnpm build:card` then `node "qa/星陨之后/host/opening-browser.mjs"` tests the PNG greeting in a fresh isolated Chromium iframe, first with a ready test bridge and again with a missing then late-arriving bridge. Set `CHROME_BIN` if your Chromium executable is not `google-chrome`. It covers the real dossier, date buttons, settlement dropdown (change to 庇护所 and back), adding a companion, visible feedback when the host is missing, and one launch from the default dossier. It never attaches to personal browser sessions. The chat/MVU bridge and first reply are fixtures, so this does **not** establish that TauriTavern can import the PNG or generate a model reply. Use the native check below for that host, or the player checklist.

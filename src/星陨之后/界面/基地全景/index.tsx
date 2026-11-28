@@ -8,7 +8,7 @@ import { 基地缩略图 } from '../../共用/基地布局';
 const escape = (s: unknown) =>
   String(s ?? '').replace(
     /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
+    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
   );
 type Options = {
   getService(): BaseService | undefined;
@@ -30,7 +30,7 @@ function createBridge(container: HTMLElement, refresh: () => void, options: Opti
   let releaseViewport: (() => void) | undefined;
   let remembered: ReturnType<Bridge['restore']>;
   const subscribers = new Set<() => void>();
-  const publish = () => subscribers.forEach((fn) => fn());
+  const publish = () => subscribers.forEach(fn => fn());
   function read(state: RecordData, floor: number) {
     if (disposed) return [];
     lastState = state;
@@ -69,19 +69,21 @@ function createBridge(container: HTMLElement, refresh: () => void, options: Opti
     oldDialog.close();
     oldRoot?.unmount();
     oldDialog.remove();
-    (opener?.isConnected ? opener : container.querySelector<HTMLElement>('[data-base-open]'))?.focus({ preventScroll: true });
+    (opener?.isConnected ? opener : container.querySelector<HTMLElement>('[data-base-open]'))?.focus({
+      preventScroll: true,
+    });
     opener = null;
   }
   const bridge: Bridge = {
     snapshot: () => snapshot,
-    subscribe: (fn) => {
+    subscribe: fn => {
       subscribers.add(fn);
       return () => {
         subscribers.delete(fn);
       };
     },
     close,
-    remember: (value) => {
+    remember: value => {
       remembered = value;
     },
     restore: () => remembered,
@@ -119,7 +121,9 @@ function createBridge(container: HTMLElement, refresh: () => void, options: Opti
     } catch {
       /* iframe boundary: remain in own document */
     }
-    opener = (event?.target as Element | undefined)?.closest<HTMLElement>('[data-base-open]') ?? container.querySelector('[data-base-open]');
+    opener =
+      (event?.target as Element | undefined)?.closest<HTMLElement>('[data-base-open]') ??
+      container.querySelector('[data-base-open]');
     dialog = document.createElement('dialog');
     dialog.dataset.starfallBase = '';
     dialog.setAttribute('aria-label', '聚落建设全景');
@@ -151,7 +155,7 @@ function createBridge(container: HTMLElement, refresh: () => void, options: Opti
     const mount = document.createElement('div');
     mount.style.cssText = 'width:100%;height:100%;';
     shadow.append(mount);
-    dialog.addEventListener('cancel', (event) => {
+    dialog.addEventListener('cancel', event => {
       event.preventDefault();
       close();
     });
@@ -164,7 +168,7 @@ function createBridge(container: HTMLElement, refresh: () => void, options: Opti
   function render() {
     const { state, view } = snapshot,
       items = sceneItems(snapshot);
-    const resources = ['食物', '水'].map((id) => view.收支?.资源?.find((x: RecordData) => x.资源ID === id));
+    const resources = ['食物', '水'].map(id => view.收支?.资源?.find((x: RecordData) => x.资源ID === id));
     return `<section class="base-summary"><style>.base-summary{color:#343b2d;font:14px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}.base-summary .base-preview{position:relative;background:radial-gradient(ellipse at 40% 30%,#6c7458,#344a3a);border:1px solid #758164;border-radius:12px;padding:20px 18px;color:#ede4c4;overflow:hidden}.base-summary .base-preview:after{content:'⌂';position:absolute;right:25px;top:6px;color:#d4cf9b22;font-size:110px;pointer-events:none}.base-summary h3{font:22px SimSun,serif;margin:0 0 7px}.base-summary p{font-size:12px;margin:5px 0}.base-summary .base-stats{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}.base-summary .base-stats b{display:block;font:20px Georgia,serif}.base-summary button{min-height:44px;border:1px solid #c5b590;border-radius:6px;background:#e9d8b0;color:#354631;padding:9px 15px;font:700 14px system-ui;cursor:pointer}.base-summary button:focus-visible{outline:3px solid #6193a2}.base-summary .base-note{color:#ddd4b6;font-size:11px}.base-summary .base-mini{display:block;width:100%;height:104px;margin:12px 0 0;padding:0;background:#1f332b55;border:1px solid #c5bc8b44;border-radius:7px}.base-mini svg{width:100%;height:100%;pointer-events:none}</style><div class="base-preview"><h3>${escape(state.聚落?.名称 && state.聚落.名称 !== '无' ? state.聚落.名称 : '聚落建设')}</h3><p>${items.length} 座建筑 · ${Object.keys(view.系统?.工程 ?? {}).length} 项工程 · ${items.filter(needsAttention).length} 处待处理</p><div class="base-stats">${resources.map((row, i) => `<span><small>${['食物', '水'][i]}</small><b>${escape(row?.库存 ?? '—')}</b><small>${row ? `${row.净额 > 0 ? '+' : ''}${escape(row.净额)} / 日 · 预测` : '等待记录'}</small></span>`).join('')}<span><small>施工可用</small><b>${escape(view.劳动力?.施工可用人数 ?? '—')}</b><small>人</small></span></div><button type="button" class="base-mini" data-base-open aria-label="打开基地缩略图">${基地缩略图(view.系统, view.设施运行预测)}</button><button type="button" data-base-open>进入聚落全景 ↗</button><p class="base-note">${escape(view.只读原因 || '巡视建筑 · 安排人手 · 规划建设')}</p></div></section>`;
   }
   container.addEventListener('click', open);
@@ -177,7 +181,7 @@ function createBridge(container: HTMLElement, refresh: () => void, options: Opti
         refresh();
       }
     })
-    .catch((error) => {
+    .catch(error => {
       console.warn('[星陨之后·基地全景] 连接失败', error);
     });
   return {
