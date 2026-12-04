@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "project": "星陨之后",
+  "features": [
+    {
+      "id": "HARNESS-001",
+      "name": "建立角色卡开发 harness",
+      "description": "为核心卡建立可恢复的会话入口、范围和状态、可运行检查、决策与交接。",
+      "status": "done",
+      "scope": [
+        "AGENTS.md",
+        "docs",
+        "scripts",
+        "package.json",
+        ".gitignore",
+        "Makefile",
+        "init.sh",
+        "feature_list.json",
+        "PROGRESS.md",
+        "DECISIONS.md",
+        "session-handoff.md",
+        "src/星陨之后/AGENTS.md",
+        "qa/星陨之后/AGENTS.md",
+        "README.md"
+      ],
+      "dependencies": [],
+      "acceptance": [
+        "原根开发手册完整迁入 docs，根与局部入口明确源码及会话路径。",
+        "pnpm check 和 make check 复用现有本地检查，失败返回非零。",
+        "状态校验能拒绝坏依赖、多进行项及完成项缺失门槛证据。",
+        "当前验收缺口、用户决策与下一步可从仓库文件恢复。"
+      ],
+      "required_gates": ["local"],
+      "evidence": [
+        {
+          "gate": "local",
+          "command": "pnpm.cmd check",
+          "result": "PASS",
+          "record": "PROGRESS.md"
+        }
+      ],
+      "next_step": "harness 已完成；下次会话从 PROGRESS.md 恢复，询问用户下一项开发目标。"
+    },
+    {
+      "id": "CARD-BASE-ACCEPTANCE",
+      "name": "基地全景的剩余真实客户端验收",
+      "description": "沿用建设进度中的剩余手动项：扣料、退款和重开保存。实现与历史只读检查已有记录，本次没有重新签发。",
+      "status": "awaiting_manual",
+      "scope": ["qa/星陨之后/建设进度.md", "qa/星陨之后/建筑验收.md", "src/星陨之后"],
+      "dependencies": [],
+      "acceptance": [
+        "在用户指定可消耗的测试资料中确认建造，核对仅扣一次材料。",
+        "派工后取消工程，核对退款；重开聊天核对保存结果。",
+        "记录当前正式 PNG 的 SHA-256、宿主版本与每一步实际观察。"
+      ],
+      "required_gates": ["local", "host"],
+      "evidence": [
+        {
+          "gate": "host",
+          "command": "qa/星陨之后/建设进度.md 的剩余手动验收",
+          "result": "NOT_RUN",
+          "record": "qa/星陨之后/建设进度.md"
+        }
+      ],
+      "next_step": "用户此前选择留待手动验收；等待其安排，再在可消耗测试档执行，不操作当前游玩存档。"
+    },
+    {
+      "id": "CARD-PLAYER-ACCEPTANCE",
+      "name": "完整 TauriTavern 玩家验收与签发",
+      "description": "沿用现有 QA 门槛，完成首次玩家体验、恢复、故障检测及建筑用例；本地检查不能替代。",
+      "status": "awaiting_manual",
+      "scope": ["qa/星陨之后"],
+      "dependencies": ["CARD-BASE-ACCEPTANCE"],
+      "acceptance": [
+        "按玩家验收单在专用 TauriTavern 资料中完成要求的全部用例，记录实际观察。",
+        "首次自由试用、按步骤复测、故障检测和真实宿主结果分别记录。",
+        "同一正式 PNG 的验收报告经 pnpm qa:release 校验通过后才能签发。"
+      ],
+      "required_gates": ["local", "host", "release"],
+      "evidence": [
+        {
+          "gate": "host",
+          "command": "qa/星陨之后/玩家验收.md 与建筑验收.md",
+          "result": "NOT_RUN",
+          "record": "qa/星陨之后/建设进度.md"
+        }
+      ],
+      "next_step": "等待用户安排首次玩家与专用测试资料；按 QA README 准备同一构件，保持未签发。"
+    }
+  ]
+}
