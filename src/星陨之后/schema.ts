@@ -7,6 +7,7 @@ import { 是聚落条目键, 聚落标题上限, 聚落正文上限 } from './�
 import { 衣着部位, 规范外在 } from './共用/衣着.ts'; // @inline
 import { 库存分类, 库存品质, 默认物品重量, 物品重量克 } from './共用/库存.ts'; // @inline
 import { 能力池初值, 能力池配对, 生存初值, 默认感染抗性 } from './共用/生存初值.ts'; // @inline
+import { 职业名称列表, 派工职业列表 } from './共用/职业.ts'; // @inline
 
 // ---------- 一、容错工具 ----------
 const MAX = 999999999;
@@ -142,6 +143,13 @@ const 聚落条目文本 = (上限: number) => z.string().trim().min(1).max(上�
 const 聚落条目表 = z.preprocess(值 => plain(值) ? Object.fromEntries(Object.entries(值).filter(([键]) => 是聚落条目键(键))) : {}, z.record(z.string(), z.object({
   标题: 聚落条目文本(聚落标题上限), 正文: 聚落条目文本(聚落正文上限),
 }).prefault({}).catch({ 标题: '', 正文: '' })));
+// 新键缺省不填零：保留旧原始键供玩家预览确认，不能把旧职业静默接入运行池。
+const 可选职业人数 = z.preprocess(值 => 值 === undefined ? undefined : toInt(值), z.number().optional());
+const 正式职业分工 = z.preprocess(asObject, z.looseObject(Object.fromEntries(
+  [...职业名称列表, '空闲'].map(名 => [名, 可选职业人数]),
+))).prefault({});
+// 不给旧实例/工程默认派工。loose 保留旧明细供一次性迁移确认。
+const 建筑职业明细 = z.looseObject(Object.fromEntries(派工职业列表.map(名 => [名, z.number().int().nonnegative().optional()]))).optional();
 const 聚落 = object({
   名称: text('无'),
   规矩: 聚落条目表,
@@ -149,8 +157,8 @@ const 聚落 = object({
   类型: pick(聚落类型, '无'),                // 【脚本】按人口 + 防御工事判定
   控制者: text('无'),
   总人口: number(0),
-  男性人数: number(0),
-  女性人数: number(0),
+  男性人数: 可选职业人数,
+  女性人数: 可选职业人数,
   觉醒者人数: number(0),
   普通人人数: number(0),
   民心: percent(60),                         // 每日变化【脚本】，事件变化【AI】
@@ -174,10 +182,11 @@ const 聚落 = object({
   // 缺省保持 undefined：老档必须经过玩家迁移确认，不可因 schema 解析被当成新系统。
   建筑开局草案: z.object({ 说明: text(''), 规模: text(''), 已确认: flag(false) }).optional(),
   建筑系统: z.looseObject({
-    版本: z.literal(1), 目录版本: number(1, 1),
+    版本: z.union([z.literal(1), z.literal(2)]), 目录版本: number(1, 1),
     实例: record(object({
       ID: text(''), 蓝图ID: text(''), 名称: text(''), 等级: number(1, 1),
-      状态: pick(['完好', '损坏'], '完好'), 投入人手: number(0), 耐久: percent(100),
+      状态: pick(['完好', '损坏', '暂停'], '完好'), 投入人手: number(0), 耐久: percent(100),
+      职业派工: 建筑职业明细, 实际职业人手: 建筑职业明细,
       实际人手: z.number().nonnegative().optional(), 运行日: z.number().nonnegative().optional(), 运行状态: z.string().optional(),
       生效日: z.number().int().nonnegative().optional(), 前等级: z.number().int().nonnegative().optional(),
       当日产出: z.record(z.string(), z.number().nonnegative()).optional(),
@@ -186,6 +195,7 @@ const 聚落 = object({
       ID: text(''), 实例ID: text(''), 蓝图ID: text(''), 类型: pick(['建造', '升级', '修缮'], '建造'),
       目标等级: number(1, 1), 总人日: number(1, 1), 已完成人日: number(0), 投入人数: number(0),
       最大施工人数: number(1, 1), 状态: pick(['施工中', '暂停'], '施工中'), 优先级: number(0),
+      职业派工: 建筑职业明细, 实际职业人手: 建筑职业明细,
       已付材料: list(object({ 资源ID: text(''), 名称: text(''), 单位: text('份'), 数量: number(0), 阶位: z.number().nonnegative().optional() })),
       开工日: number(0), 目录版本: number(1, 1),
       提交路线: z.string().optional(), 提案对象: z.string().optional(),
@@ -198,10 +208,7 @@ const 聚落 = object({
     旧设施: z.record(z.string(), z.unknown()).optional(), 旧工程: z.record(z.string(), z.unknown()).optional(),
   }).optional(),
   研究: object({ 当前项目: text('无'), 进度: percent(0), 已解锁: list(text()) }),
-  分工: object({
-    采集: number(0), 狩猎: number(0), 守卫: number(0), 巡逻: number(0), 农夫: number(0),
-    工匠: number(0), 研究员: number(0), 医护: number(0), 空闲: number(0),
-  }),
+  分工: 正式职业分工,
   攻城: object({                             // 日期与次数【脚本】
     成为基地日: number(0),
     下次兽潮日: number(0),

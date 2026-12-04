@@ -1,4 +1,5 @@
 import { 聚落条目分组, 是聚落条目组, 是聚落条目键, 聚落标题上限, 聚落正文上限 } from './聚落条目.ts'; // @inline
+import { 职业名称列表, 校验职业分工 } from './职业.ts'; // @inline
 
 export type 编辑字段 = {
   名称: string;
@@ -28,6 +29,8 @@ export type 编辑表单 = {
   标题: string;
   字段: { 键: string; 规则: 编辑字段; 当前: string }[];
   分工总人口?: number;
+  分工女性人数?: number;
+  分工女性已确认?: boolean;
   可删除?: boolean;
 };
 export type 数值编辑服务 = {
@@ -51,13 +54,8 @@ const 异能字段 = {
   名称: 文本('名称', '无'), 系别: 文本('系别'), 小系: 文本('小系'),
   品级: 选项('品级', 'F', ...品级列表), 品级进度: 百分比('品级进度'), 熟练度: 熟练选项(), 效果: 文本('效果', '', true),
 };
-export const 分工显示名 = {
-  采集: '女仆', 狩猎: '妓女', 守卫: '战斗人员', 巡逻: '陪酒女', 农夫: '食物收集',
-  工匠: '工匠', 研究员: '研究员', 医护: '医护', 空闲: '空闲',
-};
-const 职业分工 = Object.fromEntries(Object.entries(分工显示名)
-  .filter(([键]) => 键 !== '空闲')
-  .map(([键, 名称]) => [键, 整数(名称)]));
+export const 分工显示名 = Object.fromEntries([...职业名称列表, '空闲'].map(名 => [名, 名]));
+const 职业分工 = Object.fromEntries(职业名称列表.map(名 => [名, 整数(名)]));
 
 export function 校验整数输入(规则: 编辑字段, 值: string) {
   const 数值 = Number(值);
@@ -67,19 +65,8 @@ export function 校验整数输入(规则: 编辑字段, 值: string) {
   return 数值;
 }
 
-export function 计算人员分工(总人口: number, 输入: Record<string, unknown>) {
-  let 已分配 = 0;
-  const 分工: Record<string, number> = {};
-  for (const [键, 规则] of Object.entries(职业分工)) {
-    const 值 = 输入[键] ?? 0;
-    const 人数 = 校验整数输入(规则, typeof 值 === 'number' || typeof 值 === 'string' ? String(值).trim() || '0' : '');
-    分工[键] = 人数;
-    已分配 += 人数;
-  }
-  const 空闲 = 总人口 - 已分配;
-  if (空闲 < 0) throw Error(`已分配 ${已分配} 人，超过总人口 ${总人口} 人。请减少职业人数。`);
-  分工.空闲 = 空闲;
-  return { 分工, 已分配, 空闲 };
+export function 计算人员分工(总人口: number, 输入: Record<string, unknown>, 女性人数?: number, 女性已确认 = false) {
+  return 校验职业分工({ 总人口, ...(女性已确认 && 女性人数 !== undefined ? { 女性人数, 男性人数: 总人口 - 女性人数 } : {}) }, 输入);
 }
 
 type 规格 = { 路径: string[]; 字段: 字段表; 必有?: boolean };

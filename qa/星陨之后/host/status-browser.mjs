@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { mkdir, readFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { defaultPngPath, readCardPng } from '../artifact.mjs';
+import { 建筑蓝图表 } from '../../../src/星陨之后/共用/建筑目录.ts';
 
 const card = readCardPng(await readFile(process.argv[2] ?? defaultPngPath)).card.data;
 const rule = card.extensions.regex_scripts.find(x => x.scriptName.endsWith('底部状态栏'));
@@ -78,7 +79,7 @@ try {
       await page.locator('dialog[data-starfall-base] .scene canvas').last().waitFor();
       assert.equal(await page.locator('dialog[data-starfall-base] .scene canvas').count(), 1);
       await page.getByRole('button', { name: '建造', exact: true }).click();
-      assert.equal(await page.locator('.blueprint-card').count(), 22);
+      assert.equal(await page.locator('.blueprint-card').count(), 建筑蓝图表.length);
       await page.getByRole('button', { name: '返回原页面' }).click();
       assert.equal(await page.locator('dialog[data-starfall-base]').count(), 0);
       assert.deepEqual(errors.slice(before), [], 'UI raised an uncaught error');

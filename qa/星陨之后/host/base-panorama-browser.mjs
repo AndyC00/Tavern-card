@@ -1,24 +1,13 @@
 // Real browser against the production Pixi/React bundle and game calculators. Host/MVU are fixtures.
 import assert from 'node:assert/strict';
-import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
-import ts from 'typescript';
 import { baseBundle } from '../../../src/星陨之后/工具/打包基地全景.mjs';
+import { sourceBundle } from './source-bundle.mjs';
 
 const bundle = baseBundle();
-const sources = await Promise.all(
-  ['库存', '建筑目录', '建筑引擎'].map(name =>
-    readFile(new URL(`../../../src/星陨之后/共用/${name}.ts`, import.meta.url), 'utf8'),
-  ),
-);
-const engine = ts.transpileModule(
-  sources
-    .join('\n')
-    .replace(/^import .*$/gm, '')
-    .replace(/^export /gm, ''),
-  { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None } },
-).outputText;
+const engine = await sourceBundle(['共用/建筑目录.ts', '共用/建筑引擎.ts']);
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_BIN || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   headless: true,
@@ -45,7 +34,7 @@ try {
     let state = 初始化建筑系统({
       全局: { 当前路线: '陆知行' },
       世界: { 天数: 1 },
-      聚落: { 名称: '余烬营地', 控制者: '陆知行', 总人口: 20, 民心: 70 },
+      聚落: { 名称: '余烬营地', 控制者: '陆知行', 总人口: 20, 民心: 70, 分工: {} },
       物资: {
         库存: {
           建材: { 名称: '建材', 数量: 1000, 单位: '份', 归属: '聚落', 位置: '仓库' },
@@ -62,6 +51,7 @@ try {
       状态: '完好',
       耐久: 100,
       投入人手: 0,
+      职业派工: {},
     };
     state.聚落.建筑系统.序号 = 1;
     let revision = 0,
@@ -138,7 +128,8 @@ try {
             名称: `雨棚${i}`,
             等级: 1,
             状态: '完好',
-            投入人手: 0,
+             投入人手: 0,
+             职业派工: {},
           };
         state.聚落.建筑系统.序号 = 2000;
         revision++;
@@ -153,7 +144,8 @@ try {
             目标等级: 1,
             类型: '建造',
             状态: '暂停',
-            投入人数: 0,
+             投入人数: 0,
+             职业派工: {},
             优先级: 0,
             已完成人日: 0,
             总人日: 6,
@@ -189,9 +181,10 @@ try {
   await page.getByRole('button', { name: '设施', exact: true }).click();
   await page.locator('.list-row').filter({ hasText: '建筑-1' }).first().click();
   await page.getByRole('button', { name: '安排人手' }).click();
-  await page.getByRole('spinbutton', { name: '投入人数' }).fill('2');
+  await page.getByRole('spinbutton', { name: '空闲', exact: true }).fill('2');
   await page.getByRole('button', { name: '确认派工' }).click();
   await page.waitForFunction(() => qa.read().commits === 2);
+  assert.deepEqual((await page.evaluate(() => qa.read())).state.聚落.建筑系统.实例['建筑-1'].职业派工, { 空闲: 2 });
   checks.push('locate instance and staff with live preview');
   await page.getByRole('button', { name: '收起操作面板' }).click();
   const scene = page.locator('.scene'),

@@ -7,7 +7,7 @@ const A = { ...引擎, ...目录 }, plain = x => JSON.parse(JSON.stringify(x));
 function 初始() {
   return A.初始化建筑系统({
     世界: { 天数: 0 },
-    聚落: { 名称: '测试聚落', 总人口: 120, 民心: 60, 设施: {}, 特殊建筑: {}, 建造队列: {} },
+    聚落: { 名称: '测试聚落', 总人口: 120, 民心: 60, 分工: { 食物收集: 20, 工匠: 20, 研究员: 10, 医护: 10, 战斗人员: 10 }, 设施: {}, 特殊建筑: {}, 建造队列: {} },
     物资: { 库存: { 材: { 名称: '建材', 数量: 120, 单位: '份', 归属: '聚落', 位置: '仓库' } } },
   });
 }
@@ -25,12 +25,13 @@ function 跨日(s, 日) {
 function 建成(s, ID, 级 = 1, 人数 = 0) {
   const 系 = s.聚落.建筑系统;
   const id = `现成-${ID}`;
-  系.实例[id] = { ID: id, 蓝图ID: ID, 名称: ID, 等级: 级, 状态: '完好', 耐久: 100, 投入人手: 人数 };
+  const 职业 = A.获取建筑蓝图(ID).允许职业 === '全部' ? '空闲' : A.获取建筑蓝图(ID).允许职业[0];
+  系.实例[id] = { ID: id, 蓝图ID: ID, 名称: ID, 等级: 级, 状态: '完好', 耐久: 100, 投入人手: 人数, 职业派工: 人数 ? { [职业]: 人数 } : {} };
   return id;
 }
-test('22项双池、稳定ID与逐级有效配方', () => {
-  assert.equal(A.建筑蓝图表.length, 22);
-  assert.equal(new Set(A.建筑蓝图表.map(x => x.ID)).size, 22);
+test('25项双池、稳定ID与逐级有效配方', () => {
+  assert.equal(A.建筑蓝图表.length, 25);
+  assert.equal(new Set(A.建筑蓝图表.map(x => x.ID)).size, 25);
   for (const b of A.建筑蓝图表)
     for (let l = 1; l <= b.最大等级; l++) {
       const c = A.建筑等级配置(b.ID, l);
@@ -53,8 +54,9 @@ test('12人日派4人三天，派6人两天；不改输入', () => {
   ]) {
     let s = 初始(),
       before = JSON.stringify(s);
-    const r = A.提交建筑操作(s, { 类型: '建造', 蓝图ID: 'housing', 人数 });
+    const r = A.提交建筑操作(s, { 类型: '建造', 蓝图ID: 'housing', 人数, 职业派工: { 空闲: 人数 } });
     assert.equal(JSON.stringify(s), before);
+    assert.equal(r.成功, true, r.原因);
     s = r.新状态;
     for (let d = 1; d <= 天; d++) s = 跨日(s, d);
     assert.equal(Object.keys(s.聚落.建筑系统.工程).length, 0);
@@ -81,7 +83,7 @@ test('前置、环境、科技和满级均被强校验', () => {
   assert.equal(A.预览建筑操作(s, { 类型: '建造', 蓝图ID: 'spirit-farm' }).可执行, false);
 });
 test('工程暂停、复工、取消退款随进度减少，无重复退款', () => {
-  let s = 下单(初始(), { 类型: '建造', 蓝图ID: 'rain', 人数: 3 });
+  let s = 下单(初始(), { 类型: '建造', 蓝图ID: 'rain', 人数: 3, 职业派工: { 空闲: 3 } });
   const id = Object.keys(s.聚落.建筑系统.工程)[0];
   s = 跨日(s, 1);
   s = 下单(s, { 类型: '暂停', 工程ID: id });
@@ -92,14 +94,21 @@ test('工程暂停、复工、取消退款随进度减少，无重复退款', ()
   s = 下单(s, { 类型: '取消', 工程ID: id });
   assert.equal(A.提交建筑操作(s, { 类型: '取消', 工程ID: id }).成功, false);
 });
-test('生产先于施工；运营人数与施工共用人口', () => {
+test('运营与施工共用人口：超额提交拒绝，真实人口下降后运营优先收缩施工', () => {
   let s = 初始();
-  s.聚落.总人口 = 3;
+  s.聚落.总人口 = 5;
+  s.聚落.分工 = {};
   建成(s, 'rain', 1, 2);
-  s = 下单(s, { 类型: '建造', 蓝图ID: 'salvage', 人数: 3 });
+  s = 下单(s, { 类型: '建造', 蓝图ID: 'salvage', 人数: 3, 职业派工: { 空闲: 3 } });
+  const 前 = structuredClone(s);
+  assert.equal(A.提交建筑操作(s, { 类型: '建造', 蓝图ID: 'rain', 人数: 1, 职业派工: { 空闲: 1 } }).成功, false);
+  assert.deepEqual(s, 前);
+  s.聚落.总人口 = 3;
   s = 跨日(s, 1);
   const 工 = Object.values(s.聚落.建筑系统.工程)[0];
   assert.equal(工.已完成人日, 1);
+  assert.deepEqual(工.职业派工, { 空闲: 1 });
+  assert.equal(工.投入人数, 1);
   const 水 = Object.values(s.物资.库存)
     .filter(x => x.资源ID === '水')
     .reduce((n, x) => n + x.数量, 0);
@@ -109,12 +118,13 @@ test('生产先于施工；运营人数与施工共用人口', () => {
   assert.equal(A.结算建筑日(s, 3).错误, '须逐日结算');
 });
 test('开工日不倒算、竣工后才出现且默认未派驻', () => {
-  let s = 下单(初始(), { 类型: '建造', 蓝图ID: 'rain', 人数: 3 });
+  let s = 下单(初始(), { 类型: '建造', 蓝图ID: 'rain', 人数: 3, 职业派工: { 空闲: 3 } });
   s = 跨日(s, 1);
   assert.equal(Object.keys(s.聚落.建筑系统.实例).length, 0);
   s = 跨日(s, 2);
   const it = Object.values(s.聚落.建筑系统.实例)[0];
   assert.equal(it.投入人手, 0);
+  assert.deepEqual(it.职业派工, {});
   assert.equal(
     Object.values(s.物资.库存).some(x => x.资源ID === '水'),
     false,
@@ -123,7 +133,7 @@ test('开工日不倒算、竣工后才出现且默认未派驻', () => {
 test('升级保留旧级运营，固定新等级，重复工单拒绝', () => {
   let s = 初始(),
     id = 建成(s, 'rain', 1, 2);
-  s = 下单(s, { 类型: '升级', 实例ID: id, 人数: 3 });
+  s = 下单(s, { 类型: '升级', 实例ID: id, 人数: 3, 职业派工: { 空闲: 3 } });
   assert.equal(A.预览建筑操作(s, { 类型: '升级', 实例ID: id }).可执行, false);
   s = 跨日(s, 1);
   assert.equal(s.聚落.建筑系统.实例[id].等级, 1);
@@ -149,7 +159,7 @@ test('操作ID重放不重复扣料建单', () => {
   assert.equal(JSON.stringify(s), before);
 });
 test('批量独立工单，唯一建筑不许批量和重复', () => {
-  let s = 下单(初始(), { 类型: '建造', 蓝图ID: 'rain', 数量: 3, 人数: 9 });
+  let s = 下单(初始(), { 类型: '建造', 蓝图ID: 'rain', 数量: 3, 人数: 9, 职业派工: { 空闲: 9 } });
   assert.equal(Object.keys(s.聚落.建筑系统.工程).length, 3);
   assert.equal(
     Object.values(s.聚落.建筑系统.工程).reduce((n, x) => n + x.投入人数, 0),
@@ -162,6 +172,8 @@ test('已识别旧工程按原比例迁移且保留实际旧付款退款额', ()
     世界: { 天数: 7 },
     聚落: {
       名称: '旧基地',
+      总人口: 20,
+      分工: {},
       设施: {},
       特殊建筑: {},
       建造队列: {
@@ -222,7 +234,7 @@ test('批量派工按单元满员，施工批量设置总额不突破上限', ()
   let s = 初始();
   建成(s, 'rain', 1, 0);
   s.聚落.建筑系统.实例.第二座 = { ...s.聚落.建筑系统.实例['现成-rain'], ID: '第二座' };
-  s = 下单(s, { 类型: '批量派工', 蓝图ID: 'rain', 人数: 3 });
+  s = 下单(s, { 类型: '批量派工', 蓝图ID: 'rain', 人数: 3, 职业派工: { 空闲: 3 } });
   assert.deepEqual(
     Object.values(s.聚落.建筑系统.实例)
       .map(x => x.投入人手)
@@ -230,14 +242,14 @@ test('批量派工按单元满员，施工批量设置总额不突破上限', ()
     [1, 2],
   );
   s = 下单(s, { 类型: '建造', 蓝图ID: 'rain', 数量: 2, 人数: 0 });
-  s = 下单(s, { 类型: '批量施工派工', 蓝图ID: 'rain', 人数: 5 });
+  s = 下单(s, { 类型: '批量施工派工', 蓝图ID: 'rain', 人数: 5, 职业派工: { 空闲: 5 } });
   assert.deepEqual(
     Object.values(s.聚落.建筑系统.工程)
       .map(x => x.投入人数)
       .sort(),
     [2, 3],
   );
-  assert.equal(A.预览建筑操作(s, { 类型: '批量施工派工', 蓝图ID: 'rain', 人数: 7 }).可执行, false);
+  assert.equal(A.预览建筑操作(s, { 类型: '批量施工派工', 蓝图ID: 'rain', 人数: 7, 职业派工: { 空闲: 7 } }).可执行, false);
 });
 test('鉴定与传送即便伪造前置环境也保持锁定', () => {
   const s = 初始();
@@ -250,18 +262,19 @@ test('鉴定与传送即便伪造前置环境也保持锁定', () => {
     assert.match(p.原因, /尚未开放/);
   }
 });
-test('独立岗位先占人口，空闲不占，预览与日结不重复用人', () => {
+test('正式职业均可施工但不重复占用，空闲只由人口减职业合计得出', () => {
   let s = 初始();
   s.聚落.总人口 = 10;
-  s.聚落.分工 = { 守卫: 5, 巡逻: 2, 工匠: 1, 空闲: 10 };
+  s.聚落.分工 = { 战斗人员: 7, 工匠: 1, 空闲: 999 };
   const id = 建成(s, 'rain', 1, 2);
-  s = 下单(s, { 类型: '建造', 蓝图ID: 'salvage', 人数: 3 });
-  const p = A.预览建筑操作(s, { 类型: '建造', 蓝图ID: 'rain', 人数: 3 });
-  assert.equal(p.劳动力.可用人数, 2);
-  assert.equal(p.预计实到人数, 0);
+  s = 下单(s, { 类型: '建造', 蓝图ID: 'salvage', 人数: 3, 职业派工: { 战斗人员: 3 } });
+  const p = A.预览建筑操作(s, { 类型: '建造', 蓝图ID: 'rain', 人数: 1, 职业派工: { 空闲: 1 } });
+  assert.equal(p.可执行, false);
+  assert.equal(p.劳动力.职业.空闲.总量, 2);
+  assert.equal(p.劳动力.职业.空闲.可派, 0);
   s = 跨日(s, 1);
   assert.equal(s.聚落.建筑系统.实例[id].实际人手, 2);
-  assert.equal(Object.values(s.聚落.建筑系统.工程)[0].已完成人日, 0);
+  assert.equal(Object.values(s.聚落.建筑系统.工程)[0].已完成人日, 3);
 });
 test('灵田允许任一二级水源建筑，但仍须技术', () => {
   for (const id of ['rain', 'water']) {
@@ -308,6 +321,7 @@ test('收支待领不算可用，缺员基础产出不冒充实产', () => {
   assert.equal(p.资源.find(x => x.资源ID === '水').待领, 20);
   assert.equal(p.可撑天数, 0);
   s.聚落.建筑系统.实例['现成-rain'].投入人手 = 0;
+  s.聚落.建筑系统.实例['现成-rain'].职业派工 = {};
   p = A.预览建筑收支(s, 1);
   assert.equal(p.资源.find(x => x.资源ID === '水').基础产出, 20);
   assert.equal(p.资源.find(x => x.资源ID === '水').产出, 0);

@@ -1,23 +1,12 @@
 // Exercise preserved management operations through the shipped React interface.
 // Host is a fixture; state transitions use the real game calculators.
 import assert from 'node:assert/strict';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { writeFile, mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
-import ts from 'typescript';
 import { baseBundle } from '../../../src/星陨之后/工具/打包基地全景.mjs';
-const sources = await Promise.all(
-  ['库存', '建筑目录', '建筑引擎', '建筑开局', '建筑能力'].map(name =>
-    readFile(new URL(`../../../src/星陨之后/共用/${name}.ts`, import.meta.url), 'utf8'),
-  ),
-);
-const program = ts.transpileModule(
-  sources
-    .join('\n')
-    .replace(/^import .*$/gm, '')
-    .replace(/^export /gm, ''),
-  { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None } },
-).outputText;
+import { sourceBundle } from './source-bundle.mjs';
+const program = await sourceBundle(['共用/建筑目录.ts', '共用/建筑引擎.ts', '共用/建筑开局.ts', '共用/建筑能力.ts']);
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_BIN || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   headless: true,
@@ -102,7 +91,7 @@ try {
           开局: { 已完成: true },
           全局: { 当前路线: '季伯常' },
           世界: { 天数: 450 },
-          聚落: { 名称: '青竹据点', 控制者: '浦江议事会', 总人口: 40, 民心: 70, 分工: {} },
+          聚落: { 名称: '青竹据点', 控制者: '浦江议事会', 总人口: 40, 民心: 70, 分工: { 研究员: 5, 工匠: 2 } },
           通讯: { 联系人: { 同伴: { 所在: '北站' } } },
           物资: { 库存: { 材: { 名称: '建材', 归属: '聚落', 位置: '仓库', 数量: 500, 单位: '份' } } },
         };
@@ -122,6 +111,7 @@ try {
               名称: 获取建筑蓝图(blueprint).名称,
               等级: level,
               投入人手: workers,
+              职业派工: workers ? { [blueprint === 'rain' ? '空闲' : blueprint === 'signal' ? '工匠' : '研究员']: workers } : {},
               耐久: 100,
               状态: id === 2 ? '损坏' : '完好',
               运行日: 450,
@@ -131,7 +121,7 @@ try {
           system.研究点 = 50;
           system.远端绑定 = ['失联旧站'];
           state.聚落.攻城 = { 下次兽潮日: 451 };
-          if (mode === 'project') state = 提交建筑操作(state, { 类型: '建造', 蓝图ID: 'rain', 人数: 3 }).新状态;
+          if (mode === 'project') state = 提交建筑操作(state, { 类型: '建造', 蓝图ID: 'rain', 人数: 3, 职业派工: { 空闲: 3 } }).新状态;
           if (mode === 'ledger') {
             system.操作记录 = Array.from({ length: 45 }, (_, i) => ({
               天数: i + 1,
@@ -210,7 +200,7 @@ try {
       await page.getByText('高级设置', { exact: true }).click();
       await page.getByRole('spinbutton', { name: '工程优先级' }).fill('4');
     }
-    if (action === '施工派工') await page.getByRole('spinbutton', { name: '投入人数' }).fill('2');
+    if (action === '施工派工') await page.getByRole('spinbutton', { name: '空闲', exact: true }).fill('2');
     result = await commit(action);
     checks.push(`project action ${action} reaches authoritative commit`);
   }
@@ -238,7 +228,7 @@ try {
     .locator('..')
     .getByRole('button', { name: '运营派工', exact: true })
     .click();
-  await page.getByRole('spinbutton', { name: '合计人数' }).fill('1');
+  await page.getByRole('spinbutton', { name: '空闲', exact: true }).fill('1');
   result = await commit('批量派工');
   assert.equal(
     Object.values(result.state.聚落.建筑系统.实例)

@@ -88,18 +88,10 @@ import { 物资所在场景, 同场同行队友 } from '../../共用/地点地�
       <div><span>女性</span><b>${女性人数}</b></div>
     </div>`;
   const 基地设施卡 = (聚, 可编辑, 可派工) => {
-    const { 设施, 剩余 } = 读取设施派工(聚);
-    const 内容 = [...设施].map(([键, { 记录, 人手, 上限, 产出 }]) => {
-      const 比例 = 设施人手比例(人手, 上限);
-      const 日产 = [...产出].map(([资源, 数量]) => `${资源}+${Math.round(数量 * 比例)}`).join('，');
-      const 产耗 = [日产 ? '人手折算日产 ' + 日产 : 记录.基础日产出, 记录.日耗 && '耗 ' + 记录.日耗].filter(Boolean).join('｜');
-      const 按钮属性 = `type="button" data-facility-staff="${esc(键)}"`;
+    const { 设施 } = 读取设施派工(聚);
+    const 内容 = [...设施].map(([键, { 记录 }]) => {
       return `<div class="li facility-row"><div class="facility-name"${数值编辑属性(可编辑, '设施', 键)}>${esc(键)} <span class="t-soft">Lv${num(记录.等级, 1)} · ${esc(记录.状态)}</span></div>
-        <div class="facility-staff">
-          <button ${按钮属性} data-staff-delta="-1" aria-label="减少${esc(键)}人手"${!可派工 || 人手 === 0 ? ' disabled' : ''}>−</button>
-          <span>人手 ${人手}/${上限}</span>
-          <button ${按钮属性} data-staff-delta="1" aria-label="增加${esc(键)}人手"${!可派工 || 人手 >= 上限 || 剩余 === 0 ? ' disabled' : ''}>+</button>
-        </div>${产耗 ? `<div class="t-soft facility-output">${esc(产耗)}</div>` : ''}</div>`;
+        <div class="t-soft facility-output">待迁移：旧设施已冻结，不再结算产出或接受标量派工。请在基地建设中核对职业来源并确认迁移。</div></div>`;
     }).join('');
     return `<div class="card"><div class="h-title">设施</div>${内容 || '<div class="t-soft">暂无</div>'}</div>`;
   };
@@ -120,12 +112,11 @@ import { 物资所在场景, 同场同行队友 } from '../../共用/地点地�
       <div class="section-row"><div class="lbl"><b>防御工事<small>${esc(聚.防御工事)}</small></b><em>${num(聚.工事耐久, 100)}%</em></div>${进度(聚.工事耐久 ?? 100, 'var(--c-accent)')}</div></div>`;
     h += 聚落条目卡('聚落规矩', 聚.规矩, 可编辑) + 聚落条目卡('聚落流言', 聚.流言, 可编辑);
     const 分 = 聚.分工 || {};
-    h += `<div class="card"${改('分工')}><div class="h-title">人员分工</div><div class="kv">${Object.entries(分工显示名).map(([键, 标签]) => `<div><b>${num(分[键])}</b><span>${标签}</span></div>`).join('')}</div></div>`;
+    h += `<div class="card"${改('分工')}><div class="h-title">职业人口 · 手动配置</div><div class="t-soft">职业人数不是岗位占用。建筑运营、施工请在基地全景逐职业派工；女仆、妓女、陪酒女仅限女性。</div><div class="kv">${Object.entries(分工显示名).map(([键, 标签]) => `<div><b>${num(分[键])}</b><span>${标签}</span></div>`).join('')}</div></div>`;
     const 库存 = 聚落库存(s);
     const 汇 = 汇总库存(库存.map(([, 物品]) => 物品));
     h += `<div class="card"><div class="h-title">公共库存</div><div class="kv">${[['食物', 汇.食物], ['水', 汇.水], ['药品', 汇.药品], ['燃料', 汇.燃料], ['建材', 汇.建材], ['晶核', Object.values(汇.晶核).reduce((a, b) => a + b, 0)]].map(([k, v]) => `<div><b>${num(v)}</b><span>${k}</span></div>`).join('')}</div></div>`;
-    const 仓库可编辑 = 可编辑 && 物资所在场景(s).在基地 && s.聚落?.建筑系统?.版本 !== 1;
+    const 仓库可编辑 = 可编辑 && 物资所在场景(s).在基地 && !s.聚落?.建筑系统;
     if (库存.length) h += `<div class="card"><details data-phone-key="warehouse-details"><summary>仓库明细</summary>${库存.map(([键, 物品]) => `<div class="li"><span>${esc(物品.名称 || 键)}</span><span class="s"${数值编辑属性(仓库可编辑, '仓库数量', 键)}>×${num(物品.数量)} ${esc(物品.单位)}</span></div>`).join('')}</details></div>`;
     return h;
   };
-

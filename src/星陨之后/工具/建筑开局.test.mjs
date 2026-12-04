@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { Schema } from '../schema.ts';
 import { 开局补全明细, 读开局缺项 } from '../共用/开局补全.ts';
 import { 预览建筑开局, 确认建筑开局 } from '../共用/建筑开局.ts';
+import { 预览建筑收支, 提交建筑操作 } from '../共用/建筑引擎.ts';
+import { 建筑等级配置, 获取建筑蓝图 } from '../共用/建筑目录.ts';
 
 function 开局(人口 = 120) {
   return { 世界: { 天数: 90 }, 聚落: { 名称: '临江据点', 控制者: '议事会', 总人口: 人口, 民心: 60,
@@ -65,4 +67,41 @@ test('从庇护所到城市的预览按人口扩容，满员需求不超过人�
     assert.ok(预览.项目.find(x => x.蓝图ID === 'rain').数量 > 0);
     assert.ok(预览.项目.find(x => x.蓝图ID === 'gather').数量 > 0);
   }
+});
+
+test('新开局仅通用设施从空闲派工，不能凭空创建食物收集或工匠', () => {
+  const 状态 = 开局(), 前 = structuredClone(状态);
+  const 预览 = 预览建筑开局(状态), 结果 = 确认建筑开局(状态);
+  assert.equal(结果.成功, true, 结果.原因);
+  assert.deepEqual(状态, 前);
+  assert.equal(结果.新状态.聚落.建筑系统.版本, 2);
+  assert.equal(结果.新状态.聚落.分工, undefined);
+  for (const 项 of Object.values(结果.新状态.聚落.建筑系统.实例)) {
+    const 人数 = 建筑等级配置(项.蓝图ID, 项.等级).所需人手;
+    if (获取建筑蓝图(项.蓝图ID).允许职业 === '全部') {
+      assert.equal(项.投入人手, 人数);
+      assert.deepEqual(项.职业派工, 人数 ? { 空闲: 人数 } : {});
+    } else {
+      assert.equal(项.投入人手, 0);
+      assert.deepEqual(项.职业派工, {});
+    }
+  }
+  assert.equal(预览.收支.资源.find(x => x.资源ID === '食物').产出, 0);
+  assert.ok(预览.收支.资源.find(x => x.资源ID === '水').产出 >= 120);
+  assert.ok(预览.说明.some(x => x.includes('不会虚构')));
+});
+
+test('已确认职业也不代替开局后明确建筑派工，预览与确认结果一致', () => {
+  const 状态 = 开局();
+  状态.聚落.分工 = { 食物收集: 20, 工匠: 3 };
+  const 预览 = 预览建筑开局(状态);
+  let s = 确认建筑开局(状态).新状态;
+  assert.deepEqual(s.聚落.分工, 状态.聚落.分工);
+  assert.deepEqual(预览.收支, 预览建筑收支(s, 120));
+  const gather = Object.values(s.聚落.建筑系统.实例).filter(x => x.蓝图ID === 'gather');
+  assert.ok(gather.every(x => x.投入人手 === 0));
+  const 人数 = gather.reduce((sum, x) => sum + 建筑等级配置(x.蓝图ID, x.等级).所需人手, 0);
+  const 派 = 提交建筑操作(s, { 类型: '批量派工', 蓝图ID: 'gather', 人数, 职业派工: { 食物收集: 人数 } });
+  assert.equal(派.成功, true, 派.原因); s = 派.新状态;
+  assert.ok(预览建筑收支(s, 120).资源.find(x => x.资源ID === '食物').产出 >= 120);
 });

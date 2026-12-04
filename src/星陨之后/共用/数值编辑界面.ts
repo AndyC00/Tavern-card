@@ -1,4 +1,4 @@
-import { 数值编辑服务名, 数值编辑事件, 分工显示名, 计算人员分工, 人口编辑字段, 人口分组, 校验整数输入, 校验人口分组 } from './数值编辑字段.ts'; // @inline
+import { 数值编辑服务名, 数值编辑事件, 计算人员分工, 人口编辑字段, 人口分组, 校验整数输入, 校验人口分组 } from './数值编辑字段.ts'; // @inline
 import type { 编辑字段, 编辑目标, 编辑表单, 数值编辑服务, 人口编辑键 } from './数值编辑字段';
 
 export function 数值编辑属性(可编辑: boolean, 组: string, ...键: string[]) {
@@ -90,8 +90,8 @@ export function 挂数值编辑(列表: HTMLElement, 挂载点: HTMLElement, 读
       } else if (分工总人口 !== undefined) {
         分工汇总.textContent = `总人口 ${分工总人口} 人`;
         if ([...输入控件.values()].some(控件 => 控件.validity.badInput)) throw Error('职业人数须为非负整数。');
-        const { 已分配, 空闲 } = 计算人员分工(分工总人口, 读输入());
-        分工汇总.textContent += ` · 已分配 ${已分配} 人 · 空闲 ${空闲} 人（自动）`;
+        const { 已分配, 空闲 } = 计算人员分工(分工总人口, 读输入(), 表单.分工女性人数, 表单.分工女性已确认);
+        分工汇总.textContent += ` · ${表单.分工女性已确认 ? `女性 ${表单.分工女性人数} 人` : '男女未确认，女性岗位不可用'} · 已分配 ${已分配} 人 · 空闲 ${空闲} 人（自动）`;
       }
       提示.textContent = '';
       确定.disabled = false;

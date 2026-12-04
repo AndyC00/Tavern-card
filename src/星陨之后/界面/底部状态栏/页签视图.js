@@ -135,10 +135,13 @@ import { 建筑威胁预警 } from '../../共用/建筑能力.ts'; // @inline
   // ---------- 库存 ----------
   const 库存页 = (s, 可编辑) => {
     const { 在基地 } = 物资所在场景(s);
-    const 改 = (组, ...键) => 数值编辑属性(可编辑 && 在基地 && (组 !== '仓库数量' || s.聚落?.建筑系统?.版本 !== 1), 组, ...键);
+    const 可信仓库 = [1, 2].includes(s.聚落?.建筑系统?.版本);
+    const 改 = (组, ...键) => 数值编辑属性(可编辑 && 在基地 && (组 !== '仓库数量' || !可信仓库), 组, ...键);
     const 项 = 聚落库存(s);
     const 汇 = 汇总库存(项.map(([, 物]) => 物)), 晶 = 汇.晶核, 贡 = s.物资?.贡献点 || {};
-    let h = 待确认交易视图(s) + (在基地 ? '' : '<div class="sub">回到基地后可操作仓库。</div>') + `<div class="sec-h">仓库库存汇总</div><div class="tiles">${[['食物', 汇.食物], ['水', 汇.水], ['药品', 汇.药品], ['燃料', 汇.燃料], ['建材', 汇.建材]].map(([k, v]) => `<div class="tile"><b>${num(v)}</b><small>${k}</small></div>`).join('')}
+    let h = 待确认交易视图(s) + (在基地 ? '' : '<div class="sub">回到基地后可操作仓库。</div>')
+      + (可信仓库 ? `<div class="sub">公共库存由可信操作结算，不可直接改数。${s.聚落.建筑系统.版本 === 1 ? '职业与建筑派工待迁移，生产和建筑服务暂停。' : ''}</div>` : '')
+      + `<div class="sec-h">仓库库存汇总</div><div class="tiles">${[['食物', 汇.食物], ['水', 汇.水], ['药品', 汇.药品], ['燃料', 汇.燃料], ['建材', 汇.建材]].map(([k, v]) => `<div class="tile"><b>${num(v)}</b><small>${k}</small></div>`).join('')}
       ${[['一阶', 晶.一阶], ['二阶', 晶.二阶], ['三阶', 晶.三阶], ['四阶', 晶.四阶], ['五阶+', 晶.五阶及以上]].map(([k, v]) => `<div class="tile"><b>${num(v)}</b><small>${k}晶核</small></div>`).join('')}</div>
       <div class="sub" style="margin-top:4px"><span${改('贡献点')}>领地贡献点 ${num(贡.领地)}｜官方贡献点 ${num(贡.官方)}</span>${num(s.聚落?.总人口) ? `｜<span${改('人口')}>聚落 ${num(s.聚落.总人口)} 人</span>，每天吃喝各 ${num(s.聚落.总人口)} 份` : ''}</div>`;
     h += 项.length ? `<div class="sec"><div class="sec-h">聚落仓库</div><div class="list">${项.map(([k, it]) => `<div class="item item-transfer"><span class="n q-${esc(it.品质)}">${esc(it.名称 || k)}</span><span class="q">${esc(it.分类)}${num(it.阶位) ? '·' + it.阶位 + '阶' : ''}</span><span class="d">${esc(it.位置 || '')}</span><span class="c"${改('仓库数量', k)}>×${num(it.数量)}${esc(it.单位 || '')}</span>${物资转移按钮(k, it.名称 || k, '取出')}</div>`).join('')}</div></div>` : `<div class="empty">聚落仓库里没有登记的东西。</div>`;
@@ -163,4 +166,3 @@ import { 建筑威胁预警 } from '../../共用/建筑能力.ts'; // @inline
       (路段.length ? `<div class="sec"><div class="sec-h">已登记路段</div><div class="list">${路段.map(段 =>
         `<div class="item"><span class="n">${esc(段.起)} → ${esc(段.到)}</span><span class="q">${段.方式} · ${段.状态}</span><span class="d">${esc(段.文)}${段.风险 && 段.风险 !== '未知' ? ' · 风险' + esc(段.风险) : ''}</span></div>`).join('')}</div></div>` : '');
   };
-

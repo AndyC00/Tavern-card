@@ -1,34 +1,19 @@
 // Actual Worker and production service; host variables are isolated fixtures.
 import assert from 'node:assert/strict';
-import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
-import ts from 'typescript';
 import { baseWorkerSource } from '../../../src/星陨之后/工具/打包基地全景.mjs';
+import { sourceBundle } from './source-bundle.mjs';
 
-const directory = new URL('../../../src/星陨之后/', import.meta.url);
-const source = (
-  await Promise.all(
-    [
-      '共用/库存.ts',
-      '共用/建筑目录.ts',
-      '共用/建筑引擎.ts',
-      '共用/建筑开局.ts',
-      '共用/建筑能力.ts',
-      '脚本/结算/建筑服务.ts',
-    ].map(name => readFile(new URL(name, directory), 'utf8')),
-  )
-)
-  .join('\n')
-  .replace(/^import .*$/gm, '')
-  .replace(/^export /gm, '')
-  .replace(
+const workerSource = baseWorkerSource();
+const program = await sourceBundle(
+  ['共用/建筑目录.ts', '共用/建筑引擎.ts', '脚本/结算/建筑服务.ts'],
+  (source, url) => source.replace(
     "const 建筑预测线程源码 = ''; // @base-worker",
-    `const 建筑预测线程源码 = ${JSON.stringify(baseWorkerSource())};`,
-  );
-const program = ts.transpileModule(source, {
-  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
-}).outputText;
+    `const 建筑预测线程源码 = ${JSON.stringify(workerSource)};`,
+  ) + (decodeURIComponent(url.pathname).endsWith('/建筑服务.ts') ? '\nexport { 查看建筑, 预览建筑 };' : ''),
+);
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_BIN || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   headless: true,
@@ -57,7 +42,7 @@ try {
       开局: { 已完成: true },
       全局: { 当前路线: '陆知行' },
       世界: { 天数: 0 },
-      聚落: { 名称: '线程测试据点', 总人口: 100, 民心: 70 },
+      聚落: { 名称: '线程测试据点', 总人口: 100, 民心: 70, 分工: {} },
       物资: { 库存: { 材: { 名称: '建材', 数量: 10000, 单位: '份', 归属: '聚落', 位置: '仓库' } } },
     });
     globalThis.校验物资操作档案 = () => ({ s: state });
@@ -82,19 +67,20 @@ try {
   const data = await page.evaluate(async () => {
     const before = JSON.stringify(qa.state());
     const actions = [
-      { 类型: '建造', 蓝图ID: 'rain', 人数: 3 },
-      { 类型: '建造', 蓝图ID: 'rain', 数量: 2, 人数: 6 },
+      { 类型: '建造', 蓝图ID: 'rain', 人数: 3, 职业派工: { 空闲: 3 } },
+      { 类型: '建造', 蓝图ID: 'rain', 数量: 2, 人数: 6, 职业派工: { 空闲: 6 } },
     ];
     const expected = actions.map(action => 预览建筑决策(qa.state(), action, 0));
     const actual = await Promise.all(actions.map(action => qa.preview(action)));
     return { before, after: JSON.stringify(qa.state()), expected, actual, stats: workerStats };
   });
+  assert.ok(data.actual.every(result => result.可执行), 'legal idle-profession construction previews must succeed');
   assert.deepEqual(data.actual, data.expected);
   assert.equal(data.before, data.after);
   assert.equal(data.stats.started, 1);
   checks.push('real Worker matches authoritative engine, concurrent requests remain distinct, state unchanged');
   const stale = await page.evaluate(async () => {
-    const pending = qa.preview({ 类型: '建造', 蓝图ID: 'rain', 人数: 3 });
+    const pending = qa.preview({ 类型: '建造', 蓝图ID: 'rain', 人数: 3, 职业派工: { 空闲: 3 } });
     qa.mutate();
     try {
       await pending;
@@ -124,7 +110,7 @@ try {
   assert.equal(overview.refreshes, 1);
   checks.push('overview is asynchronous and refreshes once with computed balances');
   const stopped = await page.evaluate(async () => {
-    const pending = qa.preview({ 类型: '建造', 蓝图ID: 'rain', 人数: 3 });
+    const pending = qa.preview({ 类型: '建造', 蓝图ID: 'rain', 人数: 3, 职业派工: { 空闲: 3 } });
     dispatchEvent(new Event('pagehide'));
     try {
       await pending;

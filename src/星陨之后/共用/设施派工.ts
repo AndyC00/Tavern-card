@@ -24,22 +24,15 @@ export function 读取设施派工(聚: 设施派工来源) {
     const 上限 = 设施人数(记录.所需人手), 原人手 = 设施人数(记录.投入人手);
     const 产出 = 设施资源表(记录.基础日产出);
     const 优先 = ['食物', '水', '电力', '燃料'].some(资源 => (产出.get(资源) ?? 0) > 0);
-    const 项 = { 记录, 上限, 原人手, 人手: Math.min(原人手, 上限), 产出, 优先 };
+    // 旧设施没有职业来源，人数只能作为迁移参考，不能继续占用或生产。
+    const 项 = { 记录, 上限, 原人手, 人手: 0, 产出, 优先 };
     return [[键, 项] as const];
   }));
-  let 剩余 = 设施人数(聚.总人口);
-  const 顺序 = [...设施].sort(([甲名, 甲], [乙名, 乙]) => Number(乙.优先) - Number(甲.优先) || 甲名.localeCompare(乙名, 'zh-Hans'));
-  for (const [, 项] of 顺序) {
-    项.人手 = Math.min(项.人手, 剩余);
-    剩余 -= 项.人手;
-  }
-  return { 设施, 剩余 };
+  return { 设施, 剩余: 设施人数(聚.总人口), 已冻结: true };
 }
 
-export function 写入设施派工(派工: ReturnType<typeof 读取设施派工>) {
-  for (const { 记录, 人手 } of 派工.设施.values()) {
-    if (记录.投入人手 !== 人手) 记录.投入人手 = 人手;
-  }
+export function 写入设施派工(_派工: ReturnType<typeof 读取设施派工>) {
+  // 冻结而不是清零：保留原记录供玩家确认迁移，旧编辑器不能借此分配人手。
 }
 
 export function 设施人手比例(人手: number, 上限: number) {

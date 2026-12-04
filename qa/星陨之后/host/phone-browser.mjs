@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { buildCard } from '../../../src/星陨之后/工具/打包.mjs';
+import { 建筑蓝图表 } from '../../../src/星陨之后/共用/建筑目录.ts';
 
 const script = buildCard().data.extensions.tavern_helper.scripts.find(x => x.name.endsWith('状态栏')).content;
 const rows = (await readFile(new URL('../fixtures/advanced-gameplay.jsonl', import.meta.url), 'utf8')).trim().split('\n').slice(1).map(JSON.parse);
@@ -83,7 +84,7 @@ try {
     catch (error) { console.error(await page.evaluate(() => ({ dialogs: [...document.querySelectorAll('dialog')].map(x => ({ html: x.innerHTML.slice(0,150), rect: x.getBoundingClientRect().toJSON() })), summary: document.getElementById('星陨手机宿主')?.shadowRoot?.querySelector('#body')?.innerText }))); throw error; }
     await page.getByRole('button', { name: '建造', exact: true }).click();
     assert.equal(await page.locator('.scene canvas').count(), 1, 'exactly one canvas in the host realm');
-    assert.equal(await page.locator('.blueprint-card').count(), 22);
+    assert.equal(await page.locator('.blueprint-card').count(), 建筑蓝图表.length);
     await page.getByRole('button', { name: '返回原页面' }).click();
     assert.equal(await page.locator('dialog[data-starfall-base]').count(), 0);
     await close();

@@ -6,6 +6,7 @@ import { runInNewContext } from 'node:vm';
 import _ from 'lodash';
 import { z } from 'zod';
 import { buildCard } from '../../src/星陨之后/工具/打包.mjs';
+import { 职业名称列表 } from '../../src/星陨之后/共用/职业.ts';
 
 const source = readFileSync(new URL('./fixtures/advanced-gameplay.jsonl', import.meta.url), 'utf8');
 const jsonl = records => records.map(record => JSON.stringify(record)).join('\n') + '\n';
@@ -111,6 +112,8 @@ test('native JSONL and active swipe have bounded synthetic state that round-trip
     assert.ok(row.mes.endsWith('<StatusPlaceHolderImpl/>'));
     const s = row.variables[row.swipe_id].stat_data;
     assert.deepEqual(plain(Schema.parse(s)), s);
+    assert.deepEqual(Object.keys(s.聚落.分工), [...职业名称列表, '空闲']);
+    assert.equal(s.聚落.分工.食物收集, s.聚落.总人口);
     assert.deepEqual([s.世界.天数, s.世界.时间, s.世界.当前地点, s.全局.当前路线], [90, '06:00', location, '陆知行']);
     assert.deepEqual([s.开局.已完成, s.开局.已结算首轮, s.开局.灵气冲击已发生, s.开局.脚本初始化实力], [true, true, true, true]);
     assert.deepEqual([s.开局.待补全, s.开局.待补全明细], [[], []]);
@@ -152,17 +155,21 @@ test('migration then trusted staffing saves a worker and previews half the catal
   const view = () => service.查看(env.state(), env.rows.length - 1);
   await service.提交(view().票据, { 类型: '迁移' });
   const id = Object.values(view().系统.实例).find(x => x.名称 === base).ID;
-  await service.提交(view().票据, { 类型: '派工', 实例ID: id, 人数: 1 });
+  assert.equal(view().系统.版本, 2);
+  await assert.rejects(service.提交(view().票据, { 类型: '派工', 实例ID: id, 人数: 1 }), /职业.*明细/);
+  await assert.rejects(service.提交(view().票据, { 类型: '派工', 实例ID: id, 人数: 1, 职业派工: { 空闲: 1 } }), /不接受.*空闲|不允许.*空闲/);
+  await service.提交(view().票据, { 类型: '派工', 实例ID: id, 人数: 1, 职业派工: { 食物收集: 1 } });
   const reopened = await boot(env.save());
   const reopenService = reopened.services.get('星陨之后_建筑');
   const reopenView = () => reopenService.查看(reopened.state(), reopened.rows.length - 1);
   assert.equal(reopenView().系统.实例[id].投入人手, 1);
+  assert.deepEqual(plain(reopenView().系统.实例[id].职业派工), { 食物收集: 1 });
   assert.equal(reopenView().收支.资源.find(x => x.资源ID === '食物').产出, 6);
   assert.equal(reopened.rows.length, 3);
   assert.deepEqual(reopened.state().物资.库存, originalInventory);
-  await reopenService.提交(reopenView().票据, { 类型: '派工', 实例ID: id, 人数: 2 });
+  await reopenService.提交(reopenView().票据, { 类型: '派工', 实例ID: id, 人数: 2, 职业派工: { 食物收集: 2 } });
   assert.equal(reopenView().收支.资源.find(x => x.资源ID === '食物').产出, 12);
-  await assert.rejects(reopenService.提交(reopenView().票据, { 类型: '派工', 实例ID: id, 人数: 3 }), /超出上限/);
+  await assert.rejects(reopenService.提交(reopenView().票据, { 类型: '派工', 实例ID: id, 人数: 3, 职业派工: { 食物收集: 3 } }), /超出上限/);
 });
 
 test('actual encounter starts at round zero and one deterministic guard settles and survives reopening', async () => {

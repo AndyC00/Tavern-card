@@ -1,6 +1,8 @@
-import { 数值编辑规格, 数值编辑事件, 数值编辑服务名, 校验整数输入, 计算人员分工, 人口分组, 校验人口分组 } from '../../共用/数值编辑字段.ts'; // @inline
+import { 数值编辑规格, 数值编辑事件, 数值编辑服务名, 校验整数输入, 人口分组, 校验人口分组 } from '../../共用/数值编辑字段.ts'; // @inline
 import { 读状态楼层, 读物资状态楼层, 末楼, 读快照变量, 写快照变量, 压缩快照档案, 恢复快照档案, 引用操作快照, 读操作楼引用, 读当前消息页, 读状态编辑票据, 快照正文指纹 } from '../../共用/楼层快照.ts'; // @inline
 import { 解析外貌, 取人物外貌 } from '../../共用/外貌资料.ts'; // @inline
+import { 派工职业列表, 读取职业人口, 校验职业分工 } from '../../共用/职业.ts'; // @inline
+import { 预览职业迁移 } from '../../共用/职业迁移.ts'; // @inline
 import type { 编辑字段, 编辑目标, 编辑会话, 编辑表单, 数值编辑服务, 状态编辑票据 } from '../../共用/数值编辑字段';
 
 type 快照记录 = Record<string, any>;
@@ -62,12 +64,16 @@ function 读编辑内容(stat: 快照记录, 目标: 编辑目标) {
   const 外貌 = 目标.组 === '固有外貌' ? 取人物外貌(目标.键[0], 人物?.外在) : null;
   if (!外貌 && (必有 || 记录 !== undefined) && !plain(记录)) throw Error('该记录已变化。');
   if (目标.组 === '仓库数量') {
-    if (stat.聚落?.建筑系统?.版本 === 1) throw Error('公共库存由可信日结与物资操作维护，请使用交易、搜刮领取或明确转移。');
+    if (stat.聚落?.建筑系统) throw Error('公共库存由可信日结与物资操作维护，请使用交易、搜刮领取或明确转移。');
     if (!物资所在场景(stat).在基地) throw Error('回到基地后可操作仓库。');
     if (!是聚落库存(stat, 目标.键[0], 记录)) throw Error('物品已不在公共库存中。');
   }
   const 未确认 = 目标.组 === '人口' && !读取聚落人口(记录, stat.开局?.待补全).分项;
-  const 分工总人口 = 目标.组 === '分工' ? 读取聚落人口(stat.聚落).总人口 : undefined;
+  const 职业人口 = ['人口', '分工'].includes(目标.组) ? 读取职业人口(stat) : undefined;
+  if (目标.组 === '分工' && 预览职业迁移(stat).需要迁移) throw Error('旧职业记录尚未确认迁移，请先到工程册预览并确认职业迁移。');
+  const 分工总人口 = 目标.组 === '分工' ? 职业人口!.总人口 : undefined;
+  const 分工女性已确认 = 目标.组 === '分工' ? 职业人口!.女性已确认 : undefined;
+  const 分工女性人数 = 分工女性已确认 ? Number(stat.聚落.女性人数) : undefined;
   const 年龄 = 目标.组 === '年龄' ? 已确认年龄()[目标.键[0]] : undefined;
   const 字段 = Object.entries(规格.字段).map(([键, 规则]) => {
     const 原 = 自有(记录, 键);
@@ -78,8 +84,10 @@ function 读编辑内容(stat: 快照记录, 目标: 编辑目标) {
   });
   const 原值 = JSON.stringify([
     人物?.状态, 人物 ? null : stat.聚落?.名称, 年龄, 外貌 ? 记录 : null, 分工总人口, 字段.map(f => [f.原, f.当前]),
+    职业人口 ? [stat.聚落.总人口, stat.聚落.男性人数, stat.聚落.女性人数, 职业人口.女性已确认,
+      stat.开局?.待补全, stat.聚落.分工, stat.聚落.建筑系统?.实例, stat.聚落.建筑系统?.工程] : null,
   ]);
-  return { 路径, 字段, 原值, 分工总人口 };
+  return { 路径, 字段, 原值, 分工总人口, 分工女性人数, 分工女性已确认 };
 }
 
 function 编辑中的消息(楼层: number) {
@@ -110,6 +118,8 @@ function 打开手动编辑(目标: 编辑目标, 楼层: number): 编辑表单 
       : [(目标.新建 ? '新增' : '编辑') + (目标.组 === '分工' ? '人员分工' : 目标.组), ...标识].join(' · '),
     字段: 内容.字段,
     分工总人口: 内容.分工总人口,
+    分工女性人数: 内容.分工女性人数,
+    分工女性已确认: 内容.分工女性已确认,
     可删除: 条目 && !目标.新建,
   };
 }
@@ -128,6 +138,22 @@ function 校验组合(目标: 编辑目标, 值: Record<string, 编辑值>) {
   }
   if (组 === '基地资料' && (!值.名称 || 值.名称 === '无')) throw Error('请输入基地名称。');
   if (组 === '建造' && Number(值.已进行天数) > Number(值.工期天数)) throw Error('已进行天数不能超过工期。');
+}
+
+function 校验编辑保留建筑派工(stat: 快照记录, 分工: Record<string, number>) {
+  const 系统 = stat.聚落?.建筑系统;
+  const 占用: Record<string, number> = Object.fromEntries(派工职业列表.map(名 => [名, 0]));
+  for (const 条目 of [...Object.values(系统?.实例 ?? {}), ...Object.values(系统?.工程 ?? {})] as 快照记录[]) {
+    if (!plain(条目?.职业派工)) continue;
+    for (const [名, 值] of Object.entries(条目.职业派工)) {
+      if (!(派工职业列表 as readonly string[]).includes(名)) throw Error('建筑存在尚未迁移的职业派工，请先在工程册确认迁移或释放。');
+      if (!Number.isSafeInteger(值) || Number(值) < 0) throw Error('建筑职业派工记录异常，请先在工程册释放或修复。');
+      占用[名] += Number(值);
+    }
+  }
+  for (const 名 of 派工职业列表) if (占用[名] > (分工[名] ?? 0)) {
+    throw Error(`${名}已有建筑/工程派工 ${占用[名]} 人，新人口池仅 ${分工[名] ?? 0} 人。请先在工程册释放职业派工，再保存。`);
+  }
 }
 
 function 同步基地名称(stat: 快照记录, 新名: string) {
@@ -219,7 +245,7 @@ function 保存手动编辑(会话: 编辑会话, 输入: Record<string, string>
   if (组合) 校验组合(目标, Object.fromEntries(内容.字段.map(f => [f.键, 输入值(f.键, f.规则, 输入[f.键])])));
   const 新值: Record<string, 编辑值> = 内容.分工总人口 === undefined
     ? Object.fromEntries(已改.map(f => [f.键, 输入值(f.键, f.规则, 输入[f.键])]))
-    : 计算人员分工(内容.分工总人口, Object.fromEntries(内容.字段.map(f => [f.键, 输入[f.键] ?? f.当前]))).分工;
+    : 校验职业分工(stat, Object.fromEntries(内容.字段.map(f => [f.键, 输入[f.键] ?? f.当前]))).分工;
   if (目标.组 === '情感' && 新值.名分伴侣 !== undefined) 新值.名分伴侣 = 校验女性名分伴侣(目标.键[0], 新值.名分伴侣);
   if (内容.分工总人口 !== undefined && Object.entries(新值).every(([键, 值]) => 自有(stat.聚落.分工, 键) === 值)) return;
   if (目标.组 === '人口' && !输入.男性人数.trim() && !输入.女性人数.trim()) {
@@ -231,10 +257,14 @@ function 保存手动编辑(会话: 编辑会话, 输入: Record<string, string>
     const 外在 = stat.人物[目标.键[0]].外在 ??= {};
     if (plain(外在) && !plain(外在.固有外貌)) 外在.固有外貌 = 解析外貌(外在.固有外貌);
   }
-  if (目标.组 === '人口' && typeof 新值.总人口 === 'number') {
-    const { 空闲 } = 计算人员分工(新值.总人口, stat.聚落.分工 ?? {});
+  if (目标.组 === '人口') {
+    // 人口表单显式填写完整男女计数即为本次确认；空白保持未知，不从旧记录猜测。
+    const 候选人口 = { ...stat.聚落, ...新值 };
+    const { 分工, 空闲 } = 校验职业分工(候选人口, stat.聚落.分工 ?? {});
+    校验编辑保留建筑派工(stat, 分工);
     写字段(stat, ['聚落', '分工'], { 空闲 });
   }
+  if (目标.组 === '分工') 校验编辑保留建筑派工(stat, 新值 as Record<string, number>);
   const 原身体 = 内容.路径[0] === '人物' ? stat.人物[目标.键[0]].身体 : undefined;
   const 原负重 = 背包负重(stat);
   if (目标.组 === '校正时钟') {
@@ -242,15 +272,7 @@ function 保存手动编辑(会话: 编辑会话, 输入: Record<string, string>
     const 结算 = ensure(stat, ['记录', '结算']);
     结算.食水结算分钟 = Math.max(num(结算.食水结算分钟, 0), 世界绝对分钟(stat.世界) ?? 0);
   }
-  if (目标.组 === '设施' && typeof 新值.投入人手 === 'number') {
-    const 派工 = 读取设施派工(stat.聚落), 设施 = 派工.设施.get(目标.键[0])!;
-    const 上限 = typeof 新值.所需人手 === 'number' ? 新值.所需人手 : 设施.上限;
-    if (新值.投入人手 > 上限) throw Error('投入人手不能超过设施所需人手。');
-    if (新值.投入人手 > 设施.人手 + 派工.剩余) throw Error('设施派工合计不能超过基地总人口。');
-    写入设施派工(派工);
-  }
   写字段(stat, 内容.路径, 新值);
-  if (目标.组 === '设施' || 目标.组 === '人口') 写入设施派工(读取设施派工(stat.聚落));
   手动派生(stat, 目标, 新值, 内容.路径, 原身体);
   维护离队超重警告(stat, 原负重, 楼层);
   const 聊天选项 = { type: 'chat' } as const;

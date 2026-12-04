@@ -492,6 +492,112 @@
       "file": "assets/teleport-3.webp",
       "tool": "built-in imagegen",
       "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Dormant ancient-array waystation level 3/3: fully reinforced circular ancient stone ring platform beneath a large broken arch stabilized with metal braces, twin weathered timber service cabins, protected crystal console and broad masonry foundation. An advanced restored ruin waystation, no active portal."
+    },
+    {
+      "key": "tavern:1",
+      "file": "assets/tavern-1.webp",
+      "tool": "codex_image_generate",
+      "generation": "business-tavern-20261204",
+      "source_crop": [0, 0, 661, 724],
+      "prompt": "Left sprite: compact single-story tavern with counter, tankards and wooden barrels, small porch."
+    },
+    {
+      "key": "tavern:2",
+      "file": "assets/tavern-2.webp",
+      "tool": "codex_image_generate",
+      "generation": "business-tavern-20261204",
+      "source_crop": [661, 0, 1383, 724],
+      "prompt": "Center sprite: significantly different two-story building with broad dining terrace, balcony, barrel storage and side chimney."
+    },
+    {
+      "key": "tavern:3",
+      "file": "assets/tavern-3.webp",
+      "tool": "codex_image_generate",
+      "generation": "business-tavern-20261204",
+      "source_crop": [1383, 0, 2172, 724],
+      "prompt": "Right sprite: grand three-story main building, connected side dining hall, layered wraparound balconies, courtyard tables and masonry cellar arch."
+    },
+    {
+      "key": "maid-cafe:1",
+      "file": "assets/maid-cafe-1.webp",
+      "tool": "codex_image_generate",
+      "generation": "business-maid-cafe-20261204",
+      "source_crop": [0, 0, 571, 724],
+      "prompt": "Left sprite: compact one-story coffee hut with a small tea table, cream scalloped awning, coffee counter and pastry service."
+    },
+    {
+      "key": "maid-cafe:2",
+      "file": "assets/maid-cafe-2.webp",
+      "tool": "codex_image_generate",
+      "generation": "business-maid-cafe-20261204",
+      "source_crop": [571, 0, 1295, 724],
+      "prompt": "Center sprite: two-story cafe with ruffled cream awnings on both floors, a large balcony tea terrace, visible pastry display."
+    },
+    {
+      "key": "maid-cafe:3",
+      "file": "assets/maid-cafe-3.webp",
+      "tool": "codex_image_generate",
+      "generation": "business-maid-cafe-20261204",
+      "source_crop": [1295, 0, 2172, 724],
+      "prompt": "Right sprite: larger three-story cafe complex with additional kitchen wing, broad courtyard tea tables, a glass sunroom made of salvaged panes and layered cream awnings."
+    },
+    {
+      "key": "brothel:1",
+      "file": "assets/brothel-1.webp",
+      "tool": "codex_image_generate",
+      "generation": "business-brothel-20261204",
+      "source_crop": [0, 0, 627, 724],
+      "prompt": "Left sprite: small single-story private timber house with screened porch and two red lanterns, empty architecture only."
+    },
+    {
+      "key": "brothel:2",
+      "file": "assets/brothel-2.webp",
+      "tool": "codex_image_generate",
+      "generation": "business-brothel-20261204",
+      "source_crop": [627, 0, 1357, 724],
+      "prompt": "Center sprite: visibly expanded two-story guesthouse with multiple shuttered rooms, latticed balcony and private walled courtyard, empty architecture only."
+    },
+    {
+      "key": "brothel:3",
+      "file": "assets/brothel-3.webp",
+      "tool": "codex_image_generate",
+      "generation": "business-brothel-20261204",
+      "source_crop": [1357, 0, 2172, 724],
+      "prompt": "Right sprite: expansive three-story main lodging wing connected to side room/bathhouse annex, broad balconies and courtyard garden with privacy walls, empty architecture only."
     }
-  ]
+  ],
+  "business_generations": [
+    {
+      "id": "business-tavern-20261204",
+      "tool": "codex_image_generate",
+      "model": "configured default; no model override or fallback",
+      "source_attachment": "sha256:3aeb518f24df75fc506402f3625ad4e83ac228e4207d5b2a6dcb8692d95ca131",
+      "source_dimensions": [2172, 724],
+      "style_reference": "assets/housing-2.webp",
+      "prompt": "Generate THREE large distinct tavern building game sprites, arranged LEFT, CENTER, RIGHT in a single horizontal row on TRUE TRANSPARENT background. Each whole building must fit safely within its own third of the image, with wide transparent gutters, no overlap, no cropped edges. The building from image1 is STYLE REFERENCE ONLY. Match realistic hand-painted Chinese post-apocalyptic architecture, patched khaki canvas and rusted iron roofs, weathered wood and worn masonry, warm lanterns, detailed crisp isometric three-quarter elevated view. LEFT is level1 tavern: compact single-story tavern with counter, tankards and wooden barrels, small porch. CENTER is level2 tavern: significantly different two-story building with broad dining terrace, balcony, barrel storage and side chimney. RIGHT is level3 tavern: grand three-story main building, connected side dining hall, layered wraparound balconies, courtyard tables and masonry cellar arch. No people, no letters or signage text, no numbers, no borders, no floor tiles or scene background, no gray matte fringe. Each building occupies 80% of its own column width, equally sharp, completely separate. This is a three-sprite asset sheet, not a scene."
+    },
+    {
+      "id": "business-maid-cafe-20261204",
+      "tool": "codex_image_generate",
+      "model": "configured default; no model override or fallback",
+      "source_attachment": "sha256:78f1dbb1ec983fbbe49ec662bce838ffaa0d23e49d46d14d9dd83dc62b4a363b",
+      "source_dimensions": [2172, 724],
+      "style_reference": "assets/housing-2.webp",
+      "prompt": "Generate THREE large distinct maid-cafe building game sprites, arranged LEFT, CENTER, RIGHT in a single horizontal row on TRUE TRANSPARENT background. Each complete building must fit safely within its own third of the image, wide transparent gutters, no overlap, no cropped edges. Image1 is STYLE REFERENCE ONLY. Match its realistic hand-painted Chinese post-apocalyptic architecture, weathered timber, patched khaki/rusted iron roof, worn plaster, warm lanterns, detailed crisp isometric three-quarter elevated view. Distinctive cafe elements: cream scalloped fabric awnings, teacups, coffee counter, pastry service and small flower pots. LEFT level1 is a compact one-story coffee hut with a small tea table. CENTER level2 is a two-story cafe with ruffled cream awnings on both floors, a large balcony tea terrace, visible pastry display. RIGHT level3 is a larger three-story cafe complex with additional kitchen wing, broad courtyard tea tables, a glass sunroom made of salvaged panes and layered cream awnings. Strong structural differences between levels. No people or maids shown, no letters or signage text, no numbers, no borders, no scene background, no gray matte fringe. Each whole building occupies 80% of its own column width, separate and sharp. This is a three-sprite asset sheet, not a scene."
+    },
+    {
+      "id": "business-brothel-20261204",
+      "tool": "codex_image_generate",
+      "model": "configured default; no model override or fallback",
+      "source_attachment": "sha256:6515ab57aa473dac78b644860f240d13ab150985965a3da8cd1b72993dc3a04d",
+      "source_dimensions": [2172, 724],
+      "style_reference": "assets/housing-2.webp",
+      "prompt": "Generate THREE large distinct private adults-only guesthouse/pleasure-house BUILDING EXTERIOR game sprites, arranged LEFT, CENTER, RIGHT in a single horizontal row on TRUE TRANSPARENT background. No people, nudity or sexual content; only empty architecture. Each complete building must fit safely within its own third of the image, wide transparent gutters, no overlap or cropped edges. Image1 is STYLE REFERENCE ONLY. Match realistic hand-painted Chinese post-apocalyptic settlement architecture, patched canvas/rusted iron roofs, weathered timber and worn plaster/masonry, detailed crisp isometric three-quarter elevated view. The three buildings share discreet muted burgundy curtains, lattice privacy screens, warm red lanterns and enclosed entrances. LEFT level1 is a small single-story private timber house with screened porch and two red lanterns. CENTER level2 is a visibly expanded two-story guesthouse with multiple shuttered rooms, latticed balcony and private walled courtyard. RIGHT level3 is an expansive three-story main lodging wing connected to side room/bathhouse annex, broad balconies and courtyard garden with privacy walls. Show clear structural upgrades rather than color changes. No letters or signage text, no numbers, no borders, no scene background or floor tiles, no gray matte fringe. Each whole building occupies 80% of its own column width, separate and sharp. This is a three-sprite asset sheet, not a scene."
+    }
+  ],
+  "business_conversion": {
+    "tool": "installed Pillow; no added dependency",
+    "process": "Crop separate complete buildings from generated source sheets; remove alpha<32 generation noise, normalize alpha>=248 to255; fit longest edge340px with Lanczos on transparent384px canvas; clear alpha<4 resize noise; encode WebP quality87 method6.",
+    "note": "Two earlier nine-building atlas trials were rejected for insufficient sprite resolution and are not shipped. Final nine assets use the three higher-resolution generated sheets above, never copies of existing building artwork."
+  }
 }

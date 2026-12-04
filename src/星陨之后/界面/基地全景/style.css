@@ -534,6 +534,48 @@ section {
   padding: 0;
   font-size: 20px;
 }
+.worker-fields {
+  margin: 14px 0;
+}
+.worker-row {
+  padding: 8px 0;
+  border-bottom: 1px solid #d4c9af;
+}
+.worker-row .number-field {
+  flex-wrap: wrap;
+  margin: 0 0 5px;
+}
+.worker-row .number-field > span:first-child {
+  font-size: 12px;
+}
+.worker-row > small {
+  display: block;
+  color: #696b5b;
+  overflow-wrap: anywhere;
+}
+.worker-row .danger-text {
+  font-size: 12px;
+  margin-top: 5px;
+}
+.labor-summary > p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  border-bottom: 1px solid #d4c9af;
+  padding: 7px 0;
+  font-size: 12px;
+}
+.morale-forecast {
+  margin: 12px 0;
+  padding: 10px;
+  background: #e2e4ce;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.morale-forecast h3 {
+  margin-top: 0;
+}
 .quote-facts {
   display: flex;
   justify-content: space-between;

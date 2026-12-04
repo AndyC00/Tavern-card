@@ -80,5 +80,14 @@
   "signal:3": "assets/signal-3.webp",
   "teleport:1": "assets/teleport-1.webp",
   "teleport:2": "assets/teleport-2.webp",
-  "teleport:3": "assets/teleport-3.webp"
+  "teleport:3": "assets/teleport-3.webp",
+  "tavern:1": "assets/tavern-1.webp",
+  "tavern:2": "assets/tavern-2.webp",
+  "tavern:3": "assets/tavern-3.webp",
+  "maid-cafe:1": "assets/maid-cafe-1.webp",
+  "maid-cafe:2": "assets/maid-cafe-2.webp",
+  "maid-cafe:3": "assets/maid-cafe-3.webp",
+  "brothel:1": "assets/brothel-1.webp",
+  "brothel:2": "assets/brothel-2.webp",
+  "brothel:3": "assets/brothel-3.webp"
 }

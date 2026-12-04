@@ -1,22 +1,53 @@
 // @inline-module
 import { 获取建筑蓝图, 建筑等级配置 } from './建筑目录.ts'; // @inline
 import { 是聚落库存, 随身位置 } from './库存.ts'; // @inline
+import { 预览职业迁移 } from './职业迁移.ts'; // @inline
+import { 建筑允许职业, 读取建筑职业账 } from './建筑派工.ts'; // @inline
+
+const 建筑服务待迁移 = (s: any) => {
+  const 系统 = s?.聚落?.建筑系统;
+  return 系统?.版本 !== 2 || 预览职业迁移(s).需要迁移
+    || [...Object.values<any>(系统.实例 ?? {}), ...Object.values<any>(系统.工程 ?? {})]
+      .some(项 => !项 || 项.职业派工 === undefined);
+};
+
+const 建筑能力人员可用 = (s: any, 项: any) => {
+  const 允许 = 建筑允许职业(项.蓝图ID), 当前 = 项.职业派工, 实际 = 项.实际职业人手;
+  const 合法明细 = (表: any) => 表 && typeof 表 === 'object' && !Array.isArray(表)
+    && Object.entries<any>(表).every(([职业, 人数]) => 允许.includes(职业) && Number.isSafeInteger(人数) && 人数 >= 0);
+  if (!合法明细(当前) || !合法明细(实际)) return false;
+  const 账 = 读取建筑职业账(s);
+  let 可用人数 = 0;
+  for (const [职业, 人数] of Object.entries<number>(当前)) {
+    const 池 = 账.职业[职业];
+    // 暂停、损坏、断供及施工岗位仍占人口池；不能把同一职业重复借给服务。
+    if (人数 > 0 && (!池 || 池.运营占用 + 池.施工占用 > 池.总量)) return false;
+    可用人数 += Math.min(人数, 实际[职业] ?? 0);
+  }
+  return 可用人数 > 0;
+};
 
 /** 只从可信目录和脚本实例取能力。显示名、兼容表的效果文本不能授予能力。 */
 export function 可用建筑能力(s: any, 能力: string) {
   const 系统 = s?.聚落?.建筑系统;
-  if (系统?.版本 !== 1 || !系统.实例 || typeof 系统.实例 !== 'object') return [];
+  const 今日 = s?.世界?.天数;
+  // v1 只供玩家预览迁移；兼容镜像和旧运行记录都不能授予能力。
+  if (建筑服务待迁移(s) || !Number.isSafeInteger(今日) || 今日 < 1
+    || !系统.实例 || typeof 系统.实例 !== 'object' || Array.isArray(系统.实例)) return [];
   return Object.entries<any>(系统.实例).flatMap(([ID, 项]) => {
     if (!项 || 项.状态 !== '完好') return [];
     // 日末竣工不提前领取次日能力；升级日沿用旧级，新建与修缮当日无效。
-    const 等级 = Number.isSafeInteger(项.生效日) && s.世界?.天数 < 项.生效日 ? 项.前等级 : 项.等级;
+    const 等级 = Number.isSafeInteger(项.生效日) && 今日 < 项.生效日 ? 项.前等级 : 项.等级;
     if (!Number.isSafeInteger(等级) || 等级 < 1) return [];
     const 蓝图 = 获取建筑蓝图(项.蓝图ID), 配置 = 建筑等级配置(项.蓝图ID, 等级);
     const 数值 = 配置?.效果?.[能力];
     if (!蓝图 || 蓝图.锁定原因 || !配置 || typeof 数值 !== 'number' || 数值 <= 0) return [];
     // 需人员或运行耗材的设施必须已经在当天完成运营结算，不能仅因建成而免费供能。
     if ((配置.所需人手 > 0 || Object.keys(配置.日耗).length > 0)
-      && (项.运行状态 !== '运行' || 项.运行日 !== s.世界?.天数)) return [];
+      && (项.运行状态 !== '运行' || 项.运行日 !== 今日)) return [];
+    // 当日运行记录是历史快照；释放/人口伤亡后不能靠旧记录继续提供服务。
+    // 新职业上岗则须在新的运营日进入实际职业人手，不在此补发产出或扣料。
+    if (配置.所需人手 > 0 && !建筑能力人员可用(s, 项)) return [];
     return [{ ID, 蓝图ID: 蓝图.ID, 名称: 项.名称 || 蓝图.名称, 等级, 数值 }];
   });
 }
@@ -53,7 +84,8 @@ export function 建筑能力选项(s: any) {
 /** 候选资料由可信脚本登记，动作不得携带或重定义鉴定结果、锚点坐标。 */
 export function 执行建筑能力(s: any, 操作: { 类型: string; 目标: string }, 环境: { 在基地: boolean }) {
   const 失败 = (原因: string) => ({ 成功: false, 原因 });
-  if (!s?.开局?.已完成 || s?.聚落?.建筑系统?.版本 !== 1) return 失败('请先完成开局和建筑初始化。');
+  if (!s?.开局?.已完成) return 失败('请先完成开局和建筑初始化。');
+  if (建筑服务待迁移(s)) return 失败('请先确认职业与建筑派工迁移。');
   if (!环境.在基地) return 失败('请返回据点后使用建筑服务。');
   if (s.战斗?.结果 === '交战中') return 失败('交战中无法使用建筑服务。');
   if (!操作 || typeof 操作.目标 !== 'string' || !操作.目标) return 失败('请选择有效目标。');

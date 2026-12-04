@@ -1,23 +1,19 @@
 // Real Chromium DOM with the shared UI and pure game calculators.
 // The host bridge is a fixture: this is NOT TauriTavern or PNG import acceptance.
 import assert from 'node:assert/strict';
-import { mkdtempDisposable, readFile, mkdir, writeFile } from 'node:fs/promises';
+import { mkdtempDisposable, mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import ts from 'typescript';
 import { launch } from './opening-browser.mjs';
+import { sourceBundle } from './source-bundle.mjs';
 
-const names = ['库存', '建筑目录', '建筑引擎', '建筑界面'];
-const sources = await Promise.all(names.map(name => readFile(new URL(`../../../src/星陨之后/共用/${name}.ts`, import.meta.url), 'utf8')));
-const bundle = ts.transpileModule(sources.join('\n').replace(/^import .*$/gm, '').replace(/^export /gm, ''), {
-  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
-}).outputText;
+const bundle = await sourceBundle(['共用/建筑目录.ts', '共用/建筑引擎.ts', '共用/建筑界面.ts']);
 const bridge = `
-let state = 初始化建筑系统({全局:{当前路线:'季伯常'},世界:{天数:0},聚落:{名称:'测试据点',控制者:'浦江议事会',总人口:20,民心:60},物资:{库存:{材料:{名称:'建材',数量:120,单位:'份',归属:'聚落',位置:'仓库'}}}});
+let state = 初始化建筑系统({全局:{当前路线:'季伯常'},世界:{天数:0},聚落:{名称:'测试据点',控制者:'浦江议事会',总人口:20,民心:60,分工:{}},物资:{库存:{材料:{名称:'建材',数量:120,单位:'份',归属:'聚落',位置:'仓库'}}}});
 let version=0, readonly=false, commits=0;
 const service={
 查看:()=>({系统:读取建筑系统(state),票据:readonly?undefined:{版本:version},
-  工期:预测建筑工期(state),
+   工期:预测建筑工期(state),劳动力:建筑可用劳动力(state),
   只读原因:readonly?'历史楼层只读':'',迁移:{需要迁移:false},收支:预览建筑收支(state,20),
   蓝图状态:Object.fromEntries(建筑蓝图表.map(x=>[x.ID,预览建筑操作(state,{类型:'建造',蓝图ID:x.ID})]))}),
 预览:(ticket,action)=>{if(ticket.版本!==version)throw Error('状态已变化');return 预览建筑决策(state,action,20)},
@@ -65,8 +61,8 @@ try {
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
   result.checks.push('375px: actual owner and no horizontal overflow');
   const field = key => `[data-building-key="rain"][data-building-field="${key}"]`;
-  await input(field('数量'), 2); await input(field('人数'), 6);
-  assert.equal(await evaluate(`document.querySelector(${JSON.stringify(field('人数'))}).max`), '6');
+  await input(field('数量'), 2); await input(field('职业:空闲'), 6);
+  assert.equal(await evaluate(`document.querySelector(${JSON.stringify(field('职业:空闲'))}).max`), '20');
   await tap('[data-building-action="建造"][data-building-id="rain"]');
   assert.equal(await evaluate('qa.read().state.物资.库存.材料.数量'), 120);
   assert.match(await evaluate('document.querySelector(".bui-quote").textContent'), /120 → 96/);
@@ -75,6 +71,7 @@ try {
   const saved = await evaluate('qa.read()');
   assert.equal(saved.commits, 1); assert.equal(saved.state.物资.库存.材料.数量, 96);
   assert.equal(Object.keys(saved.state.聚落.建筑系统.工程).length, 2);
+  assert.deepEqual(Object.values(saved.state.聚落.建筑系统.工程).map(item => item.职业派工), [{ 空闲: 3 }, { 空闲: 3 }]);
   result.checks.push('pointer confirmation: one deduction, two independent work orders');
   await tap('[data-building-pool="特殊"]');
   assert.match(await evaluate('document.querySelector("[data-building-blueprint=teleport]").textContent'), /建筑效果留空/);

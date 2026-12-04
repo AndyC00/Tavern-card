@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import ts from 'typescript';
-const source = name => readFileSync(new URL(`../共用/${name}.ts`, import.meta.url), 'utf8');
-const code = ts.transpileModule(`${source('库存')}\n${source('建筑目录')}\n${source('建筑能力').replace(/^import .*$/gm,'')}`.replace(/^export /gm,''), {compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText;
-const {可用建筑能力,建筑威胁预警,执行建筑能力,建筑能力选项} = new Function(`${code}; return {可用建筑能力,建筑威胁预警,执行建筑能力,建筑能力选项};`)();
-const state = (实例) => ({世界:{天数:20},聚落:{建筑系统:{版本:1,实例},攻城:{下次兽潮日:22,下次丧尸潮日:25}}});
+import { 可用建筑能力, 建筑威胁预警, 执行建筑能力, 建筑能力选项 } from '../共用/建筑能力.ts';
+import { 建筑等级配置, 获取建筑蓝图 } from '../共用/建筑目录.ts';
+const state = (实例) => ({世界:{天数:20},聚落:{总人口:120,分工:{研究员:10,工匠:10},建筑系统:{版本:2,实例:Object.fromEntries(Object.entries(实例).map(([ID,项])=>{
+  const 等级=项.生效日>20&&项.前等级 ? 项.前等级 : 项.等级;
+  const 人数=建筑等级配置(项.蓝图ID,等级)?.所需人手??0;
+  const 允许=获取建筑蓝图(项.蓝图ID)?.允许职业;
+  const 职业派工=人数 ? {[Array.isArray(允许)?允许[0]:'空闲']:人数} : {};
+  return [ID,{ID,投入人手:人数,职业派工,实际职业人手:{...职业派工},...项}];
+}))},攻城:{下次兽潮日:22,下次丧尸潮日:25}}});
 test('建筑倍率来自稳定蓝图与等级，不靠名称、效果或超限等级',()=>{
   const s=state({a:{蓝图ID:'training',等级:3,状态:'完好',名称:'普通房间'},b:{蓝图ID:'rain',等级:1,状态:'完好',名称:'修炼塔'},c:{蓝图ID:'tower',等级:99,状态:'完好'}});
   assert.deepEqual(可用建筑能力(s,'修炼倍率'),[{ID:'a',蓝图ID:'training',名称:'普通房间',等级:3,数值:1.3}]);

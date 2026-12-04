@@ -97,6 +97,78 @@ export function sceneItems(snapshot: Snapshot): SceneItem[] {
   return items.sort((a, b) => a.y - b.y || a.x - b.x || a.id.localeCompare(b.id));
 }
 export const needsAttention = (item: SceneItem) => ['缺员', '缺耗材', '损坏', '暂停'].includes(item.status);
+export const occupationKeys = ['女仆', '妓女', '陪酒女', '战斗人员', '食物收集', '工匠', '研究员', '医护'] as const;
+export const workerKeys = [...occupationKeys, '空闲'] as const;
+export const workerActions = ['建造', '升级', '修缮', '派工', '施工派工', '批量派工', '批量施工派工', '批量升级'];
+export const constructionAction = (type: string) => workerActions.includes(type) && !['派工', '批量派工'].includes(type);
+export const migrationNeeded = (view: RecordData) =>
+  Boolean(view.迁移?.需要迁移 || (view.系统 && Number(view.系统.版本 ?? 0) < 2));
+export function allowedWorkers(id: string, construction = false): readonly string[] {
+  const allowed = (blueprint(id) as RecordData | undefined)?.允许职业;
+  return construction || allowed === '全部' ? workerKeys : occupationKeys.filter(key => allowed?.includes(key));
+}
+export const assignmentTotal = (assignments: RecordData = {}) =>
+  Object.values(assignments).reduce<number>((sum, value) => sum + Number(value), 0);
+export const withAssignments = (action: RecordData, assignments: RecordData) => ({
+  ...action,
+  职业派工: assignments,
+  人数: assignmentTotal(assignments),
+});
+export const formatAssignments = (assignments: RecordData = {}) =>
+  Object.entries(assignments).filter(([, count]) => Number(count) > 0).map(([key, count]) => `${key} ${count} 人`).join(' · ') || '未派工';
+export function mergeAssignments(rows: RecordData[]) {
+  const result: RecordData = {};
+  for (const row of rows) for (const [key, count] of Object.entries(row.职业派工 ?? {}))
+    result[key] = (result[key] ?? 0) + Number(count);
+  return result;
+}
+export function existingAssignments(snapshot: Snapshot, action: RecordData): RecordData {
+  const system = snapshot.view.系统 ?? {};
+  if (action.类型 === '派工') return { ...system.实例?.[action.实例ID]?.职业派工 };
+  if (action.类型 === '施工派工') return { ...system.工程?.[action.工程ID]?.职业派工 };
+  if (action.类型 === '批量派工') return mergeAssignments(Object.values<RecordData>(system.实例 ?? {}).filter(x => x.蓝图ID === action.蓝图ID));
+  if (action.类型 === '批量施工派工') return mergeAssignments(Object.values<RecordData>(system.工程 ?? {}).filter(x => x.蓝图ID === action.蓝图ID));
+  return {};
+}
+export function availableWorkers(snapshot: Snapshot, existing: RecordData = {}, transfer: RecordData = {}) {
+  return Object.fromEntries(workerKeys.map(key => [key,
+    Math.max(0, Number(snapshot.view.劳动力?.职业?.[key]?.可派 ?? 0) + Number(existing[key] ?? 0) + Number(transfer[key] ?? 0)),
+  ]));
+}
+export function migrationWorkerSnapshot(snapshot: Snapshot, migration: RecordData, draft: RecordData): Snapshot {
+  const totals = migration.职业?.有效分工 ?? migration.职业?.分工;
+  if (!totals) return snapshot;
+  const operating = mergeAssignments(Object.values<RecordData>(draft.实例 ?? {}).map(职业派工 => ({ 职业派工 })));
+  const construction = mergeAssignments(Object.values<RecordData>(draft.工程 ?? {}).map(职业派工 => ({ 职业派工 })));
+  const 职业 = Object.fromEntries(workerKeys.map(key => {
+    const 总量 = Number(totals[key] ?? 0), 运营占用 = Math.max(0, Number(operating[key]) || 0), 施工占用 = Math.max(0, Number(construction[key]) || 0);
+    return [key, { 总量, 运营占用, 施工占用, 可派: 总量 - 运营占用 - 施工占用 }];
+  }));
+  return { ...snapshot, view: { ...snapshot.view, 劳动力: { ...snapshot.view.劳动力, 职业 } } };
+}
+export function suggestedAssignments(snapshot: Snapshot, blueprintId: string, count = 1) {
+  let remaining = suggestedWorkers(snapshot, blueprintId, count);
+  const free = availableWorkers(snapshot), result: RecordData = {};
+  for (const key of ['空闲', '工匠', ...occupationKeys.filter(key => key !== '工匠')]) {
+    const amount = Math.min(remaining, free[key]);
+    if (amount > 0) result[key] = amount;
+    remaining -= amount;
+  }
+  return result;
+}
+export function migrationAssignments(migration: RecordData = {}) {
+  const suggestion = migration.建议职业派工 ?? migration.迁移派工;
+  const result: RecordData = { 实例: {}, 工程: {} };
+  for (const kind of ['实例', '工程'])
+    for (const [id, assignments] of Object.entries<RecordData>(suggestion?.[kind] ?? {})) result[kind][id] = { ...assignments };
+  for (const [kind, rows] of [['实例', migration.建筑], ['工程', migration.工程]] as const)
+    for (const item of rows ?? []) {
+      const id = item.ID ?? item.实例ID ?? item.映射?.ID ?? item.键;
+      const assignments = item.建议职业派工 ?? item.职业派工 ?? item.映射?.职业派工;
+      if (id && assignments && !result[kind][id]) result[kind][id] = { ...assignments };
+    }
+  return result;
+}
 export function suggestedWorkers(snapshot: Snapshot, blueprintId: string, count = 1) {
   const free = snapshot.view.劳动力?.施工可用人数 ?? 0;
   return Math.max(0, Math.min(free, (configuration(blueprintId, 1)?.最大施工人数 ?? 0) * count));
@@ -110,6 +182,19 @@ export function validateAction(action: RecordData): string {
         Number(action[key]) < (key === '数量' ? 1 : 0))
     )
       return key === '数量' ? '建造数量须为至少 1 的整数。' : `${key}须为非负整数。`;
+  const validateAssignments = (assignments: unknown): string => {
+    if (!assignments || typeof assignments !== 'object' || Array.isArray(assignments)) return '请按职业填写派工明细。';
+    for (const [key, value] of Object.entries(assignments)) {
+      if (!(workerKeys as readonly string[]).includes(key)) return `未知职业：${key}。`;
+      if (value === '' || !Number.isSafeInteger(Number(value)) || Number(value) < 0) return `${key}派工须为非负整数，不能留空。`;
+    }
+    return '';
+  };
+  if (workerActions.includes(action.类型)) {
+    const error = validateAssignments(action.职业派工);
+    if (error) return error;
+    if (assignmentTotal(action.职业派工) !== Number(action.人数)) return '派工合计与职业明细不一致，请重新核对。';
+  }
   if (
     action.转派 &&
     (!action.转派.蓝图ID ||
@@ -118,6 +203,18 @@ export function validateAction(action: RecordData): string {
       Number(action.转派.人数) < 0)
   )
     return '请选择转派来源并填写非负整数人数。';
+  if (action.转派) {
+    const error = validateAssignments(action.转派.职业派工);
+    if (error) return error;
+    if (assignmentTotal(action.转派.职业派工) !== Number(action.转派.人数)) return '转派合计与职业明细不一致。';
+    for (const [key, value] of Object.entries(action.转派.职业派工))
+      if (Number(value) > Number(action.职业派工?.[key] ?? 0)) return `${key}转派人数不能超过本次施工派工。`;
+  }
+  if (action.迁移派工) for (const kind of ['实例', '工程'])
+    for (const assignments of Object.values(action.迁移派工[kind] ?? {})) {
+      const error = validateAssignments(assignments);
+      if (error) return error;
+    }
   return '';
 }
 

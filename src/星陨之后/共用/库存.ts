@@ -85,6 +85,27 @@ export function 资源归类(物品: 库存条目) {
   return null;
 }
 
+/** 口粮预测与实际换日使用相同分类及公共归属规则，不将食品当成施工材料。 */
+export function 读取聚落资源数量(状态: 库存状态, 资源: string) {
+  return 聚落库存(状态).filter(([, 物]) => 资源归类(物) === 资源 || 物.名称 === 资源)
+    .reduce((和, [, 物]) => 和 + Math.max(0, Number(物.数量) || 0), 0);
+}
+
+/** 扣除公共资源，返回短缺量；优先标准仓库项，保留其零数量条目。 */
+export function 扣除聚落资源(状态: 库存状态, 资源: string, 数量: number) {
+  let 剩余 = Math.max(0, Number(数量) || 0);
+  const 库 = 状态.物资?.库存 ?? {};
+  const 候选 = 聚落库存(状态).filter(([, 物]) => 资源归类(物) === 资源 || 物.名称 === 资源)
+    .sort(([甲], [乙]) => Number(乙 === '仓库_' + 资源) - Number(甲 === '仓库_' + 资源));
+  for (const [键, 物] of 候选) {
+    if (!剩余) break;
+    const 可用 = Math.max(0, Number(物.数量) || 0), 扣 = Math.min(剩余, 可用);
+    物.数量 = 可用 - 扣; 剩余 -= 扣;
+    if (物.数量 <= 0 && !键.startsWith('仓库_')) delete 库[键];
+  }
+  return 剩余;
+}
+
 export function 汇总库存(库存: Iterable<库存条目>) {
   const 晶核 = ['一阶', '二阶', '三阶', '四阶', '五阶及以上'] as const;
   const 汇总 = { 食物: 0, 水: 0, 药品: 0, 燃料: 0, 电力: 0, 建材: 0, 晶核: { 一阶: 0, 二阶: 0, 三阶: 0, 四阶: 0, 五阶及以上: 0 } };

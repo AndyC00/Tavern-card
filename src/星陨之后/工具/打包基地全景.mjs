@@ -1,28 +1,51 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync, readdirSync, renameSync } from 'node:fs';
-import { resolve, join } from 'node:path';
+import { resolve, join, dirname, relative } from 'node:path';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import webpack from 'webpack';
-import { stripTypeScriptTypes } from 'node:module';
+import ts from 'typescript';
 
 const project = resolve(import.meta.dirname, '../../..');
 const source = resolve(import.meta.dirname, '../界面/基地全景');
 const cache = resolve(project, 'qa-local/base-bundle');
 const output = resolve(cache, 'base.js');
+function workerModules() {
+  const modules = new Map();
+  const visit = file => {
+    if (modules.has(file)) return;
+    const text = readFileSync(file, 'utf8');
+    const node = ts.createSourceFile(file, text, ts.ScriptTarget.ES2022, true);
+    const links = {};
+    modules.set(file, { text, links });
+    for (const statement of node.statements) {
+      if (!ts.isImportDeclaration(statement) || statement.importClause?.isTypeOnly) continue;
+      const specifier = statement.moduleSpecifier.text;
+      if (!specifier.startsWith('.')) throw Error(`建筑预测线程不支持外部依赖：${specifier}`);
+      const target = resolve(dirname(file), specifier);
+      links[specifier] = relative(project, target).replaceAll('\\', '/');
+      visit(target);
+    }
+  };
+  visit(resolve(import.meta.dirname, '../共用/建筑引擎.ts'));
+  return modules;
+}
 export function baseWorkerSource() {
-  return (
-    ['库存.ts', '建筑目录.ts', '建筑引擎.ts']
-      .map(name =>
-        stripTypeScriptTypes(
-          readFileSync(resolve(import.meta.dirname, '../共用', name), 'utf8')
-            .replace(/^import .*$/gm, '')
-            .replace(/^export /gm, ''),
-        ),
-      )
-      .join('\n') +
+  const modules = workerModules();
+  // 保留模块闭包和import别名；不能删掉import后把所有私有名称拼进同一作用域。
+  const definitions = [...modules].map(([file, { text, links }]) => {
+    const id = relative(project, file).replaceAll('\\', '/');
+    const code = ts.transpileModule(text, { compilerOptions: {
+      module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022,
+    } }).outputText;
+    return `${JSON.stringify(id)}: [${JSON.stringify(links)}, function(module, exports, require) {\n${code}\n}]`;
+  });
+  return `const modules = {${definitions.join(',\n')}}; const cache = {};
+    function load(id) { if (cache[id]) return cache[id].exports; const [links, run] = modules[id];
+      const module = cache[id] = { exports: {} }; run(module, module.exports, name => load(links[name])); return module.exports; }
+    const { 预览建筑收支, 预测建筑工期, 预览建筑决策 } = load('src/星陨之后/共用/建筑引擎.ts');` +
     `\nself.onmessage = event => { const { id, state, action, population } = event.data; try { const result = action.类型 === '__总览预测' ? { 收支: 预览建筑收支(state, population), 工期: 预测建筑工期(state) } : 预览建筑决策(state, action, population); self.postMessage({ id, result }); } catch (error) { self.postMessage({ id, error: error.message }); } };`
-  );
+  ;
 }
 function fingerprint() {
   const hash = createHash('sha256');
@@ -34,8 +57,9 @@ function fingerprint() {
     }
   };
   visit(source);
-  for (const name of ['建筑目录.ts', '建筑引擎.ts', '库存.ts', '基地布局.ts'])
-    hash.update(readFileSync(resolve(import.meta.dirname, '../共用', name)));
+  for (const [file, { text }] of [...workerModules()].sort(([a], [b]) => a.localeCompare(b)))
+    hash.update(relative(project, file)).update(text);
+  hash.update(readFileSync(resolve(import.meta.dirname, '../共用/基地布局.ts')));
   hash.update(readFileSync(fileURLToPath(import.meta.url)));
   return hash.digest('hex');
 }

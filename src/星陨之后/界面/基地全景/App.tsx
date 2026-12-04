@@ -9,7 +9,19 @@ import {
   needsAttention,
   materialStock,
   sceneItems,
-  suggestedWorkers,
+  allowedWorkers,
+  availableWorkers,
+  assignmentTotal,
+  constructionAction,
+  existingAssignments,
+  formatAssignments,
+  mergeAssignments,
+  migrationAssignments,
+  migrationWorkerSnapshot,
+  migrationNeeded,
+  workerKeys,
+  workerActions,
+  withAssignments,
   validateAction,
   type RecordData,
   type Snapshot,
@@ -132,6 +144,55 @@ function ResourceRows({ rows }: { rows: RecordData[] }) {
     </div>
   );
 }
+function MoraleForecast({ value }: { value?: RecordData }) {
+  if (!value) return null;
+  return (
+    <section className="morale-forecast" aria-label="民心预测">
+      <h3>下次跨日民心预测</h3>
+      <p>基础变化 {signed(value.基础变化 ?? 0)} · 经营奖励 {signed(value.经营奖励 ?? 0)} · 预计民心 {value.预计民心}</p>
+      <p className="muted">{Array.isArray(value.说明) ? value.说明.join('；') : value.说明}</p>
+    </section>
+  );
+}
+function WorkerFields({ snapshot, value, onChange, keys = workerKeys, existing = {}, transfer = {}, capacity, label = '职业派工' }: {
+  snapshot: Snapshot;
+  value: RecordData;
+  onChange(value: RecordData): void;
+  keys?: readonly string[];
+  existing?: RecordData;
+  transfer?: RecordData;
+  capacity?: RecordData;
+  label?: string;
+}) {
+  const available = capacity ?? availableWorkers(snapshot, existing, transfer);
+  return (
+    <section className="worker-fields" aria-label={label}>
+      <h3>{label} · 合计 {assignmentTotal(value) || 0} 人</h3>
+      <p className="muted">这里只安排职业来源，不修改职业总人数；职业人口请在手动编辑中配置。女仆、妓女、陪酒女仅限女性。</p>
+      {keys.map(key => {
+        const pool = snapshot.view.劳动力?.职业?.[key] ?? {};
+        const free = Number(available[key] ?? 0), count = Number(value[key] ?? 0);
+        return (
+          <div className="worker-row" key={key}>
+            <NumberField label={`${key}${['女仆', '妓女', '陪酒女'].includes(key) ? '（女性限定）' : ''}`} value={value[key] ?? 0} max={free}
+              onChange={count => onChange({ ...value, [key]: count })} />
+            <small>总量 {pool.总量 ?? 0} · 运营 {pool.运营占用 ?? 0} · 施工 {pool.施工占用 ?? 0} · 本次可派 {free}
+              {Number(existing[key]) > 0 ? `（含本目标原派 ${existing[key]}）` : ''}</small>
+            {count > free && <p className="danger-text" role="alert">{key}不足 {count - free} 人：已被其他运营或施工占用，或职业人口不足。请调整职业来源。</p>}
+          </div>
+        );
+      })}
+      {!keys.length && <p className="muted">此设施无需运营派工。</p>}
+    </section>
+  );
+}
+function LaborSummary({ value }: { value?: RecordData }) {
+  if (!value) return null;
+  return <section aria-label="职业人手去向">
+    <p>总人口 {value.总人口 ?? 0} · 可用人数 {value.可用人数 ?? 0} · 运营 {value.运营已派人数 ?? 0} · 施工 {value.施工已派人数 ?? 0} · 施工可用 {value.施工可用人数 ?? 0}</p>
+    <div className="labor-summary">{workerKeys.map(key => <p key={key}><b>{key}</b><span>总量 {value.职业?.[key]?.总量 ?? 0} · 运营 {value.职业?.[key]?.运营占用 ?? 0} · 施工 {value.职业?.[key]?.施工占用 ?? 0} · 可派 {value.职业?.[key]?.可派 ?? 0}</span></p>)}</div>
+  </section>;
+}
 function Quote({ value, action }: { value: RecordData; action: RecordData }) {
   return (
     <div className="quote">
@@ -168,6 +229,9 @@ function Quote({ value, action }: { value: RecordData; action: RecordData }) {
           </b>
         </div>
       )}
+      {action.职业派工 && <p>本次职业来源：{formatAssignments(action.职业派工)}</p>}
+      {action.转派 && <p>从{blueprint(action.转派.蓝图ID)?.名称}转出：{formatAssignments(action.转派.职业派工)}</p>}
+      <MoraleForecast value={value.收支?.民心预测 ?? value.民心预测} />
       {value.即时收支变化?.map((row: RecordData) => (
         <div className="quote-facts" key={row.资源ID}>
           <span>{row.名称 ?? row.资源ID} 日净额</span>
@@ -230,17 +294,19 @@ function Quote({ value, action }: { value: RecordData; action: RecordData }) {
       {value.迁移 && (
         <details open>
           <summary>核对迁移内容</summary>
+          {value.迁移.职业改名?.map((item: RecordData, index: number) => <p key={`rename:${index}`}>职业改名：{item.旧名} → {item.新名} · {item.人数} 人（不增加人口）</p>)}
           <h3>设施 · {value.迁移.建筑?.length ?? 0} 座</h3>
           {value.迁移.建筑?.map((item: RecordData) => (
-            <p key={`${item.表}:${item.键}`}>
+            <p key={item.ID ?? `${item.表}:${item.键}`}>
               {item.名称} · {item.等级 ?? '未知'} 级 · {item.蓝图ID ? '登记为独立建筑' : '保留旧资料，暂停运营'}
+              {item.职业派工 && ` · ${formatAssignments(item.职业派工)}`}
             </p>
           ))}
           <h3>工程 · {value.迁移.工程?.length ?? 0} 项</h3>
           {value.迁移.工程?.map((item: RecordData) => (
-            <p key={item.键}>
-              {item.键} ·{' '}
-              {item.映射 ? `继续施工 · ${item.映射.已完成人日}/${item.映射.总人日} 人日` : '保留付款记录，冻结待核对'}
+            <p key={item.ID ?? item.键}>
+              {item.名称 ?? item.ID ?? item.键} ·{' '}
+              {item.ID ? `保留付款和进度 · ${formatAssignments(item.职业派工)}` : item.映射 ? `继续施工 · ${item.映射.已完成人日}/${item.映射.总人日} 人日` : '保留付款记录，冻结待核对'}
             </p>
           ))}
           {value.迁移.警告?.map((warning: string, index: number) => (
@@ -248,6 +314,7 @@ function Quote({ value, action }: { value: RecordData; action: RecordData }) {
               {warning}
             </p>
           ))}
+          {value.迁移.派工缺口?.map((item: RecordData, index: number) => <p className="notice danger" key={`gap:${index}`}>{item.类型} {item.ID} {item.职业 ?? ''}：需求 {item.需求} · 可派 {item.可派} · 缺口 {item.缺口}。{item.原因}</p>)}
         </details>
       )}
       <details>
@@ -305,7 +372,7 @@ export function App({ bridge }: { bridge: Bridge }) {
     const id = ++request.current;
     setQuote(undefined);
     setLoading(false);
-    if (!action || readonly || (view.迁移?.需要迁移 && action.类型 !== '迁移')) return;
+    if (!action || readonly || (migrationNeeded(view) && action.类型 !== '迁移')) return;
     const validation = validateAction(action);
     if (validation) return;
     setLoading(true);
@@ -355,16 +422,12 @@ export function App({ bridge }: { bridge: Bridge }) {
     }
   };
   const begin = (value: RecordData) => {
-    if (['升级', '修缮'].includes(value.类型)) {
-      const target = system.实例?.[value.实例ID],
-        level = target?.等级 + (value.类型 === '升级' ? 1 : 0);
-      value = {
-        ...value,
-        人数: Math.max(
-          0,
-          Math.min(view.劳动力?.施工可用人数 ?? 0, configuration(target?.蓝图ID, level)?.最大施工人数 ?? 0),
-        ),
-      };
+    if (workerActions.includes(value.类型)) {
+      const existing = existingAssignments(snapshot, value);
+      value = withAssignments(value, value.职业派工 ?? (
+        ['派工', '施工派工', '批量派工', '批量施工派工'].includes(value.类型)
+          ? existing : {}
+      ));
     }
     setAction(value);
     setQuote(undefined);
@@ -373,7 +436,7 @@ export function App({ bridge }: { bridge: Bridge }) {
   const field = (key: string, value: any) => setAction(old => (old ? { ...old, [key]: value } : old));
   const beginBuild = (id: string) => {
     setSelected(undefined);
-    begin({ 类型: '建造', 蓝图ID: id, 数量: 1, 人数: suggestedWorkers(snapshot, id), 优先级: 0 });
+    begin({ 类型: '建造', 蓝图ID: id, 数量: 1, 优先级: 0 });
   };
   async function commit() {
     if (
@@ -425,7 +488,12 @@ export function App({ bridge }: { bridge: Bridge }) {
     setSelected(undefined);
     setTab('全景');
   };
-  const blocks = view.迁移?.需要迁移 || view.开局?.可初始化;
+  const blocks = migrationNeeded(view) || view.开局?.可初始化;
+  const actionExisting = action ? existingAssignments(snapshot, action) : {};
+  const migrationInfo = view.迁移 ?? quote?.result.迁移 ?? {};
+  const migrationDraft = action?.迁移派工 ?? migrationAssignments(migrationInfo);
+  const migrationSnapshot = migrationWorkerSnapshot(snapshot, view.迁移 ?? migrationInfo, migrationDraft);
+  const transferSource = action?.转派 ? mergeAssignments(items.filter(x => x.blueprint === action.转派.蓝图ID && x.raw.状态 === '完好').map(x => x.raw)) : {};
   return (
     <main className="base-app">
       <header className="base-header">
@@ -515,7 +583,7 @@ export function App({ bridge }: { bridge: Bridge }) {
               {blocks && !action && (
                 <div className="opening">
                   <p>先确认据点资料，再开始建设。</p>
-                  {view.迁移?.需要迁移 ? (
+                  {migrationNeeded(view) ? (
                     <button className="primary" disabled={!!readonly} onClick={() => begin({ 类型: '迁移' })}>
                       核对旧据点迁移
                     </button>
@@ -571,20 +639,30 @@ export function App({ bridge }: { bridge: Bridge }) {
                         setAction({
                           ...action,
                           数量: value,
-                          ...(action.类型 === '建造'
-                            ? { 人数: suggestedWorkers(snapshot, action.蓝图ID, Number(value) || 1) }
-                            : {}),
                         });
                       }}
                     />
                   )}
-                  {action.人数 !== undefined && (
-                    <NumberField
-                      label={action.类型.includes('批量') || action.类型 === '建造' ? '合计人数' : '投入人数'}
-                      value={action.人数}
-                      onChange={value => field('人数', value)}
-                    />
+                  {workerActions.includes(action.类型) && (
+                    <WorkerFields snapshot={snapshot} value={action.职业派工 ?? {}} existing={actionExisting} transfer={action.转派?.职业派工}
+                      keys={allowedWorkers(actionBlueprint?.ID, constructionAction(action.类型))}
+                      label={constructionAction(action.类型) ? '施工职业来源' : '运营职业来源'}
+                      onChange={value => setAction(withAssignments(action, value))} />
                   )}
+                  {action.类型 === '迁移' && <section aria-label="编辑迁移职业来源">
+                    <p className="notice">已有建筑系统低于版本 2 也需核对。以下是建议派工，可在确认前逐职业修改；不直接修改职业人口。修改后会重新报价并校验总占用。</p>
+                    {migrationInfo.职业改名?.map((item: RecordData, index: number) => <p key={index}>{item.旧名} → {item.新名} · {item.人数} 人</p>)}
+                    {(['实例', '工程'] as const).map(kind => Object.entries<RecordData>(migrationDraft[kind] ?? {}).map(([id, assignment]) => {
+                      const row = (kind === '实例' ? migrationInfo.建筑 : migrationInfo.工程)?.find((x: RecordData) => (x.ID ?? x.实例ID ?? x.映射?.ID ?? x.键) === id);
+                      const target = system[kind]?.[id], bid = row?.蓝图ID ?? row?.映射?.蓝图ID ?? target?.蓝图ID;
+                      if (kind === '实例' && bid && !configuration(bid, row?.等级 ?? target?.等级 ?? 1)?.所需人手) return null;
+                      return <details key={`${kind}:${id}`}><summary>{kind === '实例' ? '运营' : '施工'} · {row?.名称 ?? target?.名称 ?? blueprint(bid)?.名称 ?? id} · {formatAssignments(assignment)}</summary>
+                        <WorkerFields snapshot={migrationSnapshot} value={assignment} keys={kind === '工程' ? workerKeys : allowedWorkers(bid)}
+                           existing={assignment} label={`${id}迁移职业派工`}
+                          onChange={value => field('迁移派工', { ...migrationDraft, [kind]: { ...migrationDraft[kind], [id]: value } })} />
+                      </details>;
+                    }))}
+                  </section>}
                   {['建造', '升级', '修缮', '施工派工', '批量升级', '调序'].includes(action.类型) && (
                     <details>
                       <summary>高级设置{action.转派 ? ' · 已设置转派' : ''}</summary>
@@ -602,10 +680,10 @@ export function App({ bridge }: { bridge: Bridge }) {
                             <select
                               value={action.转派?.蓝图ID ?? ''}
                               onChange={event =>
-                                field('转派', event.target.value ? { 蓝图ID: event.target.value, 人数: 0 } : undefined)
+                                  field('转派', event.target.value ? { 蓝图ID: event.target.value, 职业派工: {}, 人数: 0 } : undefined)
                               }
                             >
-                              <option value="">只使用空闲人员</option>
+                              <option value="">只使用各职业当前可派人员</option>
                               {[
                                 ...new Set(
                                   items.filter(x => x.raw.投入人手 > 0 && x.raw.状态 === '完好').map(x => x.blueprint),
@@ -618,19 +696,17 @@ export function App({ bridge }: { bridge: Bridge }) {
                             </select>
                           </label>
                           {action.转派 && (
-                            <NumberField
-                              label="转出运营人数"
-                              value={action.转派.人数}
-                              onChange={value => field('转派', { ...action.转派, 人数: value })}
-                            />
+                            <WorkerFields snapshot={snapshot} value={action.转派.职业派工} keys={workerKeys.filter(key => Number(transferSource[key]) > 0)}
+                              capacity={transferSource} label="逐职业转出运营人数"
+                              onChange={value => field('转派', withAssignments(action.转派, value))} />
                           )}
-                          <p className="muted">转派人数包含在施工人数中；减少的产出会列在确认信息中。</p>
+                          <p className="muted">转派人数包含在相同职业的施工人数中，不会改变职业总人口；来源不足时整笔操作不保存，减少的产出会列在确认信息中。</p>
                         </>
                       )}
                     </details>
                   )}
                   {action.类型.includes('批量') && (
-                    <p className="muted">同型建筑跨等级处理，人数为合计人数。目标选择和分配顺序沿用现有规则。</p>
+                    <p className="muted">同型建筑跨等级处理，各职业填写同型建筑合计人数；后端按稳定 ID 顺序分配，不是每座的人数。</p>
                   )}
                   {validateAction(action) && (
                     <p role="alert" className="notice danger">
@@ -717,9 +793,10 @@ export function App({ bridge }: { bridge: Bridge }) {
                             </span>
                             <p>基础日产 {formatResources(selectedConfig?.产出)}</p>
                             <p>能力 {formatResources(selectedConfig?.效果)}</p>
-                            <p>
-                              运营 {current.raw.投入人手 ?? 0} / {selectedConfig?.所需人手 ?? 0} 人
-                            </p>
+                             <p>
+                               运营 {current.raw.投入人手 ?? 0} / {selectedConfig?.所需人手 ?? 0} 人
+                             </p>
+                             <p className="muted">{formatAssignments(current.raw.职业派工)}</p>
                           </div>
                         </div>
                         {relevantProject ? (
@@ -778,14 +855,14 @@ export function App({ bridge }: { bridge: Bridge }) {
                           </>
                         ) : (
                           <div className="action-grid">
-                            <button
-                              disabled={!!readonly || !selectedConfig?.所需人手}
+                            {!!selectedConfig?.所需人手 && <button
+                              disabled={!!readonly}
                               onClick={() =>
                                 begin({ 类型: '派工', 实例ID: current.id, 人数: current.raw.投入人手 ?? 0 })
                               }
                             >
                               安排人手
-                            </button>
+                            </button>}
                             <button
                               disabled={!!readonly || current.level >= blueprint(current.blueprint).最大等级}
                               onClick={() => begin({ 类型: '升级', 实例ID: current.id })}
@@ -936,7 +1013,7 @@ export function App({ bridge }: { bridge: Bridge }) {
                               <section key={b.ID}>
                                 <h3>{b.名称}</h3>
                                 <div className="action-grid">
-                                  <button
+                                  {items.some(x => x.blueprint === b.ID && configuration(b.ID, x.level)?.所需人手) && <button
                                     disabled={!!readonly}
                                     onClick={() =>
                                       begin({
@@ -949,7 +1026,7 @@ export function App({ bridge }: { bridge: Bridge }) {
                                     }
                                   >
                                     运营派工
-                                  </button>
+                                  </button>}
                                   <button
                                     disabled={!!readonly}
                                     onClick={() =>
@@ -972,7 +1049,6 @@ export function App({ bridge }: { bridge: Bridge }) {
                                           类型: '批量升级',
                                           蓝图ID: b.ID,
                                           数量: 1,
-                                          人数: suggestedWorkers(snapshot, b.ID),
                                           优先级: 0,
                                         })
                                       }
@@ -996,7 +1072,8 @@ export function App({ bridge }: { bridge: Bridge }) {
                               ? '当前配置下，食水预测无净消耗。'
                               : `食水约可撑 ${view.收支.可撑天数} 天。`}
                         </p>
-                        <ResourceRows rows={view.收支?.资源 ?? []} />
+                         <ResourceRows rows={view.收支?.资源 ?? []} />
+                         <MoraleForecast value={view.收支?.民心预测} />
                         <p className="muted">{view.收支?.说明}</p>
                         <details>
                           <summary>资源生产与消耗明细</summary>
@@ -1008,10 +1085,7 @@ export function App({ bridge }: { bridge: Bridge }) {
                           ))}
                         </details>
                         <h3>人手与仓储</h3>
-                        <p>
-                          总人口 {view.劳动力?.总人口 ?? 0} · 独立岗位 {view.劳动力?.独立岗位人数 ?? 0} · 运营{' '}
-                          {view.劳动力?.运营已派人数 ?? 0} · 施工 {view.劳动力?.施工已派人数 ?? 0}
-                        </p>
+                         <LaborSummary value={view.劳动力} />
                         {Object.entries(view.仓储?.容量 ?? {}).map(([unit, capacity]) => (
                           <p key={unit}>
                             {unit}：{view.仓储?.已用?.[unit] ?? 0} / {String(capacity)}
