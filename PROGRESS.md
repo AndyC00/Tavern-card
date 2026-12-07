@@ -2,10 +2,11 @@
 
 ## 当前状态 / Current State
 
-- Last Updated：2026-12-05（Pacific/Auckland）。
-- Current Objective：以 `src/星陨之后/` 为核心的角色卡开发 harness 已建立。
+- Last Updated：2026-12-07（Pacific/Auckland）。
+- Current Objective：按用户要求重新导出《星陨之后》角色卡 PNG，当前源码构件已生成并通过本地检查。
 - Active Feature：无。`HARNESS-001` 已完成；两项既有真实验收保持 `awaiting_manual`。
-- 实施前基线：`e5f4d4d`，开始时工作区干净。原开发手册完整迁至 `docs/tavern-development.md`，已与
+- 本次导出基线：`251ad22`，开始时工作区干净；交付文件为 `src/星陨之后/导出/星陨之后.png`。
+- harness 实施前基线：`e5f4d4d`。原开发手册完整迁至 `docs/tavern-development.md`，已与
   `git show e5f4d4d:AGENTS.md` 逐字核对（仅归一化行尾）。
 - 卡片已有独立打包器、384 项逻辑测试、PNG 检查与 QA 工具。建设实现和历史只读检查已有记录；真实扣料/退款/重开保存及完整首次玩家验收尚未签发。
 
@@ -17,6 +18,17 @@
 - 本次没有改动角色卡玩法、运行时源码、测试断言或打包器，没有操作玩家档案。
 
 ## 验证证据 / Verification Evidence
+
+### 2026-12-07 角色卡重新导出
+
+- 环境：Windows PowerShell，Node v26.13.1，pnpm 12.21.0。
+- `pnpm.cmd check`：PASS，退出码 0。包含 harness 7/7、串行打包、逻辑 384/384、正式 PNG 校验、QA 自检
+  27/27、基地素材 91/91（缺失/错误均 0）及 `git diff --check`。
+- 交付 PNG：v1.3，27,802,191 字节，SHA-256
+  `417e670678de6f310434ac34db8cc398e4073180c1449a69b788e09a7dba46aa`。当前打包器在检查时也重建数据库模板；本次交付为角色卡 PNG。
+- 真实 TauriTavern 验收：NOT_RUN；既有待验收项继续保持 `awaiting_manual`。
+
+### 2026-12-05 harness 验证历史
 
 - 环境：Windows PowerShell，Node v24.22.1，pnpm 11.7.0。`pnpm.ps1` 受执行策略限制，使用
   `pnpm.cmd`；当前无 make，按用户选择不要求另装。
@@ -48,7 +60,7 @@
 
 ## 下一步 / Next steps
 
-1. 下一会话先读本文件与 `DECISIONS.md`，执行 `pnpm check`，再询问用户下一项具体开发目标；尚未确认新的玩法或代码改造。
+1. 本次角色卡导出已完成。下一会话先读本文件与 `DECISIONS.md`，执行 `pnpm check`，按用户下一项具体目标继续。
 2. 用户安排验收时，从 `CARD-BASE-ACCEPTANCE`
    的扣料、退款、重开保存开始，使用可消耗的专用资料与当前同一 PNG，实际记录每一步。
 3. 完整首次玩家验收与发布继续按 `CARD-PLAYER-ACCEPTANCE`、QA README 和既有签发门槛执行。

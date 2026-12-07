@@ -56,6 +56,12 @@
       "required_gates": ["local", "host"],
       "evidence": [
         {
+          "gate": "local",
+          "command": "pnpm.cmd check",
+          "result": "PASS",
+          "record": "PROGRESS.md"
+        },
+        {
           "gate": "host",
           "command": "qa/星陨之后/建设进度.md 的剩余手动验收",
           "result": "NOT_RUN",
@@ -78,6 +84,12 @@
       ],
       "required_gates": ["local", "host", "release"],
       "evidence": [
+        {
+          "gate": "local",
+          "command": "pnpm.cmd check",
+          "result": "PASS",
+          "record": "PROGRESS.md"
+        },
         {
           "gate": "host",
           "command": "qa/星陨之后/玩家验收.md 与建筑验收.md",
