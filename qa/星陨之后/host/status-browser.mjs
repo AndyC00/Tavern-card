@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { mkdir, readFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
-import { defaultPngPath, readCardPng } from '../artifact.mjs';
+import { defaultPngPath, readCardPng, resourceScriptId } from '../artifact.mjs';
 import { 建筑蓝图表 } from '../../../src/星陨之后/共用/建筑目录.ts';
 
 const card = readCardPng(await readFile(process.argv[2] ?? defaultPngPath)).card.data;
@@ -14,9 +14,15 @@ assert.ok(html, 'Missing packed status HTML');
 const rows = (await readFile(new URL('../fixtures/advanced-gameplay.jsonl', import.meta.url), 'utf8')).trim().split('\n').slice(1).map(JSON.parse);
 const probe = '晴 <img src=x onerror="window.__unexpected=1">';
 rows[2].variables[0].stat_data.世界.天气 = probe;
-function installBridge(rows) {
+function installBridge(rows, scripts) {
   Object.assign(window, {
     getCurrentMessageId: () => 2, getLastMessageId: () => 2,
+    getCurrentCharacterId: () => 'isolated-status.png',
+    getScriptTrees: options => {
+      if (options.type !== 'character') throw Error('Unexpected script scope');
+      parent.__resourceReads++;
+      return structuredClone(scripts);
+    },
     getVariables: ({ type, message_id }) => type === 'message' ? structuredClone(rows.at(message_id ?? -1)?.variables?.[0] ?? {}) : {},
     getChatMessages(id, options = {}) {
       const selected = typeof id === 'string' ? rows.slice(0, Number(id.split('-').at(-1)) + 1) : [rows.at(id)].filter(Boolean);
@@ -31,18 +37,32 @@ function installBridge(rows) {
   });
 }
 const lodash = await readFile(createRequire(import.meta.url).resolve('lodash/lodash.js'));
-const withBridge = source => source.replace('<head>', '<head><script src="/lodash.js"></script><script src="/bridge.js"></script>');
+const jquery = await readFile(createRequire(import.meta.url).resolve('jquery'));
+const withBridge = (source, mode) => source.replace('<head>', `<head><script src="/lodash.js"></script><script src="/jquery.js"></script><script src="/bridge.js?mode=${mode}"></script>`);
 // Replay the failing host boundary: escape code for Markdown, restore &amp; in <code>,
 // then let the REAL DOM decode textContent before Tavern Helper mounts the iframe.
 const messageCode = source => source.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/&amp;/g, '&');
 const server = createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost'), mode = url.searchParams.get('mode');
-  const source = mode === 'broken' ? html.replaceAll('\\u0026#39;', '&#39;') : html;
+  const scripts = structuredClone(card.extensions.tavern_helper.scripts);
+  const owner = scripts.find(script => script.id === resourceScriptId);
+  if (mode === 'broken') {
+    // Put the original double-decoded quote failure in the REAL archived script,
+    // not in a now-unrelated shell. The shell must install this negative control.
+    const bottom = owner.data.starfall_resources.bottom;
+    owner.data.starfall_resources.bottom = bottom.replaceAll('\\u0026#39;', "'");
+    assert.notEqual(owner.data.starfall_resources.bottom, bottom, 'Missing archived entity-escaping negative control');
+  }
+  if (mode === 'disabled' || mode === 'disabled-folder') owner.enabled = false;
+  const trees = mode === 'disabled-folder'
+    ? [...scripts.filter(script => script !== owner), { type: 'folder', id: 'disabled-folder', enabled: false, scripts: [owner] }]
+    : scripts;
   const files = {
-    '/': ['text/html', mode === 'direct' ? '<iframe src="/status"></iframe>' : `<pre><code>${messageCode(source)}</code></pre><script src="/mount.js"></script>`],
-    '/status': ['text/html', withBridge(html)],
-    '/mount.js': ['text/javascript', `const frame=document.createElement('iframe');frame.srcdoc=(${withBridge.toString()})(document.querySelector('pre code').textContent);document.body.prepend(frame);document.querySelector('pre').hidden=true;`],
-    '/lodash.js': ['text/javascript', lodash], '/bridge.js': ['text/javascript', `(${installBridge.toString()})(${JSON.stringify(rows)});`],
+    '/': ['text/html', '<script>window.__resourceReads=0;</script>' + (mode === 'direct' ? '<iframe src="/status?mode=direct"></iframe>' : `<pre><code>${messageCode(html)}</code></pre><script src="/mount.js?mode=${mode}"></script>`)],
+    '/status': ['text/html', withBridge(html, mode)],
+    '/mount.js': ['text/javascript', `const frame=document.createElement('iframe');frame.srcdoc=(${withBridge.toString()})(document.querySelector('pre code').textContent,${JSON.stringify(mode)});document.body.prepend(frame);document.querySelector('pre').hidden=true;`],
+    '/lodash.js': ['text/javascript', lodash], '/jquery.js': ['text/javascript', jquery],
+    '/bridge.js': ['text/javascript', `(${installBridge.toString()})(${JSON.stringify(rows)},${JSON.stringify(trees)});`],
   };
   const file = files[url.pathname];
   res.writeHead(file ? 200 : 404, { 'Content-Type': (file?.[0] ?? 'text/plain') + '; charset=utf-8' });
@@ -55,7 +75,7 @@ try {
   browser = await chromium.launch({ executablePath: process.env.CHROME_BIN, headless: true });
   const page = await browser.newPage({ viewport: { width: 900, height: 900 } }), errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  for (const mode of ['broken', 'direct', 'message']) {
+  for (const mode of ['broken', 'direct', 'message', 'disabled', 'disabled-folder']) {
     const before = errors.length;
     await page.goto(`http://127.0.0.1:${server.address().port}/?mode=${mode}`);
     const frame = page.frameLocator('iframe');
@@ -83,6 +103,8 @@ try {
       await page.getByRole('button', { name: '返回原页面' }).click();
       assert.equal(await page.locator('dialog[data-starfall-base]').count(), 0);
       assert.deepEqual(errors.slice(before), [], 'UI raised an uncaught error');
+      assert.equal(await page.locator('#星陨手机宿主').count(), 0, 'Status must not execute or depend on the phone script');
+      assert.equal(await page.evaluate(() => window.__resourceReads), 1, 'Status and panorama must reuse one persisted archive read');
     }
     console.log('PASS', mode, mode === 'broken' ? '— reproduced original failure with diagnostics' : '— day, tabs, pointer input and HTML escaping');
   }

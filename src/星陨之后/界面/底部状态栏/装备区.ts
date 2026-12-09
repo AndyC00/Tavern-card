@@ -69,11 +69,11 @@ function 装备区(人: 战斗资料, 库存: Record<string, 装备库存项>) {
   </div>`;
 }
 
-function 挂装备区(渲染: () => void) {
+function 挂装备区(渲染: () => void, 就绪: () => void = 渲染) {
   if (typeof waitGlobalInitialized === 'function') {
     waitGlobalInitialized('星陨之后_装备').then(() => {
       装备服务 = (globalThis as typeof globalThis & { 星陨之后_装备?: 装备区服务 }).星陨之后_装备;
-      渲染();
+      就绪();
     }).catch(error => console.warn('[星陨之后·装备] 服务连接失败', error));
   }
   const 容器 = 选('#panes');

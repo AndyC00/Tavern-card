@@ -10,6 +10,8 @@ This check drives the **actual TauriTavern WebView** with normal pointer input. 
 
 手机与正文入口另外运行 `phone-browser.mjs` 和 `status-browser.mjs`，检查正式打包内容及热更新。以上独立 Chromium 检查均不自动签发真实 TauriTavern 验收。
 
+`CHROME_BIN=/path/to/chrome node qa/星陨之后/host/resource-browser.mjs [正式PNG路径]` 使用真实消息 iframe 验证 200 个关闭历史楼层不读取大模板，展开/近楼层只读一次卡内资源，原消息编号/执行域保持，手机与所属文件夹停用时近楼层仍能使用底栏，以及版本失败重试、按点击加载全景、`pagehide` 取消等待和合成 v1→v2 隔离。它不执行停用手机的代码；历史事件由夹具派发，未新增停用时的玩家展开按钮；脚本树/状态接口是夹具，不证明真实助手会保留导入数据或返回停用项。完整本地结果与人工剩余项见 [加载性能记录](../加载性能.md)。
+
 ## Local packed-greeting regression (not a client sign-off)
 
 From the repository root, `pnpm build:card` then `node "qa/星陨之后/host/opening-browser.mjs"` tests the PNG greeting in a fresh isolated Chromium iframe, first with a ready test bridge and again with a missing then late-arriving bridge. Set `CHROME_BIN` if your Chromium executable is not `google-chrome`. It covers the real dossier, date buttons, settlement dropdown (change to 庇护所 and back), adding a companion, visible feedback when the host is missing, and one launch from the default dossier. It never attaches to personal browser sessions. The chat/MVU bridge and first reply are fixtures, so this does **not** establish that TauriTavern can import the PNG or generate a model reply. Use the native check below for that host, or the player checklist.
@@ -20,7 +22,7 @@ From the repository root, `pnpm build:card` then `node "qa/星陨之后/host/ope
 
 建筑界面另有 `node qa/星陨之后/host/building-browser.mjs`：用独立临时 Chromium 检查375px布局、真实键盘输入、批量报价及确认。纯计算器来自源码，宿主桥为夹具，结果和截图写入忽略目录 `qa-local/building-dom`；此检查不连接个人浏览器，也不作为 TauriTavern 或 PNG 导入通过记录。Windows 可先设置 `CHROME_BIN` 为已安装的 Chrome/Edge 路径。
 
-`node qa/星陨之后/host/phone-browser.mjs` 从当前源码打包完整手机脚本，在独立 Chromium 中检查桌面鼠标与375px触屏的点击定位、手动拖动、取消手势，以及后台服务 iframe 被卸载并替换后的基地内容。宿主桥和建筑服务为夹具；旧 iframe 会真实销毁，以复现失效服务的 `getContext` 报错，不作为 TauriTavern 验收记录。
+`node qa/星陨之后/host/phone-browser.mjs [正式PNG路径]` 从正式 PNG 读取完整手机脚本及其单份静态资源，在独立 Chromium 中检查桌面鼠标与375px触屏的点击定位、手动拖动、取消手势，以及后台服务 iframe 被卸载并替换后的基地内容。宿主桥和建筑服务为夹具；旧 iframe 会真实销毁，以复现失效服务的 `getContext` 报错，不作为 TauriTavern 验收记录。
 
 1. Use a **dedicated TauriTavern QA profile** without personal chats or live model keys. Build/import the recorded card PNG, allow the card's regexes, enable Tavern Helper and all four card scripts, then open a **new chat** for the exact `星陨之后` character. Leave the default protagonist names, no companions, and the location blank. Do not interact with the client while the driver runs.
 2. From the repository root, start a fresh fixture before each run:

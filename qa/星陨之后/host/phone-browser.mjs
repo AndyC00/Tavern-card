@@ -5,10 +5,12 @@ import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
-import { buildCard } from '../../../src/星陨之后/工具/打包.mjs';
+import { defaultPngPath, readCardPng } from '../artifact.mjs';
 import { 建筑蓝图表 } from '../../../src/星陨之后/共用/建筑目录.ts';
 
-const script = buildCard().data.extensions.tavern_helper.scripts.find(x => x.name.endsWith('状态栏')).content;
+const card = readCardPng(await readFile(process.argv[2] ?? defaultPngPath)).card.data;
+const scripts = card.extensions.tavern_helper.scripts;
+const script = scripts.find(x => x.name.endsWith('状态栏')).content;
 const rows = (await readFile(new URL('../fixtures/advanced-gameplay.jsonl', import.meta.url), 'utf8')).trim().split('\n').slice(1).map(JSON.parse);
 // The fixture contains only the player, so the phone opens directly on the base page.
 const lodash = await readFile(createRequire(import.meta.url).resolve('lodash/lodash.js'));
@@ -18,6 +20,12 @@ function installBridge() {
   Object.defineProperty(window, '星陨之后_建筑', { get: () => parent.星陨之后_建筑 });
   Object.assign(window, {
     getLastMessageId: () => parent.rows.length - 1,
+    getCurrentCharacterId: () => 'isolated-phone.png',
+    getScriptTrees: options => {
+      if (options.type !== 'character') throw Error('Unexpected script scope');
+      parent.__resourceReads++;
+      return structuredClone(parent.scripts);
+    },
     getVariables: ({ type, message_id }) => type === 'message' ? structuredClone(parent.rows.at(message_id)?.variables?.[0] ?? {}) : {},
     getChatMessages: id => {
       const r = parent.rows.at(id);
@@ -44,7 +52,7 @@ const server = createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const files = {
     '/': ['text/html', '<!doctype html><meta charset="utf-8"><style>iframe{display:none}</style><script src="/lodash.js"></script><script src="/host.js"></script><iframe id="service" src="/service?generation=1"></iframe>'],
-    '/host.js': ['text/javascript', `window.rows=${JSON.stringify(rows)}; window.SillyTavern={getContext:()=>({getCurrentChatId:()=>'phone-regression'})};`],
+    '/host.js': ['text/javascript', `window.rows=${JSON.stringify(rows)}; window.scripts=${JSON.stringify(scripts)}; window.__resourceReads=0; window.SillyTavern={getContext:()=>({getCurrentChatId:()=>'phone-regression'})};`],
     '/service': ['text/html', '<!doctype html><body><script src="/service.js"></script>'],
     '/service.js': ['text/javascript', `(${installService.toString()})();`],
     '/phone': ['text/html', '<!doctype html><body><script src="/bridge.js"></script><script src="/phone.js"></script>'],
@@ -129,6 +137,7 @@ try {
     await activate(ball);
     await body.getByText('服务代数 2', { exact: false }).waitFor(); await close();
     assert.deepEqual(await position(), dragged, 'clicking a dragged ball must keep its position');
+    assert.equal(await page.evaluate(() => window.__resourceReads), 1, 'Phone panorama reuses the single persisted resource read');
     assert.deepEqual(errors, []);
     console.log(`PASS ${width}px ${input}: click stays put, manual drag, cancel, detached service hot reload, readable base`);
     await context.close();

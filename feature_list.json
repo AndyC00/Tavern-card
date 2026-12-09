@@ -3,6 +3,27 @@
   "project": "星陨之后",
   "features": [
     {
+      "id": "CARD-LOAD-PERFORMANCE",
+      "name": "单份静态资源与楼层加载优化",
+      "description": "按用户批准的性能方案实施轻量楼层入口、卡内单份资源、外部刷新合并及保持引用隔离的受控源码去重；不新增运行时外部依赖、不降低图片质量或改玩法。",
+      "status": "awaiting_manual",
+      "scope": ["src/星陨之后", "qa/星陨之后", "PROGRESS.md", "DECISIONS.md", "session-handoff.md", "feature_list.json"],
+      "dependencies": [],
+      "acceptance": [
+        "正式 PNG 仅保存一份全景资源；底栏正则轻入口不超过原 8,300,128 字节的百分之一。",
+        "手机脚本或所属文件夹停用时，最新及近五楼底栏仍可独立读取持久资源、渲染及打开全景；历史先过门再读取大模板，不新增停用时的历史展开按钮。",
+        "保留原消息 iframe、HTML/正则边界、生命周期、草稿和票据语义，合并仅后台通知刷新。",
+        "相关逻辑、正式产物及隔离浏览器回归通过；真实客户端未执行则保持 awaiting_manual，不声称端到端百倍或已签发。"
+      ],
+      "required_gates": ["local", "browser", "host"],
+      "evidence": [
+        { "gate": "local", "command": "Node v26.13.1 pnpm check（优化后）", "result": "PASS", "record": "PROGRESS.md" },
+        { "gate": "browser", "command": "正式 PNG 的 status-browser、phone-browser、resource-browser 隔离回归", "result": "PASS", "record": "qa/星陨之后/加载性能.md" },
+        { "gate": "host", "command": "同一 PNG 的专用 TauriTavern 加载/禁用手机/历史及热更新验收", "result": "NOT_RUN", "record": "PROGRESS.md" }
+      ],
+      "next_step": "用户提供专用 TauriTavern 验收安排后，使用同一 PNG 核实脚本数据往返、停用/历史/热更新与真实冷暖缓存加载；未执行前保持 awaiting_manual。"
+    },
+    {
       "id": "HARNESS-001",
       "name": "建立角色卡开发 harness",
       "description": "为核心卡建立可恢复的会话入口、范围和状态、可运行检查、决策与交接。",

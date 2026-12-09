@@ -6,6 +6,7 @@ import { Script, runInNewContext } from 'node:vm';
 import _ from 'lodash';
 import { z } from 'zod';
 import { buildCard } from './打包.mjs';
+import { packedBottomPrelude, readPackedBottom } from './读取打包界面.mjs';
 import { 库存分类 } from '../共用/库存.ts';
 import { 读取设施派工, 设施人手比例 } from '../共用/设施派工.ts';
 import { BUILDING_ATTACKS } from '../../../qa/星陨之后/model.mjs';
@@ -1000,13 +1001,14 @@ test('背包选择同场队友后按所选来源扣食水，离队或已满时�
   assert.deepEqual([...人员], ['陆知行', '沈峥']);
   assert.deepEqual(选项.map(项 => 项.键).join(','), '饼干,罐头,仓库_水,班用水');
 
-  const html = 卡.data.extensions.regex_scripts.find(条目 => 条目.scriptName.endsWith('底部状态栏')).replaceString;
+  const html = readPackedBottom(卡);
   const [, js] = /<script>([\s\S]*?)<\/script>/.exec(html);
   const 控件 = new Map();
   const 页面 = { document: { querySelector: () => ({ addEventListener: (类型, 回调) => 控件.set(类型, 回调) }) },
+    window: {}, getCurrentCharacterId: () => 'fixture-character',
     getCurrentMessageId: () => 0, waitGlobalInitialized: async () => {}, 星陨之后_背包食水: 服务 };
-  runInNewContext(js.split('  // ---------- 总渲染 ----------')[0] +
-    'globalThis.食水界面 = { 挂背包食水, 读背包食水, 背包食水区 }; });', 页面);
+  runInNewContext(packedBottomPrelude(js,
+    'globalThis.食水界面 = { 挂背包食水, 读背包食水, 背包食水区 }; });'), 页面);
   const 界面 = 页面.食水界面;
   界面.挂背包食水(() => 界面.读背包食水(环.末状态(), 0));
   await new Promise(resolve => setImmediate(resolve));
@@ -1042,15 +1044,16 @@ test('食用一份后实时启用下一次点击，饱食度到 100 才禁用该
   let 通知 = 0;
   环.ctx.eventEmit = () => { 通知++; return new Promise(() => {}); };
   const 服务 = 环.服务.get('星陨之后_背包食水');
-  const html = 卡.data.extensions.regex_scripts.find(条目 => 条目.scriptName.endsWith('底部状态栏')).replaceString;
+  const html = readPackedBottom(卡);
   const [, js] = /<script>([\s\S]*?)<\/script>/.exec(html);
   const 事件 = new Map();
   let 按钮, 显示 = '';
   const 页 = { addEventListener: (名, 函数) => 事件.set(名, 函数), querySelectorAll: () => [按钮] };
   const 文档 = { querySelector: () => 页, activeElement: undefined };
-  const 上下文 = { document: 文档, waitGlobalInitialized: async () => 服务, 星陨之后_背包食水: 服务 };
-  runInNewContext(js.split('  // ---------- 总渲染 ----------')[0] +
-    'globalThis.食水界面 = { 挂背包食水, 读背包食水, 背包食水区 }; });', 上下文);
+  const 上下文 = { document: 文档, window: {}, getCurrentCharacterId: () => 'fixture-character',
+    waitGlobalInitialized: async () => 服务, 星陨之后_背包食水: 服务 };
+  runInNewContext(packedBottomPrelude(js,
+    'globalThis.食水界面 = { 挂背包食水, 读背包食水, 背包食水区 }; });'), 上下文);
   const 界面 = 上下文.食水界面;
   const 渲染 = () => {
     const s = 环.末状态();
@@ -1123,16 +1126,17 @@ test('药品集中显示，连续点击逐份消耗并按生命上限恢复', as
   const 服务 = 环.服务.get('星陨之后_背包食水');
   const 初票据 = 服务.查看(初, 楼层).票据;
   assert.equal(初票据.状态来源.楼层, 0);
-  const html = 卡.data.extensions.regex_scripts.find(条目 => 条目.scriptName.endsWith('底部状态栏')).replaceString;
+  const html = readPackedBottom(卡);
   const [, js] = /<script>([\s\S]*?)<\/script>/.exec(html);
   let 处理;
   const 页面 = {
     document: { querySelector: () => ({ addEventListener: (_, 回调) => { 处理 = 回调; } }) },
+    window: {}, getCurrentCharacterId: () => 'fixture-character',
     getCurrentMessageId: () => 楼层, waitGlobalInitialized: async () => {},
     星陨之后_背包食水: 服务,
   };
-  runInNewContext(js.split('  // ---------- 总渲染 ----------')[0] +
-    'let 上次; globalThis.测试药品 = { 挂背包食水, 读背包食水, 背包药品区, 背包食水区, 背包页, 库存页 }; });', 页面);
+  runInNewContext(packedBottomPrelude(js,
+    'let 上次; globalThis.测试药品 = { 挂背包食水, 读背包食水, 背包药品区, 背包食水区, 背包页, 库存页 }; });'), 页面);
   const 界面 = 页面.测试药品, 状态 = () => 环.末状态() ?? 初;
   assert.match(界面.背包药品区(初), /data-xingyun-medicine="急救药" disabled/);
   界面.挂背包食水(() => 界面.读背包食水(状态(), 楼层));
@@ -1180,16 +1184,17 @@ test('背包和库存的明确转移按钮同步转一份，字段顺序和未�
     小刀: { 名称: '小刀', 分类: '武器', 归属: '陆知行', 位置: '随身' },
   } } }));
   await 环.就绪;
-  const html = 卡.data.extensions.regex_scripts.find(条目 => 条目.scriptName.endsWith('底部状态栏')).replaceString;
+  const html = readPackedBottom(卡);
   const [, js] = /<script>([\s\S]*?)<\/script>/.exec(html);
   const 控件 = new Map();
   const 页面 = {
     document: { querySelector: () => ({ addEventListener: (类型, 处理) => 控件.set(类型, 处理) }) },
+    window: {}, getCurrentCharacterId: () => 'fixture-character',
     getCurrentMessageId: () => 0, waitGlobalInitialized: async () => {},
     星陨之后_物资转移: 环.服务.get('星陨之后_物资转移'), 星陨之后_背包食水: 环.服务.get('星陨之后_背包食水'),
   };
-  runInNewContext(js.split('  // ---------- 总渲染 ----------')[0] +
-    'let 上次; globalThis.测试转移 = { 挂物资转移, 读物资转移, 物资转移状态, 背包页, 库存页, 挂背包食水, 读背包食水, 背包食水区 }; });', 页面);
+  runInNewContext(packedBottomPrelude(js,
+    'let 上次; globalThis.测试转移 = { 挂物资转移, 读物资转移, 物资转移状态, 背包页, 库存页, 挂背包食水, 读背包食水, 背包食水区 }; });'), 页面);
   const 界面 = 页面.测试转移;
   assert.match(界面.背包食水区(环.末状态()), /净水/);
   const 刷新 = () => {
@@ -1394,15 +1399,16 @@ test('野外背包明确标记放下一件，地面物品跨楼层继承并按�
   assert.throws(() => 放下('队伍'), /主角自己/);
   assert.throws(() => 转移.转移一份(查().票据, '零件甲', '放下', 查().项目.零件甲.签名, '另一地点'), /地点已变化/);
 
-  const html = 卡.data.extensions.regex_scripts.find(项 => 项.scriptName.endsWith('底部状态栏')).replaceString;
+  const html = readPackedBottom(卡);
   const js = html.match(/<script>([\s\S]*?)<\/script>/)[1];
   const 元素 = Object.fromEntries(['#panes', '#loot'].map(键 => [键, {
     hidden: true, addEventListener(_类型, 处理) { this.点击 = 处理; },
   }]));
   const 页面 = { window: { parent: {} }, SillyTavern: { getCurrentChatId: () => '测试存档' },
+    getCurrentCharacterId: () => 'fixture-character',
     document: { querySelector: 键 => 元素[键] }, 星陨之后_物资转移: 转移, 星陨之后_搜刮: 搜刮, console };
-  runInNewContext(js.split('  // ---------- 总渲染 ----------')[0] +
-    'globalThis.物资界面 = { 挂物资转移, 读物资转移, 物资转移按钮, 渲染搜刮面板 }; });', 页面);
+  runInNewContext(packedBottomPrelude(js,
+    'globalThis.物资界面 = { 挂物资转移, 读物资转移, 物资转移按钮, 渲染搜刮面板 }; });'), 页面);
   const 界面 = 页面.物资界面;
   const 渲染 = () => { const s = 环.末状态(); 界面.读物资转移(s, 楼()); 界面.渲染搜刮面板(s, 楼()); };
   界面.挂物资转移(渲染);
@@ -1578,7 +1584,7 @@ test('明确的旧地名可对应到同场，基地内不同房间仍分开，�
 });
 
 test('内存打包的底栏脚本可解析，模板包含背包和地图的入口', () => {
-  const html = 卡.data.extensions.regex_scripts.find(条目 => 条目.scriptName.endsWith('底部状态栏')).replaceString;
+  const html = readPackedBottom(卡);
   const [, js] = /<script>([\s\S]*?)<\/script>/.exec(html);
   assert.doesNotThrow(() => new Script(js));
   assert.match(js, /背包:\s*\(\)\s*=>\s*背包负重区\(s\)\s*\+\s*背包食水区\(s\)/);
@@ -1634,13 +1640,13 @@ test('搜刮只登记清单，旧聊天拿取与直接库存写入不能领取',
 });
 
 function 搜刮测试面板(环) {
-  const 正则 = 卡.data.extensions.regex_scripts.find(项 => 项.scriptName.endsWith('底部状态栏'));
-  const 脚本 = 正则.replaceString.match(/<script>([\s\S]*?)<\/script>/)[1].split('  // ---------- 总渲染 ----------')[0];
+  const 脚本 = readPackedBottom(卡).match(/<script>([\s\S]*?)<\/script>/)[1];
   const 面板 = { hidden: true, addEventListener(类型, 回调) { this[类型] = 回调; } };
   const 服务 = 环.服务.get('星陨之后_搜刮');
   const 页面 = { window: { parent: {} }, SillyTavern: { getCurrentChatId: () => '测试存档' },
+    getCurrentCharacterId: () => 'fixture-character',
     document: { querySelector: () => 面板 }, 星陨之后_搜刮: 服务, console };
-  runInNewContext(脚本 + 'globalThis.搜刮 = { 挂搜刮面板, 渲染搜刮面板 }; });', 页面);
+  runInNewContext(packedBottomPrelude(脚本, 'globalThis.搜刮 = { 挂搜刮面板, 渲染搜刮面板 }; });'), 页面);
   const 刷新 = () => 页面.搜刮.渲染搜刮面板(环.末状态(), 环.楼.length - 1);
   页面.搜刮.挂搜刮面板(刷新);
   刷新();
@@ -1845,10 +1851,10 @@ test('离队当轮只警告，下一次剧情结算按需丢弃并可在现场�
   assert.equal(查看().负重.上限, 35000);
   assert.equal(查看().点.length, 0);
 
-  const html = 卡.data.extensions.regex_scripts.find(条目 => 条目.scriptName.endsWith('底部状态栏')).replaceString;
+  const html = readPackedBottom(卡);
   const [, js] = /<script>([\s\S]*?)<\/script>/.exec(html);
-  const 页面 = {};
-  runInNewContext(js.split('  // ---------- 总渲染 ----------')[0] + 'globalThis.读警告 = 背包结算提示; });', 页面);
+  const 页面 = { window: {}, getCurrentCharacterId: () => 'fixture-character' };
+  runInNewContext(packedBottomPrelude(js, 'globalThis.读警告 = 背包结算提示; });'), 页面);
   assert.match(html, /id="backpack-notice" role="status"/);
   assert.match(页面.读警告(离队, 警告楼), /离队超重.*40 kg \/ 35 kg.*超出 5 kg/);
 
@@ -1983,13 +1989,14 @@ test('搜刮面板跨来源按单重领取，拆数量与异重同名堆，拒�
   assert.equal(第二箱.物资.库存.零件, undefined);
   await assert.rejects(服务.执行(初次.票据, 初次.指纹, { 来源: 红箱.编号, 物品: 红箱.物品[0].编号 }), /负重不足/);
 
-  const html = 卡.data.extensions.regex_scripts.find(项 => 项.scriptName.endsWith('底部状态栏')).replaceString;
+  const html = readPackedBottom(卡);
   const js = html.match(/<script>([\s\S]*?)<\/script>/)[1];
   const 面板 = { hidden: true, addEventListener(_类型, 处理) { this.点击 = 处理; } };
   const 页面 = { window: { parent: {} }, SillyTavern: { getCurrentChatId: () => '测试存档' },
+    getCurrentCharacterId: () => 'fixture-character',
     document: { querySelector: () => 面板 }, 星陨之后_搜刮: 服务, console };
-  runInNewContext(js.split('  // ---------- 总渲染 ----------')[0] +
-    'globalThis.测试搜刮 = { 挂搜刮面板, 渲染搜刮面板 }; });', 页面);
+  runInNewContext(packedBottomPrelude(js,
+    'globalThis.测试搜刮 = { 挂搜刮面板, 渲染搜刮面板 }; });'), 页面);
   const { 挂搜刮面板, 渲染搜刮面板 } = 页面.测试搜刮;
   const 刷新 = () => 渲染搜刮面板(环.末状态(), 楼层);
   挂搜刮面板(刷新);

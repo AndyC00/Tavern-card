@@ -94,10 +94,10 @@ function 当前搜刮面板内容() {
     <span class="loot-receipt" role="status">${[...(搜刮.结果?.提示 ?? []), 搜刮提交中 || 搜刮提示].filter(Boolean).map(esc).join('<br>')}</span></div>`;
 }
 
-function 挂搜刮面板(渲染: () => void) {
+function 挂搜刮面板(渲染: () => void, 就绪: () => void = 渲染) {
   if (typeof waitGlobalInitialized === 'function') waitGlobalInitialized<搜刮界面服务>('星陨之后_搜刮').then(服务 => {
     搜刮服务 = 服务;
-    渲染();
+    就绪();
   }).catch(error => console.warn('[星陨之后·搜刮] 服务连接失败', error));
   选('#loot').addEventListener('submit', async (e: Event) => {
     const 表单 = (e.target as Element).closest<HTMLFormElement>('[data-location-confirm]');

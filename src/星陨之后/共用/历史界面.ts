@@ -1,5 +1,5 @@
 export function 挂历史界面(初始化: () => void) {
-  if (typeof getCurrentMessageId !== 'function' || typeof getLastMessageId !== 'function' || window.parent === window) {
+  if ((window as any).__StarfallStatusActive === true || typeof getCurrentMessageId !== 'function' || typeof getLastMessageId !== 'function' || window.parent === window) {
     初始化();
     return;
   }

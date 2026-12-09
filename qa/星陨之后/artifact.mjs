@@ -6,6 +6,7 @@ import { crc32 } from 'node:zlib';
 
 export const defaultPngPath = fileURLToPath(new URL('../../src/星陨之后/导出/星陨之后.png', import.meta.url));
 export const bottomRegexId = '8d43f8bc-486d-4644-9dcf-448e5d1954e5';
+export const resourceScriptId = '39edec81-94c7-4e46-9b2c-e98ccec7c1b4';
 
 const pngSignature = Buffer.from('89504e470d0a1a0a', 'hex');
 const assistant = 2;
@@ -117,6 +118,38 @@ function validateHtmlBlock(block, title, markers) {
   for (const [, source] of scripts) new Script(source, { filename: title });
 }
 
+function validateResources(scripts, shell) {
+  const owner = scripts.find(script => script.id === resourceScriptId);
+  const resources = owner.data?.starfall_resources;
+  requireCheck(resources && typeof resources === 'object' && !Array.isArray(resources), 'Missing persisted card resource archive');
+  requireCheck(owner.export_with?.data === true, 'Resource owner does not export script data');
+  for (const key of ['version', 'baseVersion']) {
+    requireCheck(typeof resources[key] === 'string' && /^[a-f0-9]{64}$/.test(resources[key]), `Invalid resource ${key}`);
+  }
+  for (const key of ['base', 'bottom']) {
+    requireCheck(typeof resources[key] === 'string' && resources[key].trim(), `Missing resource ${key}`);
+  }
+  requireCheck(sha256(resources.base) === resources.baseVersion, 'Resource base hash mismatch');
+  const unstamp = text => text.replaceAll(resources.version, 'STARFALL_RESOURCE_VERSION');
+  const version = createHash('sha256').update(resources.base).update(unstamp(resources.bottom))
+    .update(scripts.map(script => unstamp(script.content)).join('\n')).digest('hex');
+  requireCheck(version === resources.version, 'Resource content version mismatch');
+  requireCheck(!/STARFALL_RESOURCE_VERSION/.test(shell + resources.bottom + owner.content), 'Unstamped resource consumer');
+  for (const [name, source] of [['status shell', shell], ['status archive', resources.bottom], ['phone', owner.content]]) {
+    requireCheck(source.includes(resources.version) && source.includes(resourceScriptId) && source.includes('getScriptTrees') && source.includes('getCurrentCharacterId'), `Missing resource connection in ${name}`);
+  }
+  requireCheck(shell.includes('__StarfallStatusActive') && shell.includes('DOMParser'), 'Status shell does not install the archived UI in its original realm');
+  requireCheck(Buffer.byteLength(shell) <= 83001 && !shell.includes('data:image/'), 'Status shell repeats heavyweight resource payload');
+  // The shared bottom retains its own survey-art CSS image. Only its executable
+  // scripts must stop carrying the panorama archive; do not remove real UI art.
+  const bottomScripts = [...resources.bottom.matchAll(/<script(?: data-xingyun-startup)?>([\s\S]*?)<\/script>/gi)];
+  requireCheck(bottomScripts.every(([, source]) => !source.includes('data:image/')) && !owner.content.includes('data:image/'), 'Visual payload duplicated outside the resource archive');
+  validateHtmlBlock('```html\n' + resources.bottom + '\n```', '星陨之后·状态栏', ['id="bar"', 'id="head"', 'id="tabs"', 'id="panes"']);
+  new Script(resources.base, { filename: 'card-resource-base' });
+  new Script(owner.content, { filename: 'card-phone' });
+  return { version: resources.version, baseVersion: resources.baseVersion };
+}
+
 /** Check the card's static import contract without runtime or filesystem access. */
 export function validateArtifact(pngBuffer) {
   const { card, width, height } = readCardPng(pngBuffer);
@@ -160,7 +193,8 @@ export function validateArtifact(pngBuffer) {
   const rendered = applyRegexes(rules, reply, { destination: 'display' });
   requireCheck(rendered.startsWith(`${story}\n\n`) && !rendered.includes(placeholder), 'Display regex did not replace the real status placeholder without changing its surrounding prose');
   const bottom = rendered.slice(story.length + 2);
-  validateHtmlBlock(bottom, '星陨之后·状态栏', ['id="bar"', 'id="tabs"', 'id="panes"']);
+  validateHtmlBlock(bottom, '星陨之后·状态栏', ['id="bar"', 'id="head"', 'id="tabs"', 'id="panes"']);
+  const resources = validateResources(packedScripts, bottom);
   requireCheck(applyRegexes(rules, reply, { destination: 'prompt' }) === `${story}\n\n`, 'Prompt regex did not strip only the status placeholder');
   requireCheck(applyRegexes(rules, greeting, { destination: 'display' }) === greeting, 'Display regex changed the opening greeting');
   requireCheck(applyRegexes(rules, `开局前\n${greeting}\n开局后`, { destination: 'prompt' }) === '开局前\n\n开局后', 'Prompt regex did not strip only the complete opening greeting');
@@ -180,9 +214,10 @@ export function validateArtifact(pngBuffer) {
     height,
     name: card.name,
     version: data.character_version,
+    resources,
     scripts: scripts.map(({ id, name }) => ({ id, name })),
     regexes: rules.map(({ id, scriptName }) => ({ id, name: scriptName })),
-    checks: ['png-chara-integrity', 'opening-html-and-controls', 'status-placeholder-display-and-prompt', 'opening-greeting-display-and-prompt', 'variable-block-depth-and-display', 'recall-user-display'],
+    checks: ['png-chara-integrity', 'opening-html-and-controls', 'status-placeholder-display-and-prompt', 'card-resource-integrity-and-installation', 'opening-greeting-display-and-prompt', 'variable-block-depth-and-display', 'recall-user-display'],
   };
 }
 

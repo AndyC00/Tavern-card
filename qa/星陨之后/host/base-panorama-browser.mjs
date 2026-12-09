@@ -297,7 +297,9 @@ try {
     const container = document.querySelector('#fallback');
     const service = {
       查看: () => ({
-        系统: { 实例: { '建筑-1': { ID: '建筑-1', 蓝图ID: 'rain', 名称: '雨水收集棚', 等级: 1, 状态: '完好' } } },
+        // This tests WebGL fallback for a modern, read-only settlement, not old-save
+        // migration. An omitted version is correctly treated as v0 by the real UI.
+        系统: { 版本: 2, 实例: { '建筑-1': { ID: '建筑-1', 蓝图ID: 'rain', 名称: '雨水收集棚', 等级: 1, 状态: '完好' } } },
         只读原因: '历史楼层只读',
       }),
     };

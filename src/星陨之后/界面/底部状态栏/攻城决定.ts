@@ -26,9 +26,9 @@ function 攻城决定按钮(编号: string) {
     <button type="button" data-siege-save data-siege-id="${esc(编号)}">确认入账</button></fieldset></details>`;
 }
 
-function 挂攻城决定(渲染: () => void) {
+function 挂攻城决定(渲染: () => void, 就绪: () => void = 渲染) {
   if (typeof waitGlobalInitialized === 'function') void waitGlobalInitialized<攻城界面服务>('星陨之后_攻城')
-    .then(服务 => { 攻城服务 = 服务; 渲染(); })
+    .then(服务 => { 攻城服务 = 服务; 就绪(); })
     .catch(error => console.warn('[星陨之后·攻城] 服务连接失败', error));
   选('#panes').addEventListener('click', async (event: Event) => {
     const 按钮 = (event.target as Element)?.closest<HTMLButtonElement>('[data-siege-decision], [data-siege-save]');

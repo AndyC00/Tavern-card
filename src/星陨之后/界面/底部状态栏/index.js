@@ -3,6 +3,7 @@ import { 创建建筑界面 } from '../../共用/建筑界面.ts'; // @inline
 import { 挂历史界面 } from '../../共用/历史界面.ts'; // @inline
 import { 取界面草稿, 找界面草稿, 旧正文草稿, 有界面草稿原值, 复制界面草稿, 新界面草稿行, 开始界面草稿请求, 完成界面草稿请求, 记界面草稿焦点, 更新界面草稿容器 } from '../../共用/界面草稿.ts'; // @inline
 import { 可用库存, 随身位置, 是聚落库存, 聚落库存, 资源归类, 汇总库存, 库存分类, 库存品质, 物品重量克, 计算背包负重, 千克文本 } from '../../共用/库存.ts'; // @inline
+import { 创建界面刷新调度 } from './刷新调度.ts'; // @inline
 
 挂历史界面(() => {
   const 选 = s => document.querySelector(s);
@@ -46,7 +47,7 @@ import { 可用库存, 随身位置, 是聚落库存, 聚落库存, 资源归类
   let 上次 = '';
   let 最近渲染错误 = '';
   let 上次可编辑 = false;
-  const 渲染 = () => {
+  const 执行渲染 = () => {
     渲染本轮参考(本楼());
     const 编辑楼 = 读编辑楼层();
     const 物资页 = 当前页 === '背包' || 当前页 === '库存';
@@ -111,6 +112,8 @@ import { 可用库存, 随身位置, 是聚落库存, 聚落库存, 资源归类
       最近渲染错误 = 错误;
     }
   };
+  const 刷新调度 = 创建界面刷新调度(执行渲染);
+  const 渲染 = 刷新调度.立即;
   页签栏.addEventListener('click', e => {
     const t = e.target.closest('.tab'); if (!t) return;
     当前页 = t.dataset.k;
@@ -124,28 +127,31 @@ import { 可用库存, 随身位置, 是聚落库存, 聚落库存, 资源归类
   if (!是最新()) 底栏.classList.add('history');
   const 停止衣着编辑 = 挂衣着编辑(选('#panes'), 底栏, 读编辑楼层, 渲染);
   const 停止数值编辑 = 挂数值编辑(底栏, 底栏, () => 读编辑楼层()?.选项.message_id, 渲染);
-  挂战斗页(渲染);
-  挂修炼页(渲染);
-  挂装备区(渲染);
+  挂战斗页(渲染, 刷新调度.请求);
+  挂修炼页(渲染, 刷新调度.请求);
+  挂装备区(渲染, 刷新调度.请求);
   挂物资登记表单();
-  挂背包食水(渲染);
-  挂搜刮面板(渲染);
-  挂背包交易(渲染);
-  挂物资转移(渲染);
-  挂攻城决定(渲染);
+  挂背包食水(渲染, 刷新调度.请求);
+  挂搜刮面板(渲染, 刷新调度.请求);
+  挂背包交易(渲染, 刷新调度.请求);
+  挂物资转移(渲染, 刷新调度.请求);
+  挂攻城决定(渲染, 刷新调度.请求);
   渲染();
   const 本地刷新 = typeof eventOn === 'function' ? eventOn(数值编辑事件, 楼层 => {
     if (楼层 === 本楼() && 是最新()) 渲染();
   }) : undefined;
-  const 刷新当前界面 = () => { if (是最新() || 上次可编辑 || 当前搜刮?.票据) 渲染(); };
+  const 刷新当前界面 = () => { if (是最新() || 上次可编辑 || 当前搜刮?.票据) 刷新调度.请求(); };
   const 楼层刷新 = typeof eventOn === 'function' && typeof tavern_events !== 'undefined' ?
     [tavern_events.MESSAGE_SENT, tavern_events.MESSAGE_UPDATED, tavern_events.MESSAGE_SWIPED, tavern_events.GENERATION_STARTED,
       tavern_events.GENERATION_ENDED, tavern_events.GENERATION_STOPPED].filter(Boolean).map(事件 => eventOn(事件, 刷新当前界面)) : [];
   const 定时 = setInterval(刷新当前界面, 2000);
-  try { if (typeof eventOn === 'function' && typeof Mvu !== 'undefined') eventOn(Mvu.events.VARIABLE_UPDATE_ENDED, () => { if (是最新()) setTimeout(渲染, 50); }); } catch (e) { /* 忽略 */ }
+  const 变量刷新 = [];
+  try { if (typeof eventOn === 'function' && typeof Mvu !== 'undefined') 变量刷新.push(eventOn(Mvu.events.VARIABLE_UPDATE_ENDED, () => { if (是最新()) 刷新调度.延后(50); })); } catch (e) { /* 忽略 */ }
   window.addEventListener('pagehide', () => {
+    刷新调度.销毁();
     本地刷新?.stop();
     楼层刷新.forEach(监听 => 监听.stop());
+    变量刷新.forEach(监听 => 监听.stop());
     clearInterval(定时);
     建筑面板.销毁();
     停止衣着编辑();

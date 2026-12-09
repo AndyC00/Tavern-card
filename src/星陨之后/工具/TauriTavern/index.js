@@ -49,7 +49,11 @@ async function updateCard(helper, character, previous, revisions) {
   const oldScripts = new Map((current?.scripts ?? []).map(script => [script.id, script]));
   const scripts = incoming.scripts.map(script => ({
     ...script,
-    data: { ...script.data, ...oldScripts.get(script.id)?.data },
+    // Preserve player settings, but never let an old static program archive mask
+    // the new revision. Resources are packer-owned, not mutable script settings.
+    data: Object.hasOwn(script.data, 'starfall_resources')
+      ? { ...script.data, ...oldScripts.get(script.id)?.data, starfall_resources: script.data.starfall_resources }
+      : { ...script.data, ...oldScripts.get(script.id)?.data },
   }));
   const { world, fav, talkativeness, regex_scripts, ...extensions } = character.extensions;
 

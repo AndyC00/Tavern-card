@@ -92,15 +92,15 @@
       <div class="sub combat-status" role="status">${esc(修炼界面提示 || 界面.繁忙 || '')}</div></section>`;
   };
 
-  const 挂修炼页 = 渲染 => {
+  const 挂修炼页 = (渲染, 就绪 = 渲染) => {
     if (typeof waitGlobalInitialized === 'function') {
       waitGlobalInitialized('星陨之后_修炼').then(接口 => {
         修炼服务 = globalThis['星陨之后_修炼'] ?? 接口;
-        渲染();
+        就绪();
       }).catch(error => {
         修炼连接提示 = '修炼脚本连接失败。';
         console.warn('[星陨之后·修炼] 服务连接失败', error);
-        渲染();
+        就绪();
       });
     } else 修炼连接提示 = '未连接酒馆助手的修炼脚本。';
     const 页 = 选('#panes');

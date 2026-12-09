@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
 import { buildCard } from './打包.mjs';
+import { readPackedBottom } from './读取打包界面.mjs';
 import { 建筑威胁预警 } from '../共用/建筑能力.ts';
 
 const read = name => fs.readFileSync(new URL('../共用/' + name, import.meta.url), 'utf8');
@@ -201,7 +202,7 @@ test('只读原因禁止伪造按钮点击，民心预测展示基础与经营�
 });
 
 test('packed siege page renders the forecast building window without changing scheduled threats', () => {
-  const html = buildCard().data.extensions.regex_scripts.find(x => x.scriptName.endsWith('底部状态栏')).replaceString;
+  const html = readPackedBottom(buildCard());
   const js = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x => x[1]).find(x => x.includes('  const 攻城页 ='));
   const section = js.slice(js.indexOf('  const 攻城页 ='), js.indexOf('  // ---------- 库存 ----------'));
   const render = new Function('建筑威胁预警', `const esc=String,num=(v,f=0)=>Number(v??f),条=()=>'',数值编辑属性=()=>'',攻城决定按钮=()=>'',攻城决定提示='';\n${section}\nreturn 攻城页;`)(建筑威胁预警);

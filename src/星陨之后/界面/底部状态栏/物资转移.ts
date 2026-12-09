@@ -31,8 +31,8 @@ function 物资转移状态() {
   return `<div class="sub item-transfer-status" role="status" tabindex="-1">${esc(转移提示 || 当前转移?.禁用 || '')}</div>`;
 }
 
-function 挂物资转移(渲染: () => void) {
-  if (typeof waitGlobalInitialized === 'function') waitGlobalInitialized('星陨之后_物资转移').then(渲染)
+function 挂物资转移(渲染: () => void, 就绪: () => void = 渲染) {
+  if (typeof waitGlobalInitialized === 'function') waitGlobalInitialized('星陨之后_物资转移').then(就绪)
     .catch(error => console.warn('[星陨之后·物资转移] 服务连接失败', error));
   选('#panes').addEventListener('click', (e: Event) => {
     const 按钮 = (e.target as Element).closest<HTMLButtonElement>('[data-xingyun-transfer]');

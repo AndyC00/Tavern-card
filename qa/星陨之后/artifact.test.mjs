@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { crc32, deflateSync } from 'node:zlib';
-import { readCardPng, validateArtifact } from './artifact.mjs';
+import { readCardPng, resourceScriptId, sha256, validateArtifact } from './artifact.mjs';
 import { variantHashes } from './variants.mjs';
 
 const signature = Buffer.from('89504e470d0a1a0a', 'hex');
@@ -15,7 +15,8 @@ const lu = "选('#开局-王').onclick = () => 开局('陆知行');";
 const ji = "选('#开局-季伯').onclick = () => 开局('季伯常');";
 const html = (title, body, script) => `\`\`\`html\n<!DOCTYPE html>\n<html>\n<head>\n<title>${title}</title>\n</head>\n<body>\n${body}\n<script>${script}</script>\n</body>\n</html>\n\n\`\`\``;
 const greeting = html('星陨之后·开局档案', '<button id="开局-王">以 陆知行 开局</button><button id="开局-季伯">以 季伯常 开局</button>', `${lu}\n${ji}`);
-const status = html('星陨之后·状态栏', '<div id="bar"><div id="tabs"></div><div id="panes"></div></div>', 'void 0;');
+const connection = `void ['STARFALL_RESOURCE_VERSION','${resourceScriptId}',getScriptTrees,getCurrentCharacterId,DOMParser,'__StarfallStatusActive'];`;
+const status = html('星陨之后·状态栏', '<div id="bar"><div id="head"></div><div id="tabs"></div><div id="panes"></div></div>', connection);
 const placeholder = '/<StatusPlaceHolderImpl\\/>/g';
 const builtRule = (id, scriptName, findRegex, replaceString, display, placement = [2], minDepth = null) => ({
   id, scriptName, findRegex, replaceString, placement, minDepth, maxDepth: null,
@@ -27,9 +28,9 @@ function fixtureCard() {
     ['ec84dd27-e89a-4cb0-acab-300a47dcab1b', 'muv', "import 'https://example.test/MagVarUpdate/artifact/bundle.js';"],
     ['c487f853-7c84-4783-ba78-0154924fb2a1', '星陨之后_变量结构', 'export const Schema = {}; registerMvuSchema(Schema);'],
     ['c1dc4069-882e-40f7-8617-58c47f72ed3e', '星陨之后_结算', 'Mvu.events.COMMAND_PARSED; Mvu.events.VARIABLE_UPDATE_ENDED;'],
-    ['39edec81-94c7-4e46-9b2c-e98ccec7c1b4', '星陨之后·状态栏', "'<StatusPlaceHolderImpl/>'; tavern_events.MESSAGE_RECEIVED;"],
+    [resourceScriptId, '星陨之后·状态栏', "'<StatusPlaceHolderImpl/>'; tavern_events.MESSAGE_RECEIVED;" + connection],
   ];
-  return {
+  const card = {
     name: '星陨之后', first_mes: greeting, spec: 'chara_card_v3', spec_version: '3.0',
     data: {
       name: '星陨之后', first_mes: greeting, character_version: 'v1.3',
@@ -47,6 +48,26 @@ function fixtureCard() {
       },
     },
   };
+  const owner = card.data.extensions.tavern_helper.scripts.find(script => script.id === resourceScriptId);
+  owner.data = { starfall_resources: { version: 'STARFALL_RESOURCE_VERSION', baseVersion: sha256('void 0;'), base: 'void 0;', bottom: status.replace(/^```html\n/, '').replace(/\n```$/, '') } };
+  owner.export_with = { data: true, button: true };
+  stampResources(card);
+  return card;
+}
+
+function stampResources(card) {
+  const scripts = card.data.extensions.tavern_helper.scripts;
+  const resources = scripts.find(script => script.id === resourceScriptId).data.starfall_resources;
+  const unstamp = text => text.replaceAll(resources.version, 'STARFALL_RESOURCE_VERSION');
+  resources.bottom = unstamp(resources.bottom);
+  for (const script of scripts) script.content = unstamp(script.content);
+  const rule = card.data.extensions.regex_scripts[0];
+  rule.replaceString = unstamp(rule.replaceString);
+  resources.version = createHash('sha256').update(resources.base).update(resources.bottom).update(scripts.map(script => script.content).join('\n')).digest('hex');
+  const stamp = text => text.replaceAll('STARFALL_RESOURCE_VERSION', resources.version);
+  resources.bottom = stamp(resources.bottom);
+  for (const script of scripts) script.content = stamp(script.content);
+  rule.replaceString = stamp(rule.replaceString);
 }
 
 function chunk(type, value) {
@@ -84,6 +105,7 @@ test('reports PNG dimensions, SHA-256, four scripts and six real regex checks', 
   assert.equal(result.regexes.length, 6);
   assert(result.checks.includes('status-placeholder-display-and-prompt'));
   assert(result.checks.includes('opening-greeting-display-and-prompt'));
+  assert(result.checks.includes('card-resource-integrity-and-installation'));
 });
 
 test('rejects bad PNG signatures, chunk CRCs, duplicate or missing metadata, bad base64 and trailer bytes', () => {
@@ -176,7 +198,29 @@ test('static contract allows equivalent opening JS and extra scripts and regexes
   card.data.extensions.tavern_helper.scripts[0].content = 'void 0;';
   card.data.extensions.tavern_helper.scripts.unshift({ id: 'additional', name: 'Additional', content: 'void 0;', enabled: true, type: 'script' });
   card.data.extensions.regex_scripts.push(builtRule('additional', 'Additional', '/foo/g', 'bar', true));
+  stampResources(card);
   const png = fixturePng(card);
   assert.equal(validateArtifact(png).name, '星陨之后');
   assert.throws(() => variantHashes(png), /exactly one 陆 start handler/);
+});
+
+test('rejects missing, unexported, stale or syntactically broken resource archives and disconnected shells', () => {
+  const mutate = change => {
+    const card = fixtureCard();
+    const owner = card.data.extensions.tavern_helper.scripts.find(script => script.id === resourceScriptId);
+    change(card, owner, owner.data.starfall_resources);
+    return fixturePng(card);
+  };
+  assert.throws(() => validateArtifact(mutate((_card, owner) => { delete owner.data.starfall_resources; })), /Missing persisted card resource archive/);
+  assert.throws(() => validateArtifact(mutate((_card, owner) => { owner.export_with.data = false; })), /does not export script data/);
+  assert.throws(() => validateArtifact(mutate((_card, _owner, resources) => { resources.base += '\nvoid 1;'; })), /base hash mismatch/);
+  assert.throws(() => validateArtifact(mutate((_card, _owner, resources) => { resources.bottom += '\n<!-- changed -->'; })), /content version mismatch/);
+  assert.throws(() => validateArtifact(mutate(card => { card.data.extensions.regex_scripts[0].replaceString = status; })), /Unstamped resource consumer/);
+  assert.throws(() => validateArtifact(mutate(card => {
+    card.data.extensions.regex_scripts[0].replaceString = card.data.extensions.regex_scripts[0].replaceString.replace('getScriptTrees', 'notConnected');
+  })), /Missing resource connection in status shell/);
+  assert.throws(() => validateArtifact(mutate((card, _owner, resources) => {
+    resources.bottom = resources.bottom.replace('</script>', 'const ;</script>');
+    stampResources(card);
+  })), SyntaxError);
 });

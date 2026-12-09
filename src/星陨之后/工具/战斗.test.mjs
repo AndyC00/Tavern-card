@@ -4,6 +4,7 @@ import { Script, runInNewContext } from 'node:vm';
 import _ from 'lodash';
 import { z } from 'zod';
 import { buildCard } from './打包.mjs';
+import { packedBottomPrelude, readPackedBottom } from './读取打包界面.mjs';
 
 const { data: card } = buildCard();
 const scripts = card.extensions.tavern_helper.scripts;
@@ -271,8 +272,7 @@ test('战斗下拉菜单仅列实际遭遇和补录，强制终止后可再次�
   const { battle, 聊天, 末层, 最后, 模拟状态 } = 模拟();
   最后().message = '对练者在渡口拦住了去路。';
   battle.挂战斗服务();
-  const 底栏 = card.extensions.regex_scripts.find(item => item.scriptName.endsWith('底部状态栏'));
-  const js = 底栏.replaceString.match(/<script>([\s\S]+?)<\/script>/)[1];
+  const js = readPackedBottom(card).match(/<script>([\s\S]+?)<\/script>/)[1];
   const 事件 = new Map();
   const 容器 = {
     addEventListener: (类型, 处理) => 事件.set(类型, 处理),
@@ -281,6 +281,7 @@ test('战斗下拉菜单仅列实际遭遇和补录，强制终止后可再次�
   };
   const 上下文 = {
     window: { confirm: () => true },
+    getCurrentCharacterId: () => 'fixture-character',
     document: { querySelector: () => 容器 },
     getCurrentMessageId: () => 聊天.length - 1,
     getLastMessageId: () => 聊天.length - 1,
@@ -289,8 +290,8 @@ test('战斗下拉菜单仅列实际遭遇和补录，强制终止后可再次�
     retrieveDisplayedMessage: () => ({ get: () => undefined }),
     星陨之后_战斗: 模拟状态.选自.get('星陨之后_战斗'),
   };
-  runInNewContext(js.split('  // ---------- 总渲染 ----------')[0] +
-    'let 上次; globalThis.测试战斗页 = { 挂战斗页, 读战斗界面, 战斗页 }; });', 上下文);
+  runInNewContext(packedBottomPrelude(js,
+    'let 上次; globalThis.测试战斗页 = { 挂战斗页, 读战斗界面, 战斗页 }; });'), 上下文);
   const { 挂战斗页, 读战斗界面, 战斗页 } = 上下文.测试战斗页;
   let html;
   挂战斗页(() => { html = 战斗页(读战斗界面(末层())); });
@@ -359,23 +360,43 @@ test('底栏刷新保留战斗与修炼按钮，页签渲染中断后可重试',
       },
     },
   };
+  let 时刻 = 0, 下个定时 = 0;
+  const 定时任务 = new Map();
+  const 推进时钟 = (毫秒 = 0) => {
+    const 终点 = 时刻 + 毫秒;
+    for (;;) {
+      const 下个 = [...定时任务].filter(([, 任务]) => 任务.到时 <= 终点).sort((甲, 乙) => 甲[1].到时 - 乙[1].到时)[0];
+      if (!下个) break;
+      定时任务.delete(下个[0]);
+      时刻 = 下个[1].到时;
+      下个[1].执行();
+    }
+    时刻 = 终点;
+  };
   const 上下文 = {
     document: { querySelector: 选择 => 元素[选择] },
     window: { addEventListener() {} },
+    getCurrentCharacterId: () => 'fixture-character',
     getCurrentMessageId: () => 0, getLastMessageId: () => 0,
     getVariables: ({ type }) => type === 'message' ? { stat_data: 状态 } : {},
     waitGlobalInitialized: async 名 => 接口[名],
     localStorage: { getItem: () => '修炼', setItem() {} },
     console: { warn() {} },
+    setTimeout: (执行, 延迟 = 0) => {
+      const 编号 = ++下个定时;
+      定时任务.set(编号, { 执行, 到时: 时刻 + 延迟 });
+      return 编号;
+    },
+    clearTimeout: 编号 => 定时任务.delete(编号),
     setInterval: 函数 => { 刷新 = 函数; return 1; },
   };
   元素['#panes'].ownerDocument = { createTreeWalker: () => ({ nextNode: () => false }) };
-  const 底栏 = card.extensions.regex_scripts.find(item => item.scriptName.endsWith('底部状态栏'));
-  const js = 底栏.replaceString.match(/<script>([\s\S]+?)<\/script>/)[1]
+  const js = readPackedBottom(card).match(/<script>([\s\S]+?)<\/script>/)[1]
     .replace(/^  const 停止(衣着|数值)编辑 = .*$/gm, '  const 停止$1编辑 = () => {};')
     .replace(/^  挂(?:装备区|背包食水|背包交易|物资转移|攻城决定)\(渲染\);$/gm, '');
   runInNewContext(js, 上下文);
   await new Promise(resolve => setImmediate(resolve));
+  推进时钟();
   assert.match(正文, /修炼进度/);
   const 修炼按钮 = { matches: () => false, dataset: { cultivationAction: '执行' } };
   const 点击修炼 = () => 元素['#panes'].click({ target: { closest: 选择 => 选择 === '[data-cultivation-action]' ? 修炼按钮 : null } });
@@ -388,6 +409,7 @@ test('底栏刷新保留战斗与修炼按钮，页签渲染中断后可重试',
   const 已按下的战斗按钮 = 按钮表.get('战斗');
   状态.世界.时间 = '18:01';
   刷新();
+  推进时钟();
   assert.equal(按钮表.get('战斗'), 已按下的战斗按钮);
   页签栏.click({ target: 已按下的战斗按钮 });
   assert.match(正文, /选择对手/);
@@ -399,8 +421,10 @@ test('底栏刷新保留战斗与修炼按钮，页签渲染中断后可重试',
   预览失败 = false;
   渲染失败 = true;
   刷新();
+  推进时钟();
   assert.match(正文, /修炼页加载失败/);
   刷新();
+  推进时钟();
   assert.match(正文, /修炼进度/);
 
   const 改修炼 = (键, value) => {
@@ -418,6 +442,7 @@ test('底栏刷新保留战斗与修炼按钮，页签渲染中断后可重试',
   assert.match(正文, /data-cultivation-field="契机"/);
   修炼阶位 = 4;
   刷新();
+  推进时钟();
   assert.match(正文, /value="突破" selected disabled/);
   assert.match(正文, /已达当前 4 阶上限/);
   assert.doesNotMatch(正文, /突破目标|data-cultivation-action="执行"/);
@@ -652,17 +677,17 @@ test('打包后的底栏从角色选择、穿戴、预览到确认部分维修',
     甲: 物品('护甲', '防具', '季伯常', { 品质: '蓝', 耐久: 35 }),
     素材: 物品('兽皮', '材料', '聚落', { 位置: '仓库', 数量: 2, 单位: '张' }),
   };
-  const 底栏 = card.extensions.regex_scripts.find(item => item.scriptName.endsWith('底部状态栏'));
-  const js = 底栏.replaceString.match(/<script>([\s\S]+?)<\/script>/)[1];
+  const js = readPackedBottom(card).match(/<script>([\s\S]+?)<\/script>/)[1];
   const 控件 = new Map();
   const 上下文 = {
     document: { querySelector: () => ({ addEventListener: (类型, 处理) => 控件.set(类型, 处理) }) },
+    window: {}, getCurrentCharacterId: () => 'fixture-character',
     getCurrentMessageId: () => 0,
     waitGlobalInitialized: async () => {},
     星陨之后_装备: 模拟状态.选自.get('星陨之后_装备'),
   };
-  runInNewContext(js.split('  // ---------- 总渲染 ----------')[0] +
-    'let 上次; globalThis.测试装备区 = { 挂装备区, 装备区, 读装备界面 }; });', 上下文);
+  runInNewContext(packedBottomPrelude(js,
+    'let 上次; globalThis.测试装备区 = { 挂装备区, 装备区, 读装备界面 }; });'), 上下文);
   const { 挂装备区, 装备区, 读装备界面 } = 上下文.测试装备区;
   let html;
   挂装备区(() => {
@@ -698,8 +723,7 @@ test('打包后的底栏从角色选择、穿戴、预览到确认部分维修',
 });
 
 test('内存打包含底栏脚本及世界书条目', () => {
-  const 底栏 = card.extensions.regex_scripts.find(item => item.scriptName.endsWith('底部状态栏'));
-  const js = 底栏.replaceString.match(/<script>([\s\S]+?)<\/script>/)[1];
+  const js = readPackedBottom(card).match(/<script>([\s\S]+?)<\/script>/)[1];
   new Script(js);
   assert.match(js, /页签 = \['人物', '战斗', '修炼', '背包'/);
   assert.match(js, /人物页\(s, 主角, 可编辑, 登记表\)/);

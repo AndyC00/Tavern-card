@@ -112,6 +112,9 @@ try {
               等级: level,
               投入人手: workers,
               职业派工: workers ? { [blueprint === 'rain' ? '空闲' : blueprint === 'signal' ? '工匠' : '研究员']: workers } : {},
+              // "运行" is a settled-day fixture: actual workers must be recorded
+              // separately, as in production. Current assignments alone grant no ability.
+              实际职业人手: workers ? { [blueprint === 'rain' ? '空闲' : blueprint === 'signal' ? '工匠' : '研究员']: workers } : {},
               耐久: 100,
               状态: id === 2 ? '损坏' : '完好',
               运行日: 450,

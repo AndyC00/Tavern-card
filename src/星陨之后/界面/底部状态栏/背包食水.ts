@@ -61,10 +61,10 @@ function 背包药品区(s: BattleMvuData['stat_data']) {
     <div class="list">${行.join('')}</div><div class="sub" role="status">${esc(消耗提示.药品 || 提示)}</div></div>`;
 }
 
-function 挂背包食水(渲染: () => void) {
+function 挂背包食水(渲染: () => void, 就绪: () => void = 渲染) {
   if (typeof waitGlobalInitialized === 'function') waitGlobalInitialized<背包食水界面服务>('星陨之后_背包食水').then(服务 => {
     已连接食水服务 = 服务;
-    渲染();
+    就绪();
   }).catch(error => console.warn('[星陨之后·背包] 食水服务连接失败', error));
   const 页 = 选('#panes');
   let 本批点击已处理 = false;

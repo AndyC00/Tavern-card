@@ -7,9 +7,11 @@ import { crc32 } from 'node:zlib';
 import { parse } from 'yaml';
 import ts from 'typescript';
 import { baseBundle, baseWorkerSource } from './打包基地全景.mjs';
+import { createInlineModuleGraph } from './内联模块.mjs';
 
 export const root = resolve(import.meta.dirname, '..');
 const output = resolve(root, '导出');
+const inlineModules = createInlineModuleGraph({ root });
 
 // 正文渲染会先还原代码块中的 &amp;，再由 DOM 解码一次实体；
 // 脚本里的 &#39; 等原文必须保留，否则会变成引号并使整段脚本无法解析。
@@ -34,7 +36,7 @@ export function protectInlineScript(source) {
   return source.replace(/<\/script/gi, '<\\/script');
 }
 
-function load(path, parents = [], raw = false) {
+function load(path, parents = [], raw = false, entry) {
   const local = relative(root, path);
   if (local === '..' || local.startsWith(`..${sep}`) || isAbsolute(local)) {
     throw new Error(`引用超出角色卡目录：${path}`);
@@ -43,7 +45,7 @@ function load(path, parents = [], raw = false) {
     throw new Error(`存在循环引用：${[...parents, path].map(file => relative(root, file)).join(' → ')}`);
   }
 
-  const read = file => load(resolve(dirname(path), file), [...parents, path]);
+  const read = file => load(resolve(dirname(path), file), [...parents, path], false, entry);
   const source = readFileSync(path, 'utf8');
   if (raw) return source;
   const extension = extname(path);
@@ -75,20 +77,15 @@ function load(path, parents = [], raw = false) {
   }
 
   if (extension === '.js' || extension === '.ts') {
+    if (entry === undefined) return inlineModules.withEntry(graph => load(path, parents, false, graph));
     let script = extension === '.ts' ? stripTypeScriptTypes(source) : source;
     if (local === 'schema.ts') {
       // 变量结构在酒馆助手中使用 iframe 已提供的 z。
       script = script.replace(/^import z from ['"]zod['"];?\r?\n/m, '');
     }
     return script
-      // Tavern treats the entire HTML as a regex replacement: React's $$typeof
-      // and Pixi's $& expressions must survive that boundary unchanged. Keep the
-      // trusted local bundle as a serialized program until the player opens it.
-      .replace(/^\/\/ @base-panorama\r?$/gm, () => {
-        const bundle = baseBundle(), version = createHash('sha256').update(bundle).digest('hex');
-        const program = JSON.stringify(bundle).replaceAll('$', '\\u0024').replaceAll('&', '\\u0026').replaceAll('<', '\\u003c');
-        return `function 加载基地全景运行时(目标窗 = globalThis) { if (!目标窗.__StarfallBasePanorama || 目标窗.__StarfallBasePanoramaVersion !== '${version}') { new 目标窗.Function(${program})(); 目标窗.__StarfallBasePanoramaVersion = '${version}'; } return 目标窗.__StarfallBasePanorama; }`;
-      })
+      // The payload lives once in persisted card metadata, not in every message's JS.
+      .replace(/^\/\/ @base-panorama\r?$/gm, () => load(resolve(root, '共用/卡内资源.ts'), [...parents, path], false, entry).replace(/^export (?=const |function )/gm, ''))
       .replace("const 建筑预测线程源码 = ''; // @base-worker", () => `const 建筑预测线程源码 = ${JSON.stringify(baseWorkerSource())};`)
       .replace(/^import (\S+) from '(\.[^'\r\n]+)\?raw';\r?\n/gm, (_, name, file) => {
         const content = load(resolve(dirname(path), file), [...parents, path], true);
@@ -99,6 +96,9 @@ function load(path, parents = [], raw = false) {
         // 新建筑模块是自包含的 ES 模块，隔离重复依赖中的私有 const。
         const moduleSource = load(resolve(dirname(path), file), [...parents, path], true);
         if (!/^\/\/ @inline-module\r?$/m.test(moduleSource)) return read(file).replace(/^export (?=const |function )/gm, '');
+        const modulePath = resolve(dirname(path), file);
+        if (entry.canShare(modulePath)) return entry.rewriteImport({ path: modulePath, names, parents: [...parents, path],
+          load: (dependency, chain) => load(dependency, chain, false, entry) });
         // var 绑定允许同一个 include 作用域重复导入同一公共接口。
         const bindings = names.trim().split(/\s*,\s*/).map(name => name.replace(/\s+as\s+/, ': ')).join(', ');
         const exports = names.trim().split(/\s*,\s*/).map(name => name.split(/\s+as\s+/)[0]).join(', ');
@@ -147,6 +147,19 @@ export function buildCard() {
   }
   card.data.first_mes = card.data.first_mes.replace('/* @人设年龄 */ {}', () => JSON.stringify(ages));
   card.first_mes = card.data.first_mes;
+  const rule = card.data.extensions.regex_scripts.find(item => item.id === '8d43f8bc-486d-4644-9dcf-448e5d1954e5');
+  const bottom = rule.replaceString.replace(/^```html\r?\n/, '').replace(/\r?\n```$/, '');
+  const base = baseBundle();
+  const baseVersion = createHash('sha256').update(base).digest('hex');
+  // Hash the unversioned sources to avoid a circular content hash; embed the resulting
+  // identity into all consumers. Script.data already exports with the existing PNG.
+  const version = createHash('sha256').update(base).update(bottom)
+    .update(card.data.extensions.tavern_helper.scripts.map(item => item.content).join('\n')).digest('hex');
+  const stamp = text => text.replaceAll('STARFALL_RESOURCE_VERSION', version);
+  const owner = card.data.extensions.tavern_helper.scripts.find(item => item.id === '39edec81-94c7-4e46-9b2c-e98ccec7c1b4');
+  owner.data.starfall_resources = { version, baseVersion, base, bottom: stamp(bottom) };
+  rule.replaceString = '```html\n' + stamp(load(resolve(root, '界面/底部状态栏/轻入口.html'))) + '\n```';
+  for (const script of card.data.extensions.tavern_helper.scripts) script.content = stamp(script.content);
   return card;
 }
 

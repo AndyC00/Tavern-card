@@ -113,15 +113,15 @@
     </div>`;
   };
 
-  const 挂战斗页 = 渲染 => {
+  const 挂战斗页 = (渲染, 就绪 = 渲染) => {
     if (typeof waitGlobalInitialized === 'function') {
       waitGlobalInitialized('星陨之后_战斗').then(接口 => {
         战斗服务 = globalThis['星陨之后_战斗'] ?? 接口;
-        渲染();
+        就绪();
       }).catch(error => {
         战斗连接提示 = '战斗脚本连接失败。';
         console.warn('[星陨之后·战斗] 服务连接失败', error);
-        渲染();
+        就绪();
       });
     } else 战斗连接提示 = '未连接酒馆助手的战斗脚本。';
     const 容器 = 选('#panes');

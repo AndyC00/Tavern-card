@@ -47,10 +47,10 @@ function 背包报价登记区() {
     <div class="sub" role="status" data-trade-draft-status>${esc(草稿.忙碌 || 草稿.提示)}</div>${旧稿}</details>`;
 }
 
-function 挂背包交易(渲染: () => void) {
+function 挂背包交易(渲染: () => void, 就绪: () => void = 渲染) {
   if (typeof waitGlobalInitialized === 'function') waitGlobalInitialized<背包交易界面服务>('星陨之后_背包交易').then(服务 => {
     交易服务 = (globalThis as typeof globalThis & { 星陨之后_背包交易?: 背包交易界面服务 }).星陨之后_背包交易 ?? 服务;
-    渲染();
+    就绪();
   }).catch(error => console.warn('[星陨之后·交易] 服务连接失败', error));
   选('#panes').addEventListener('click', async (e: Event) => {
     const 按钮 = (e.target as Element).closest<HTMLButtonElement>('[data-xingyun-trade], [data-trade-save]');
