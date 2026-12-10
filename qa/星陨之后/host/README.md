@@ -2,15 +2,15 @@
 
 This check drives the **actual TauriTavern WebView** with normal pointer input. It covers one guided branch: switch the opening time, check the early 季伯常 route is disabled, submit the default 陆知行 opening from `灾变前一天`, and see the first reply and working MVU status bar. It is not an uncoached usability result or the full player gate.
 
-## 基地全景界面回归
+## 基地列表管理回归
 
-`pnpm.cmd qa:base` 依次运行全景交互、真实 Web Worker 与管理操作检查，使用正式 React/Pixi 运行时和建筑计算器，宿主为隔离夹具。覆盖 375px、430px 矮屏及桌面布局，2,000 座独立建筑和 2,000 项工程，搜索定位、拖动与触屏捏合、即时预览、过期报价、单次扣料、只读与关闭清理，以及升级、修缮、工程调整、研究、通信、预警、账目、开局和迁移。输出位于 `qa-local/base-panorama/`。
+`pnpm.cmd qa:base` 依次运行列表交互、真实 Web Worker、全部管理操作、最小列表契约与受控职业编辑检查，使用正式 React 列表运行时和建筑计算器，宿主为隔离夹具。覆盖 375px、430px 矮屏及桌面布局，2,000 座独立设施和 2,000 项工程、30行分页、搜索筛选、草稿及滚动恢复、重新报价、过期拒绝、单次扣料、只读与关闭清理，以及升级、修缮、工程调整、研究、通信、预警、账目、开局和迁移。断言无 canvas/地图、禁用 WebGL 时功能相同。`base-panorama-browser.mjs` 等文件名保留为兼容入口，不再测试相机。输出位于 `qa-local/base-panorama/` 等各脚本声明目录。
 
-`pnpm.cmd qa:base-assets` 检查 22 种蓝图的全部 82 张等级插画、独立路径、独立文件内容及文件完整性；`node qa/星陨之后/host/base-art-browser.mjs` 解码全部离线 WebP、检查透明背景并生成 `gallery.html` 和五张审阅图。素材与实际保存的提示词在 `src/星陨之后/界面/基地全景/`；早期四张样张的原始提示词未保存，清单对此有明确标注。
+`pnpm.cmd qa:base-assets` 检查 25 种蓝图的全部 91 张等级插画、独立路径、独立文件内容及文件完整性；`node qa/星陨之后/host/base-art-browser.mjs` 解码全部离线 WebP、检查透明背景并生成 `gallery.html` 和审阅图。列表、详情及升级对比仍保留原插画。素材与实际保存的提示词在 `src/星陨之后/界面/基地全景/`；早期四张样张的原始提示词未保存，清单对此有明确标注。
 
 手机与正文入口另外运行 `phone-browser.mjs` 和 `status-browser.mjs`，检查正式打包内容及热更新。以上独立 Chromium 检查均不自动签发真实 TauriTavern 验收。
 
-`CHROME_BIN=/path/to/chrome node qa/星陨之后/host/resource-browser.mjs [正式PNG路径]` 使用真实消息 iframe 验证 200 个关闭历史楼层不读取大模板，展开/近楼层只读一次卡内资源，原消息编号/执行域保持，手机与所属文件夹停用时近楼层仍能使用底栏，以及版本失败重试、按点击加载全景、`pagehide` 取消等待和合成 v1→v2 隔离。它不执行停用手机的代码；历史事件由夹具派发，未新增停用时的玩家展开按钮；脚本树/状态接口是夹具，不证明真实助手会保留导入数据或返回停用项。完整本地结果与人工剩余项见 [加载性能记录](../加载性能.md)。
+`CHROME_BIN=/path/to/chrome node qa/星陨之后/host/resource-browser.mjs [正式PNG路径]` 使用真实消息 iframe 验证 200 个关闭历史楼层不读取大模板，展开/近楼层只读一次卡内资源，原消息编号/执行域保持，手机与所属文件夹停用时近楼层仍能使用底栏，以及版本失败重试、按点击加载管理列表、`pagehide` 取消等待和合成 v1→v2 隔离。它不执行停用手机的代码；历史事件由夹具派发，未新增停用时的玩家展开按钮；脚本树/状态接口是夹具，不证明真实助手会保留导入数据或返回停用项。完整本地结果与人工剩余项见 [加载性能记录](../加载性能.md)。
 
 ## Local packed-greeting regression (not a client sign-off)
 

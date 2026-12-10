@@ -1,20 +1,18 @@
 import React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { App, type Bridge } from './App';
-import { publicContext, sceneItems, needsAttention, type BaseService, type RecordData, type Snapshot } from './model';
+import { publicContext, type BaseService, type RecordData, type Snapshot } from './model';
+import { 基地列表摘要 } from '../../共用/基地列表';
+import type { 数值编辑服务 } from '../../共用/数值编辑字段';
+import type { OccupationSession } from './Occupation';
 import styles from './style.css';
-import { 基地缩略图 } from '../../共用/基地布局';
-
-const escape = (s: unknown) =>
-  String(s ?? '').replace(
-    /[&<>"']/g,
-    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
-  );
 type Options = {
   getService(): BaseService | undefined;
   ready(): Promise<unknown>;
   context?(): string;
   connected?: boolean;
+  getOccupationService?(): 数值编辑服务;
+  occupationReady?(): Promise<unknown>;
 };
 function createBridge(container: HTMLElement, refresh: () => void, options: Options) {
   let snapshot: Snapshot = { state: {}, view: {}, identity: '', revision: '' };
@@ -29,6 +27,16 @@ function createBridge(container: HTMLElement, refresh: () => void, options: Opti
   let opener: HTMLElement | null = null;
   let releaseViewport: (() => void) | undefined;
   let remembered: ReturnType<Bridge['restore']>;
+  let occupationReady = false;
+  let occupation:
+    | { session: OccupationSession; service: 数值编辑服务; baseService: BaseService | undefined; floor: number }
+    | undefined;
+  options
+    .occupationReady?.()
+    .then(() => {
+      if (!disposed) occupationReady = true;
+    })
+    .catch(error => console.warn('[星陨之后·职业配置]', error));
   const subscribers = new Set<() => void>();
   const publish = () => subscribers.forEach(fn => fn());
   function read(state: RecordData, floor: number) {
@@ -52,6 +60,7 @@ function createBridge(container: HTMLElement, refresh: () => void, options: Opti
       if (snapshot.identity && identity !== snapshot.identity) {
         close();
         remembered = undefined;
+        occupation = undefined;
       }
       snapshot = { state, view, identity, revision, service };
       publish();
@@ -87,6 +96,33 @@ function createBridge(container: HTMLElement, refresh: () => void, options: Opti
       remembered = value;
     },
     restore: () => remembered,
+    openOccupation() {
+      if (!occupationReady || !options.getOccupationService) throw Error('职业编辑服务正在连接，请稍后重试。');
+      if (disposed || snapshot.view.只读原因 || !snapshot.view.票据) throw Error('当前记录不能编辑职业。');
+      const service = options.getOccupationService();
+      const form = service.打开({ 组: '分工', 键: [] }, lastFloor);
+      const session = { form, identity: snapshot.identity, revision: snapshot.revision };
+      occupation = { session, service, baseService: snapshot.service, floor: lastFloor };
+      return session;
+    },
+    saveOccupation(session, input) {
+      if (
+        disposed ||
+        !occupation ||
+        occupation.session !== session ||
+        session.identity !== snapshot.identity ||
+        session.revision !== snapshot.revision ||
+        occupation.floor !== lastFloor ||
+        occupation.service !== options.getOccupationService?.() ||
+        occupation.baseService !== options.getService() ||
+        snapshot.view.只读原因 ||
+        !snapshot.view.票据
+      )
+        throw Error('职业编辑状态已变化，请返回后重新打开。');
+      occupation.service.保存(session.form.会话, input);
+      occupation = undefined;
+      refresh();
+    },
     async preview(action) {
       const service = options.getService();
       if (!ready || !service || service !== snapshot.service || !snapshot.view.票据)
@@ -124,9 +160,31 @@ function createBridge(container: HTMLElement, refresh: () => void, options: Opti
     opener =
       (event?.target as Element | undefined)?.closest<HTMLElement>('[data-base-open]') ??
       container.querySelector('[data-base-open]');
+    const target = (event?.target as Element | undefined)?.closest<HTMLElement>('[data-base-open]');
+    const tab = target?.dataset.baseOpen;
+    if ((tab === '设施' || tab === '工程') && target?.dataset.baseResume !== 'true') {
+      remembered = {
+        ...remembered,
+        tab,
+        selected: undefined,
+        project: undefined,
+        editing: false,
+        navigation: {
+          ...remembered?.navigation,
+          [tab]: {
+            query: '',
+            pool: '全部',
+            type: '全部',
+            status: target?.dataset.baseAttention === 'true' ? '待处理' : '全部',
+            page: 0,
+            scroll: 0,
+          },
+        },
+      };
+    }
     dialog = document.createElement('dialog');
     dialog.dataset.starfallBase = '';
-    dialog.setAttribute('aria-label', '聚落建设全景');
+    dialog.setAttribute('aria-label', '管理基地');
     dialog.style.cssText =
       'position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:#eee5d1;overflow:hidden;';
     const viewport = document.defaultView?.visualViewport;
@@ -166,10 +224,7 @@ function createBridge(container: HTMLElement, refresh: () => void, options: Opti
     console.info('[星陨之后·基地全景] 已打开', snapshot.state.聚落?.名称);
   }
   function render() {
-    const { state, view } = snapshot,
-      items = sceneItems(snapshot);
-    const resources = ['食物', '水'].map(id => view.收支?.资源?.find((x: RecordData) => x.资源ID === id));
-    return `<section class="base-summary"><style>.base-summary{color:#343b2d;font:14px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}.base-summary .base-preview{position:relative;background:radial-gradient(ellipse at 40% 30%,#6c7458,#344a3a);border:1px solid #758164;border-radius:12px;padding:20px 18px;color:#ede4c4;overflow:hidden}.base-summary .base-preview:after{content:'⌂';position:absolute;right:25px;top:6px;color:#d4cf9b22;font-size:110px;pointer-events:none}.base-summary h3{font:22px SimSun,serif;margin:0 0 7px}.base-summary p{font-size:12px;margin:5px 0}.base-summary .base-stats{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}.base-summary .base-stats b{display:block;font:20px Georgia,serif}.base-summary button{min-height:44px;border:1px solid #c5b590;border-radius:6px;background:#e9d8b0;color:#354631;padding:9px 15px;font:700 14px system-ui;cursor:pointer}.base-summary button:focus-visible{outline:3px solid #6193a2}.base-summary .base-note{color:#ddd4b6;font-size:11px}.base-summary .base-mini{display:block;width:100%;height:104px;margin:12px 0 0;padding:0;background:#1f332b55;border:1px solid #c5bc8b44;border-radius:7px}.base-mini svg{width:100%;height:100%;pointer-events:none}</style><div class="base-preview"><h3>${escape(state.聚落?.名称 && state.聚落.名称 !== '无' ? state.聚落.名称 : '聚落建设')}</h3><p>${items.length} 座建筑 · ${Object.keys(view.系统?.工程 ?? {}).length} 项工程 · ${items.filter(needsAttention).length} 处待处理</p><div class="base-stats">${resources.map((row, i) => `<span><small>${['食物', '水'][i]}</small><b>${escape(row?.库存 ?? '—')}</b><small>${row ? `${row.净额 > 0 ? '+' : ''}${escape(row.净额)} / 日 · 预测` : '等待记录'}</small></span>`).join('')}<span><small>施工可用</small><b>${escape(view.劳动力?.施工可用人数 ?? '—')}</b><small>人</small></span></div><button type="button" class="base-mini" data-base-open aria-label="打开基地缩略图">${基地缩略图(view.系统, view.设施运行预测)}</button><button type="button" data-base-open>进入聚落全景 ↗</button><p class="base-note">${escape(view.只读原因 || '巡视建筑 · 安排人手 · 规划建设')}</p></div></section>`;
+    return 基地列表摘要(snapshot.state, snapshot.view);
   }
   container.addEventListener('click', open);
   options

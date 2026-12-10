@@ -4,8 +4,7 @@ import {
   获取建筑蓝图 as blueprint,
 } from '../../共用/建筑目录';
 import { 聚落库存 } from '../../共用/库存';
-import { 基地建筑位置 as slot } from '../../共用/基地布局';
-export { slot };
+import { 基地设施列表, 基地工程列表 } from '../../共用/基地列表';
 
 export type RecordData = Record<string, any>;
 export type BaseService = {
@@ -20,17 +19,27 @@ export type Snapshot = {
   revision: string;
   service?: BaseService;
 };
-export type SceneItem = {
+export type FacilityRow = {
   id: string;
   blueprint: string;
   name: string;
   level: number;
-  x: number;
-  y: number;
   status: string;
   progress?: number;
   project?: string;
   raw: RecordData;
+  reasons: string[];
+};
+export type ProjectRow = {
+  id: string;
+  instance: string;
+  blueprint: string;
+  name: string;
+  level: number;
+  status: string;
+  progress: number;
+  raw: RecordData;
+  reasons: string[];
 };
 export { blueprints, configuration, blueprint };
 export function materialStock(state: RecordData) {
@@ -51,52 +60,13 @@ export const formatResources = (value: RecordData = {}) =>
 export const formatMaterials = (value: RecordData[] = []) =>
   value.map(x => `${x.阶位 ? x.阶位 + '阶' : ''}${x.名称 ?? x.资源ID} ${x.数量} ${x.单位 ?? ''}`).join(' · ') || '无';
 
-export function sceneItems(snapshot: Snapshot): SceneItem[] {
-  const system = snapshot.view.系统 ?? {},
-    projects = Object.values<RecordData>(system.工程 ?? {});
-  const projectByInstance = new Map(projects.map(project => [project.实例ID, project]));
-  const day = Number(snapshot.state.世界?.天数 ?? 0);
-  const items = Object.values<RecordData>(system.实例 ?? {}).map(item => {
-    const project = projectByInstance.get(item.ID);
-    const prediction = snapshot.view.设施运行预测?.[item.ID];
-    const status = project
-      ? project.状态
-      : item.状态 === '损坏'
-        ? '损坏'
-        : item.生效日 > day
-          ? '次日生效'
-          : (prediction?.状态 ??
-            (item.运行日 === day ? item.运行状态 : undefined) ??
-            (configuration(item.蓝图ID, item.等级)?.所需人手 && !item.投入人手 ? '缺员' : '完好'));
-    return {
-      id: item.ID,
-      blueprint: item.蓝图ID,
-      name: item.名称,
-      level: item.等级,
-      ...slot(item.ID),
-      status,
-      project: project?.ID,
-      progress: project ? project.已完成人日 / Math.max(1, project.总人日) : undefined,
-      raw: item,
-    };
-  });
-  const ids = new Set(items.map(x => x.id));
-  for (const project of projects)
-    if (!ids.has(project.实例ID))
-      items.push({
-        id: project.实例ID,
-        blueprint: project.蓝图ID,
-        name: blueprint(project.蓝图ID)?.名称 ?? project.蓝图ID,
-        level: project.目标等级,
-        ...slot(project.实例ID),
-        status: project.状态,
-        project: project.ID,
-        progress: project.已完成人日 / Math.max(1, project.总人日),
-        raw: project,
-      });
-  return items.sort((a, b) => a.y - b.y || a.x - b.x || a.id.localeCompare(b.id));
+export function facilityRows(snapshot: Snapshot): FacilityRow[] {
+  return 基地设施列表(snapshot.state, snapshot.view);
 }
-export const needsAttention = (item: SceneItem) => ['缺员', '缺耗材', '损坏', '暂停'].includes(item.status);
+export function projectRows(snapshot: Snapshot): ProjectRow[] {
+  return 基地工程列表(snapshot.state, snapshot.view);
+}
+export const needsAttention = (row: { reasons: string[] }) => row.reasons.length > 0;
 export const occupationKeys = ['女仆', '妓女', '陪酒女', '战斗人员', '食物收集', '工匠', '研究员', '医护'] as const;
 export const workerKeys = [...occupationKeys, '空闲'] as const;
 export const workerActions = ['建造', '升级', '修缮', '派工', '施工派工', '批量派工', '批量施工派工', '批量升级'];
@@ -219,7 +189,7 @@ export function validateAction(action: RecordData): string {
 }
 
 export function publicContext(ticket: RecordData | undefined, state: RecordData, floor: number) {
-  // A changed quote/state signature invalidates a quote, not the camera or selected object.
+  // A changed quote/state signature invalidates a quote, not same-context navigation or a draft.
   const position = { 页: ticket?.页 ?? 0 };
   return JSON.stringify([floor, position, state.全局?.当前路线, state.聚落?.名称]);
 }

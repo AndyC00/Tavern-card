@@ -31,6 +31,8 @@ export function 创建建筑界面(容器: HTMLElement, 刷新: () => void) {
     getService: () => (globalThis as any).星陨之后_建筑,
     ready: () => waitGlobalInitialized('星陨之后_建筑'),
     context: () => typeof SillyTavern !== 'undefined' ? SillyTavern.getCurrentChatId() : '',
+    getOccupationService: () => (globalThis as any).星陨数值编辑,
+    occupationReady: () => waitGlobalInitialized('星陨数值编辑'),
   });
   let 已连接 = false, 连接错误 = '';
   let 上次服务: 建筑界面服务 | undefined;

@@ -14,7 +14,7 @@
     "qa:variants": "node qa/星陨之后/variants.mjs",
     "qa:host": "node qa/星陨之后/host/driver.mjs",
     "qa:report": "node qa/星陨之后/report.mjs new",
-    "qa:base": "node qa/星陨之后/host/base-panorama-browser.mjs && node qa/星陨之后/host/base-worker-browser.mjs && node qa/星陨之后/host/base-actions-browser.mjs",
+    "qa:base": "node qa/星陨之后/host/base-panorama-browser.mjs && node qa/星陨之后/host/base-worker-browser.mjs && node qa/星陨之后/host/base-actions-browser.mjs && node qa/星陨之后/host/base-list-contract-browser.mjs && node qa/星陨之后/host/base-occupation-browser.mjs",
     "qa:base-assets": "node src/星陨之后/工具/检查基地素材.mjs",
     "qa:release": "pnpm test && pnpm qa:base-assets && node qa/星陨之后/report.mjs check",
     "watch": "webpack --mode development --watch --progress",

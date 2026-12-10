@@ -2,13 +2,13 @@
 
 ## 当前状态 / Current State
 
-- Last Updated：2026-12-10（Pacific/Auckland）。
-- Current Objective：实施用户批准的加载性能方案，保持功能、引用隔离和真实验收边界。
-- Active Feature：`CARD-LOAD-PERFORMANCE` 实现及本地回归完成，`awaiting_manual`；两项既有真实验收状态不变。
-- 本次实施基线：`4e4306d`，开始时工作区干净；交付文件为 `src/星陨之后/导出/星陨之后.png`。
+- Last Updated：2026-12-11（Pacific/Auckland）。
+- Current Objective：实施已批准的基地列表化与连续工作单方案，保持功能、可信服务和资源边界。
+- Active Feature：无进行中新功能；`CARD-BASE-LIST` 按用户确认的整体预算完成候选，`awaiting_manual`；加载性能及两项既有真实验收状态不变。
+- 本次列表化实施基线：`89dc5a3`，开始时工作区干净；交付文件为 `src/星陨之后/导出/星陨之后.png`。
 - harness 实施前基线：`e5f4d4d`。原开发手册完整迁至 `docs/tavern-development.md`，已与
   `git show e5f4d4d:AGENTS.md` 逐字核对（仅归一化行尾）。
-- 卡片沿用独立打包器、PNG 检查与 QA 工具；逻辑回归本轮由 384 项增加至 418 项。真实扣料/退款/重开保存及完整首次玩家验收尚未签发。
+- 卡片沿用独立打包器、PNG 检查与 QA 工具；列表化前已有 418 项逻辑回归，本轮新增展示投影和构建指纹检查。真实扣料/退款/重开保存及完整首次玩家验收尚未签发。
 
 ## 已完成 / Done
 
@@ -19,6 +19,19 @@
 - 已实现单份静态资源、历史轻入口、外部刷新合并及独立实例的白名单工厂源码去重，详细说明见 `qa/星陨之后/加载性能.md`。
 
 ## 验证证据 / Verification Evidence
+
+### 2026-12-11 基地列表化（本地/隔离候选就绪，待真实宿主）
+
+- 基线 `89dc5a3`，工作区干净。默认 Node v22.22.0 的检查失败：`SyntaxError: The requested module 'node:fs' does not provide an export named 'mkdtempDisposableSync'`，未改测试绕过。
+- 改用已安装的 Node v26.13.1 后 `pnpm check` PASS，退出码 0，日志 `qa-local/base-list-baseline-node26.log`；首轮失败日志 `qa-local/base-list-baseline-check.log`。
+- 用户批准彻底移除伪3D呈现，保留 React、插画、单 Worker 和既有规则/票据/引用语义；不操作玩家资料。真实 TauriTavern NOT_RUN。
+- 默认设施/工程独立列表、30条分页、直接工作单、成本/风险前置、有界父子草稿和真实职业编辑已实现；删除Scene/空间布局，生产依赖树不再包含Pixi。原始记录引用及91项插画保留。
+- 最终候选 `pnpm check` PASS：harness 7/7、逻辑432/432、正式PNG、QA自检28/28、素材91/91、diff。定向严格TS/ESLint退出0；日志 `qa-local/base-list-check-final.log`、`qa-local/base-list-types-final.log`、`qa-local/base-list-eslint-final.log`。
+- `CHROME_BIN=/usr/bin/google-chrome pnpm qa:base` PASS，职业/上下文专项21/21；默认滚动、负数输入、目标删除、行/蓝图焦点及真实连续键盘输入等先有严格红测再修复，未放宽原断言。正式PNG状态栏五模式、手机鼠标/触摸、200历史及版本/停用回归通过；命令与全部红绿证据见 `qa/星陨之后/基地列表化.md`。
+- 当前PNG 15,179,063 B，SHA-256 `86c672a5dcf84858e4e2366413061bc6ab16e11f66174082c53de64951be7280`；基地运行库6,928,531 B，SHA-256 `4c741601b6dcbc1c56517decc3e513ef081a050639a661835925222d1285ecbb`。正式入口和资源回归哈希一致，不将旧候选计时当作本版证据。
+- 同一4c版本四规模8组及20/200座旧新各100次测量均完成退出0、fixture一致、采样完整。搜索p95约33.5–34ms、空闲绘制归零、绝对heap/PSS/RSS较旧低；430×580滚动区114.875→368px。但部分RSS增长斜率高于旧（20座末25轮+10,326,016 B；200座10→100轮+3,817,472 B），小规模DOM及个别PSS增长量也增加；**不签“所有资源不增”**。方法与原始证据见 `qa/星陨之后/基地列表化.md`。
+- 最小增强诊断也已退出0、两Chrome均关闭：闭合UI的DOM/监听器计数在100次各阶段稳定，新RSS末25轮+995,328 B由shared clean增加/private dirty下降组成，未复现原+10MB但根因仍NOT_ATTRIBUTED，不能覆盖旧证据。原4c逐cycle三内存指标600/600新版绝对值低于旧版；有限绝对预算改善不等于所有增长率或永久不增。
+- 用户明确选择按整体预算验收（D-008）：本地/隔离候选通过，转awaiting_manual，RSS风险独立保留。提交前同一`pnpm check`复跑PASS、退出0，日志`qa-local/base-list-precommit-check.log`；复核运行库/PNG哈希与全部浏览器及资源实验一致。未操作玩家资料、未签发真实宿主，不能把候选就绪说成整体百倍或任务done。
 
 ### 2026-12-10 加载性能优化（代码就绪，待真实宿主）
 
@@ -66,13 +79,14 @@
 
 ## 涉及文件 / Files
 
-- 本轮：`src/星陨之后/工具/打包.mjs`、`工具/内联模块.mjs`、`共用/卡内资源.ts`、`共用/历史界面.ts`、底部状态栏轻入口/刷新调度及八个 ready 回调、本地同步静态资源覆盖规则。
-- 对应逻辑/资源/调度/去重测试、正式 PNG 校验、`qa/星陨之后/host/*-browser.mjs`、加载性能证据和卡片/host README；完整文件清单以本次提交 diff 为准。
+- 本轮：兼容目录 `src/星陨之后/界面/基地全景/` 的React列表/工作单/职业页、共享 `共用/基地列表.ts` 与摘要/桥适配、运行库依赖指纹；删除Scene和空间布局，不重命名兼容入口。
+- 对应14项展示/构建逻辑测试、8个隔离浏览器入口、列表化证据与README/源码约定；`package.json` 仅把两个新增浏览器脚本纳入 `qa:base`。完整文件清单以本次提交 diff 为准。
 - `feature_list.json`、`DECISIONS.md`、`session-handoff.md`：任务、决策与重启路径。未修改 harness 检查链、依赖锁定、MVU schema 或游戏规则。
 
 ## 下一步 / Next steps
 
-1. `CARD-LOAD-PERFORMANCE` 等待用户安排专用 TauriTavern 验收：先确认脚本数据导入/再导出和停用读取，再测同一哈希 PNG 的冷暖缓存及首次历史/全景交互。不得自动操作当前游玩档。
-2. 用户安排验收时，从 `CARD-BASE-ACCEPTANCE`
+1. `CARD-BASE-LIST` 按用户确认的D-008整体预算留在awaiting_manual；使用同一PNG，在用户指定专用TauriTavern资料/连接执行列表化矩阵、真实扣料/退款/重开保存及长期资源。未安排前不自动连接、同步或写当前游玩档；不再无界追加隔离诊断。
+2. `CARD-LOAD-PERFORMANCE` 等待用户安排专用 TauriTavern 验收：先确认脚本数据导入/再导出和停用读取，再测同一哈希 PNG 的冷暖缓存及首次历史/基地交互。不得自动操作当前游玩档。
+3. 用户安排验收时，从 `CARD-BASE-ACCEPTANCE`
    的扣料、退款、重开保存开始，使用可消耗的专用资料与当前同一 PNG，实际记录每一步。
-3. 完整首次玩家验收与发布继续按 `CARD-PLAYER-ACCEPTANCE`、QA README 和既有签发门槛执行。
+4. 完整首次玩家验收与发布继续按 `CARD-PLAYER-ACCEPTANCE`、QA README 和既有签发门槛执行。

@@ -1,16 +1,19 @@
 // Exercise preserved management operations through the shipped React interface.
 // Host is a fixture; state transitions use the real game calculators.
 import assert from 'node:assert/strict';
-import { writeFile, mkdir } from 'node:fs/promises';
+import { writeFile, mkdir, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { baseBundle } from '../../../src/星陨之后/工具/打包基地全景.mjs';
 import { sourceBundle } from './source-bundle.mjs';
 const program = await sourceBundle(['共用/建筑目录.ts', '共用/建筑引擎.ts', '共用/建筑开局.ts', '共用/建筑能力.ts']);
+const bundle = process.env.STARFALL_BASE_BUNDLE_FILE
+  ? await readFile(process.env.STARFALL_BASE_BUNDLE_FILE, 'utf8')
+  : baseBundle();
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_BIN || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   headless: true,
-  args: ['--enable-unsafe-swiftshader'],
+  args: ['--disable-webgl', '--disable-webgl2'],
 });
 const checks = [],
   errors = [];
@@ -20,7 +23,7 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   await page.setContent('<div id="app"></div>');
   await page.addScriptTag({ content: program });
-  await page.addScriptTag({ content: baseBundle() });
+  await page.addScriptTag({ content: bundle });
   await page.evaluate(() => {
     let state,
       revision = 0,
@@ -111,10 +114,14 @@ try {
               名称: 获取建筑蓝图(blueprint).名称,
               等级: level,
               投入人手: workers,
-              职业派工: workers ? { [blueprint === 'rain' ? '空闲' : blueprint === 'signal' ? '工匠' : '研究员']: workers } : {},
+              职业派工: workers
+                ? { [blueprint === 'rain' ? '空闲' : blueprint === 'signal' ? '工匠' : '研究员']: workers }
+                : {},
               // "运行" is a settled-day fixture: actual workers must be recorded
               // separately, as in production. Current assignments alone grant no ability.
-              实际职业人手: workers ? { [blueprint === 'rain' ? '空闲' : blueprint === 'signal' ? '工匠' : '研究员']: workers } : {},
+              实际职业人手: workers
+                ? { [blueprint === 'rain' ? '空闲' : blueprint === 'signal' ? '工匠' : '研究员']: workers }
+                : {},
               耐久: 100,
               状态: id === 2 ? '损坏' : '完好',
               运行日: 450,
@@ -124,7 +131,26 @@ try {
           system.研究点 = 50;
           system.远端绑定 = ['失联旧站'];
           state.聚落.攻城 = { 下次兽潮日: 451 };
-          if (mode === 'project') state = 提交建筑操作(state, { 类型: '建造', 蓝图ID: 'rain', 人数: 3, 职业派工: { 空闲: 3 } }).新状态;
+          if (mode === 'project')
+            state = 提交建筑操作(state, { 类型: '建造', 蓝图ID: 'rain', 人数: 3, 职业派工: { 空闲: 3 } }).新状态;
+          if (['prerequisite-low', 'prerequisite-project'].includes(mode)) {
+            system.实例['建筑-6'] = {
+              ID: '建筑-6',
+              蓝图ID: 'gather',
+              名称: '采集站',
+              等级: 1,
+              状态: '完好',
+              耐久: 100,
+              投入人手: 0,
+              职业派工: {},
+            };
+            system.序号 = 6;
+            if (mode === 'prerequisite-project') {
+              const upgrade = 提交建筑操作(state, { 类型: '升级', 实例ID: '建筑-6', 人数: 0, 职业派工: {} });
+              if (!upgrade.成功) throw Error(`prerequisite fixture: ${upgrade.原因}`);
+              state = upgrade.新状态;
+            }
+          }
           if (mode === 'ledger') {
             system.操作记录 = Array.from({ length: 45 }, (_, i) => ({
               天数: i + 1,
@@ -160,14 +186,16 @@ try {
   const button = name => page.getByRole('button', { name, exact: true });
   const reset = async (mode = 'normal') => {
     await page.evaluate(mode => qa.reset(mode), mode);
-    await button('进入聚落全景 ↗').click();
+    await page.getByRole('button', { name: '管理基地' }).click();
+    await page.locator('.base-list').waitFor();
+    assert.equal(await page.locator('canvas').count(), 0);
   };
   const facility = async id => {
     await button('设施').click();
     await page.getByRole('searchbox', { name: '搜索设施或工程' }).fill(`建筑-${id}`);
     await page
-      .locator('.list-row')
-      .filter({ hasText: `建筑-${id}` })
+      .locator(`.management-row[data-row-id="建筑-${id}"]`)
+      .getByRole('button', { name: '详情', exact: true })
       .click();
   };
   const commit = async type => {
@@ -175,17 +203,62 @@ try {
     await page.waitForFunction(type => qa.read().actions.some(a => a.类型 === type), type);
     return page.evaluate(() => qa.read());
   };
+  const openParentPrerequisite = async mode => {
+    await reset(mode);
+    await button('建造').click();
+    await page
+      .locator('.blueprint-card')
+      .filter({ has: page.locator('b', { hasText: /^医材圃$/ }) })
+      .click();
+    await page.getByRole('spinbutton', { name: '数量', exact: true }).fill('3');
+    await page.getByText('建设前置与逐级资料', { exact: true }).click();
+    await button('查看 采集站 2 级').click();
+  };
+  const assertParentRestored = async () => {
+    assert.equal(await page.getByRole('spinbutton', { name: '数量', exact: true }).inputValue(), '3');
+    assert.equal(await page.getByText('前置子任务 · 原任务仍保留', { exact: true }).count(), 0);
+    assert.equal((await page.evaluate(() => qa.read())).actions.length, 0, 'draft navigation must not commit');
+  };
+  await openParentPrerequisite('prerequisite-low');
+  assert.equal(await page.locator('.detail-panel h2').innerText(), '升级 · 采集站');
+  assert.equal(await page.locator('.detail-panel .upgrade-comparison img').count(), 2);
+  await button('返回原任务').click();
+  await button('替换草稿并继续').click();
+  await assertParentRestored();
+  checks.push(
+    'an owned lower-level prerequisite opens an upgrade, not a duplicate new build; parent quantity survives',
+  );
+  await openParentPrerequisite('prerequisite-project');
+  const prerequisiteProjectID = Object.keys((await page.evaluate(() => qa.read())).state.聚落.建筑系统.工程)[0];
+  assert.ok((await page.locator('.detail-panel').innerText()).includes(prerequisiteProjectID));
+  assert.equal(await page.getByText('前置子任务 · 原任务仍保留', { exact: true }).count(), 1);
+  await button('继续刚才的操作').click();
+  await assertParentRestored();
+  await page.getByText('建设前置与逐级资料', { exact: true }).click();
+  await button('查看 采集站 2 级').click();
+  await page.locator('.detail-panel').getByRole('button', { name: '调整施工', exact: true }).click();
+  assert.equal(await page.locator('.detail-panel h2').innerText(), '替换未提交草稿？');
+  await button('替换草稿并继续').click();
+  assert.equal(await page.locator('.detail-panel h2').innerText(), '施工派工 · 采集站');
+  await page.getByRole('spinbutton', { name: '空闲', exact: true }).fill('2');
+  await button('返回原任务').click();
+  await button('替换草稿并继续').click();
+  await assertParentRestored();
+  assert.equal(await page.getByRole('spinbutton', { name: '空闲', exact: true }).inputValue(), '0');
+  checks.push(
+    'existing prerequisite project uses its real ID; child staffing replacement and parent resume preserve drafts without duplicate parent',
+  );
   await reset();
   await facility(1);
   await button('升级').click();
   assert.equal(await page.locator('.upgrade-comparison img').count(), 2);
-  assert.match(await page.locator('.panel').innerText(), /向浦江议事会推动建设/);
+  assert.match(await page.locator('.detail-panel').innerText(), /向浦江议事会推动建设/);
   let result = await commit('升级');
   assert.equal(Object.values(result.state.聚落.建筑系统.工程)[0].目标等级, 2);
   checks.push('upgrade compares both illustrations and uses actual settlement owner');
   await reset();
   await facility(2);
-  await button('修缮').click();
+  await page.locator('.detail-panel').getByRole('button', { name: '修缮', exact: true }).click();
   result = await commit('修缮');
   assert.equal(Object.values(result.state.聚落.建筑系统.工程)[0].类型, '修缮');
   checks.push('damaged facility repair opens a real repair project');
@@ -197,14 +270,41 @@ try {
   ]) {
     await reset('project');
     await button('工程').click();
-    await page.locator('.list-row').first().click();
-    await button(control).click();
+    const projectRow = page.locator('.management-row').first();
+    if (action === '施工派工') await projectRow.getByRole('button', { name: control, exact: true }).click();
+    else {
+      await projectRow.getByRole('button', { name: '详情', exact: true }).click();
+      await page.locator('.detail-panel').getByRole('button', { name: control, exact: true }).click();
+    }
     if (action === '调序') {
       await page.getByText('高级设置', { exact: true }).click();
       await page.getByRole('spinbutton', { name: '工程优先级' }).fill('4');
     }
     if (action === '施工派工') await page.getByRole('spinbutton', { name: '空闲', exact: true }).fill('2');
     result = await commit(action);
+    const projects = Object.values(result.state.聚落.建筑系统.工程);
+    if (action === '暂停') {
+      assert.equal(projects[0].状态, '暂停');
+      await page.locator('.management-row').first().getByRole('button', { name: '详情', exact: true }).click();
+      await page.locator('.detail-panel').getByRole('button', { name: '复工', exact: true }).click();
+      result = await commit('复工');
+      assert.equal(Object.values(result.state.聚落.建筑系统.工程)[0].状态, '施工中');
+    }
+    if (action === '调序') assert.equal(projects[0].优先级, 4);
+    if (action === '取消') {
+      assert.equal(projects.length, 0);
+      // This fixture is already over its 200-unit warehouse capacity: refunds must be retained as pending, not lost.
+      const pendingMaterial = Object.values(result.state.聚落.建筑系统.待领产出)
+        .filter(x => x.资源ID === '建材')
+        .reduce((n, x) => n + x.数量, 0);
+      assert.equal(pendingMaterial, 12, 'capacity overflow must retain the full material refund');
+      assert.equal(
+        result.state.物资.库存.材.数量 + pendingMaterial,
+        500,
+        'stock plus pending must refund the paid material exactly once',
+      );
+    }
+    if (action === '施工派工') assert.deepEqual(projects[0].职业派工, { 空闲: 2 });
     checks.push(`project action ${action} reaches authoritative commit`);
   }
   await reset();
@@ -218,14 +318,19 @@ try {
   await page.locator('.list-row').filter({ hasText: '失联旧站' }).click();
   result = await commit('解绑远端');
   assert.deepEqual(result.state.聚落.建筑系统.远端绑定, []);
-  checks.push('research spends points; lost-contact remote binding can still be removed');
+  await facility(4);
+  await page.locator('.list-row').filter({ hasText: '北站' }).click();
+  result = await commit('绑定远端');
+  assert.deepEqual(result.state.聚落.建筑系统.远端绑定, ['北站']);
+  checks.push('research spends points; lost-contact binding can be removed and a reachable remote site can be bound');
   await reset();
   await facility(5);
-  assert.match(await page.locator('.panel').innerText(), /兽潮 · 第 451 天 · 还有 1 天/);
+  assert.match(await page.locator('.detail-panel').innerText(), /兽潮 · 第 451 天 · 还有 1 天/);
   checks.push('forecast shows the scheduled event as readable player text');
   await reset();
   await button('设施').click();
   await page.getByText('同型建筑批量管理', { exact: true }).click();
+  await page.getByRole('combobox', { name: '批量蓝图类型', exact: true }).selectOption('rain');
   await page
     .getByRole('heading', { name: '雨水收集棚', exact: true })
     .locator('..')
@@ -240,6 +345,36 @@ try {
     1,
   );
   checks.push('batch operation staffing forwards the selected blueprint and total workers');
+  await reset('project');
+  await button('工程').click();
+  await page.getByText('同型建筑批量管理', { exact: true }).click();
+  await page.getByRole('combobox', { name: '批量蓝图类型', exact: true }).selectOption('rain');
+  await page
+    .getByRole('heading', { name: '雨水收集棚', exact: true })
+    .locator('..')
+    .getByRole('button', { name: '施工派工', exact: true })
+    .click();
+  await page.getByRole('spinbutton', { name: '空闲', exact: true }).fill('2');
+  result = await commit('批量施工派工');
+  assert.equal(
+    Object.values(result.state.聚落.建筑系统.工程).reduce((n, x) => n + x.投入人数, 0),
+    2,
+  );
+  await reset();
+  await button('设施').click();
+  await page.getByText('同型建筑批量管理', { exact: true }).click();
+  await page.getByRole('combobox', { name: '批量蓝图类型', exact: true }).selectOption('rain');
+  await page
+    .getByRole('heading', { name: '雨水收集棚', exact: true })
+    .locator('..')
+    .getByRole('button', { name: '批量升级', exact: true })
+    .click();
+  result = await commit('批量升级');
+  const batchUpgrades = Object.values(result.state.聚落.建筑系统.工程);
+  assert.equal(batchUpgrades.length, 1);
+  assert.equal(batchUpgrades[0].类型, '升级');
+  assert.equal(batchUpgrades[0].目标等级, 2);
+  checks.push('batch construction staffing and batch upgrade preserve authoritative state transitions');
   await reset('ledger');
   await button('账目').click();
   await page.getByText('历史工程与操作回执', { exact: true }).click();

@@ -11,39 +11,61 @@ const card = readCardPng(await readFile(process.argv[2] ?? defaultPngPath)).card
 const rule = card.extensions.regex_scripts.find(x => x.scriptName.endsWith('底部状态栏'));
 const html = /^```html\r?\n([\s\S]+)\r?\n```\s*$/.exec(rule.replaceString)?.[1];
 assert.ok(html, 'Missing packed status HTML');
-const rows = (await readFile(new URL('../fixtures/advanced-gameplay.jsonl', import.meta.url), 'utf8')).trim().split('\n').slice(1).map(JSON.parse);
+const rows = (await readFile(new URL('../fixtures/advanced-gameplay.jsonl', import.meta.url), 'utf8'))
+  .trim()
+  .split('\n')
+  .slice(1)
+  .map(JSON.parse);
 const probe = '晴 <img src=x onerror="window.__unexpected=1">';
 rows[2].variables[0].stat_data.世界.天气 = probe;
 function installBridge(rows, scripts) {
   Object.assign(window, {
-    getCurrentMessageId: () => 2, getLastMessageId: () => 2,
+    getCurrentMessageId: () => 2,
+    getLastMessageId: () => 2,
     getCurrentCharacterId: () => 'isolated-status.png',
     getScriptTrees: options => {
       if (options.type !== 'character') throw Error('Unexpected script scope');
       parent.__resourceReads++;
       return structuredClone(scripts);
     },
-    getVariables: ({ type, message_id }) => type === 'message' ? structuredClone(rows.at(message_id ?? -1)?.variables?.[0] ?? {}) : {},
+    getVariables: ({ type, message_id }) =>
+      type === 'message' ? structuredClone(rows.at(message_id ?? -1)?.variables?.[0] ?? {}) : {},
     getChatMessages(id, options = {}) {
-      const selected = typeof id === 'string' ? rows.slice(0, Number(id.split('-').at(-1)) + 1) : [rows.at(id)].filter(Boolean);
-      return selected.map((r, i) => ({ role: r.is_user ? 'user' : 'assistant', message: r.mes,
-        message_id: typeof id === 'number' ? id : i, swipe_id: 0, extra: r.extra ?? {}, is_hidden: false, swipes: [r.mes] }))
+      const selected =
+        typeof id === 'string' ? rows.slice(0, Number(id.split('-').at(-1)) + 1) : [rows.at(id)].filter(Boolean);
+      return selected
+        .map((r, i) => ({
+          role: r.is_user ? 'user' : 'assistant',
+          message: r.mes,
+          message_id: typeof id === 'number' ? id : i,
+          swipe_id: 0,
+          extra: r.extra ?? {},
+          is_hidden: false,
+          swipes: [r.mes],
+        }))
         .filter(r => !options.role || r.role === options.role);
     },
     SillyTavern: { getCurrentChatId: () => 'isolated-status-regression' },
     // Backend services can arrive later; the UI must render before they resolve.
-    waitGlobalInitialized: () => new Promise(() => {}), eventOn: () => ({ stop() {} }),
+    waitGlobalInitialized: () => new Promise(() => {}),
+    eventOn: () => ({ stop() {} }),
     tavern_events: { CHAT_CHANGED: 'chat', MESSAGE_SWIPED: 'swipe' },
   });
 }
 const lodash = await readFile(createRequire(import.meta.url).resolve('lodash/lodash.js'));
 const jquery = await readFile(createRequire(import.meta.url).resolve('jquery'));
-const withBridge = (source, mode) => source.replace('<head>', `<head><script src="/lodash.js"></script><script src="/jquery.js"></script><script src="/bridge.js?mode=${mode}"></script>`);
+const withBridge = (source, mode) =>
+  source.replace(
+    '<head>',
+    `<head><script src="/lodash.js"></script><script src="/jquery.js"></script><script src="/bridge.js?mode=${mode}"></script>`,
+  );
 // Replay the failing host boundary: escape code for Markdown, restore &amp; in <code>,
 // then let the REAL DOM decode textContent before Tavern Helper mounts the iframe.
-const messageCode = source => source.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/&amp;/g, '&');
+const messageCode = source =>
+  source.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/&amp;/g, '&');
 const server = createServer((req, res) => {
-  const url = new URL(req.url, 'http://localhost'), mode = url.searchParams.get('mode');
+  const url = new URL(req.url, 'http://localhost'),
+    mode = url.searchParams.get('mode');
   const scripts = structuredClone(card.extensions.tavern_helper.scripts);
   const owner = scripts.find(script => script.id === resourceScriptId);
   if (mode === 'broken') {
@@ -54,26 +76,48 @@ const server = createServer((req, res) => {
     assert.notEqual(owner.data.starfall_resources.bottom, bottom, 'Missing archived entity-escaping negative control');
   }
   if (mode === 'disabled' || mode === 'disabled-folder') owner.enabled = false;
-  const trees = mode === 'disabled-folder'
-    ? [...scripts.filter(script => script !== owner), { type: 'folder', id: 'disabled-folder', enabled: false, scripts: [owner] }]
-    : scripts;
+  const trees =
+    mode === 'disabled-folder'
+      ? [
+          ...scripts.filter(script => script !== owner),
+          { type: 'folder', id: 'disabled-folder', enabled: false, scripts: [owner] },
+        ]
+      : scripts;
   const files = {
-    '/': ['text/html', '<script>window.__resourceReads=0;</script>' + (mode === 'direct' ? '<iframe src="/status?mode=direct"></iframe>' : `<pre><code>${messageCode(html)}</code></pre><script src="/mount.js?mode=${mode}"></script>`)],
+    '/': [
+      'text/html',
+      '<script>window.__resourceReads=0;</script>' +
+        (mode === 'direct'
+          ? '<iframe src="/status?mode=direct"></iframe>'
+          : `<pre><code>${messageCode(html)}</code></pre><script src="/mount.js?mode=${mode}"></script>`),
+    ],
     '/status': ['text/html', withBridge(html, mode)],
-    '/mount.js': ['text/javascript', `const frame=document.createElement('iframe');frame.srcdoc=(${withBridge.toString()})(document.querySelector('pre code').textContent,${JSON.stringify(mode)});document.body.prepend(frame);document.querySelector('pre').hidden=true;`],
-    '/lodash.js': ['text/javascript', lodash], '/jquery.js': ['text/javascript', jquery],
-    '/bridge.js': ['text/javascript', `(${installBridge.toString()})(${JSON.stringify(rows)},${JSON.stringify(trees)});`],
+    '/mount.js': [
+      'text/javascript',
+      `const frame=document.createElement('iframe');frame.srcdoc=(${withBridge.toString()})(document.querySelector('pre code').textContent,${JSON.stringify(mode)});document.body.prepend(frame);document.querySelector('pre').hidden=true;`,
+    ],
+    '/lodash.js': ['text/javascript', lodash],
+    '/jquery.js': ['text/javascript', jquery],
+    '/bridge.js': [
+      'text/javascript',
+      `(${installBridge.toString()})(${JSON.stringify(rows)},${JSON.stringify(trees)});`,
+    ],
   };
   const file = files[url.pathname];
   res.writeHead(file ? 200 : 404, { 'Content-Type': (file?.[0] ?? 'text/plain') + '; charset=utf-8' });
   const content = file?.[1] ?? 'Not found';
-  res.end(url.pathname === '/' ? '<style>body{margin:0}iframe{width:100%;height:1200px;border:0;display:block}</style>' + content : content);
+  res.end(
+    url.pathname === '/'
+      ? '<style>body{margin:0}iframe{width:100%;height:1200px;border:0;display:block}</style>' + content
+      : content,
+  );
 });
 await new Promise((ok, fail) => server.once('error', fail).listen(0, '127.0.0.1', ok));
 let browser;
 try {
   browser = await chromium.launch({ executablePath: process.env.CHROME_BIN, headless: true });
-  const page = await browser.newPage({ viewport: { width: 900, height: 900 } }), errors = [];
+  const page = await browser.newPage({ viewport: { width: 900, height: 900 } }),
+    errors = [];
   page.on('pageerror', e => errors.push(e.message));
   for (const mode of ['broken', 'direct', 'message', 'disabled', 'disabled-folder']) {
     const before = errors.length;
@@ -82,7 +126,10 @@ try {
     if (mode === 'broken') {
       await frame.locator('#head').filter({ hasText: '状态栏启动失败' }).waitFor();
       assert.equal(await frame.locator('#tabs button').count(), 0);
-      assert.ok(errors.slice(before).some(x => /Invalid or unexpected token/.test(x)), 'Negative control did not reproduce the parse error');
+      assert.ok(
+        errors.slice(before).some(x => /Invalid or unexpected token/.test(x)),
+        'Negative control did not reproduce the parse error',
+      );
     } else {
       await frame.locator('#tabs button').first().waitFor();
       assert.equal(await frame.locator('#tabs button').count(), 8);
@@ -95,21 +142,42 @@ try {
         assert.ok((await frame.locator('#panes').textContent()).trim());
       }
       await frame.getByRole('button', { name: '基地', exact: true }).click();
-      await frame.getByRole('button', { name: '进入聚落全景' }).click();
-      await page.locator('dialog[data-starfall-base] .scene canvas').last().waitFor();
-      assert.equal(await page.locator('dialog[data-starfall-base] .scene canvas').count(), 1);
+      await frame.getByRole('button', { name: '管理基地' }).click();
+      await page.locator('dialog[data-starfall-base] .base-list').waitFor();
+      assert.equal(await page.locator('dialog[data-starfall-base] .base-list').count(), 1);
+      assert.equal(await page.locator('dialog[data-starfall-base] canvas').count(), 0);
+      assert.equal(
+        await page.locator('dialog[data-starfall-base] .minimap, dialog[data-starfall-base] .scene svg').count(),
+        0,
+      );
       await page.getByRole('button', { name: '建造', exact: true }).click();
       assert.equal(await page.locator('.blueprint-card').count(), 建筑蓝图表.length);
       await page.getByRole('button', { name: '返回原页面' }).click();
       assert.equal(await page.locator('dialog[data-starfall-base]').count(), 0);
       assert.deepEqual(errors.slice(before), [], 'UI raised an uncaught error');
-      assert.equal(await page.locator('#星陨手机宿主').count(), 0, 'Status must not execute or depend on the phone script');
-      assert.equal(await page.evaluate(() => window.__resourceReads), 1, 'Status and panorama must reuse one persisted archive read');
+      assert.equal(
+        await page.locator('#星陨手机宿主').count(),
+        0,
+        'Status must not execute or depend on the phone script',
+      );
+      assert.equal(
+        await page.evaluate(() => window.__resourceReads),
+        1,
+        'Status and base management must reuse one persisted archive read',
+      );
     }
-    console.log('PASS', mode, mode === 'broken' ? '— reproduced original failure with diagnostics' : '— day, tabs, pointer input and HTML escaping');
+    console.log(
+      'PASS',
+      mode,
+      mode === 'broken'
+        ? '— reproduced original failure with diagnostics'
+        : '— day, tabs, pointer input and HTML escaping',
+    );
   }
   await mkdir('qa-local/status-dom', { recursive: true });
   await page.screenshot({ path: 'qa-local/status-dom/fixed.png', fullPage: true });
 } finally {
-  await browser?.close(); server.closeAllConnections(); await new Promise(ok => server.close(ok));
+  await browser?.close();
+  server.closeAllConnections();
+  await new Promise(ok => server.close(ok));
 }

@@ -3,6 +3,27 @@
   "project": "星陨之后",
   "features": [
     {
+      "id": "CARD-BASE-LIST",
+      "name": "基地列表化与连续工作单",
+      "description": "按已批准方案移除伪3D地图，以设施和工程列表、统一工作单、有界草稿及受控职业修复取代空间操作；不改玩法、票据、存档和引用赋值语义。",
+      "status": "awaiting_manual",
+      "scope": ["src/星陨之后", "qa/星陨之后", "package.json", "PROGRESS.md", "DECISIONS.md", "session-handoff.md", "feature_list.json"],
+      "dependencies": [],
+      "acceptance": [
+        "默认设施列表，真实设施与工程分别计数、最多30行分页；全部既有经营、工程、能力、初始化迁移与账目操作可用。",
+        "工作单先展示成本和风险，支持显式建议派工、零人登记提示、会话内草稿与前置/职业修复返回；身份切换隔离，恢复重新报价。",
+        "本卡生产bundle不再依赖Pixi、canvas或地图；保留91项插画、单Worker、兼容资源标识和全部可信服务保护。",
+        "本地和隔离浏览器功能及资源对照通过；真实TauriTavern未执行则保持awaiting_manual，不自动操作玩家档案。"
+      ],
+      "required_gates": ["local", "browser", "host"],
+      "evidence": [
+        { "gate": "local", "command": "Node v26.13.1 pnpm check；定向strict TS/ESLint（4c构件，432逻辑/28QA/91素材）", "result": "PASS", "record": "qa/星陨之后/基地列表化.md" },
+        { "gate": "browser", "command": "qa:base、正式PNG三入口、四规模及100次整体预算（用户确认D-008；RSS归因风险保留）", "result": "PASS", "record": "qa/星陨之后/基地列表化.md" },
+        { "gate": "host", "command": "同一PNG的专用TauriTavern列表化交互与保存验收", "result": "NOT_RUN", "record": "PROGRESS.md" }
+      ],
+      "next_step": "用户已按D-008确认整体预算验收；同一4c候选完成本地/隔离验证，RSS增长风险保持NOT_ATTRIBUTED。等待用户指定专用TauriTavern资料/连接，按同一PNG验证交互、保存及长期资源；不得操作当前游玩档或标done。"
+    },
+    {
       "id": "CARD-LOAD-PERFORMANCE",
       "name": "单份静态资源与楼层加载优化",
       "description": "按用户批准的性能方案实施轻量楼层入口、卡内单份资源、外部刷新合并及保持引用隔离的受控源码去重；不新增运行时外部依赖、不降低图片质量或改玩法。",

@@ -112,7 +112,7 @@ import { 物资所在场景, 同场同行队友 } from '../../共用/地点地�
       <div class="section-row"><div class="lbl"><b>防御工事<small>${esc(聚.防御工事)}</small></b><em>${num(聚.工事耐久, 100)}%</em></div>${进度(聚.工事耐久 ?? 100, 'var(--c-accent)')}</div></div>`;
     h += 聚落条目卡('聚落规矩', 聚.规矩, 可编辑) + 聚落条目卡('聚落流言', 聚.流言, 可编辑);
     const 分 = 聚.分工 || {};
-    h += `<div class="card"${改('分工')}><div class="h-title">职业人口 · 手动配置</div><div class="t-soft">职业人数不是岗位占用。建筑运营、施工请在基地全景逐职业派工；女仆、妓女、陪酒女仅限女性。</div><div class="kv">${Object.entries(分工显示名).map(([键, 标签]) => `<div><b>${num(分[键])}</b><span>${标签}</span></div>`).join('')}</div></div>`;
+    h += `<div class="card"${改('分工')}><div class="h-title">职业人口 · 手动配置</div><div class="t-soft">职业人数不是岗位占用。建筑运营、施工请在“管理基地”逐职业派工；女仆、妓女、陪酒女仅限女性。</div><div class="kv">${Object.entries(分工显示名).map(([键, 标签]) => `<div><b>${num(分[键])}</b><span>${标签}</span></div>`).join('')}</div></div>`;
     const 库存 = 聚落库存(s);
     const 汇 = 汇总库存(库存.map(([, 物品]) => 物品));
     h += `<div class="card"><div class="h-title">公共库存</div><div class="kv">${[['食物', 汇.食物], ['水', 汇.水], ['药品', 汇.药品], ['燃料', 汇.燃料], ['建材', 汇.建材], ['晶核', Object.values(汇.晶核).reduce((a, b) => a + b, 0)]].map(([k, v]) => `<div><b>${num(v)}</b><span>${k}</span></div>`).join('')}</div></div>`;
