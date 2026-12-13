@@ -123,7 +123,7 @@ test('普通回合保留新版各类写入短入口，专项细则都能在相�
   assert.equal(平时[87], 条目(87));
   assert.equal(平时[119], undefined);
   assert.ok(平时[87].length < 条目(119).length / 4);
-  for (const 入口 of ['时间推进', '支线反馈', '攻城反馈', '物资操作', '势力反馈', '纪要提案', '当前目标']) {
+  for (const 入口 of ['时间推进', '身体记录反馈', '支线反馈', '攻城反馈', '物资操作', '势力反馈', '纪要提案', '当前目标']) {
     assert.ok(平时[87].includes(`/记录/${入口}`));
   }
   const 场景 = {
@@ -147,6 +147,54 @@ test('普通回合保留新版各类写入短入口，专项细则都能在相�
   assert.match(关系, /女性的名分伴侣.*最多一人/);
   assert.doesNotMatch(关系, /【设施与建造】|【搜刮与交易】/);
   assert.equal(预览世界书(测试世界书轮次(undefined, '继续。'))[119], 条目(119));
+});
+
+test('身体反馈核心常驻，增量协议、初始化例外与时间节点在细则和格式中一致', () => {
+  const 核心 = 预览世界书(测试世界书轮次(测试状态(400), '我在窗边听风。'))[87];
+  assert.match(核心, /add \/记录\/身体记录反馈/);
+  assert.match(核心, /最多\s*64\s*项数组/);
+  for (const 字段 of ['人物', '项目', '增加', '依据', '口腔', '阴道', '肛门', '无保护内射']) assert.ok(核心.includes(字段), 字段);
+  assert.match(核心, /逐字\s*2[～~–—-]240\s*字/);
+  assert.match(核心, /每助手楼层[／/]备选.*最多\s*\+3/);
+  assert.match(核心, /续写.*节点共享/);
+  assert.match(核心, /同场同部位一次/);
+  assert.match(核心, /只增不减/);
+  assert.match(核心, /无事件不变/);
+  assert.match(核心, /总值只读/);
+  for (const 操作 of ['replace', 'add', 'delta', 'remove', 'move']) assert.ok(核心.includes(操作), 操作);
+  assert.match(核心, /可信前状态.*具体开局待补字段.*一次.*末级.*非负整数初值/);
+  assert.match(核心, /初始化同轮不叠增/);
+  assert.match(核心, /保留玩家手动编辑/);
+  assert.match(核心, /受孕窗风险.*脚本.*合法增量/);
+
+  const 细则 = 条目(119).split('【身体记录与怀孕】')[1].split('【支线与暗线】')[0];
+  assert.match(细则, /每人每项.*\+3/);
+  assert.match(细则, /强度.*篇幅/);
+  assert.match(细则, /可信前状态/);
+  assert.match(细则, /截断.*不入账/);
+  const 格式 = 条目(88);
+  const 反馈 = JSON.parse(格式.match(/身体反馈示例：(\[.+\])/)[1]);
+  assert.deepEqual(反馈, [{ op: 'add', path: '/记录/身体记录反馈', value: [{ 人物: '苏婉', 项目: '阴道', 增加: 1, 依据: '苏婉与伴侣在卧室完成了一次同房。' }] }]);
+  const 时间 = JSON.parse(格式.match(/身体时间节点示例：(\[.+\])/)[1]);
+  assert.equal(时间[0].path, '/记录/时间推进');
+  assert.equal(时间[0].value.节点[0].变化[0].路径, '/记录/身体记录反馈');
+  assert.deepEqual(时间[0].value.节点[0].变化[0].值, 反馈[0].value);
+  assert.match(格式, /同一事实.*只选一处/);
+});
+
+test('身体、部位和反馈关键词展开兼容章节，续写承接而不污染普通回合', () => {
+  const s = 测试状态(400);
+  for (const 关键词 of ['身体', '身体记录', '身体记录反馈', '口腔', '阴道', '肛门', '内射', '无保护内射', '受孕窗风险']) {
+    const 提示 = 预览世界书(测试世界书轮次(s, `查看${关键词}。`))[119];
+    assert.match(提示, /【身体记录与怀孕】/, 关键词);
+    assert.match(提示, /\/记录\/身体记录反馈/, 关键词);
+    assert.doesNotMatch(提示, /【设施与建造】|【搜刮与交易】/, 关键词);
+    assert.ok(entries.find(项 => 项.id === 119).keys.includes(关键词), 关键词);
+  }
+  const 续写 = 测试世界书轮次(s, '继续。', '刚才需要核对身体记录反馈。');
+  续写.事件.get('commands')('continue');
+  assert.match(预览世界书(续写)[119], /【身体记录与怀孕】/);
+  assert.equal(预览世界书(测试世界书轮次(s, '我在窗边听风。'))[119], undefined);
 });
 
 test('确认词承接待处理攻城或交易，并按当前分支载入细则', () => {

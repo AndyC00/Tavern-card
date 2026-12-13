@@ -48,6 +48,7 @@ import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终
 // @include 命令改道.js
 // @include 玩家声明.ts
 // @include 开局补全结算.ts
+// @include 身体记录.ts
 // @include 衣着记录.ts
 // @include 字段保护.js
 // @include 聚落条目结算.js
@@ -119,6 +120,7 @@ import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终
         }
         整理人物衣着(variables?.stat_data);
         改道命令(variables, commands);
+        过滤身体记录命令(commands, 快照 ?? variables.stat_data);
         过滤建筑命令(commands, variables?.stat_data);
         库存顺序 = 读取库存顺序(commands);
         if (plain(variables.stat_data) && commands.some(命令 => 拆路径(命令.args?.[0])[0] === '修炼')) {

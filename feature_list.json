@@ -3,6 +3,26 @@
   "project": "星陨之后",
   "features": [
     {
+      "id": "CARD-BODY-DELTA",
+      "name": "女性身体记录的可信正增量结算",
+      "description": "四项累计数仅接受有正文依据的1～3增量，每人每项每助手楼层备选最多+3；保留可信开局一次初始化和玩家手动编辑，联动节点、风险与防重。",
+      "status": "in_progress",
+      "scope": ["src/星陨之后", "qa/星陨之后", "PROGRESS.md", "DECISIONS.md", "session-handoff.md", "feature_list.json"],
+      "dependencies": [],
+      "acceptance": [
+        "口腔、阴道、肛门、无保护内射总值禁止AI直接赋值、下降、清零及父级/移动旁路，仅核准1～3整数正增量，无事件不变。",
+        "每人每项每助手楼层备选累计最多+3，续写共享、重复解析防重、备选隔离；可信待补字段仅一次初始化，玩家编辑和旧档历史值保留。",
+        "受孕窗风险只来自核准新增量，跨日节点按发生时点计算，截断后的节点不入账。",
+        "定向回归与pnpm check通过；真实宿主未执行则保持awaiting_manual，不操作当前玩家资料。"
+      ],
+      "required_gates": ["local", "host"],
+      "evidence": [
+        { "gate": "local", "command": "Node v26.13.1 pnpm check（实施前基线）", "result": "PASS", "record": "PROGRESS.md" },
+        { "gate": "host", "command": "专用TauriTavern同一PNG的身体记录更新与保存验收", "result": "NOT_RUN", "record": "PROGRESS.md" }
+      ],
+      "next_step": "实施已批准增量协议、保护及测试，不操作玩家存档；最终本地检查后等待专用真实宿主验收。"
+    },
+    {
       "id": "CARD-BASE-LIST",
       "name": "基地列表化与连续工作单",
       "description": "按已批准方案移除伪3D地图，以设施和工程列表、统一工作单、有界草稿及受控职业修复取代空间操作；不改玩法、票据、存档和引用赋值语义。",

@@ -318,7 +318,7 @@ const 人物 = object({
   内心话: text(''),
   怀孕: object({ 状态: pick(['无', '怀孕', '分娩后'], '无'), 天数: number(0), 父亲: text(''), 类型: pick(['人类', '尸婴', '未知'], '人类') }),
   情感: 情感,
-  身体记录: object({                           // 只对女性生效：累计次数（同一场景同一部位算一次）
+  身体记录: object({                           // 【脚本】仅核准反馈可增长；可信开局一次初始化/玩家编辑除外
     口腔: number(0), 阴道: number(0), 肛门: number(0),
     无保护内射: number(0),
     受孕窗风险: number(0),                      // 【脚本】无保护内射发生在受孕窗内时自动 +1
@@ -506,6 +506,14 @@ const 记录 = object({
     人物: z.string().min(1), 支线: z.string().min(1), 原阶段: z.number().int().min(0).max(4),
     已发生: z.string().trim().min(2), 暗线: z.boolean().optional(), 重逢证据: z.string().trim().min(2).optional(),
   }).optional().catch(undefined),
+  身体记录反馈: z.array(z.object({
+    人物: z.string().trim().min(1), 项目: z.enum(['口腔', '阴道', '肛门', '无保护内射']),
+    增加: z.number().int().min(1).max(3), 依据: z.string().trim().min(2).max(240),
+  }).catch(undefined)).max(64).optional().catch(undefined),
+  身体记录回执: z.object({
+    轮次: z.string(), 额度: z.record(z.string(), z.number().int().min(0).max(3)),
+    近期: z.array(z.string()).max(64),
+  }).optional().catch(undefined),              // 【脚本】续写共享额度，最近依据防重
   时间推进: z.object({
     分钟: z.number().int().min(0).max(1440 * 36600),
     节点: z.array(z.object({
