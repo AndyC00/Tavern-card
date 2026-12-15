@@ -6,6 +6,9 @@ import { 基地列表摘要 } from '../../共用/基地列表';
 import type { 数值编辑服务 } from '../../共用/数值编辑字段';
 import type { OccupationSession } from './Occupation';
 import styles from './style.css';
+import homeStyles from './home.css';
+import listStyles from './lists.css';
+import mobileStyles from './mobile.css';
 type Options = {
   getService(): BaseService | undefined;
   ready(): Promise<unknown>;
@@ -162,7 +165,10 @@ function createBridge(container: HTMLElement, refresh: () => void, options: Opti
       container.querySelector('[data-base-resume]');
     const target = (event?.target as Element | undefined)?.closest<HTMLElement>('[data-base-open]');
     const tab = target?.dataset.baseOpen;
-    if ((tab === '设施' || tab === '工程' || tab === '账目') && target?.dataset.baseResume !== 'true') {
+    const phone = Boolean(target?.closest('[data-base-phone]'));
+    const shortcut = target?.dataset.baseSuggest ? { 类型: '派工', 实例ID: target.dataset.baseSuggest }
+      : target?.dataset.baseProject ? { 类型: '施工派工', 工程ID: target.dataset.baseProject } : undefined;
+    if ((tab === '设施' || tab === '工程' || tab === '账目' || tab === '营地' || tab === '建造') && target?.dataset.baseResume !== 'true') {
       remembered = {
         ...remembered,
         tab,
@@ -208,7 +214,7 @@ function createBridge(container: HTMLElement, refresh: () => void, options: Opti
     dialog.append(shell);
     const shadow = shell.attachShadow({ mode: 'open' });
     const style = document.createElement('style');
-    style.textContent = styles;
+    style.textContent = styles + mobileStyles + homeStyles + listStyles;
     shadow.append(style);
     const mount = document.createElement('div');
     mount.style.cssText = 'width:100%;height:100%;';
@@ -220,7 +226,7 @@ function createBridge(container: HTMLElement, refresh: () => void, options: Opti
     document.body.append(dialog);
     dialog.showModal();
     root = createRoot(mount);
-    root.render(<App bridge={bridge} />);
+    root.render(<App bridge={bridge} phone={phone} shortcut={shortcut} />);
     console.info('[星陨之后·基地全景] 已打开', snapshot.state.聚落?.名称);
   }
   function render() {

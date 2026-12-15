@@ -3,6 +3,26 @@
   "project": "星陨之后",
   "features": [
     {
+      "id": "CARD-BASE-MOBILE",
+      "name": "手机基地决策与派工体验重构",
+      "description": "将已确认的手机交互原型接入正式卡的随身手机和基地管理，沿用已有计算、提交和存档服务。",
+      "status": "awaiting_manual",
+      "scope": ["src/星陨之后", "qa/星陨之后", "package.json", "PROGRESS.md", "DECISIONS.md", "session-handoff.md", "feature_list.json"],
+      "dependencies": [],
+      "acceptance": [
+        "手机基地首屏可见要事与管理入口，营地、设施、工程、建造、账目可从底栏到达，旧档迁移与高级操作保留。",
+        "用现有职业、库存、工期和收支预览生成派工草稿及操作反馈，调整人数不跳动，仅显式确认一次才提交，保留零人开工、票据、只读和草稿边界。",
+        "正式 PNG 的 320 至 430 像素五档触屏路径、现有基地和相关入口隔离回归通过；同一 PNG 等待专用真实宿主验收。"
+      ],
+      "required_gates": ["local", "browser", "host"],
+      "evidence": [
+        { "gate": "local", "command": "node --test 基地列表.test.mjs（11/11）及 pnpm check", "result": "PASS", "record": "qa/星陨之后/基地手机体验.md" },
+        { "gate": "browser", "command": "pnpm build:card、pnpm qa:base；正式 PNG 五档与只读手机用例", "result": "PASS", "record": "qa/星陨之后/基地手机体验.md" },
+        { "gate": "host", "command": "专用 TauriTavern 同一 PNG 的手机入口、派工、回执及重开保存验收", "result": "NOT_RUN", "record": "PROGRESS.md" }
+      ],
+      "next_step": "等待用户指定专用 TauriTavern 资料和连接；核对 SHA-256 37c7c53d9218cd3167a882b0e4ca01111fed1e70c0c25d1b76c5615da88f1837 的正式 PNG，按基地手机体验.md 验收，不操作当前游玩档。"
+    },
+    {
       "id": "CARD-UX-NINE",
       "name": "九项游玩体验增强",
       "description": "修炼记录、异常筛选、底栏布局、开局定位、显示偏好、失散线索、预警、资源预测与连接恢复。",

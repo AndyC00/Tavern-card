@@ -3,8 +3,8 @@ import {
   blueprints,
   blueprint,
   configuration,
+  formatMaterials,
   formatResources,
-  formatAssignments,
   needsAttention,
   type FacilityRow,
   type ProjectRow,
@@ -21,6 +21,7 @@ export type Navigation = {
   page: number;
   scroll: number;
   focus?: string;
+  filtersOpen?: boolean;
 };
 export const emptyNavigation = (): Navigation => ({
   query: '',
@@ -32,6 +33,7 @@ export const emptyNavigation = (): Navigation => ({
 });
 type Props = {
   snapshot: Snapshot;
+  compact?: boolean;
   tab: string;
   facilities: FacilityRow[];
   projects: ProjectRow[];
@@ -43,9 +45,21 @@ type Props = {
   build(id: string): void;
 };
 
+function matchesStatus(row: FacilityRow | ProjectRow, status: string) {
+  return (
+    status === '全部' ||
+    (status === '待处理' ? needsAttention(row) : row.status === status || row.reasons.includes(status))
+  );
+}
+
+function facilityOutput({ 产出 = {} }: RecordData = {}) {
+  return Object.keys(产出).length > 0 ? `预计日产 ${formatResources(产出)}` : '';
+}
+
 /** A bounded, ordinary document list: no renderer, coordinates or hidden scene. */
 export function Lists({
   snapshot,
+  compact = false,
   tab,
   facilities,
   projects,
@@ -57,92 +71,48 @@ export function Lists({
   build,
 }: Props) {
   const readonly = Boolean(snapshot.view.只读原因 || !snapshot.view.票据);
-  const filter = (value: Partial<Navigation>) => update({ ...value, page: 0, scroll: 0 });
+  const { filtersOpen = !compact } = nav;
+  const { 设施运行预测 = {} } = snapshot.view;
+  const filter = (value: Partial<Navigation>) => update({ page: 0, scroll: 0, focus: undefined, ...value });
+  const query = nav.query.trim().toLocaleLowerCase();
   const rows = tab === '工程' ? projects : facilities;
   const types = new Set(rows.map(row => row.blueprint));
+  const choices = blueprints.filter(b => types.has(b.ID));
+  const statuses = new Set(rows.flatMap(row => [row.status, ...row.reasons]));
+  if (nav.status !== '全部' && nav.status !== '待处理') statuses.add(nav.status);
   const filtered = rows.filter(
     row =>
-      `${row.name} ${row.id}`.toLocaleLowerCase().includes(nav.query.trim().toLocaleLowerCase()) &&
+      `${row.name} ${row.id}`.toLocaleLowerCase().includes(query) &&
       (nav.pool === '全部' || blueprint(row.blueprint)?.池 === nav.pool) &&
       (nav.type === '全部' || row.blueprint === nav.type) &&
-      (nav.status === '全部' ||
-        (nav.status === '待处理'
-          ? needsAttention(row)
-          : row.status === nav.status || row.reasons.includes(nav.status))),
+      matchesStatus(row, nav.status),
   );
   const pages = Math.max(1, Math.ceil(filtered.length / 30)),
     page = Math.min(nav.page, pages - 1);
+  const catalog =
+    tab === '建造'
+      ? blueprints
+          .filter(
+            b => (nav.pool === '全部' || b.池 === nav.pool) && `${b.名称} ${b.ID}`.toLocaleLowerCase().includes(query),
+          )
+          .sort(
+            (a, b) =>
+              Number(Boolean(snapshot.view.蓝图状态?.[b.ID]?.可执行)) -
+              Number(Boolean(snapshot.view.蓝图状态?.[a.ID]?.可执行)),
+          )
+      : [];
+  const activeFilters = [nav.pool, nav.type, nav.status].filter(value => value !== '全部' && value !== '待处理');
   return (
-    <>
+    <div className="management-list">
       <div className="filters">
         <input
           type="search"
           aria-label={tab === '建造' ? '搜索建筑蓝图' : '搜索设施或工程'}
-          placeholder="名称或编号…"
+          placeholder="名称或编号"
           value={nav.query}
           onChange={e => filter({ query: e.target.value })}
         />
-        <select aria-label="筛选建筑池" value={nav.pool} onChange={e => filter({ pool: e.target.value })}>
-          <option>全部</option>
-          <option>基地</option>
-          <option>特殊</option>
-        </select>
         {tab !== '建造' && (
-          <>
-            <select aria-label="筛选蓝图类型" value={nav.type} onChange={e => filter({ type: e.target.value })}>
-              <option value="全部">全部类型</option>
-              {blueprints
-                .filter(b => types.has(b.ID))
-                .map(b => (
-                  <option key={b.ID} value={b.ID}>
-                    {b.名称}
-                  </option>
-                ))}
-            </select>
-            <select aria-label="筛选状态" value={nav.status} onChange={e => filter({ status: e.target.value })}>
-              <option>全部</option>
-              <option>待处理</option>
-              {[...new Set([...rows.flatMap(row => [row.status, ...row.reasons]), ...(nav.status === '全部' || nav.status === '待处理' ? [] : [nav.status])])].sort().map(status => (
-                <option key={status}>{status}</option>
-              ))}
-            </select>
-          </>
-        )}
-      </div>
-      {tab === '建造' ? (
-        <div className="catalog">
-          {[...blueprints]
-            .sort(
-              (a, b) =>
-                Number(Boolean(snapshot.view.蓝图状态?.[b.ID]?.可执行)) -
-                Number(Boolean(snapshot.view.蓝图状态?.[a.ID]?.可执行)),
-            )
-            .filter(b => (nav.pool === '全部' || b.池 === nav.pool) && b.名称.includes(nav.query))
-            .map(b => {
-              const cfg = configuration(b.ID, 1)!,
-                available = snapshot.view.蓝图状态?.[b.ID];
-              return (
-                <button
-                  className="blueprint-card"
-                  key={b.ID}
-                  data-row-id={b.ID}
-                  onClick={() => {
-                    update({ focus: b.ID });
-                    build(b.ID);
-                  }}
-                >
-                  <img className="building-art" src={art(b.ID, 1)} alt="" loading="lazy" />
-                  <b>{b.名称}</b>
-                  <span>{formatResources(Object.keys(cfg.产出).length ? cfg.产出 : cfg.效果)}</span>
-                  <small>
-                    {b.锁定原因 ? '尚未开放' : available?.可执行 ? '可以建设' : (available?.原因 ?? '查看条件')}
-                  </small>
-                </button>
-              );
-            })}
-        </div>
-      ) : (
-        <>
           <button
             className={`attention ${nav.status === '待处理' ? 'active' : ''}`}
             aria-pressed={nav.status === '待处理'}
@@ -150,106 +120,118 @@ export function Lists({
           >
             待处理 {rows.filter(needsAttention).length}
           </button>
-          <p className="muted" role="status">
-            {facilities.length} 座设施 · {projects.length} 项工程 · 匹配 {filtered.length} 项 · 第 {page + 1} / {pages}{' '}
-            页
-          </p>
-          {filtered.slice(page * 30, (page + 1) * 30).map(row => (
-            <article
-              className="management-row"
-              key={row.id}
-              data-row-id={row.id}
-              onClickCapture={() => update({ focus: row.id })}
-            >
-              <h3>
-                {row.name}{' '}
-                <small>
-                  {row.id} · {row.level} 级
-                </small>
-              </h3>
-              {tab === '设施' ? (
-                <>
-                  <p>
-                    运营 {row.raw.投入人手 ?? 0} / {configuration(row.blueprint, row.level)?.所需人手 ?? 0} 人 ·{' '}
-                    {row.status}
-                  </p>
-                  {'project' in row && row.project && (
-                    <p>
-                      关联工程：{row.project} · <button onClick={() => selectProject(row.project!)}>查看工程</button>
-                    </p>
-                  )}
-                </>
-              ) : (
-                <>
-                  <p>
-                    {row.raw.类型} · {row.status} · 优先级 {row.raw.优先级 ?? 0}
-                  </p>
-                  <p>
-                    {row.raw.已完成人日} / {row.raw.总人日} 人日 · 施工 {row.raw.投入人数 ?? 0} 人 ·{' '}
-                    {formatAssignments(row.raw.职业派工)}
-                  </p>
-                  <p>
-                    预计竣工：
-                    {snapshot.view.工期?.[row.id]?.预计完工日 != null
-                      ? `第 ${snapshot.view.工期[row.id].预计完工日} 天日末，次日生效`
-                      : snapshot.view.预测中
-                        ? '核算中'
-                        : '未定'}
-                  </p>
-                </>
-              )}
-              {!!row.reasons.length && <p className="danger-text">{row.reasons.join(' · ')}</p>}
-              <div className="row-actions">
-                {tab === '工程' ? (
-                  <button disabled={readonly} onClick={() => begin({ 类型: '施工派工', 工程ID: row.id })}>
-                    调整施工
-                  </button>
-                ) : row.status === '损坏' ? (
-                  <button disabled={readonly} onClick={() => begin({ 类型: '修缮', 实例ID: row.id })}>
-                    修缮
-                  </button>
-                ) : (
-                  Boolean(configuration(row.blueprint, row.level)?.所需人手) && (
-                    <button disabled={readonly} onClick={() => begin({ 类型: '派工', 实例ID: row.id })}>
-                      安排运营
-                    </button>
-                  )
-                )}
-                <button onClick={() => (tab === '工程' ? selectProject(row.id) : select(row.id))}>详情</button>
-              </div>
-            </article>
-          ))}
-          {!filtered.length && <div className="notice">
-            {nav.status !== '全部' && !rows.some(row => nav.status === '待处理' ? needsAttention(row) : row.status === nav.status || row.reasons.includes(nav.status))
-              ? `当前已无「${nav.status}」项目。` : '暂无匹配项目。'}
-            <button onClick={() => filter(emptyNavigation())}>查看全部{tab}</button>
-          </div>}
-          <div className="pagination">
-            <button disabled={page === 0} onClick={() => update({ page: page - 1, scroll: 0 })}>
-              上一页
-            </button>
-            <button disabled={page >= pages - 1} onClick={() => update({ page: page + 1, scroll: 0 })}>
-              下一页
-            </button>
+        )}
+        <button
+          className="filter-toggle"
+          aria-expanded={filtersOpen}
+          onClick={() => update({ filtersOpen: !filtersOpen })}
+        >
+          筛选
+        </button>
+      </div>
+      {filtersOpen ? (
+        <div className="list-selects">
+          <select aria-label="筛选建筑池" value={nav.pool} onChange={e => filter({ pool: e.target.value })}>
+            <option value="全部">全部分区</option>
+            <option>基地</option>
+            <option>特殊</option>
+          </select>
+          {tab !== '建造' && (
+            <>
+              <select aria-label="筛选蓝图类型" value={nav.type} onChange={e => filter({ type: e.target.value })}>
+                <option value="全部">全部类型</option>
+                {choices.map(b => (
+                  <option key={b.ID} value={b.ID}>
+                    {b.名称}
+                  </option>
+                ))}
+              </select>
+              <select aria-label="筛选状态" value={nav.status} onChange={e => filter({ status: e.target.value })}>
+                <option value="全部">全部状态</option>
+                <option>待处理</option>
+                {[...statuses].sort().map(status => (
+                  <option key={status}>{status}</option>
+                ))}
+              </select>
+            </>
+          )}
+        </div>
+      ) : (
+        activeFilters.length > 0 && (
+          <div className="list-chips">
+            {nav.pool !== '全部' && <button onClick={() => filter({ pool: '全部' })}>{nav.pool} ×</button>}
+            {nav.type !== '全部' && (
+              <button onClick={() => filter({ type: '全部' })}>{blueprint(nav.type).名称} ×</button>
+            )}
+            {nav.status !== '全部' && nav.status !== '待处理' && (
+              <button onClick={() => filter({ status: '全部' })}>{nav.status} ×</button>
+            )}
           </div>
-          <details>
-            <summary>同型建筑批量管理</summary>
+        )
+      )}
+      {tab === '建造' ? (
+        <div className="catalog">
+          {catalog.length === 0 && (
+            <div className="notice">
+              暂无匹配蓝图。<button onClick={() => filter(emptyNavigation())}>查看全部蓝图</button>
+            </div>
+          )}
+          {catalog.map(b => {
+            const cfg = configuration(b.ID, 1)!,
+              available = snapshot.view.蓝图状态?.[b.ID];
+            return (
+              <button
+                className="blueprint-card"
+                key={b.ID}
+                data-row-id={b.ID}
+                onClick={() => {
+                  update({ focus: b.ID });
+                  build(b.ID);
+                }}
+              >
+                <img className="building-art" src={art(b.ID, 1)} alt="" loading="lazy" />
+                <b>{b.名称}</b>
+                <span className="blueprint-cost">
+                  {formatMaterials(cfg.材料)} · {cfg.总人日} 人日
+                </span>
+                <span>
+                  最多 {cfg.最大施工人数} 人施工{cfg.所需人手 > 0 ? ` · 运营 ${cfg.所需人手} 人` : ''}
+                </span>
+                <span>
+                  {Object.keys(cfg.产出).length
+                    ? `满员日产 ${formatResources(cfg.产出)}`
+                    : `能力 ${formatResources(cfg.效果)}`}
+                </span>
+                <small className={available?.可执行 ? 'build-ready' : 'build-locked'}>
+                  {b.锁定原因 ? '尚未开放' : available?.可执行 ? '可以建设' : (available?.原因 ?? '查看条件')}
+                </small>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <>
+          <details className="list-batch">
+            <summary>
+              <span>同型建筑批量管理</span>
+              <small>
+                {filtered.length === rows.length ? `全部 ${rows.length}` : `匹配 ${filtered.length} / ${rows.length}`}
+              </small>
+            </summary>
             <p className="notice">影响该类型全部符合条件对象，不是当前页或搜索结果。</p>
             <label>
               选择批量类型
               <select aria-label="批量蓝图类型" value={nav.type} onChange={e => filter({ type: e.target.value })}>
                 <option value="全部">请选择类型</option>
-                {blueprints
-                  .filter(b => types.has(b.ID))
-                  .map(b => (
-                    <option value={b.ID} key={b.ID}>
-                      {b.名称}
-                    </option>
-                  ))}
+                {choices.map(b => (
+                  <option value={b.ID} key={b.ID}>
+                    {b.名称}
+                  </option>
+                ))}
               </select>
             </label>
-            {blueprints
-              .filter(b => types.has(b.ID) && nav.type === b.ID)
+            {choices
+              .filter(b => nav.type === b.ID)
               .map(b => (
                 <section key={b.ID}>
                   <h3>{b.名称}</h3>
@@ -274,8 +256,111 @@ export function Lists({
                 </section>
               ))}
           </details>
+          {filtered.slice(page * 30, (page + 1) * 30).map(row => {
+            const { 所需人手 = 0, 效果 = {} } = configuration(row.blueprint, row.level) ?? {};
+            const extra = row.reasons.filter(reason => reason !== row.status);
+            return (
+              <article
+                className="management-row"
+                key={row.id}
+                data-row-id={row.id}
+                onClickCapture={() => update({ focus: row.id })}
+              >
+                <img className="building-art" src={art(row.blueprint, row.level)} alt="" loading="lazy" />
+                <div className="row-info">
+                  <h3>
+                    {row.name} <small>{row.level} 级</small>
+                  </h3>
+                  <p className="row-state">
+                    {row.id} ·{' '}
+                    <span className={needsAttention(row) ? 'danger-text' : ''}>
+                      {[row.status, ...extra].join(' · ')}
+                    </span>
+                  </p>
+                  {tab === '设施' ? (
+                    <p>{所需人手 ? `运营 ${row.raw.投入人手 ?? 0}/${所需人手} 人` : formatResources(效果)}</p>
+                  ) : (
+                    <p>
+                      {row.raw.类型} · {row.raw.已完成人日} / {row.raw.总人日} 人日 · 已派 {row.raw.投入人数 ?? 0} 人
+                    </p>
+                  )}
+                  {tab === '设施' && row.status === '运行' && <p>{facilityOutput(设施运行预测[row.id])}</p>}
+                </div>
+                <div className="row-actions">
+                  {tab === '工程' ? (
+                    <>
+                      {row.status === '暂停' && (
+                        <button disabled={readonly} onClick={() => begin({ 类型: '复工', 工程ID: row.id })}>
+                          复工
+                        </button>
+                      )}
+                      <button disabled={readonly} onClick={() => begin({ 类型: '施工派工', 工程ID: row.id })}>
+                        调整施工
+                      </button>
+                    </>
+                  ) : row.status === '损坏' ? (
+                    <button disabled={readonly} onClick={() => begin({ 类型: '修缮', 实例ID: row.id })}>
+                      修缮
+                    </button>
+                  ) : (
+                    Boolean(所需人手) && (
+                      <button disabled={readonly} onClick={() => begin({ 类型: '派工', 实例ID: row.id })}>
+                        安排运营
+                      </button>
+                    )
+                  )}
+                  <button
+                    className="row-detail"
+                    onClick={() => (tab === '工程' ? selectProject(row.id) : select(row.id))}
+                  >
+                    详情
+                  </button>
+                </div>
+                {tab === '工程' && (
+                  <div className="row-progress">
+                    <progress aria-label={`${row.name}施工进度`} value={row.progress} max="1" />
+                    <p>
+                      预计竣工：
+                      {snapshot.view.工期?.[row.id]?.预计完工日 != null
+                        ? `第 ${snapshot.view.工期[row.id].预计完工日} 天日末，次日生效`
+                        : snapshot.view.预测中
+                          ? '核算中'
+                          : '未定'}
+                    </p>
+                  </div>
+                )}
+                {'project' in row && row.project && (
+                  <button className="row-project" onClick={() => selectProject(row.project!)}>
+                    关联工程：{row.project} · 查看工程
+                  </button>
+                )}
+              </article>
+            );
+          })}
+          {!filtered.length && (
+            <div className="notice">
+              {nav.status !== '全部' && !rows.some(row => matchesStatus(row, nav.status))
+                ? `当前已无「${nav.status}」项目。`
+                : '暂无匹配项目。'}
+              <button onClick={() => filter(emptyNavigation())}>查看全部{tab}</button>
+            </div>
+          )}
+          <p className="muted" role="status">
+            {facilities.length} 座设施 · {projects.length} 项工程 · 匹配 {filtered.length} 项 · 第 {page + 1} / {pages}{' '}
+            页
+          </p>
+          {pages > 1 && (
+            <div className="pagination">
+              <button disabled={page === 0} onClick={() => filter({ page: page - 1 })}>
+                上一页
+              </button>
+              <button disabled={page >= pages - 1} onClick={() => filter({ page: page + 1 })}>
+                下一页
+              </button>
+            </div>
+          )}
         </>
       )}
-    </>
+    </div>
   );
 }

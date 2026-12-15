@@ -2,8 +2,9 @@
 
 ## 当前状态 / Current State
 
-- Last Updated 2026-12-15（Pacific/Auckland）。
-- `CARD-UX-NINE` 已完成本地实现和隔离浏览器验证，状态为 `awaiting_manual`。既有任务的宿主验收状态保持不变。
+- Last Updated 2026-12-16（Pacific/Auckland）。
+- `CARD-BASE-MOBILE` 手机基地决策与派工体验重构已完成本地实现和隔离浏览器验证，状态为 `awaiting_manual`；等待用户指定专用 TauriTavern 用同一正式 PNG 验收。实现与玩家路径见 `qa/星陨之后/基地手机体验.md`。
+- `CARD-UX-NINE` 保持 `awaiting_manual`，既有任务与宿主验收结论不变。
 - 本轮基线 `bf0f72a`，前置构建与既有结算回归修复单独提交为 `de0709e`。以下保留前几轮的基线记录。
 - 本次列表化实施基线：`89dc5a3`，开始时工作区干净；交付文件为 `src/星陨之后/导出/星陨之后.png`。
 - harness 实施前基线：`e5f4d4d`。原开发手册完整迁至 `docs/tavern-development.md`，已与
@@ -19,6 +20,18 @@
 - 已实现单份静态资源、历史轻入口、外部刷新合并及独立实例的白名单工厂源码去重，详细说明见 `qa/星陨之后/加载性能.md`。
 
 ## 验证证据 / Verification Evidence
+
+### 2026-12-16 手机基地决策与派工 CARD-BASE-MOBILE
+
+候选正式 PNG `src/星陨之后/导出/星陨之后.png`，SHA-256 `37c7c53d9218cd3167a882b0e4ca01111fed1e70c0c25d1b76c5615da88f1837`。不跟踪导出物。
+
+| 门槛 | 命令与结果 | 记录 |
+| --- | --- | --- |
+| local | `node --test src/星陨之后/工具/基地列表.test.mjs`：11/11 PASS；`pnpm check` 见本轮最终检查记录 | `qa/星陨之后/基地手机体验.md` |
+| browser | 正式 PNG 的 `base-mobile-browser.mjs` 五档 320/360/375/390/430 与只读 PASS；`pnpm qa:base` 旧基地隔离回归与手机用例均 PASS | `qa/星陨之后/基地手机体验.md` |
+| host | 专用 TauriTavern 同一 PNG 的手机入口、派工、回执和保存验收：NOT_RUN；未启动或操作玩家资料 | 用户明确指定专用资料后执行 |
+
+本轮玩家路径与保留边界说明集中在 `qa/星陨之后/基地手机体验.md`；原四页签桌面布局、批量管理、职业配置、旧档迁移与可信服务保持不变，没有新增存档字段或数值规则。
 
 ### 2026-12-15 九项游玩体验增强 CARD-UX-NINE
 

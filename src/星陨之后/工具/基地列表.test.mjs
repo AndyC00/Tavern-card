@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import vm from 'node:vm';
 import ts from 'typescript';
-import { 基地设施列表, 基地工程列表, 基地列表摘要 } from '../共用/基地列表.ts';
+import { 基地今日要事, 基地设施列表, 基地工程列表, 基地列表摘要 } from '../共用/基地列表.ts';
 import { 建筑蓝图表, 建筑等级配置, 获取建筑蓝图 } from '../共用/建筑目录.ts';
 
 const source = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -153,4 +153,54 @@ test('空白摘要与后台预测使用可辨认文案，轻入口复用统一�
   assert.match(基地列表摘要({}, {}), /尚无设施或工程/);
   assert.match(基地列表摘要({}, { 预测中: true }), /预测中…/);
   assert.match(source('共用/基地摘要.ts'), /return 基地列表摘要\(状态, 视图\);/);
+});
+
+test('今日要事从预测缺口定位可增派设施与停工工程，只提供入口数据', () => {
+  const s = snapshot([
+    facility('建筑-1', { 投入人手: 0, 职业派工: {} }),
+    facility('建筑-2', { 投入人手: 2, 职业派工: { 工匠: 2 } }),
+  ], [
+    project('工程-1', '建筑-9', { 职业派工: {}, 投入人数: 0 }),
+    project('工程-2', '建筑-10', { 状态: '暂停', 职业派工: {} }),
+  ], {
+    收支: {
+      资源: [{ 资源ID: '食物', 库存: 80, 净额: 0 }, { 资源ID: '水', 库存: 8, 净额: -20 }],
+    },
+    劳动力: { 职业: { 空闲: { 可派: 2 } } },
+    设施运行预测: { '建筑-1': { 状态: '运行' }, '建筑-2': { 状态: '运行' } },
+  });
+  const original = structuredClone(s);
+  assert.deepEqual(基地今日要事(s.state, s.view), {
+    资源: '水', 缺口: 12, 设施ID: '建筑-1', 工程ID: '工程-1',
+  });
+  assert.deepEqual(s, original, '定位待办不得写入派工、工程或预测');
+});
+
+test('今日要事不越过预测、只读和停用状态，也不把待处理全部当作可预览项', () => {
+  const s = snapshot([facility('建筑-1', { 投入人手: 0, 职业派工: {} })],
+    [project('工程-1', '建筑-9', { 职业派工: {}, 投入人数: 0, 状态: '暂停' })], {
+      收支: {
+        资源: [{ 资源ID: '食物', 库存: 80, 净额: 0 }, { 资源ID: '水', 库存: 8, 净额: -20 }],
+      },
+      劳动力: { 职业: { 空闲: { 可派: 2 } } },
+      设施运行预测: { '建筑-1': { 状态: '运行' } },
+    });
+  assert.equal(基地今日要事(s.state, s.view).工程ID, '', '暂停工程应等待复工而不是施工派工');
+  assert.deepEqual(基地今日要事(s.state, { ...s.view, 预测中: true }), {
+    资源: '', 缺口: 0, 设施ID: '', 工程ID: '',
+  });
+  assert.deepEqual(基地今日要事(s.state, { ...s.view, 预测错误: '核算失败' }), {
+    资源: '', 缺口: 0, 设施ID: '', 工程ID: '',
+  });
+  assert.deepEqual(基地今日要事(s.state, { ...s.view, 只读原因: '历史楼层只读' }), {
+    资源: '水', 缺口: 12, 设施ID: '', 工程ID: '',
+  });
+  s.view.收支.资源[1].库存 = 30;
+  s.view.设施运行预测['建筑-1'].状态 = '缺员';
+  assert.equal(基地今日要事(s.state, s.view).缺口, 0);
+  assert.equal(基地今日要事(s.state, s.view).设施ID, '建筑-1', '收支足够时仍可定位无产出缺员');
+  s.view.收支.资源[1].库存 = 8;
+  s.view.劳动力.职业 = { 女仆: { 可派: 2 } };
+  s.view.设施运行预测['建筑-1'].状态 = '缺员';
+  assert.equal(基地今日要事(s.state, s.view).设施ID, '建筑-1', '集水棚允许任意职业，不能误判为不可派');
 });

@@ -116,15 +116,40 @@ export function migrationWorkerSnapshot(snapshot: Snapshot, migration: RecordDat
   }));
   return { ...snapshot, view: { ...snapshot.view, 劳动力: { ...snapshot.view.劳动力, 职业 } } };
 }
-export function suggestedAssignments(snapshot: Snapshot, blueprintId: string, count = 1) {
-  let remaining = suggestedWorkers(snapshot, blueprintId, count);
-  const free = availableWorkers(snapshot), result: RecordData = {};
-  for (const key of ['空闲', '工匠', ...occupationKeys.filter(key => key !== '工匠')]) {
-    const amount = Math.min(remaining, free[key]);
-    if (amount > 0) result[key] = amount;
-    remaining -= amount;
+const workerOrder = ['空闲', '工匠', ...occupationKeys.filter(key => key !== '工匠')];
+// 只填草稿。先保留玩家已选来源，再补合法余量，不从其他设施调人。
+function fitWorkers(total: number, keys: readonly string[], free: RecordData, current: RecordData) {
+  const result: RecordData = {};
+  let remaining = total;
+  for (const pool of [current, free]) {
+    for (const key of workerOrder) {
+      if (!keys.includes(key)) continue;
+      const used = result[key] ?? 0;
+      const extra = Math.min(remaining, Math.min(free[key], Number(pool[key] ?? 0)) - used);
+      if (extra > 0) {
+        result[key] = used + extra;
+        remaining -= extra;
+      }
+    }
   }
   return result;
+}
+export function suggestedAssignments(snapshot: Snapshot, blueprintId: string, count = 1) {
+  return fitWorkers(suggestedWorkers(snapshot, blueprintId, count), workerKeys, availableWorkers(snapshot), {});
+}
+export function staffingPlan(snapshot: Snapshot, action: RecordData) {
+  const construction = action.类型 !== '派工';
+  const system = snapshot.view.系统;
+  const target = action.类型 === '建造' ? action : construction ? system.工程[action.工程ID] : system.实例[action.实例ID];
+  const config = configuration(target.蓝图ID, target.等级 ?? 1)!;
+  const limit = action.类型 === '建造' ? config.最大施工人数 * Number(action.数量)
+    : construction ? target.最大施工人数 : config.所需人手;
+  const keys = allowedWorkers(target.蓝图ID, construction);
+  const existing = existingAssignments(snapshot, action);
+  const free = availableWorkers(snapshot, existing);
+  const max = Math.min(limit, keys.reduce((sum, key) => sum + free[key], 0));
+  return { limit, max, existing, config, adjust: (n: number) =>
+    withAssignments(action, fitWorkers(Math.min(n, max), keys, free, action.职业派工 ?? existing)) };
 }
 export function migrationAssignments(migration: RecordData = {}) {
   const suggestion = migration.建议职业派工 ?? migration.迁移派工;

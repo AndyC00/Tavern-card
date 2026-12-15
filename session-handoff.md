@@ -2,23 +2,30 @@
 
 ## Current Objective
 
-2026-12-15（Pacific/Auckland），九项体验增强 `CARD-UX-NINE` 已完成本地及隔离验证，保留 `awaiting_manual`。前置修复单独提交为 `de0709e`。
+2026-12-16（Pacific/Auckland），手机基地决策与派工体验重构 `CARD-BASE-MOBILE` 已接入正式卡，本地和隔离浏览器验证完成，保留 `awaiting_manual`。本轮基线 `aa1a8b4`；提交以 `git log -1` 为准。
 
 ## Files
 
-主要改动在 `src/星陨之后/` 的共用显示偏好、服务恢复、基地摘要与列表、底部状态栏、手机、开局、基地全景、修炼服务以及线索更新规则。对应测试位于卡片的工具目录和 `qa/星陨之后/host/`。
+- `src/星陨之后/界面/基地全景/`：新增 `Home.tsx`、`Decision.tsx`、`home.css`、`lists.css`、`mobile.css`，调整 `App.tsx`、`Lists.tsx`、`index.tsx`、`model.ts`；保留 `ProjectDetails.tsx`、`Occupation.tsx` 和桌面四页签。
+- `src/星陨之后/共用/基地列表.ts` 与摘要手机入口，`src/星陨之后/脚本/状态栏/人物与基地页.js`：今日要事定位与手机入口，仍只用既有可信服务。
+- `src/星陨之后/工具/基地列表.test.mjs`、`qa/星陨之后/host/base-mobile-browser.mjs`、`qa/星陨之后/基地手机体验.md`：逻辑用例、正式 PNG 手机路径和玩家验收记录。
+- `package.json` 仅把手机浏览器用例加入 `qa:base`；`PROGRESS.md`、`DECISIONS.md`、`feature_list.json` 和本文件保存本轮证据与交接。
 
 ## Verification Evidence
 
-本轮 `pnpm.cmd check`、`pnpm.cmd qa:base` 及 opening、status、phone、resource 四组隔离浏览器检查通过。候选哈希、命令、通过范围及九项玩家路径见 `PROGRESS.md` 的 CARD-UX-NINE 记录。
+`node --test src/星陨之后/工具/基地列表.test.mjs` 11/11 通过。正式 PNG `src/星陨之后/导出/星陨之后.png` SHA-256 `37c7c53d9218cd3167a882b0e4ca01111fed1e70c0c25d1b76c5615da88f1837`；`CHROME_BIN=/usr/bin/google-chrome node qa/星陨之后/host/base-mobile-browser.mjs` 在 320/360/375/390/430 五档触屏与只读用例通过，`pnpm qa:base` 既有基地套件与新增手机用例通过。最终 `pnpm check` 结果见 `PROGRESS.md` 本轮记录。全部是隔离 Chromium，不是 TauriTavern。
 
 ## Blockers
 
-真实 TauriTavern 验收为 `NOT_RUN`。未访问当前玩家资料。此前版本的性能数据和真实宿主结果不移作本次证据。
+专用 TauriTavern 同一 PNG 的真实入口、派工、回执和关闭重开保存验收为 `NOT_RUN`。未启动同步、未访问或改写玩家当前资料。此前版本的性能数据和真实宿主结论不移作本次证据。
 
 ## Next Session / Recommended Next Step
 
-先核对工作区和 `pnpm.cmd check`。用户指定专用资料和连接后，核对当前 PNG 哈希，逐项核验九条玩家路径及重开保存。没有真实证据时保持等待验收。
+先读 `qa/星陨之后/基地手机体验.md` 并核对 `git status --short`。用户明确指定可消耗的专用 TauriTavern 资料和连接后，核对当前 PNG 哈希，按矩阵验证手机入口、预测中/只读、运营与施工派工、零人建造回执及关闭重开。未获得授权保持等待验收，不操作当前游玩档、不标 `done`。
+
+## 历史交接存档（2026-12-15）
+
+九项体验增强 `CARD-UX-NINE` 已完成本地及隔离验证，保持 `awaiting_manual`；前置修复提交为 `de0709e`。改动涉及共用显示偏好、服务恢复、基地摘要与列表、底部状态栏、手机、开局、基地全景、修炼服务以及线索更新规则；`pnpm check`、`pnpm qa:base` 及 opening、status、phone、resource 隔离浏览器检查通过。真实宿主未执行，玩家资料未访问。玩家路径与证据见 `PROGRESS.md` 的 CARD-UX-NINE 记录。
 
 ## 历史交接存档（2026-12-11）
 

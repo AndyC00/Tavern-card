@@ -1,0 +1,248 @@
+.base-app .management-list {
+  --list-ink: #20473d;
+  --list-dim: #646358;
+  --list-line: #d9cbb3;
+  --list-paper: #fffaf0;
+  --list-rust: #9a4126;
+  --list-art: clamp(54px, 17vw, 74px);
+  font-variant-numeric: tabular-nums;
+}
+.base-app .management-list .filters,
+.base-app .list-selects,
+.base-app .list-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.base-app .management-list .filters {
+  flex-wrap: nowrap;
+}
+.base-app .management-list .filters input,
+.base-app .list-selects select {
+  flex: 1 1 0;
+  width: 0;
+  border-color: var(--list-line);
+  background: var(--list-paper);
+}
+.base-app .list-selects,
+.base-app .list-chips {
+  margin-top: 6px;
+}
+.base-app .list-selects select {
+  font-size: 14px;
+  padding: 6px 4px;
+  text-overflow: ellipsis;
+}
+.base-app .list-chips {
+  flex-wrap: wrap;
+}
+.base-app .management-list .filters button,
+.base-app .list-chips button {
+  flex: 0 0 auto;
+  padding: 6px 9px;
+  border: 1px solid var(--list-line);
+  background: var(--list-paper);
+  color: var(--list-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.base-app .management-list .attention.active,
+.base-app .management-list .filter-toggle[aria-expanded='true'],
+.base-app .list-chips button {
+  background: #e0e6d8;
+  border-color: #a9b9a1;
+}
+.base-app .management-list .filter-toggle::after,
+.base-app .list-batch summary span::after,
+.base-app .management-row .row-detail::after,
+.base-app .blueprint-card::after {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+  vertical-align: 2px;
+  margin-left: 4px;
+}
+.base-app .management-list .filter-toggle::after,
+.base-app .list-batch summary span::after {
+  transform: rotate(45deg);
+  vertical-align: 3px;
+  margin-left: 7px;
+}
+.base-app .management-list .filter-toggle[aria-expanded='true']::after,
+.base-app .list-batch[open] summary span::after {
+  transform: rotate(225deg);
+  vertical-align: 0;
+}
+.base-app .list-batch {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.base-app .list-batch summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+  color: var(--list-ink);
+  font-size: 13px;
+}
+.base-app .list-batch summary::-webkit-details-marker {
+  display: none;
+}
+.base-app .list-batch summary small {
+  order: -1;
+  font-size: 13px;
+  color: var(--list-dim);
+}
+.base-app .list-batch[open] {
+  border-bottom: 1px solid var(--list-line);
+  margin-bottom: 10px;
+}
+.base-app .management-list .notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.base-app .management-row,
+.base-app .management-list .blueprint-card {
+  display: grid;
+  grid-template-columns: var(--list-art) minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+  border: 1px solid var(--list-line);
+  border-radius: 12px;
+  background: linear-gradient(110deg, var(--list-paper), #fbf7ed);
+  color: #2b342e;
+  text-align: left;
+  box-shadow: 0 3px 6px #62421c0a;
+}
+.base-app .management-row {
+  position: relative;
+  padding: 5px 9px;
+  row-gap: 4px;
+}
+.base-app .management-row .building-art,
+.base-app .management-list .blueprint-card .building-art {
+  width: var(--list-art);
+  height: var(--list-art);
+  filter: drop-shadow(0 4px 3px #4628132b);
+}
+.base-app .management-row h3,
+.base-app .management-list .blueprint-card b {
+  font-size: 16px;
+  line-height: 1.35;
+  margin-bottom: 3px;
+}
+.base-app .management-row h3 small {
+  font-size: 12px;
+  color: #7a674b;
+  white-space: nowrap;
+}
+.base-app .management-row p,
+.base-app .management-list .blueprint-card span,
+.base-app .management-list .blueprint-card small {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--list-dim);
+  margin: 0;
+}
+.base-app .management-row .row-state {
+  font-size: 12px;
+}
+.base-app .management-row .danger-text,
+.base-app .management-list .blueprint-card .build-locked {
+  color: var(--list-rust);
+  font-weight: 600;
+}
+.base-app .management-row .row-actions {
+  display: grid;
+  width: 72px;
+  gap: 0;
+}
+.base-app .management-row .row-actions button,
+.base-app .management-row .row-project {
+  background: #f4eedf;
+  border-color: var(--list-line);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--list-ink);
+  padding: 4px;
+}
+.base-app .management-row .row-actions .row-detail {
+  border: 0;
+  background: transparent;
+}
+/* The illustration and copy also open details; action buttons stay independent. */
+.base-app .management-row .row-detail::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+}
+.base-app .management-row .row-actions button:not(.row-detail),
+.base-app .management-row .row-project {
+  position: relative;
+  z-index: 1;
+}
+.base-app .management-row .row-project,
+.base-app .management-row .row-progress {
+  grid-column: 1 / -1;
+  margin-bottom: 5px;
+}
+.base-app .management-row progress {
+  display: block;
+  height: 10px;
+  accent-color: var(--list-ink);
+  margin-bottom: 4px;
+}
+.base-app .management-list .catalog {
+  margin-top: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+}
+.base-app .management-list .blueprint-card {
+  padding: 12px;
+  row-gap: 2px;
+  grid-template-rows: repeat(5, auto);
+}
+.base-app .management-list .blueprint-card .building-art {
+  grid-row: 1 / -1;
+}
+.base-app .management-list .blueprint-card::after {
+  grid-column: 3;
+  grid-row: 1 / -1;
+  margin: 0;
+  color: var(--list-ink);
+}
+.base-app .management-list .blueprint-card .blueprint-cost,
+.base-app .management-list .blueprint-card .build-ready {
+  color: var(--list-ink);
+  font-weight: 650;
+}
+.base-app .management-list .blueprint-card .blueprint-cost {
+  font-size: 14px;
+}
+.base-app .management-row .row-actions button:enabled:active,
+.base-app .management-row .row-detail:active::before,
+.base-app .management-list .blueprint-card:active {
+  background: #20473d12;
+}
+@media (max-width: 360px) {
+  .base-app .management-list .filters button,
+  .base-app .list-selects select {
+    padding-inline: 5px;
+    font-size: 13px;
+  }
+  .base-app .management-row,
+  .base-app .management-list .blueprint-card {
+    padding-inline: 7px;
+    column-gap: 7px;
+  }
+}
