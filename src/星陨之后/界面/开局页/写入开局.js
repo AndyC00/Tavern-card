@@ -211,23 +211,62 @@
     await 生成第一幕(进度);
   });
 
+  const 标出开局错误 = 错误 => {
+    const [首项] = 错误;
+    提示(错误.map(项 => 项.消息).join('\n'));
+    错误.forEach(({ 控件, 消息 }, i) => {
+      const 注 = document.createElement('small');
+      注.className = 'field-error';
+      注.id = '开局错误-' + i;
+      注.textContent = 消息;
+      控件.after(注);
+      控件.setAttribute('aria-invalid', 'true');
+      控件.setAttribute('aria-errormessage', 注.id);
+    });
+    const 目标 = 首项.控件;
+    const 页 = 目标.closest('.page');
+    if (页 && !页.classList.contains('on')) 选('.tab[aria-controls="' + 页.id + '"]').click();
+    const 卡 = 目标.closest('details');
+    if (卡) 卡.open = true;
+    目标.focus({ preventScroll: true });
+    目标.scrollIntoView({ block: 'center' });
+  };
+  const 清除开局错误 = () => {
+    选全('[aria-errormessage]').forEach(控件 => {
+      控件.removeAttribute('aria-invalid');
+      控件.removeAttribute('aria-errormessage');
+    });
+    选全('.field-error').forEach(注 => 注.remove());
+  };
   const 开局 = 路线 => {
     if (已开局 || 开局任务?.has(开局聊天)) return;
     const t = 时();
     if (路线 === '季伯常' && t.灾前) return 提示(`季伯常开局不能选择${t.名}：那时他还没到魔都。`);
-    const 重名 = 读同行者().map(a => a.姓名).filter(Boolean).find((n, i, arr) => arr.indexOf(n) !== i || 人物表.some(p => p.名 === n));
-    if (重名) return 提示(`同行者“${重名}”与已有角色重名，请改一个名字。`);
-    const 名冲突 = 改名冲突(); if (名冲突) return 提示(名冲突);
-    const 错误年龄 = 选全('.age-entry').find(输入 => !输入.validity.valid || (输入.value && !标准年龄(输入.value)));
-    if (错误年龄) {
-      const 卡 = 错误年龄.closest('details');
-      if (卡) 卡.open = true;
-      错误年龄.focus();
-      return 提示('年龄请填写正整数，未确定可留空。');
+    清除开局错误();
+    const 错误 = [], 名单 = new Set(人物表.map(p => p.名));
+    const 名冲突 = 改名冲突();
+    if (名冲突) 错误.push(名冲突);
+    const 同行姓名 = 选全('#同行者列表 .a-姓名');
+    for (const 控件 of 同行姓名) {
+      const 名 = 控件.value.trim();
+      if (名 && 名单.has(名)) 错误.push({ 控件, 消息: `同行者“${名}”与已有角色重名，请改一个名字。` });
+      名单.add(名);
     }
+    for (const 控件 of 选全('.age-entry')) {
+      if (!控件.validity.valid || (控件.value && !标准年龄(控件.value))) 错误.push({ 控件, 消息: '年龄请填写正整数，未确定可留空。' });
+    }
+    if (错误.length) return 标出开局错误(错误);
     let 初始设定;
     try { 初始设定 = 生成(路线); }
-    catch (error) { return 提示(error?.message || error); }
+    catch (error) {
+      if (!error.字段) return 提示(error?.message || error);
+      const { 人名, 字段 } = error;
+      const 控件 = 名单.has(人名) && !人物表.some(p => p.名 === 人名)
+        ? 同行姓名.find(el => el.value.trim() === 人名).closest('.ally').querySelector('.a-' + 字段)
+        : 字段 === '名分伴侣' ? 选('.partners[data-owner="' + 人名 + '"] .partner')
+          : document.getElementById((人名 === '季伯常' ? '季伯' : 人名) + '-' + 字段);
+      return 标出开局错误([{ 控件, 消息: error.message }]);
+    }
     return 执行开局任务(async 进度 => {
       if (进度.已保存) return;
       if (进度.末楼 !== 0) throw Error('请在只含开局页的新聊天中写入开局设定。');

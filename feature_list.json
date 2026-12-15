@@ -3,6 +3,25 @@
   "project": "星陨之后",
   "features": [
     {
+      "id": "CARD-UX-NINE",
+      "name": "九项游玩体验增强",
+      "description": "修炼记录、异常筛选、底栏布局、开局定位、显示偏好、失散线索、预警、资源预测与连接恢复。",
+      "status": "awaiting_manual",
+      "scope": ["src/星陨之后", "qa/星陨之后", "PROGRESS.md", "DECISIONS.md", "session-handoff.md", "feature_list.json"],
+      "dependencies": [],
+      "acceptance": [
+        "九项交互分别由实际入口或逻辑测试验证，不修改数值规则、旧档、引用语义或自动重放写入。",
+        "本地、隔离浏览器通过后以同一 PNG 等待专用真实宿主验收。"
+      ],
+      "required_gates": ["local", "browser", "host"],
+      "evidence": [
+        { "gate": "local", "command": "pnpm.cmd check", "result": "PASS", "record": "PROGRESS.md" },
+        { "gate": "browser", "command": "pnpm.cmd qa:base 及 opening、status、phone、resource 浏览器脚本", "result": "PASS", "record": "PROGRESS.md" },
+        { "gate": "host", "command": "专用 TauriTavern 同一 PNG 九项玩家路径验收", "result": "NOT_RUN", "record": "PROGRESS.md" }
+      ],
+      "next_step": "等待指定的专用宿主和可消耗样本，按 PROGRESS.md 的九项路径验收同一 PNG。"
+    },
+    {
       "id": "CARD-BODY-DELTA",
       "name": "女性身体记录的可信正增量结算",
       "description": "四项累计数仅接受有正文依据的1～3增量，每人每项每助手楼层备选最多+3；保留可信开局一次初始化和玩家手动编辑，联动节点、风险与防重。",

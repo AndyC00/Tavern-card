@@ -74,13 +74,38 @@ export function 基地列表摘要(状态: any, 视图: any): string {
   );
   const 设施 = 基地设施列表(状态, 视图), 工程 = 基地工程列表(状态, 视图);
   const 待办 = (列: { reasons: string[] }[], 原因: string) => 列.filter(项 => 项.reasons.includes(原因)).length;
-  const 快捷 = (名称: string, 数量: number, 页: string) => 数量
-    ? `<button type="button" data-base-open="${页}" data-base-attention="true">${名称} ${数量}</button>` : '';
-  const 资源 = ['食物', '水'].map(id => 视图.收支?.资源?.find((项: any) => 项.资源ID === id));
-  const 人力 = 视图.劳动力 ?? {}, 民心 = 视图.收支?.民心预测;
+  const 快捷 = (名称: string, 页: '设施' | '工程', 原因 = 名称) => {
+    const 数量 = 待办(页 === '设施' ? 设施 : 工程, 原因);
+    return 数量 ? `<button type="button" data-base-reason="${原因}" data-base-open="${页}" data-base-attention="true">${名称} ${数量}</button>` : '';
+  };
+  const 需迁移 = 视图.迁移?.需要迁移 || (视图.系统 && Number(视图.系统.版本 ?? 0) < 2);
+  const 收支 = 视图.预测中 || 视图.预测错误 || 需迁移 ? undefined : 视图.收支;
+  const 资源 = ['食物', '水'].map(id => 收支?.资源?.find((项: any) => 项.资源ID === id));
+  const 粮水预测 = () => {
+    if (!状态.聚落?.名称 || 状态.聚落.名称 === '无') return '';
+    if (需迁移) return '<p>完成基地迁移后可预测粮水。</p>';
+    if (视图.预测错误) return '<p>粮水预测暂时不可用。</p>';
+    if (视图.预测中) return '<p>粮水预测中…</p>';
+    if (!资源.every(项 => 项 && (项.可撑天数 === null || Number.isFinite(项.可撑天数)))) return '<p>等待粮水收支记录。</p>';
+    const 天 = 视图.收支.可撑天数;
+    const 瓶颈 = 资源.filter(项 => 项.可撑天数 === 天).map(项 => 项.资源ID).join('、');
+    const 标题 = 天 === null ? '粮水收支平衡或有结余'
+      : 天 === 0 ? `${瓶颈}下次日结不足` : `${瓶颈}预计可撑 ${天} 天`;
+    const 明细 = 资源.map(项 => {
+      const 缺口 = Math.max(0, -项.净额 - 项.库存);
+      return `<p>${esc(项.资源ID)} · 入库 ${esc(项.入库)} − 运行 ${esc(项.运行耗材)} − 居民 ${esc(项.居民消耗)}
+        · ${项.可撑天数 === null ? '无净消耗' : '可撑 ' + esc(项.可撑天数) + ' 天'}${缺口 ? ' · 下次缺 ' + esc(缺口) + esc(项.单位) : ''}</p>`;
+    }).join('');
+    const 待领 = Object.values<any>(视图.系统?.待领产出 ?? {}).filter(项 => ['食物', '水'].includes(项.资源ID) && 项.数量 > 0);
+    return `<details class="food-forecast"><summary style="color:${天 === null || 天 > 7 ? 'inherit' : 天 <= 3 ? '#ffc09b' : '#ffe29e'}">${esc(标题)}</summary>
+      ${明细}${待领.length ? '<p>待领（未计入库存） ' + 待领.map(项 => esc(项.名称 + 项.数量 + 项.单位)).join('、') + '</p>' : ''}
+      <p>按当前收支估算，人口、派工或库存变化会影响结果。</p>
+      <button type="button" data-base-open="账目">查看收支</button></details>`;
+  };
+  const 人力 = 视图.劳动力 ?? {}, 民心 = 收支?.民心预测;
   const 民心文本 = 民心
     ? `<p>跨日民心预测：基础 ${esc(民心.基础变化)} · 经营奖励 +${esc(民心.经营奖励)} · 预计 ${esc(民心.预计民心)}。${esc(Array.isArray(民心.说明) ? 民心.说明.join('；') : 民心.说明)}</p>` : '';
   const 待处理设施 = 设施.filter(项 => 项.reasons.length).length, 待处理工程 = 工程.filter(项 => 项.reasons.length).length;
   const 空白 = !设施.length && !工程.length ? '<p>尚无设施或工程；进入管理基地，从建造开始。</p>' : '';
-  return `<section class="base-summary"><style>.base-summary{color:#343b2d;font:14px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}.base-summary .base-preview{background:radial-gradient(ellipse at 40% 30%,#6c7458,#344a3a);border:1px solid #758164;border-radius:12px;padding:20px 18px;color:#ede4c4}.base-summary h3{font:22px SimSun,serif;margin:0 0 7px}.base-summary p{font-size:12px;margin:5px 0}.base-summary .base-stats,.base-summary .base-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.base-summary .base-stats b{display:block;font:20px Georgia,serif}.base-summary button{min-height:44px;max-width:100%;border:1px solid #c5b590;border-radius:6px;background:#e9d8b0;color:#354631;padding:9px 15px;font:700 14px system-ui;cursor:pointer}.base-summary button:focus-visible{outline:3px solid #6193a2}.base-summary [data-base-attention]{background:#f0c8a1}.base-summary .base-note{color:#ddd4b6;font-size:11px}</style><div class="base-preview"><h3>${esc(状态.聚落?.名称 && 状态.聚落.名称 !== '无' ? 状态.聚落.名称 : '聚落建设')}</h3><p>${设施.length} 座设施 · ${工程.length} 项工程</p><p>待处理：${待处理设施} 座设施 · ${待处理工程} 项工程</p>${空白}<div class="base-stats">${资源.map((项, i) => `<span><small>${['食物', '水'][i]}</small><b>${esc(项?.库存 ?? '—')}</b><small>${项 ? `${项.净额 > 0 ? '+' : ''}${esc(项.净额)} / 日 · 预测` : 视图.预测中 ? '预测中…' : '等待记录'}</small></span>`).join('')}<span><small>施工可用</small><b>${esc(人力.施工可用人数 ?? '—')}</b><small>人</small></span><span><small>当前民心</small><b>${esc(状态.聚落?.民心 ?? '—')}</b></span></div><p>总人口 ${esc(人力.总人口 ?? '—')} · 可用 ${esc(人力.可用人数 ?? '—')} · 运营 ${esc(人力.运营已派人数 ?? '—')} · 施工 ${esc(人力.施工已派人数 ?? '—')}</p>${民心文本}<div class="base-actions"><button type="button" data-base-resume="true" data-base-open="设施">管理基地 ↗</button><button type="button" data-base-open="工程">工程 ${工程.length}</button></div><div class="base-actions">${快捷('待派运营', 待办(设施, '缺员'), '设施')}${快捷('缺耗材', 待办(设施, '缺耗材'), '设施')}${快捷('损坏', 待办(设施, '损坏'), '设施')}${快捷('运营暂停', 待办(设施, '暂停'), '设施')}${快捷('无人施工', 待办(工程, '无人施工'), '工程')}${快捷('暂停工程', 待办(工程, '暂停'), '工程')}</div><p class="base-note">${esc(视图.预测错误 || 视图.只读原因 || '查看设施 · 安排人手 · 规划建设')}</p></div></section>`;
+  return `<section class="base-summary"><style>.base-summary{color:#343b2d;font:14px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}.base-summary .base-preview{background:radial-gradient(ellipse at 40% 30%,#6c7458,#344a3a);border:1px solid #758164;border-radius:12px;padding:20px 18px;color:#ede4c4}.base-summary h3{font:22px SimSun,serif;margin:0 0 7px}.base-summary p{font-size:12px;margin:5px 0}.base-summary .base-stats,.base-summary .base-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.base-summary .base-stats b{display:block;font:20px Georgia,serif}.base-summary button{min-height:44px;max-width:100%;border:1px solid #c5b590;border-radius:6px;background:#e9d8b0;color:#354631;padding:9px 15px;font:700 14px system-ui;cursor:pointer}.base-summary button:focus-visible{outline:3px solid #6193a2}.base-summary [data-base-attention]{background:#f0c8a1}.base-summary .base-note{color:#ddd4b6;font-size:11px}</style><div class="base-preview"><h3>${esc(状态.聚落?.名称 && 状态.聚落.名称 !== '无' ? 状态.聚落.名称 : '聚落建设')}</h3><p>${设施.length} 座设施 · ${工程.length} 项工程</p><p>待处理：${待处理设施} 座设施 · ${待处理工程} 项工程</p>${空白}<div class="base-stats">${资源.map((项, i) => `<span><small>${['食物', '水'][i]}</small><b>${esc(项?.库存 ?? '—')}</b><small>${项 ? `${项.净额 > 0 ? '+' : ''}${esc(项.净额)} / 日 · 预测` : 视图.预测中 ? '预测中…' : '等待记录'}</small></span>`).join('')}<span><small>施工可用</small><b>${esc(人力.施工可用人数 ?? '—')}</b><small>人</small></span><span><small>当前民心</small><b>${esc(状态.聚落?.民心 ?? '—')}</b></span></div><p>总人口 ${esc(人力.总人口 ?? '—')} · 可用 ${esc(人力.可用人数 ?? '—')} · 运营 ${esc(人力.运营已派人数 ?? '—')} · 施工 ${esc(人力.施工已派人数 ?? '—')}</p>${民心文本}${粮水预测()}<div class="base-actions"><button type="button" data-base-resume="true" data-base-open="设施">管理基地 ↗</button><button type="button" data-base-open="工程">工程 ${工程.length}</button></div><div class="base-actions">${快捷('待派运营', '设施', '缺员')}${快捷('缺耗材', '设施')}${快捷('损坏', '设施')}${快捷('运营暂停', '设施', '暂停')}${快捷('无人施工', '工程')}${快捷('暂停工程', '工程', '暂停')}</div><p class="base-note">${esc(视图.预测错误 || 视图.只读原因 || '查看设施 · 安排人手 · 规划建设')}</p></div></section>`;
 }

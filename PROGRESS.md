@@ -2,9 +2,9 @@
 
 ## 当前状态 / Current State
 
-- Last Updated：2026-12-11（Pacific/Auckland）。
-- Current Objective：实施已批准的基地列表化与连续工作单方案，保持功能、可信服务和资源边界。
-- Active Feature：无进行中新功能；`CARD-BASE-LIST` 按用户确认的整体预算完成候选，`awaiting_manual`；加载性能及两项既有真实验收状态不变。
+- Last Updated 2026-12-15（Pacific/Auckland）。
+- `CARD-UX-NINE` 已完成本地实现和隔离浏览器验证，状态为 `awaiting_manual`。既有任务的宿主验收状态保持不变。
+- 本轮基线 `bf0f72a`，前置构建与既有结算回归修复单独提交为 `de0709e`。以下保留前几轮的基线记录。
 - 本次列表化实施基线：`89dc5a3`，开始时工作区干净；交付文件为 `src/星陨之后/导出/星陨之后.png`。
 - harness 实施前基线：`e5f4d4d`。原开发手册完整迁至 `docs/tavern-development.md`，已与
   `git show e5f4d4d:AGENTS.md` 逐字核对（仅归一化行尾）。
@@ -19,6 +19,27 @@
 - 已实现单份静态资源、历史轻入口、外部刷新合并及独立实例的白名单工厂源码去重，详细说明见 `qa/星陨之后/加载性能.md`。
 
 ## 验证证据 / Verification Evidence
+
+### 2026-12-15 九项游玩体验增强 CARD-UX-NINE
+
+候选文件 `src/星陨之后/导出/星陨之后.png`，15,254,527 字节，SHA-256 `cced896735bd00c471a091308ec85bf270286d5b06cb4e0f8facf7343dde8b34`。不跟踪导出物。
+
+| 项目 | 玩家验证路径与应见结果 | 本地或隔离验证入口 |
+| --- | --- | --- |
+| 修炼结果一致性 | 在修炼页分别默认和手选突破模式，核对预览、确认按钮和成败记录。旧记录缺少模式时只显示突破 | 修炼.test.mjs、战斗.test.mjs |
+| 基地异常精准跳转 | 点击摘要中的损坏、缺员或暂停等计数，检查列表筛选和清除筛选，处理后返回列表 | 基地列表.test.mjs、base-list-contract-browser.mjs、base-panorama-browser.mjs |
+| 失散人物线索管理 | 手机家人或通讯录打开失联人物，先看已知线索，主动展开才显示幕后信息。传闻保留来源和可信程度 | phone-browser.mjs |
+| 状态栏布局调整 | 320 和 390 像素宽分两行，900 像素宽一行。人物模块可折叠，伤势和异常独立保留 | status-browser.mjs |
+| 生存预警 | 低水分同行队友置顶，查看食水后目标应为该队友，未点击使用时数量不变。历史楼和已离队对象不可借此操作 | 游玩体验.test.mjs、status-browser.mjs |
+| 生存资源预测 | 展开基地粮水摘要，核对瓶颈、缺口、待领与收支页。预测中、迁移中不显示确定天数 | 游玩体验.test.mjs、base-list-contract-browser.mjs |
+| 表单错误定位 | 开局填入重名、非法年龄或冲突信息，检查首错焦点、行内错误、修正清除和无误后正常开局 | opening-browser.mjs、开局流程.test.mjs |
+| 服务异常恢复 | 延迟或拒绝初始化后手动重连，读取出错后重新读取。核对草稿、操作目标和零自动重放 | 游玩体验.test.mjs、status-browser.mjs |
+| 个性化显示 | 底栏末尾或手机顶部打开显示设置，切换标准与精简、模块、默认页、预警和防剧透。检查保存及恢复默认 | status-browser.mjs、phone-browser.mjs |
+
+- Node v26.13.1 运行 `pnpm.cmd check` 通过，含 harness 7 项、逻辑 460 项、正式 PNG、QA 自检 28 项、基地素材 91 项和差异检查。日志 `qa-local/ux-final-check.log`。
+- Chrome 158 隔离验证通过。运行 `pnpm.cmd qa:base` 和 `node qa/星陨之后/host/<名称>-browser.mjs`，名称分别为 opening、status、phone、resource。日志见 `qa-local/ux-base2.log` 和 `qa-local/ux-final-*.log`。开局使用独立临时配置在沙箱外重跑，已验证助手就绪和延迟接入两种场景。
+- 过程中修复了底栏重复内联地点模块、修炼按钮和人物页调用兼容问题，以及摘要重绘后焦点落在折叠区的问题。未降低既有测试断言。
+- 真实 TauriTavern 为 `NOT_RUN`。表中路径供同一哈希、指定专用环境复核，未写入玩家档案，未签发发布。
 
 ### 2026-12-15 Windows 基线和 CARD-BODY-DELTA
 
@@ -88,6 +109,8 @@
 - `feature_list.json`、`DECISIONS.md`、`session-handoff.md`：任务、决策与重启路径。未修改 harness 检查链、依赖锁定、MVU schema 或游戏规则。
 
 ## 下一步 / Next steps
+
+优先在用户指定的专用资料上按上表验证 `CARD-UX-NINE`。先核对 PNG 哈希与宿主版本，记录每条路径的实际结果，再依 QA README 处理签发。既有任务继续沿用各自的证据边界。
 
 1. `CARD-BASE-LIST` 按用户确认的D-008整体预算留在awaiting_manual；使用同一PNG，在用户指定专用TauriTavern资料/连接执行列表化矩阵、真实扣料/退款/重开保存及长期资源。未安排前不自动连接、同步或写当前游玩档；不再无界追加隔离诊断。
 2. `CARD-LOAD-PERFORMANCE` 等待用户安排专用 TauriTavern 验收：先确认脚本数据导入/再导出和停用读取，再测同一哈希 PNG 的冷暖缓存及首次历史/基地交互。不得自动操作当前游玩档。

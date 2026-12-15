@@ -11,7 +11,7 @@ export function 数值编辑显示(可编辑: boolean, 内容: string, 组: stri
   return 可编辑 ? `<span${数值编辑属性(可编辑, 组, ...键)}>${内容}</span>` : 内容;
 }
 
-export function 挂数值编辑(列表: HTMLElement, 挂载点: HTMLElement, 读楼: () => number | undefined, 刷新: () => void) {
+export function 挂数值编辑(列表: HTMLElement, 挂载点: HTMLElement, 读楼: () => number | undefined, 刷新: () => void, 等待 = globalThis.waitGlobalInitialized) {
   const 文档 = 列表.ownerDocument;
   const 弹窗 = 文档.createElement('dialog');
   弹窗.className = 'outfit-editor xy-stat-editor';
@@ -37,7 +37,7 @@ export function 挂数值编辑(列表: HTMLElement, 挂载点: HTMLElement, 读
   const 输入控件 = new Map<string, HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>();
   const 人口依据 = new Map<人口编辑键, 人口编辑键>();
   let 就绪 = false;
-  void waitGlobalInitialized(数值编辑服务名)
+  void 等待(数值编辑服务名)
     .then(() => { 就绪 = true; })
     .catch(error => console.warn('[星陨之后·编辑] 初始化失败', error));
   const 服务 = () => (globalThis as Record<string, unknown>)[数值编辑服务名] as 数值编辑服务;

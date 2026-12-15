@@ -9,6 +9,7 @@
 
   const 读修炼界面 = s => {
     try {
+      修炼服务 = globalThis.星陨之后_修炼 ?? 修炼服务;
       const 资料 = 修炼服务?.查看(s, 本楼());
       const 操作 = 修炼操作();
       当前修炼界面 = 资料 ? { ...资料, 操作, 预览: 修炼服务.预览(s, 操作) } : { 提示: 修炼连接提示 };
@@ -69,7 +70,7 @@
       ...界面.契机.map(项 => 修炼项(项.键, `${项.名称} · ${项.等级}${项.来源 === '玩家修正' ? ' · 玩家修正' : ''}`))]) : '';
     const 选机缘 = 突破 && 预览.目标 === 10 && 上限 === 10 ? 修炼选择('机缘', '唯一机缘', [修炼项('', '未选择'),
       ...界面.契机.filter(项 => 项.等级 === '唯一').map(项 => 修炼项(项.键, 项.名称 + (项.来源 === '玩家修正' ? ' · 玩家修正' : '')))]) : '';
-    const 结果卡 = 最近 ? `<div class="card"><b>最近结算</b><div>${esc(最近.事实)}</div>${最近.骰点 ?
+    const 结果卡 = 最近 ? `<div class="card"><b>最近结算 · ${esc(最近.动作 === "undefined突破" ? "突破" : 最近.动作)}</b><div>${esc(最近.事实)}</div>${最近.骰点 ?
       `<div class="sub">骰点 ${最近.骰点} · 成功率 ${最近.成功率}%</div>` : ''}${最近.正文 ? `<p>${esc(最近.正文)}</p>` : ''}</div>` : '';
     const 禁操作 = !票据 || Boolean(界面.禁用) || 锁定;
     const 默认强行 = 突破 && 修炼草稿.模式 === undefined && 预览.模式 === '强行';
@@ -86,15 +87,15 @@
         ${突破 ? 修炼选择('模式', '方式', [修炼项('普通', '普通突破'), 修炼项('强行', '强行突破')], 预览.模式) : ''}${选门槛}${选物}${选契机}${选机缘}
         ${默认强行 ? '<div class="sub">缺少普通突破条件，已预选强行突破。</div>' : ''}
         <div class="sub">${esc(预览文字)}</div>${预览.原因.length ? `<div class="sub">${esc(预览.原因.join(' '))}</div>` : ''}
-        <button type="button" data-cultivation-action="执行"${预览.原因.length ? ' disabled' : ''}>${突破 ? `确认突破至 ${预览.目标} 阶` : `确认${esc(修炼草稿.动作)}`}</button>`}</div>
+        <button type="button" data-cultivation-action="执行"${预览.原因.length ? ' disabled' : ''}>${突破 ? `确认突破至 ${预览.目标} 阶 · ${esc(预览.模式)} · ${预览.成功率}%` : `确认${esc(修炼草稿.动作)}`}</button>`}</div>
         ${修炼登记栏(界面)}</fieldset>` : `<div class="sub">${esc(界面.禁用 || '请在最新楼层操作。')}</div>`}
       ${票据 ? 修档栏(锁定) : ''}
       <div class="sub combat-status" role="status">${esc(修炼界面提示 || 界面.繁忙 || '')}</div></section>`;
   };
 
-  const 挂修炼页 = (渲染, 就绪 = 渲染) => {
+  const 挂修炼页 = (渲染, 就绪 = 渲染, 等待 = globalThis.waitGlobalInitialized) => {
     if (typeof waitGlobalInitialized === 'function') {
-      waitGlobalInitialized('星陨之后_修炼').then(接口 => {
+      等待('星陨之后_修炼').then(接口 => {
         修炼服务 = globalThis['星陨之后_修炼'] ?? 接口;
         就绪();
       }).catch(error => {

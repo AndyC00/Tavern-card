@@ -146,6 +146,8 @@ details.card > summary::after { grid-column: 4; grid-row: 1 / 3; }
 .btn.go { display: block; width: 100%; padding: 16px 12px; font-family: var(--f-serif); font-size: 19px; font-weight: bold; letter-spacing: .12em; background: var(--c-tab-on); color: var(--c-tab-on-text); border-color: var(--c-tab-on); margin-bottom: 14px; }
 .btn.go:disabled { color: var(--c-disabled); background: var(--c-paper-deep); border-color: var(--c-line); }
 .msg { font-size: 14px; color: var(--c-accent); white-space: pre-line; margin-top: 12px; }
+.dossier [aria-invalid="true"] { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.dossier .field-error { display: block; color: var(--c-accent); font-size: 14px; margin: 6px 0; grid-column: 1 / -1; }
 .msg:empty { display: none; }
 .done-banner { display: none; border: 1px solid var(--c-olive); border-left: 4px solid var(--c-olive); color: var(--c-olive); padding: 12px; margin-bottom: 20px; font-size: 14px; }
 .locked .done-banner { display: grid; gap: 10px; }

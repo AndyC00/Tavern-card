@@ -13,6 +13,12 @@ let 维修草稿: {
 
 function 读装备界面(s: 战斗资料, 楼层 = 本楼()) {
   try {
+    const 最新服务 = (globalThis as typeof globalThis & { 星陨之后_装备?: 装备区服务 }).星陨之后_装备 ?? 装备服务;
+    if (最新服务 !== 装备服务) {
+      装备服务 = 最新服务;
+      维修草稿 = undefined;
+      装备提示 = '装备服务已更新，请重新预览。';
+    }
     当前装备界面 = 装备服务?.查看(s, 楼层, 装备人物键);
   } catch (error) {
     当前装备界面 = undefined;
@@ -21,7 +27,7 @@ function 读装备界面(s: 战斗资料, 楼层 = 本楼()) {
   return 当前装备界面;
 }
 
-function 装备区(人: 战斗资料, 库存: Record<string, 装备库存项>) {
+function 装备区(人: 战斗资料, 库存: Record<string, 装备库存项>, 展开 = 'open') {
   const 界面 = 当前装备界面;
   if (!界面) {
     const 原槽 = ['武器', '防具', '饰品1', '饰品2'].map(槽 => {
@@ -29,7 +35,7 @@ function 装备区(人: 战斗资料, 库存: Record<string, 装备库存项>) {
       const 物 = 键 && Object.hasOwn(库存, 键) ? 库存[键] : undefined;
       return `<span>${槽}：${物 ? esc(物.名称 || 键) : '—'}</span>`;
     }).join('');
-    return `<div class="sec"><div class="sec-h">装备</div><div class="row">${原槽}</div></div>`;
+    return `<div class="sec"><details data-module="装备" ${展开}><summary class="sec-h">装备</summary><div class="row">${原槽}</div></details></div>`;
   }
   const { 人员, 人物, 槽位, 选项, 在基地, 禁用 } = 界面;
   const 禁用属性 = 禁用 || 装备提交中 ? 'disabled' : '';
@@ -41,7 +47,7 @@ function 装备区(人: 战斗资料, 库存: Record<string, 装备库存项>) {
   const 草稿 = 维修草稿?.操作.人物 === 人物 && 维修草稿.操作.物品 === 维修物品键 ? 维修草稿 : undefined;
   const 预览 = 草稿?.预览;
   return `<div class="sec xingyun-equipment">
-    <div class="sec-h">装备</div>
+    <details data-module="装备" ${展开}><summary class="sec-h">装备</summary>
     <label class="equipment-control">角色 <select data-equipment-field="人物" ${装备提交中 || 人员.length < 2 ? 'disabled' : ''}>
       ${(人员.length ? 人员 : [人物]).map(名 => `<option value="${esc(名)}" ${名 === 人物 ? 'selected' : ''}>${esc(名)}</option>`).join('')}
     </select></label>
@@ -66,12 +72,12 @@ function 装备区(人: 战斗资料, 库存: Record<string, 装备库存项>) {
       <button type="button" data-equipment-action="维修" ${禁用属性}>确认维修</button>` : ''}
     </div>` : ''}
     <div class="sub" role="status">${esc(装备提示 || 禁用 || (!在基地 && 可修理.length ? '回到基地后可用公共仓库材料维修。' : ''))}</div>
-  </div>`;
+  </details></div>`;
 }
 
-function 挂装备区(渲染: () => void, 就绪: () => void = 渲染) {
+function 挂装备区(渲染: () => void, 就绪: () => void = 渲染, 等待 = globalThis.waitGlobalInitialized) {
   if (typeof waitGlobalInitialized === 'function') {
-    waitGlobalInitialized('星陨之后_装备').then(() => {
+    等待('星陨之后_装备').then(() => {
       装备服务 = (globalThis as typeof globalThis & { 星陨之后_装备?: 装备区服务 }).星陨之后_装备;
       就绪();
     }).catch(error => console.warn('[星陨之后·装备] 服务连接失败', error));

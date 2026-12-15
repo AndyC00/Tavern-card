@@ -32,6 +32,16 @@ import { 校验女性名分伴侣 } from '../../共用/名分伴侣.ts'; // @inl
   选('#times').onclick = e => { const el = e.target.closest('.time'); if (已开局 || !el) return; 当前时间 = el.dataset.k; 刷新(); 存草稿(); };
   选('#root').addEventListener('change', e => { if (e.target.closest('.saves')) return; 刷新(); 存草稿(); });
   选('#root').addEventListener('input', e => { if (e.target.matches('textarea, input[type=text], input[type=number]')) { 刷新路线预览(); 存草稿(); } });
+  const 清除字段提示 = e => {
+    const 控件 = e.target;
+    if (!控件.matches('[aria-errormessage]')) return;
+    document.getElementById(控件.getAttribute('aria-errormessage')).remove();
+    控件.removeAttribute('aria-errormessage');
+    控件.removeAttribute('aria-invalid');
+    提示(选全('.field-error').map(注 => 注.textContent).join('\n'));
+  };
+  选('#root').addEventListener('input', 清除字段提示);
+  选('#root').addEventListener('change', 清除字段提示);
   选('#开局-王').onclick = () => 开局('陆知行');
   选('#开局-季伯').onclick = () => 开局('季伯常');
   选('#重试第一幕').onclick = 重试第一幕;

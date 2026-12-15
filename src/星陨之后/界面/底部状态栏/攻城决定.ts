@@ -9,6 +9,7 @@ let 当前攻城界面: ReturnType<攻城界面服务['查看']> | undefined;
 let 攻城决定提示 = '', 攻城决定提交中 = false;
 
 function 读攻城决定(s: Record<string, any>, 楼层: number) {
+  攻城服务 = (globalThis as typeof globalThis & { 星陨之后_攻城?: 攻城界面服务 }).星陨之后_攻城 ?? 攻城服务;
   return 当前攻城界面 = 攻城服务?.查看(s, 楼层);
 }
 
@@ -26,8 +27,8 @@ function 攻城决定按钮(编号: string) {
     <button type="button" data-siege-save data-siege-id="${esc(编号)}">确认入账</button></fieldset></details>`;
 }
 
-function 挂攻城决定(渲染: () => void, 就绪: () => void = 渲染) {
-  if (typeof waitGlobalInitialized === 'function') void waitGlobalInitialized<攻城界面服务>('星陨之后_攻城')
+function 挂攻城决定(渲染: () => void, 就绪: () => void = 渲染, 等待 = globalThis.waitGlobalInitialized) {
+  if (typeof waitGlobalInitialized === 'function') void 等待<攻城界面服务>('星陨之后_攻城')
     .then(服务 => { 攻城服务 = 服务; 就绪(); })
     .catch(error => console.warn('[星陨之后·攻城] 服务连接失败', error));
   选('#panes').addEventListener('click', async (event: Event) => {

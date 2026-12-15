@@ -329,6 +329,11 @@ test('底栏刷新保留战斗与修炼按钮，页签渲染中断后可重试',
       this[类型] = 事件 => { 之前?.(事件); return 处理(事件); };
     },
   });
+  const 文档 = {
+    ...事件(),
+    createElement: () => ({ ...事件(), append() {}, remove() {}, querySelector: 事件,
+      querySelectorAll: 选择 => 选择 === 'button' ? [事件(), 事件(), 事件()] : [] }),
+  };
   const 按钮表 = new Map();
   const 页签栏 = {
     ...事件(),
@@ -343,6 +348,8 @@ test('底栏刷新保留战斗与修炼按钮，页签渲染中断后可重试',
   };
   let 刷新, 预览失败 = false, 渲染失败 = false, 正文, 修炼进度 = 0, 修炼阶位 = 2;
   const 元素 = {
+    '#display-settings': { ...事件(), ownerDocument: 文档, after() {} },
+    '#service-status': { ...事件(), ownerDocument: 文档, append() {} }, '#survival': 事件(), '#read-error': 事件(),
     '#bar': 事件(), '#loot': 事件(), '#head': 事件(), '#backpack-notice': 事件(), '#tabs': 页签栏,
     '#panes': { ...事件(), set innerHTML(文本) {
       if (渲染失败) { 渲染失败 = false; throw Error('模拟一次更新中断'); }
@@ -375,7 +382,7 @@ test('底栏刷新保留战斗与修炼按钮，页签渲染中断后可重试',
   };
   const 上下文 = {
     document: { querySelector: 选择 => 元素[选择] },
-    window: { addEventListener() {} },
+    window: { parent: { document: 文档, localStorage: { getItem: () => '{}' } }, addEventListener() {} },
     getCurrentCharacterId: () => 'fixture-character',
     getCurrentMessageId: () => 0, getLastMessageId: () => 0,
     getVariables: ({ type }) => type === 'message' ? { stat_data: 状态 } : {},

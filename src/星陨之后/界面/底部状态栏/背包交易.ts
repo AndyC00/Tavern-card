@@ -8,6 +8,7 @@ function 当前报价草稿() {
 }
 
 function 读背包交易(s: BattleMvuData['stat_data'], 楼层: number) {
+  交易服务 = (globalThis as typeof globalThis & { 星陨之后_背包交易?: 背包交易界面服务 }).星陨之后_背包交易 ?? 交易服务;
   当前交易 = 交易服务?.查看(s, 楼层);
   const 报价 = 当前报价草稿();
   const 操作 = 当前交易?.票据 ? 取界面草稿(当前交易.票据, '交易操作') : undefined;
@@ -47,8 +48,8 @@ function 背包报价登记区() {
     <div class="sub" role="status" data-trade-draft-status>${esc(草稿.忙碌 || 草稿.提示)}</div>${旧稿}</details>`;
 }
 
-function 挂背包交易(渲染: () => void, 就绪: () => void = 渲染) {
-  if (typeof waitGlobalInitialized === 'function') waitGlobalInitialized<背包交易界面服务>('星陨之后_背包交易').then(服务 => {
+function 挂背包交易(渲染: () => void, 就绪: () => void = 渲染, 等待 = globalThis.waitGlobalInitialized) {
+  if (typeof waitGlobalInitialized === 'function') 等待<背包交易界面服务>('星陨之后_背包交易').then(服务 => {
     交易服务 = (globalThis as typeof globalThis & { 星陨之后_背包交易?: 背包交易界面服务 }).星陨之后_背包交易 ?? 服务;
     就绪();
   }).catch(error => console.warn('[星陨之后·交易] 服务连接失败', error));

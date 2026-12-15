@@ -19,6 +19,7 @@ const rows = (await readFile(new URL('../fixtures/advanced-gameplay.jsonl', impo
 const probe = '晴 <img src=x onerror="window.__unexpected=1">';
 rows[2].variables[0].stat_data.世界.天气 = probe;
 function installBridge(rows, scripts) {
+  window.fixtureRows = rows;
   Object.assign(window, {
     getCurrentMessageId: () => 2,
     getLastMessageId: () => 2,
@@ -136,6 +137,46 @@ try {
       assert.match(await frame.locator('#head').textContent(), /第\s*90\s*天/);
       assert.ok((await frame.locator('#head .meta').textContent()).includes(probe), 'HTML in state must remain text');
       assert.equal(await frame.locator('#head img').count(), 0, 'State escaped into HTML');
+      if (mode === 'direct') {
+        const tabs = frame.locator('#tabs button');
+        for (const width of [320, 390, 900]) {
+          await page.setViewportSize({ width, height: 900 });
+          assert.equal(await tabs.evaluateAll(list => new Set(list.map(el => el.offsetTop)).size), width === 900 ? 1 : 2);
+          assert.ok(await tabs.evaluateAll(list => list.every(el => el.offsetHeight >= 44)));
+        }
+        await frame.locator('#display-settings').click();
+        await frame.locator('[name=mode]').selectOption('精简');
+        await frame.locator('.star-prefs [type=submit]').click();
+        assert.ok(await frame.locator('#bar.compact [data-module]').count() >= 5);
+        assert.equal(await frame.locator('[data-module][open]').count(), 0);
+        await frame.locator('#display-settings').click();
+        await frame.getByRole('button', { name: '恢复默认' }).click();
+        await frame.locator('.star-prefs [type=submit]').click();
+        assert.ok(await frame.locator('[data-module][open]').count() >= 5);
+        await frame.locator('#bar').evaluate(() => {
+          const s = window.fixtureRows[2].variables[0].stat_data;
+          s.人物.同行者 = { 状态: '同行', 生存: { 水分: 8 } };
+          window.星陨之后_背包食水 = {
+            查看: (state, floor, target = '陆知行') => ({ 目标: target, 人员: ['陆知行', '同行者'], 票据: { floor }, 选项: [] }),
+            使用一份: () => { throw Error('Unexpected automatic consumption'); },
+          };
+        });
+        await frame.locator('#service-status div').filter({ hasText: '背包食水' }).getByRole('button').click({ timeout: 9000 });
+        await frame.locator('[data-aid="食水"][data-who="同行者"]').click({ timeout: 5000 });
+        assert.equal(await frame.locator('[data-xingyun-food-target]').inputValue(), '同行者');
+        assert.equal(await frame.locator('#service-status').innerText().then(s => s.includes('背包食水')), false);
+        await frame.locator('#bar').evaluate(() => {
+          window.food = window.星陨之后_背包食水;
+          window.星陨之后_背包食水 = { ...window.food, 查看() { throw Error('fixture read error'); } };
+        });
+        await frame.locator('[data-k="背包"]').click();
+        await frame.locator('#read-error').waitFor({ timeout: 4000 });
+        assert.equal(await frame.locator('#panes').evaluate(el => el.inert), true);
+        await frame.locator('#bar').evaluate(() => { window.星陨之后_背包食水 = window.food; });
+        await frame.locator('#read-error button').click();
+        assert.equal(await frame.locator('#panes').evaluate(el => el.inert), false);
+        assert.equal(await frame.locator('[data-xingyun-food-target]').inputValue(), '同行者');
+      }
       for (const name of ['背包', '基地', '陆知行']) {
         await frame.getByRole('button', { name, exact: true }).click();
         assert.equal(await frame.getByRole('button', { name, exact: true }).getAttribute('aria-pressed'), 'true');

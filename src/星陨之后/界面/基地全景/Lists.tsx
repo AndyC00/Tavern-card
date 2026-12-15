@@ -102,7 +102,7 @@ export function Lists({
             <select aria-label="筛选状态" value={nav.status} onChange={e => filter({ status: e.target.value })}>
               <option>全部</option>
               <option>待处理</option>
-              {[...new Set(rows.flatMap(row => [row.status, ...row.reasons]))].sort().map(status => (
+              {[...new Set([...rows.flatMap(row => [row.status, ...row.reasons]), ...(nav.status === '全部' || nav.status === '待处理' ? [] : [nav.status])])].sort().map(status => (
                 <option key={status}>{status}</option>
               ))}
             </select>
@@ -219,7 +219,11 @@ export function Lists({
               </div>
             </article>
           ))}
-          {!filtered.length && <p className="notice">暂无匹配项目。可更换筛选条件，或前往建造页。</p>}
+          {!filtered.length && <div className="notice">
+            {nav.status !== '全部' && !rows.some(row => nav.status === '待处理' ? needsAttention(row) : row.status === nav.status || row.reasons.includes(nav.status))
+              ? `当前已无「${nav.status}」项目。` : '暂无匹配项目。'}
+            <button onClick={() => filter(emptyNavigation())}>查看全部{tab}</button>
+          </div>}
           <div className="pagination">
             <button disabled={page === 0} onClick={() => update({ page: page - 1, scroll: 0 })}>
               上一页

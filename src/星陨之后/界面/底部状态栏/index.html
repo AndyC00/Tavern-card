@@ -17,8 +17,12 @@
 <div class="bar" id="bar">
   <div class="head" id="head"><span class="day">读取中……</span></div>
   <div class="backpack-notice" id="backpack-notice" role="status" hidden></div>
+  <div id="service-status" role="status" hidden></div>
+  <div id="survival" aria-label="生存预警" hidden></div>
   <div class="tabs" id="tabs"></div>
+  <div id="read-error" role="status" hidden>状态读取失败，已暂停本页操作。<button type="button">重新读取</button></div>
   <div id="panes"></div>
+  <div class="prefs-row"><button type="button" id="display-settings">显示设置</button></div>
 </div>
 <script src="./启动诊断.js" data-inline data-xingyun-startup></script>
 <script src="./index.js" data-inline></script>

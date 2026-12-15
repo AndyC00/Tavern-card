@@ -57,12 +57,12 @@ function 背包药品区(s: BattleMvuData['stat_data']) {
     return 背包物品行(键, 物, 按钮);
   });
   const 提示 = 行.length ? 限制 || (药品.some(([键]) => 可用.has(键)) ? '' : '当前无法取用这些药品。') : '当前没有药品。';
-  return `<div class="sec"><div class="sec-h">药品</div><div class="row"><span>生命 ${num(池?.生命)}/${num(池?.生命上限)}</span></div>
+  return `<div class="sec" data-medicine-area tabindex="-1"><div class="sec-h">药品</div><div class="row"><span>生命 ${num(池?.生命)}/${num(池?.生命上限)}</span></div>
     <div class="list">${行.join('')}</div><div class="sub" role="status">${esc(消耗提示.药品 || 提示)}</div></div>`;
 }
 
-function 挂背包食水(渲染: () => void, 就绪: () => void = 渲染) {
-  if (typeof waitGlobalInitialized === 'function') waitGlobalInitialized<背包食水界面服务>('星陨之后_背包食水').then(服务 => {
+function 挂背包食水(渲染: () => void, 就绪: () => void = 渲染, 等待 = globalThis.waitGlobalInitialized) {
+  if (typeof waitGlobalInitialized === 'function') 等待<背包食水界面服务>('星陨之后_背包食水').then(服务 => {
     已连接食水服务 = 服务;
     就绪();
   }).catch(error => console.warn('[星陨之后·背包] 食水服务连接失败', error));

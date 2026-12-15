@@ -12,10 +12,12 @@
   </div>
   <header class="apphead">
     <div><h2 id="apptitle" tabindex="-1">家人</h2><p id="day"></p></div>
+    <button type="button" id="display-settings">显示设置</button>
     <button class="x" id="close" type="button" aria-label="收起手机" title="收起手机">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
     </button>
   </header>
+  <div id="service-status" role="status" hidden></div>
   <div class="chips" id="chips">
     <div class="contact-strip" id="contact-strip" role="group" aria-label="切换家人"></div>
     <div class="body" id="body"></div>

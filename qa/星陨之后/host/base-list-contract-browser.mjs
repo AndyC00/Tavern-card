@@ -38,6 +38,12 @@ try {
           工程: {},
         },
         只读原因: '历史楼层只读',
+        收支: {
+          可撑天数: 2,
+          资源: ['食物', '水'].map(资源ID => ({
+            资源ID, 名称: 资源ID, 库存: 8, 入库: 0, 运行耗材: 0, 居民消耗: 4, 净额: -4, 可撑天数: 2,
+          })),
+        },
       }),
     };
     const ui = __StarfallBasePanorama.createBridge(
@@ -65,6 +71,18 @@ try {
   );
   assert.equal(await page.locator('canvas').count(), 0, 'list management must never mount a canvas');
   assert.equal(await page.locator('.minimap, .scene svg').count(), 0, 'list management must not mount a map SVG');
+  assert.equal(await page.locator('.management-row').count(), 30);
+  await page.getByRole('button', { name: '返回原页面', exact: true }).click();
+  await page.locator('.food-forecast summary').click();
+  await page.getByRole('button', { name: '查看收支', exact: true }).click();
+  await page.getByText('下一次跨日预测', { exact: true }).waitFor();
+  assert.equal(await page.getByRole('button', { name: '账目', exact: true }).getAttribute('aria-current'), 'page');
+  await page.getByRole('button', { name: '返回原页面', exact: true }).click();
+  await page.getByRole('button', { name: '损坏 1', exact: true }).click();
+  assert.equal(await page.getByLabel('筛选状态').inputValue(), '损坏');
+  assert.equal(await page.locator('.management-row').count(), 1);
+  assert.equal(await page.locator('.management-row').getAttribute('data-row-id'), '建筑-2');
+  await page.getByLabel('筛选状态').selectOption('全部');
   assert.equal(await page.locator('.management-row').count(), 30);
   const listContent = () => page.locator('.base-list .panel-content');
   const scroll = await listContent().evaluate(el => {

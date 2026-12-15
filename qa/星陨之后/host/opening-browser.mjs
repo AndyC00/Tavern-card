@@ -109,6 +109,15 @@ async function main() {
         assert.equal(await form(`d.getElementById('开局预览-王').textContent`), '以陆知行开局 · 同行：无人');
         assert.equal(await form(`d.getElementById('开局预览-季伯').textContent`), '以季伯常开局 · 同行：无人');
         assert.match(await form(`d.getElementById('开局原因-季伯').textContent`), /灾变前一天.*还没到魔都/);
+        if (ready) {
+          await form(`(()=>{d.querySelector('#改名-陆-姓').value='季'; d.querySelector('#改名-陆-名').value='伯常'; return true})()`);
+          await click('#开局-王');
+          assert.equal(await form('d.activeElement.id'), '改名-陆-名');
+          assert.match(await form('d.querySelector(".field-error").textContent'), /不能同名/);
+          await form(`(()=>{d.querySelector('#改名-陆-姓').value=''; const el=d.activeElement; el.value=''; el.dispatchEvent(new Event('input',{bubbles:true})); return true})()`);
+          assert.equal(await form('d.querySelectorAll("[aria-invalid=true]").length'), 0);
+          assert.equal(await evaluate('document.querySelectorAll("aside p").length'), 0);
+        }
         await click('.time[data-k="三个月"]');
         await until(() => form(`d.getElementById('开局摘要').textContent.includes('灾变后三个月')`), 'Date click did not update the summary');
         assert.equal(await form(`d.getElementById('开局原因-季伯').hidden`), true, 'Timeline reason did not clear for an enabled route');

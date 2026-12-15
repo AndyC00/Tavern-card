@@ -115,7 +115,7 @@ function 入口环境({ 楼层 = 8, 末层 = 8, 可编辑 = false } = {}) {
     classList: { add() {}, toggle() {} }, setAttribute() {}, querySelectorAll: () => [] });
   const tabs = 节点(), 控件事件 = new Map();
   tabs.addEventListener = (名, fn) => 控件事件.set(名, fn);
-  const dom = Object.fromEntries(['#panes', '#bar', '#backpack-notice', '#head'].map(名 => [名, 节点()])); dom['#tabs'] = tabs;
+  const dom = Object.fromEntries(['#panes', '#bar', '#backpack-notice', '#head', '#read-error', '#survival', '#loot'].map(名 => [名, 节点()])); dom['#tabs'] = tabs;
   const 存档 = { 选项: { message_id: 楼层 }, 状态: { 世界: {}, 全局: {} } };
   const ctx = {
     console, document: { querySelector: 名 => dom[名] }, window: { addEventListener: (名, fn) => 窗事件.set(名, fn) },
@@ -132,6 +132,9 @@ function 入口环境({ 楼层 = 8, 末层 = 8, 可编辑 = false } = {}) {
     读取世界场景: () => ({}), 日期: () => '', 季: () => '', 改名映射: () => ({}), 换名: 文 => 文,
     数值编辑属性: () => '', 更新界面草稿容器() {}, 显名() {}, 挂物资登记表单() {},
     挂衣着编辑: () => () => 清理次数++, 挂数值编辑: () => () => 清理次数++,
+    创建服务恢复: () => ({ 销毁() {} }),
+    挂预警: () => () => {},
+    挂显示偏好: () => ({ 值: { 首屏: '记住上次' }, 销毁() {} }),
     创建建筑界面(_容器, fn) { 建筑刷新 = fn; return { 销毁: () => 清理次数++ }; },
     ...Object.fromEntries(挂载名.map(名 => [名, (渲染, 就绪) => 挂载.set(名, { 渲染, 就绪 })])),
   };

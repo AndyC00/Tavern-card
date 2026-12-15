@@ -312,3 +312,14 @@
   .home { height: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .phone.on { animation: none; } }
+
+#display-settings, #service-status button, #survival button {
+  color:#374b3c; background:#f5edd8; border:1px solid #ae9d79; border-radius:8px;
+  min-height:44px; font:600 13px system-ui; padding:4px 10px; cursor:pointer;
+}
+#service-status:not([hidden]) { padding:6px 12px; background:#fff0ce; color:#62391c; font:14px/1.5 system-ui; overflow:auto; max-height:30vh }
+#service-status div { display:flex; align-items:center; justify-content:space-between; gap:8px }
+#service-status button { flex:none }
+
+.apphead #display-settings { margin-left:auto; flex:none }
+.spoilers > summary { padding:12px; font-weight:bold; cursor:pointer; min-height:44px }

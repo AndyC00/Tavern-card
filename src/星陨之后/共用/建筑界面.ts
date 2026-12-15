@@ -24,15 +24,15 @@ const 建筑合并派工 = (项: 建筑界面记录[]) => 项.reduce((表, x) =>
 const 建筑人手字段 = (表: 建筑界面记录) => ({ 职业派工: 表, 人数: Object.values(表).reduce<number>((和, 数) => 和 + Number(数), 0) });
 
 /** 两个宿主共用同一套纯脚本工程操作；每个挂载点拥有独立草稿与报价。 */
-export function 创建建筑界面(容器: HTMLElement, 刷新: () => void) {
-  if (typeof 加载基地全景运行时 === 'function') return 创建基地摘要(容器, 刷新, 加载基地全景运行时);
+export function 创建建筑界面(容器: HTMLElement, 刷新: () => void, 等待 = globalThis.waitGlobalInitialized) {
+  if (typeof 加载基地全景运行时 === 'function') return 创建基地摘要(容器, 刷新, 加载基地全景运行时, 等待);
   const 全景 = (globalThis as any).__StarfallBasePanorama;
   if (全景) return 全景.createBridge(容器, 刷新, {
     getService: () => (globalThis as any).星陨之后_建筑,
-    ready: () => waitGlobalInitialized('星陨之后_建筑'),
+    ready: () => 等待('星陨之后_建筑'),
     context: () => typeof SillyTavern !== 'undefined' ? SillyTavern.getCurrentChatId() : '',
     getOccupationService: () => (globalThis as any).星陨数值编辑,
-    occupationReady: () => waitGlobalInitialized('星陨数值编辑'),
+    occupationReady: () => 等待('星陨数值编辑'),
   });
   let 已连接 = false, 连接错误 = '';
   let 上次服务: 建筑界面服务 | undefined;
@@ -248,7 +248,7 @@ export function 创建建筑界面(容器: HTMLElement, 刷新: () => void) {
   容器.addEventListener('toggle', 切换展开, true);
   容器.addEventListener('input', 改输入);
   容器.addEventListener('click', 点击);
-  waitGlobalInitialized('星陨之后_建筑').then(() => {
+  等待('星陨之后_建筑').then(() => {
     if (已销毁) return;
     已连接 = true;
     刷新();

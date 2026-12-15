@@ -1,4 +1,6 @@
 
+import { 创建服务恢复 } from '../../共用/服务恢复.ts'; // @inline
+import { 挂显示偏好 } from '../../共用/显示偏好.ts'; // @inline
 import { 创建建筑界面 } from '../../共用/建筑界面.ts'; // @inline
 import { 挂历史界面 } from '../../共用/历史界面.ts'; // @inline
 import { 取界面草稿, 找界面草稿, 旧正文草稿, 有界面草稿原值, 复制界面草稿, 新界面草稿行, 开始界面草稿请求, 完成界面草稿请求, 记界面草稿焦点, 更新界面草稿容器 } from '../../共用/界面草稿.ts'; // @inline
@@ -32,10 +34,25 @@ import { 创建界面刷新调度 } from './刷新调度.ts'; // @inline
 // @include 战斗页.js
 // @include 修炼页.js
 // @include 本轮参考.js
+// @include 预警交互.js
   // ---------- 总渲染 ----------
+  const 临时展开 = new Map();
+  const 连接 = 创建服务恢复(选('#service-status'));
+  const 显示设置 = 挂显示偏好(选('#display-settings'), () => {
+    临时展开.clear();
+    上次 = '';
+    渲染();
+  });
+  const 偏好 = 显示设置.值;
+  if (页签.includes(偏好.首屏)) 当前页 = 偏好.首屏;
+  const 展开模块 = 键 => (临时展开.get(键) ?? 偏好.展开.includes(键)) ? 'open' : '';
+  选('#panes').addEventListener('toggle', ({ target }) => {
+    if (target.isConnected && target.dataset.module) 临时展开.set(target.dataset.module, target.open);
+  }, true);
   const 页签栏 = 选('#tabs');
   页签栏.innerHTML = 页签.map(页 => `<button type="button" class="tab" data-k="${页}">${页}</button>`).join('');
   const 页签按钮 = [...页签栏.querySelectorAll('.tab')];
+  const 更新预警 = 挂预警(选('#survival'), 偏好, () => 页签按钮.find(钮 => 钮.dataset.k === '背包').click());
   const 更新页签 = (主角显示名 = '人物') => {
     for (const 按钮 of 页签按钮) {
       const 选中 = 按钮.dataset.k === 当前页;
@@ -48,6 +65,7 @@ import { 创建界面刷新调度 } from './刷新调度.ts'; // @inline
   let 最近渲染错误 = '';
   let 上次可编辑 = false;
   const 执行渲染 = () => {
+    底栏.classList.toggle('compact', 偏好.精简);
     渲染本轮参考(本楼());
     const 编辑楼 = 读编辑楼层();
     const 物资页 = 当前页 === '背包' || 当前页 === '库存';
@@ -68,6 +86,7 @@ import { 创建界面刷新调度 } from './刷新调度.ts'; // @inline
       修炼界面, 当前页 === '修炼' ? [修炼草稿.登记类型, 修炼草稿.修档类型, 修炼界面提示, 修炼续写中] : null, 装备界面,
       当前页 === '背包' ? [食水界面, 消耗提示, 交易界面, 交易提示, 交易提交中, 当前报价草稿()?.原值] : null,
       建筑视图, 转移界面, 当前页 === '攻城' ? [攻城界面, 攻城决定提示, 攻城决定提交中] : null]);
+    更新预警(s, 档案, s ? 改名映射(s) : {});
     if (签名 === 上次) return;
     上次可编辑 = 可编辑;
     const 内容区 = 选('#panes');
@@ -112,8 +131,21 @@ import { 创建界面刷新调度 } from './刷新调度.ts'; // @inline
       最近渲染错误 = 错误;
     }
   };
-  const 刷新调度 = 创建界面刷新调度(执行渲染);
+  const 读取错误 = 选('#read-error');
+  const 刷新调度 = 创建界面刷新调度(() => {
+    try {
+      执行渲染();
+      读取错误.hidden = true;
+      选('#panes').inert = 选('#loot').inert = 选('#survival').inert = false;
+    } catch (错误) {
+      if (读取错误.hidden) console.warn('[星陨之后·底栏] 状态读取失败', 错误);
+      读取错误.hidden = false;
+      选('#panes').inert = 选('#loot').inert = 选('#survival').inert = true;
+      上次 = '';
+    }
+  });
   const 渲染 = 刷新调度.立即;
+  读取错误.addEventListener('click', e => { if (e.target.matches('button')) 渲染(); });
   页签栏.addEventListener('click', e => {
     const t = e.target.closest('.tab'); if (!t) return;
     当前页 = t.dataset.k;
@@ -121,21 +153,21 @@ import { 创建界面刷新调度 } from './刷新调度.ts'; // @inline
     渲染();
   });
 
-  const 建筑面板 = 创建建筑界面(选('#panes'), () => { 上次 = ''; 渲染(); });
+  const 建筑面板 = 创建建筑界面(选('#panes'), () => { 上次 = ''; 渲染(); }, 连接.等待);
   const 底栏 = 选('#bar');
   const 是最新 = () => 本楼() < 0 || 本楼() >= 末楼();
   if (!是最新()) 底栏.classList.add('history');
   const 停止衣着编辑 = 挂衣着编辑(选('#panes'), 底栏, 读编辑楼层, 渲染);
-  const 停止数值编辑 = 挂数值编辑(底栏, 底栏, () => 读编辑楼层()?.选项.message_id, 渲染);
-  挂战斗页(渲染, 刷新调度.请求);
-  挂修炼页(渲染, 刷新调度.请求);
-  挂装备区(渲染, 刷新调度.请求);
+  const 停止数值编辑 = 挂数值编辑(底栏, 底栏, () => 读编辑楼层()?.选项.message_id, 渲染, 连接.等待);
+  挂战斗页(渲染, 刷新调度.请求, 连接.等待);
+  挂修炼页(渲染, 刷新调度.请求, 连接.等待);
+  挂装备区(渲染, 刷新调度.请求, 连接.等待);
   挂物资登记表单();
-  挂背包食水(渲染, 刷新调度.请求);
-  挂搜刮面板(渲染, 刷新调度.请求);
-  挂背包交易(渲染, 刷新调度.请求);
-  挂物资转移(渲染, 刷新调度.请求);
-  挂攻城决定(渲染, 刷新调度.请求);
+  挂背包食水(渲染, 刷新调度.请求, 连接.等待);
+  挂搜刮面板(渲染, 刷新调度.请求, 连接.等待);
+  挂背包交易(渲染, 刷新调度.请求, 连接.等待);
+  挂物资转移(渲染, 刷新调度.请求, 连接.等待);
+  挂攻城决定(渲染, 刷新调度.请求, 连接.等待);
   渲染();
   const 本地刷新 = typeof eventOn === 'function' ? eventOn(数值编辑事件, 楼层 => {
     if (楼层 === 本楼() && 是最新()) 渲染();
@@ -148,6 +180,8 @@ import { 创建界面刷新调度 } from './刷新调度.ts'; // @inline
   const 变量刷新 = [];
   try { if (typeof eventOn === 'function' && typeof Mvu !== 'undefined') 变量刷新.push(eventOn(Mvu.events.VARIABLE_UPDATE_ENDED, () => { if (是最新()) 刷新调度.延后(50); })); } catch (e) { /* 忽略 */ }
   window.addEventListener('pagehide', () => {
+    连接.销毁();
+    显示设置.销毁();
     刷新调度.销毁();
     本地刷新?.stop();
     楼层刷新.forEach(监听 => 监听.stop());

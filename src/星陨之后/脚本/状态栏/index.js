@@ -1,3 +1,5 @@
+import { 创建服务恢复 } from '../../共用/服务恢复.ts'; // @inline
+import { 挂显示偏好 } from '../../共用/显示偏好.ts'; // @inline
 import { 创建建筑界面 } from '../../共用/建筑界面.ts'; // @inline
 
 // ===================== 《星陨之后》状态栏脚本 v1 =====================
@@ -32,9 +34,11 @@ import { 创建建筑界面 } from '../../共用/建筑界面.ts'; // @inline
 // @include 悬浮球.js
 // @include 消息占位.js
 // @include 历史消息折叠.ts
-  const 建筑面板 = 创建建筑界面(选('#body'), () => 渲染(true));
+  const 连接 = 创建服务恢复(选('#service-status'));
+  const 显示设置 = 挂显示偏好(选('#display-settings'), () => 渲染(true));
+  const 建筑面板 = 创建建筑界面(选('#body'), () => 渲染(true), 连接.等待);
   const 停止衣着编辑 = 挂衣着编辑(选('#body'), 选('.screen'), 读状态楼层, () => 渲染(true));
-  const 停止数值编辑 = 挂数值编辑(选('#body'), 选('.screen'), () => 读状态楼层()?.选项.message_id, () => 渲染(true));
+  const 停止数值编辑 = 挂数值编辑(选('#body'), 选('.screen'), () => 读状态楼层()?.选项.message_id, () => 渲染(true), 连接.等待);
   // ---------- 事件 ----------
   const 解绑 = [];
   let 刷新定时;
@@ -72,6 +76,8 @@ import { 创建建筑界面 } from '../../共用/建筑界面.ts'; // @inline
       手机交互状态.销毁();
       解绑.forEach(f => f());
       宿窗.removeEventListener('resize', 改尺寸);
+      连接.销毁();
+      显示设置.销毁();
       建筑面板.销毁();
       停止衣着编辑();
       停止数值编辑();

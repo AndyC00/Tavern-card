@@ -32,7 +32,7 @@ import { 创建手机交互状态 } from './手机交互状态.ts'; // @inline
     return `<div class="card contact-list">${单.map(([n, p]) => {
       const 女 = 性别(n, p) === '女';
       const 值 = 女 ? `<span class="r" style="color:var(--c-love)"${数值编辑属性(可编辑, '情感', n)}>♥ ${num(p.情感?.爱意)}</span>` : `<span class="r" style="color:var(--c-loyal)"${数值编辑属性(可编辑, '忠心', n)}>忠 ${num(p.忠诚?.忠心, 50)}</span>`;
-      return `<div class="npc-row" data-n="${esc(n)}" role="button" tabindex="0">${头像(n)}<div class="t"><b>${esc(n)}</b><p>${esc([p.身份, p.状态, p.位置].filter(Boolean).join(' · '))}</p></div>${值}</div>`;
+      return `<div class="npc-row" data-n="${esc(n)}" role="button" tabindex="0">${头像(n)}<div class="t"><b>${esc(n)}</b><p>${esc([p.身份, p.状态, 失联(p) && 显示设置.值.防剧透 ? p.已知线索 : p.位置].filter(Boolean).join(' · '))}</p></div>${值}</div>`;
     }).join('')}</div>`;
   };
   const 头像条 = 选('#contact-strip'), 底栏 = 选('#app-dock'), 家人入口 = 选('#family-app');
@@ -92,10 +92,11 @@ import { 创建手机交互状态 } from './手机交互状态.ts'; // @inline
     const 人 = s.人物?.[名];
     const 可编辑 = Boolean(楼);
     const 删除 = NPC详情 ? `<button type="button" class="npc-delete" data-npc-delete="${esc(名)}">删除人物</button>` : '';
-    const 详情 = 人
+    const 档案 = 人
       ? (性别(名, 人) === '男' ? 男页(s, 名, 人, 登记表, 可编辑) : 女页(s, 名, 人, 登记表, 可编辑))
         + 契约卡(名, 人, 可编辑) + 删除 + 生存状态卡(人)
       : '<div class="empty">没有这个人。</div>';
+    const 详情 = 人 && 失联(人) ? 失联档案(人, 名, 可编辑, 档案) : 档案;
     const 列表 = 选('#body');
     列表.innerHTML = 是基地页 ? 基地页(s, 可编辑, Boolean(基地派工)) : 当前 === 'NPC' ? NPC列表页(s, 可编辑)
       : NPC详情 ? `<button type="button" class="back" data-back="1">‹ 通讯录</button>${详情}` : 详情;

@@ -199,6 +199,24 @@ try {
     assert.match(oldError, /getContext/, 'removed service must reproduce the actual Tauri log error');
     await activate(ball);
     await body.getByText('服务代数 2', { exact: false }).waitFor();
+    await page.evaluate(() => {
+      const s = window.rows.at(-1).variables[0].stat_data;
+      s.人物.访客 = { 状态: '失踪', 性别: '男', 身份: '访客', 位置: '秘密地点', 内心话: '秘密想法',
+        暗线: { 近况: '秘密近况' }, 已知线索: '商队传闻 · 未证实' };
+      window.__星陨手机__.渲染();
+    });
+    await activate(phone.locator('#contacts-app'));
+    assert.doesNotMatch(await body.innerText(), /秘密/);
+    await activate(body.locator('[data-n="访客"]'));
+    assert.match(await body.innerText(), /商队传闻/);
+    assert.doesNotMatch(await body.innerText(), /秘密/);
+    await activate(body.locator('.spoilers summary'));
+    assert.match(await body.innerText(), /秘密近况/);
+    await activate(phone.locator('#display-settings'));
+    await phone.locator('[name=safe]').uncheck();
+    await activate(phone.locator('.star-prefs [type=submit]'));
+    assert.match(await body.innerText(), /秘密地点/);
+    await activate(phone.locator('#base-app'));
     assert.match(await body.innerText(), /青竹/);
     await close();
 

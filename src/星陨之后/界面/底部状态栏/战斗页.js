@@ -9,6 +9,7 @@
   let 技能草稿 = { 名称: '', 类型: '攻击', 体力: '0', 灵气: '0' };
 
   const 读战斗界面 = s => {
+    战斗服务 = globalThis.星陨之后_战斗 ?? 战斗服务;
     try { 当前战斗界面 = 战斗服务?.查看(s, 本楼()) ?? { 战斗: s.战斗, 提示: 战斗连接提示 }; }
     catch (error) {
       当前战斗界面 = { 战斗: s.战斗, 提示: '无法读取战斗状态。' };
@@ -113,9 +114,9 @@
     </div>`;
   };
 
-  const 挂战斗页 = (渲染, 就绪 = 渲染) => {
+  const 挂战斗页 = (渲染, 就绪 = 渲染, 等待 = globalThis.waitGlobalInitialized) => {
     if (typeof waitGlobalInitialized === 'function') {
-      waitGlobalInitialized('星陨之后_战斗').then(接口 => {
+      等待('星陨之后_战斗').then(接口 => {
         战斗服务 = globalThis['星陨之后_战斗'] ?? 接口;
         就绪();
       }).catch(error => {

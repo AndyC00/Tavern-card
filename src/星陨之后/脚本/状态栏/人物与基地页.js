@@ -60,10 +60,6 @@ import { 物资所在场景, 同场同行队友 } from '../../共用/地点地�
     h += `<div class="card"${改('内心话')}><div class="h-title">内心想法</div><div class="bubble">${人.内心话 ? esc(人.内心话) : '……'}</div></div>`;
     h += 衣着卡(名, 人);
     if (性别(名, 人) === '女') h += 固有外貌卡(名, 可编辑);
-    if (['失散', '失踪', '被俘'].includes(人.状态) && 人.暗线) {
-      const 暗 = 人.暗线;
-      h += `<div class="card"${改('暗线')}><div class="h-title">暗线 · 主角不知道</div><div class="t-sm">所在：${esc(暗.所在 || '不明')}<br>同伴：${esc(暗.同伴 || '—')}<br>处境：${esc(暗.处境 || '—')}<br>近况：${esc(暗.近况 || '—')}</div></div>`;
-    }
     return h + 相册卡(名);
   };
   const 男页 = (s, 名, 人, 登记表, 可编辑) => {
@@ -120,3 +116,15 @@ import { 物资所在场景, 同场同行队友 } from '../../共用/地点地�
     if (库存.length) h += `<div class="card"><details data-phone-key="warehouse-details"><summary>仓库明细</summary>${库存.map(([键, 物品]) => `<div class="li"><span>${esc(物品.名称 || 键)}</span><span class="s"${数值编辑属性(仓库可编辑, '仓库数量', 键)}>×${num(物品.数量)} ${esc(物品.单位)}</span></div>`).join('')}</details></div>`;
     return h;
   };
+
+  const 失联 = 人 => ['失散', '失踪', '被俘'].includes(人.状态);
+  function 失联档案(人, 名, 可编辑, 档案) {
+    const 暗 = 人.暗线 || {};
+    const 线索 = `<div class="card"><div class="h-title">${esc(名)} · ${esc(人.状态)}</div>
+      <b>已知线索</b><p>${esc(人.已知线索 || '暂时没有可靠的下落线索。')}</p></div>`;
+    const 幕后 = `<div class="card"${数值编辑属性(可编辑, '暗线', 名)}><div class="h-title">暗线 · 主角不知道</div>
+      <div class="t-sm">所在：${esc(暗.所在 || '不明')}<br>同伴：${esc(暗.同伴 || '—')}<br>处境：${esc(暗.处境 || '—')}<br>近况：${esc(暗.近况 || '—')}</div></div>`;
+    return 线索 + (显示设置.值.防剧透
+      ? `<details class="spoilers"><summary>查看幕后信息与完整档案（含剧透）</summary>${幕后}${档案}</details>`
+      : 幕后 + 档案);
+  }

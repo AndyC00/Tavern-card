@@ -1,7 +1,7 @@
 // @inline-module
 import { 基地列表摘要 } from './基地列表.ts'; // @inline
 /** Keep the ordinary chat/phone entry light. Initialize the game renderer only after the player opens it. */
-export function 创建基地摘要(容器: HTMLElement, 刷新: () => void, 加载: (目标窗?: Window) => any) {
+export function 创建基地摘要(容器: HTMLElement, 刷新: () => void, 加载: (目标窗?: Window) => any, 等待 = globalThis.waitGlobalInitialized) {
   let 已连接 = false,
     已销毁 = false,
     全景: any,
@@ -39,9 +39,9 @@ export function 创建基地摘要(容器: HTMLElement, 刷新: () => void, 加�
       全景 = 运行时.createBridge(容器, 刷新, {
         connected: 已连接,
         getService: () => (globalThis as any).星陨之后_建筑,
-        ready: () => waitGlobalInitialized('星陨之后_建筑'),
+        ready: () => 等待('星陨之后_建筑'),
         getOccupationService: () => (globalThis as any).星陨数值编辑,
-        occupationReady: () => waitGlobalInitialized('星陨数值编辑'),
+        occupationReady: () => 等待('星陨数值编辑'),
         context: () => SillyTavern.getCurrentChatId(),
       });
       全景.读取(状态, 楼层);
@@ -54,7 +54,7 @@ export function 创建基地摘要(容器: HTMLElement, 刷新: () => void, 加�
     }
   }
   容器.addEventListener('click', 打开);
-  waitGlobalInitialized('星陨之后_建筑')
+  等待('星陨之后_建筑')
     .then(() => {
       if (!已销毁) {
         已连接 = true;

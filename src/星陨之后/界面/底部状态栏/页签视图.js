@@ -19,33 +19,33 @@ import { 建筑威胁预警 } from '../../共用/建筑能力.ts'; // @inline
       ${人.派生?.倒地 ? '<span class="tag red">倒地</span>' : ''}
       <span class="sub"${改('人物资料')}>${esc(人.位置 || '')}${人.当前行动 ? ' · ' + esc(人.当前行动) : ''}</span></div>`;
     if (人.状态 === '阵亡') return h + `<div class="empty"${改('死亡')}>第 ${num(人.死亡?.天数)} 天阵亡：${esc(人.死亡?.原因 || '')}</div>`;
-    h += `<div class="sec"><div class="sec-h">能力池 · 生存</div><div class="meters">
+    h += `<div class="sec"><details data-module="生存" ${展开模块('生存')}><summary class="sec-h">能力池 · 生存 <small class="vital-summary">生命 ${esc(池.生命 ?? '—')} · 饱食 ${esc(生.饱食度 ?? '—')} · 水分 ${esc(生.水分 ?? '—')}</small></summary><div class="meters">
       ${条('生命', 池.生命, 池.生命上限, 'var(--c-hp)', '', 改('能力池', '生命'))}${条('体力', 池.体力, 池.体力上限, 'var(--c-sta)', '', 改('能力池', '体力'))}
       ${条('精神力', 池.精神力, 池.精神力上限, 'var(--c-mp)', '', 改('能力池', '精神力'))}${num(池.灵气上限) > 0 ? 条('灵气', 池.灵气值, 池.灵气上限, 'var(--c-qi)', '', 改('能力池', '灵气值')) : ''}
       ${条('饱食', 生.饱食度, 100, '#8a6a3a', '', 改('生存'))}${条('水分', 生.水分, 100, '#3a7aa8', '', 改('生存'))}
       ${条('感染', 生.感染度, 100, num(生.感染度) >= 80 ? '#5a0000' : num(生.感染度) >= 40 ? '#8a1a1a' : '#6a8a3a', '', 改('生存'))}${条('理智', 生.理智, 100, num(生.理智) < 40 ? '#7a3fb0' : '#4a4a6a', '', 改('生存'))}
       ${派.感染抗性 != null ? 条('感染抗性', 派.感染抗性, 100, '#6a8a6a', '%') : ''}
-    </div></div>`;
-    h += `<div class="sec"><div class="sec-h">实力</div>
+    </div></details></div>`;
+    h += `<div class="sec"><details data-module="实力" ${展开模块('实力')}><summary class="sec-h">实力</summary>
       <div class="row"><span${改('实力')}><b>${num(实.阶位) > 0 ? num(实.阶位) + ' 阶' : '未觉醒'}</b></span>
       <span class="sub"${改('实力')}>修炼 ${num(实.修炼进度)}%</span><span class="sub"${改('实力')}>突破感应：${esc(实.突破感应 || '未到')}</span>
       ${派.品级上限阶 ? `<span class="sub">品级上限 ${派.品级上限阶} 阶</span>` : ''}${实.功法 && 实.功法 !== '无' ? `<span class="sub"${改('实力')}>功法：${esc(实.功法)}</span>` : ''}</div>`;
     const 异能卡 = (a, 标, 属性) => a && a.名称 && a.名称 !== '无' ? `<div class="ability"${属性}><span class="t">${标}·${esc(a.名称)}</span> <span class="tag">${esc(a.系别 || '')}${a.小系 ? '·' + esc(a.小系) : ''}</span><span class="tag red">${esc(a.品级 || '')}</span><span class="tag">${esc(a.熟练度 || '')}</span><span class="sub">品级进度 ${num(a.品级进度)}%</span>${a.效果 ? `<div class="sub">${esc(a.效果)}</div>` : ''}</div>` : '';
     h += 异能卡(主, '主', 改('主异能')) + Object.entries(实.副异能 || {}).map(([k, a]) => 异能卡(a, '副', 改('副异能', k))).join('');
     if (人.自定义能力) h += `<div class="ability"${改('自定义能力')}><span class="t">自定义能力</span><div class="sub">${esc(人.自定义能力)}</div></div>`;
-    h += '</div>';
-    h += `<div class="sec"><div class="sec-h">五维（实际 / 原值）</div><div class="grid5">${['力量', '智力', '体质', '精神', '敏捷'].map(k => `<div><b class="${num(效[k]) < num(五[k]) ? 'down' : ''}">${num(效[k], 10)}</b><small>${k} · ${num(五[k], 10)}</small></div>`).join('')}</div></div>`;
+    h += '</details></div>';
+    h += `<div class="sec"><details data-module="五维" ${展开模块('五维')}><summary class="sec-h">五维（实际 / 原值）</summary><div class="grid5">${['力量', '智力', '体质', '精神', '敏捷'].map(k => `<div><b class="${num(效[k]) < num(五[k]) ? 'down' : ''}">${num(效[k], 10)}</b><small>${k} · ${num(五[k], 10)}</small></div>`).join('')}</div></details></div>`;
     const 伤 = Object.entries(人.伤势 || {}), 异 = Object.entries(人.异常状态 || {}), 惩 = 派.生存惩罚 || [];
     if (伤.length || 异.length || 惩.length) h += `<div class="sec"><div class="sec-h">伤势 · 异常</div>
       ${伤.map(([k, x]) => `<span class="tag red"${可编辑 ? 改('伤势', k) : ` title="${esc(x.描述)}"`}>${esc(k)}｜${esc(x.部位)}·${esc(x.等级)}</span>`).join('')}
       ${异.map(([k, x]) => `<span class="tag"${可编辑 ? 改('异常', k) : ` title="${esc(x.效果)}"`}>${esc(k)}${x.剩余 ? '｜' + esc(x.剩余) : ''}</span>`).join('')}
       ${惩.map(x => `<span class="tag red">${esc(x)}</span>`).join('')}</div>`;
-    h += 装备区(人, s.物资?.库存 ?? {});
+    h += 装备区(人, s.物资?.库存 ?? {}, 展开模块('装备'));
     const { 行, 旧 } = 衣着显示(人.外在, 名, esc, 可编辑);
-    h += `<div class="sec"><div class="sec-h outfit-heading">衣着${可编辑 ? '<small>双击编辑</small>' : ''}</div>
-      <dl class="outfit-list">${行}</dl>${旧 ? `<div class="sub outfit-note">旧衣着记录：${esc(旧)}</div>` : ''}</div>`;
+    h += `<div class="sec"><details data-module="衣着" ${展开模块('衣着')}><summary class="sec-h outfit-heading">衣着${可编辑 ? '<small>双击编辑</small>' : ''}</summary>
+      <dl class="outfit-list">${行}</dl>${旧 ? `<div class="sub outfit-note">旧衣着记录：${esc(旧)}</div>` : ''}</details></div>`;
     const 技 = Object.entries(实.技能 || {});
-    if (技.length) h += `<div class="sec"><details><summary>技能（${技.length}）</summary><div class="list">${技.map(([k, x]) => `<div class="item"${改('技能', k)}><span class="n">${esc(k)}</span><span class="q">${esc(x.类型)}·${num(x.技能阶位)}阶·${esc(x.熟练度)}</span><span class="d">${esc(x.效果)}${x.消耗 ? '｜消耗：' + esc(x.消耗) : ''}${x.施法时间 ? '｜' + esc(x.施法时间) : ''}</span></div>`).join('')}</div></details></div>`;
+    if (技.length) h += `<div class="sec"><details data-module="技能" ${展开模块('技能')}><summary>技能（${技.length}）</summary><div class="list">${技.map(([k, x]) => `<div class="item"${改('技能', k)}><span class="n">${esc(k)}</span><span class="q">${esc(x.类型)}·${num(x.技能阶位)}阶·${esc(x.熟练度)}</span><span class="d">${esc(x.效果)}${x.消耗 ? '｜消耗：' + esc(x.消耗) : ''}${x.施法时间 ? '｜' + esc(x.施法时间) : ''}</span></div>`).join('')}</div></details></div>`;
     if (名 !== 主角 && 人.忠诚) h += `<div class="sec"><div class="sec-h">忠诚</div>${条('忠心', 人.忠诚.忠心, 100, 'var(--c-loyal)', '', 改('忠心'))}<div class="sub"${改('忠心')}>效忠对象：${esc(人.忠诚.效忠对象 || 主角 || '主角')}</div>${人.名分伴侣 && 人.名分伴侣 !== '无' ? `<div class="sub"${改('伴侣')}>名分伴侣：${esc(人.名分伴侣)}</div>` : ''}</div>`;
     if (人.内心话) h += `<div class="sec"><div class="quote"${改('内心话')}>“${esc(人.内心话)}”</div></div>`;
     if (人.状态 === '失散' || 人.状态 === '失踪' || 人.状态 === '被俘') {

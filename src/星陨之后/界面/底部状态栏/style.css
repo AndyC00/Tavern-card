@@ -106,6 +106,9 @@ body { color: var(--c-ink); font-family: system-ui, "Microsoft YaHei", sans-seri
 #loot button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 #loot button:disabled { opacity: .6; cursor: default; }
 @media (max-width: 560px) {
+  #bar .tabs { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+@media (max-width: 560px) {
   #loot .loot-item { grid-template-columns: 32px minmax(0,1fr) 44px; grid-template-areas: "icon name take" "icon stats take"; }
   #loot .loot-name { align-self: end; }
   #loot .loot-stats { align-self: start; display: flex; flex-wrap: wrap; gap: 0 10px; }
@@ -113,7 +116,7 @@ body { color: var(--c-ink); font-family: system-ui, "Microsoft YaHei", sans-seri
 .backpack-load { font-variant-numeric: tabular-nums; font-weight: 650; }
 .backpack-load.overweight, .backpack-notice { color: #942e24; }
 .backpack-notice { padding: 6px 14px; }
-.tabs { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 3px; padding: 5px; margin-inline: 10px; background: var(--c-field); border-radius: 10px; }
+.tabs { display: grid; grid-template-columns: repeat(8,minmax(0,1fr)); gap: 3px; padding: 5px; margin-inline: 10px; background: var(--c-field); border-radius: 10px; }
 .tab { min-width: 0; min-height: 44px; padding: 3px; border: 0; border-radius: 7px; background: transparent; color: var(--c-ink-soft); font: inherit; overflow-wrap: anywhere; cursor: pointer; }
 .tab.on { background: #f4e3cb; color: var(--c-accent); font-weight: 700; box-shadow: inset 0 -2px var(--c-accent); }
 :where(button, select, input, summary):focus-visible { outline: 2px solid var(--c-accent); outline-offset: -2px; }
@@ -220,9 +223,7 @@ details > summary { cursor: pointer; font-size: 12px; color: var(--c-ink-soft); 
 .history .head { opacity: .85; }
 @media (max-width: 480px) {
   .grid5 b { font-size: 13px; }
-   .tabs { grid-template-columns: repeat(12,minmax(0,1fr)); }
-  .tab { grid-column: span 3; }
-  .tab:nth-child(n+5) { grid-column: span 4; }
+
   .tab { padding: 6px 4px; font-size: 12px; letter-spacing: 0; }
 }
 .xingyun-equipment .equipment-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 6px 12px; }
@@ -242,3 +243,24 @@ button:is([data-combat-action="开战"], [data-cultivation-action="执行"]) { b
 .item-transfer > .n { flex: 1 1 8em; }
 .item-transfer .c { font-variant-numeric: tabular-nums; }
 .local-form :is(input,select,button), .pane button { max-width: 100%; }
+
+#read-error:not([hidden]) { padding:12px; background:#fff1d8; color:#653622; font-size:14px }
+#read-error button, #display-settings, #service-status button, #survival button {
+  color:#374b3c; background:#f5edd8; border:1px solid #ae9d79; border-radius:8px;
+  min-height:44px; font:600 13px system-ui; padding:4px 10px; cursor:pointer;
+}
+#service-status:not([hidden]) { padding:6px 12px; background:#fff0ce; color:#62391c; font:14px/1.5 system-ui; overflow:auto; max-height:30vh }
+#service-status div { display:flex; align-items:center; justify-content:space-between; gap:8px }
+#service-status button { flex:none }
+
+.prefs-row { display:flex; justify-content:flex-end; padding:4px 12px 10px }
+#bar .food-forecast summary, #bar [data-module] > summary, #survival summary { display:list-item; min-height:44px; padding-block:10px; box-sizing:border-box; cursor:pointer }
+#bar [data-module][open] .vital-summary { display:none }
+#bar [data-module] .vital-summary { display:block; font:12px/1.5 system-ui; color:#65503c }
+#bar [data-module]:not([open]) > summary { margin:0 }
+#bar.compact .survey-sketch { display:none }
+#bar.compact .head { min-height:0; padding:10px 14px }
+#bar.compact .sec { padding-block:4px; margin-block:4px }
+#survival:not([hidden]) { background:#fff1d8; border-left:4px solid #ad5938; padding:6px 12px; font:14px/1.6 system-ui; color:#573922 }
+.risk-row { display:flex; align-items:center; justify-content:space-between; gap:6px; overflow-wrap:anywhere }
+.risk-row button { flex:none }

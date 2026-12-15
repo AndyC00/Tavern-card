@@ -714,11 +714,11 @@ export function App({ bridge }: { bridge: Bridge }) {
       const result = await bridge.commit(quote.ticket, action!, quote.revision);
       const targetID = action!.实例ID ?? action!.工程ID;
       const resolved =
-        nav.status === '待处理' &&
+        nav.status !== '全部' &&
         targetID &&
-        !(tab === '工程' ? projectRows(bridge.snapshot()) : facilityRows(bridge.snapshot())).find(
-          row => row.id === targetID,
-        )?.reasons.length;
+        !(tab === '工程' ? projectRows(bridge.snapshot()) : facilityRows(bridge.snapshot())).some(
+          row => row.id === targetID && (nav.status === '待处理' ? row.reasons.length : row.status === nav.status || row.reasons.includes(nav.status)),
+        );
       setReceipt(
         action!.类型 === '取消' || action!.类型 === '领取产出'
           ? { tab: '账目' }
@@ -733,7 +733,7 @@ export function App({ bridge }: { bridge: Bridge }) {
       setQuote(undefined);
       back();
       const facts = (Array.isArray(result.事实) ? result.事实.join('；') : result.事实) || '操作已完成。';
-      setNotice(resolved ? `${facts} 已解决，已移出当前待处理列表。` : facts);
+      setNotice(resolved ? `${facts} 已移出当前「${nav.status}」列表。` : facts);
     } catch (error: any) {
       setNotice(error.message || '操作未完成，请重新核对。');
       setQuote(undefined);

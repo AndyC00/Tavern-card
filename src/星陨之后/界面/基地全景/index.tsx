@@ -78,7 +78,7 @@ function createBridge(container: HTMLElement, refresh: () => void, options: Opti
     oldDialog.close();
     oldRoot?.unmount();
     oldDialog.remove();
-    (opener?.isConnected ? opener : container.querySelector<HTMLElement>('[data-base-open]'))?.focus({
+    (opener?.isConnected ? opener : container.querySelector<HTMLElement>('[data-base-resume]'))?.focus({
       preventScroll: true,
     });
     opener = null;
@@ -159,10 +159,10 @@ function createBridge(container: HTMLElement, refresh: () => void, options: Opti
     }
     opener =
       (event?.target as Element | undefined)?.closest<HTMLElement>('[data-base-open]') ??
-      container.querySelector('[data-base-open]');
+      container.querySelector('[data-base-resume]');
     const target = (event?.target as Element | undefined)?.closest<HTMLElement>('[data-base-open]');
     const tab = target?.dataset.baseOpen;
-    if ((tab === '设施' || tab === '工程') && target?.dataset.baseResume !== 'true') {
+    if ((tab === '设施' || tab === '工程' || tab === '账目') && target?.dataset.baseResume !== 'true') {
       remembered = {
         ...remembered,
         tab,
@@ -175,7 +175,7 @@ function createBridge(container: HTMLElement, refresh: () => void, options: Opti
             query: '',
             pool: '全部',
             type: '全部',
-            status: target?.dataset.baseAttention === 'true' ? '待处理' : '全部',
+            status: target?.dataset.baseReason ?? (target?.dataset.baseAttention === 'true' ? '待处理' : '全部'),
             page: 0,
             scroll: 0,
           },
