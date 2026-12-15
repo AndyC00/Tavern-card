@@ -20,6 +20,10 @@
 
 ## 验证证据 / Verification Evidence
 
+### 2026-12-15 Windows 基线和 CARD-BODY-DELTA
+
+从 bf0f72a 干净工作区开始。pnpm.cmd check 首次因虚拟文件名斜杠不符失败，统一路径后 453/456，初始生存无消息时读取聊天 ID、跨日证据全半角不一致。修正无楼层标识和证据/防重的 NFKC 对齐后原检查退出 0（qa-local/ux-baseline.log、ux-pre.log）。原提交已包含增量协议和测试，真实宿主 NOT_RUN。
+
 ### 2026-12-11 基地列表化（本地/隔离候选就绪，待真实宿主）
 
 - 基线 `89dc5a3`，工作区干净。默认 Node v22.22.0 的检查失败：`SyntaxError: The requested module 'node:fs' does not provide an export named 'mkdtempDisposableSync'`，未改测试绕过。

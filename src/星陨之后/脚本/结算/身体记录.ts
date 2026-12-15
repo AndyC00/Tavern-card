@@ -55,7 +55,7 @@ function 过滤身体记录命令(commands: Mvu.CommandInfo[], 前: 状态提示
 
 function 当前身体记录轮次() {
   const 楼 = getLastMessageId(), 消息 = 读当前消息页(楼);
-  return JSON.stringify([SillyTavern.getCurrentChatId(), 楼, 消息?.swipe_id ?? 0]);
+  return JSON.stringify([楼 < 0 ? '' : SillyTavern.getCurrentChatId(), 楼, 消息?.swipe_id ?? 0]);
 }
 
 function 保护身体记录(s: 状态提示记录, 前: 状态提示记录, 写入: 开局写入内容[], 通报: string[]) {
@@ -98,7 +98,8 @@ function 身体记录有效依据(s: 状态提示记录, 前: 状态提示记录
   const 独立 = /暗线|切换视角|独立场景|镜头转向/.test(输入) && 世界动态点名(s, 输入, 名);
   if (!人物实际在场(场景, 人) && !独立) return false;
   if (/^(?:请)?(?:查看|查询|回顾|回忆|统计|核对|假设)/.test(输入)) return false;
-  const 文 = 依据.trim(), 位置 = 正文.indexOf(文);
+  // 本次剧情正文已经过 NFKC，证据匹配和防重必须使用相同的全半角语义。
+  const 文 = 依据.trim().normalize('NFKC'), 位置 = 正文.indexOf(文);
   if (位置 < 0 || !世界动态点名(s, 文, 名)) return false;
   // 连同所在句核对，避免只摘“发生了”而裁掉句首的“没有/回忆”。
   const 起 = Math.max(正文.lastIndexOf('。', 位置 - 1), 正文.lastIndexOf('\n', 位置 - 1)) + 1;
@@ -123,8 +124,8 @@ function 结算身体记录反馈(s: 状态提示记录, 前: 状态提示记录
   for (const 申请 of 反馈) {
     if (!是身体记录申请(申请)) { 通报.push('【身体记录】仅接受有正文依据的1～3整数增量。'); continue; }
     const 键 = JSON.stringify([申请.人物, 申请.项目]);
-    const 指纹 = JSON.stringify([s.世界.天数, 人物场景地点(场景), 申请.人物, 申请.项目, 申请.依据.replace(/\s+/g, '')]);
-    if (回执.近期.includes(指纹)) continue;
+    const 指纹 = JSON.stringify([s.世界.天数, 人物场景地点(场景), 申请.人物, 申请.项目, 申请.依据.replace(/\s+/g, '')]).normalize('NFKC');
+    if (回执.近期.some(旧 => 旧.normalize('NFKC') === 指纹)) continue;
     const 拒绝 = 初始化.has(键) || 开局字段待补(前, '人物', 申请.人物, '身体记录', 申请.项目) ||
       !身体记录有效依据(s, 前, 申请, 正文, 场景);
     if (拒绝) { 通报.push(`【身体记录】${申请.人物}的${申请.项目}缺少有效事件依据或仍待初始化。`); continue; }

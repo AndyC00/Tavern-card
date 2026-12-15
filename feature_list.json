@@ -6,7 +6,7 @@
       "id": "CARD-BODY-DELTA",
       "name": "女性身体记录的可信正增量结算",
       "description": "四项累计数仅接受有正文依据的1～3增量，每人每项每助手楼层备选最多+3；保留可信开局一次初始化和玩家手动编辑，联动节点、风险与防重。",
-      "status": "in_progress",
+      "status": "awaiting_manual",
       "scope": ["src/星陨之后", "qa/星陨之后", "PROGRESS.md", "DECISIONS.md", "session-handoff.md", "feature_list.json"],
       "dependencies": [],
       "acceptance": [
@@ -17,10 +17,10 @@
       ],
       "required_gates": ["local", "host"],
       "evidence": [
-        { "gate": "local", "command": "Node v26.13.1 pnpm check（实施前基线）", "result": "PASS", "record": "PROGRESS.md" },
+        { "gate": "local", "command": "Node v26.13.1 pnpm.cmd check（含身体记录与结算流程）", "result": "PASS", "record": "PROGRESS.md" },
         { "gate": "host", "command": "专用TauriTavern同一PNG的身体记录更新与保存验收", "result": "NOT_RUN", "record": "PROGRESS.md" }
       ],
-      "next_step": "实施已批准增量协议、保护及测试，不操作玩家存档；最终本地检查后等待专用真实宿主验收。"
+      "next_step": "等待专用真实宿主验收，不操作玩家存档。"
     },
     {
       "id": "CARD-BASE-LIST",

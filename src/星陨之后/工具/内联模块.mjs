@@ -54,7 +54,8 @@ function exportedNames(source, path) {
 // @inline-module 只承诺隔离旧 const，不承诺没有隐式闭包依赖。
 // 展开后再次检查自由标识符；以后白名单模块引入宿主/scope依赖时必须拒绝提升。
 function assertSelfContained(source, path, factories) {
-  const fileName = `${path}.factory.js`;
+  // TypeScript 将传给 CompilerHost 的虚拟文件名统一为正斜杠。
+  const fileName = `${path.split(sep).join('/')}.factory.js`;
   const parsed = ts.createSourceFile(fileName, source, ts.ScriptTarget.ESNext, true, ts.ScriptKind.JS);
   const host = {
     getSourceFile: name => name === fileName ? parsed : undefined,
