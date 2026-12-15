@@ -2,15 +2,21 @@
 
 ## Current Objective
 
+2026-12-15（Pacific/Auckland），按用户请求，从最新源码提交 `aa1a8b4` 重新导出角色卡。交付文件为 `src/星陨之后/导出/星陨之后.png`，v1.3，15,254,527 字节，SHA-256 `cced896735bd00c471a091308ec85bf270286d5b06cb4e0f8facf7343dde8b34`；与九项体验增强候选相同。卡片源码未改，导出物保持忽略。
+
 2026-12-15（Pacific/Auckland），九项体验增强 `CARD-UX-NINE` 已完成本地及隔离验证，保留 `awaiting_manual`。前置修复单独提交为 `de0709e`。
 
 ## Files
+
+本次仅更新 `PROGRESS.md`、`feature_list.json` 和本交接文件，记录重新导出与本地检查证据。
 
 主要改动在 `src/星陨之后/` 的共用显示偏好、服务恢复、基地摘要与列表、底部状态栏、手机、开局、基地全景、修炼服务以及线索更新规则。对应测试位于卡片的工具目录和 `qa/星陨之后/host/`。
 
 ## Verification Evidence
 
-本轮 `pnpm.cmd check`、`pnpm.cmd qa:base` 及 opening、status、phone、resource 四组隔离浏览器检查通过。候选哈希、命令、通过范围及九项玩家路径见 `PROGRESS.md` 的 CARD-UX-NINE 记录。
+本次重新导出的 `pnpm.cmd check` PASS（退出码 0）：harness 7/7、逻辑 460/460、正式 PNG、QA 自检 28/28、基地素材 91/91 和差异检查；日志 `qa-local/export-latest-baseline-check.log`。本次隔离浏览器与真实宿主验收均 `NOT_RUN`。
+
+此前九项体验增强的 `pnpm.cmd check`、`pnpm.cmd qa:base` 及 opening、status、phone、resource 四组隔离浏览器检查通过。候选哈希、命令、通过范围及九项玩家路径见 `PROGRESS.md` 的 CARD-UX-NINE 记录。
 
 ## Blockers
 

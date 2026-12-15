@@ -3,6 +3,7 @@
 ## 当前状态 / Current State
 
 - Last Updated 2026-12-15（Pacific/Auckland）。
+- 按用户请求，从最新提交 `aa1a8b4` 重新导出 `src/星陨之后/导出/星陨之后.png`；本地检查通过，既有真实宿主待验收状态保持不变。
 - `CARD-UX-NINE` 已完成本地实现和隔离浏览器验证，状态为 `awaiting_manual`。既有任务的宿主验收状态保持不变。
 - 本轮基线 `bf0f72a`，前置构建与既有结算回归修复单独提交为 `de0709e`。以下保留前几轮的基线记录。
 - 本次列表化实施基线：`89dc5a3`，开始时工作区干净；交付文件为 `src/星陨之后/导出/星陨之后.png`。
@@ -19,6 +20,14 @@
 - 已实现单份静态资源、历史轻入口、外部刷新合并及独立实例的白名单工厂源码去重，详细说明见 `qa/星陨之后/加载性能.md`。
 
 ## 验证证据 / Verification Evidence
+
+### 2026-12-15 最新角色卡重新导出
+
+- 开始时工作区干净，源码提交 `aa1a8b4`；使用现有独立打包器，未修改卡片源码。
+- 环境：Windows PowerShell，Node v26.13.1，pnpm 12.21.0。
+- `pnpm.cmd check`：PASS，退出码 0；包含 harness 7/7、串行打包、逻辑 460/460、正式 PNG 校验、QA 自检 28/28、基地素材 91/91（缺失/错误均 0）及 `git diff --check`。日志 `qa-local/export-latest-baseline-check.log`。
+- 交付文件：`src/星陨之后/导出/星陨之后.png`，v1.3，15,254,527 字节；SHA-256 `cced896735bd00c471a091308ec85bf270286d5b06cb4e0f8facf7343dde8b34`，与九项体验增强的候选一致。导出物继续忽略，不加入 Git。
+- 本次仅重新导出；隔离浏览器和真实 TauriTavern 验收均 `NOT_RUN`，既有证据及 `awaiting_manual` 状态保持不变。未启动同步或访问玩家资料。
 
 ### 2026-12-15 九项游玩体验增强 CARD-UX-NINE
 
