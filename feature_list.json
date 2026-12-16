@@ -35,7 +35,7 @@
       ],
       "required_gates": ["local", "browser", "host"],
       "evidence": [
-        { "gate": "local", "command": "pnpm.cmd check", "result": "PASS", "record": "PROGRESS.md" },
+        { "gate": "local", "command": "pnpm.cmd check（2026-12-15 最新角色卡重新导出）", "result": "PASS", "record": "PROGRESS.md" },
         { "gate": "browser", "command": "pnpm.cmd qa:base 及 opening、status、phone、resource 浏览器脚本", "result": "PASS", "record": "PROGRESS.md" },
         { "gate": "host", "command": "专用 TauriTavern 同一 PNG 九项玩家路径验收", "result": "NOT_RUN", "record": "PROGRESS.md" }
       ],
