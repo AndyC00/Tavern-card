@@ -3,9 +3,34 @@
   "project": "星陨之后",
   "features": [
     {
+      "id": "HARNESS-002",
+      "name": "精简文档与测试",
+      "description": "恢复交接，清理过时计划和重复步骤，保持角色卡执行代码不变。",
+      "status": "done",
+      "scope": [
+        "AGENTS.md",
+        "README.md",
+        "docs/harness.md",
+        "scripts",
+        "qa/星陨之后",
+        "PROGRESS.md",
+        "DECISIONS.md",
+        "feature_list.json",
+        "session-handoff.md"
+      ],
+      "dependencies": ["HARNESS-001"],
+      "acceptance": ["空白进度或交接被拒绝，历史证据和未签发项可追溯。", "移除旧计划与重复说明，合并测试准备步骤，保留独有断言。"],
+      "required_gates": ["local", "browser"],
+      "evidence": [
+        { "gate": "local", "command": "pnpm check", "result": "PASS", "record": "PROGRESS.md" },
+        { "gate": "browser", "command": "CHROME_BIN=/usr/bin/google-chrome pnpm qa:base", "result": "PASS", "record": "PROGRESS.md" }
+      ],
+      "next_step": "按根入口恢复，等待用户指定目标。"
+    },
+    {
       "id": "CARD-BASE-MOBILE",
       "name": "手机基地决策与派工体验重构",
-      "description": "将已确认的手机交互原型接入正式卡的随身手机和基地管理，沿用已有计算、提交和存档服务。",
+      "description": "手机入口、营地首页与派工回执。",
       "status": "awaiting_manual",
       "scope": ["src/星陨之后", "qa/星陨之后", "package.json", "PROGRESS.md", "DECISIONS.md", "session-handoff.md", "feature_list.json"],
       "dependencies": [],
@@ -18,33 +43,30 @@
       "evidence": [
         { "gate": "local", "command": "node --test 基地列表.test.mjs（11/11）及 pnpm check", "result": "PASS", "record": "qa/星陨之后/基地手机体验.md" },
         { "gate": "browser", "command": "pnpm build:card、pnpm qa:base；正式 PNG 五档与只读手机用例", "result": "PASS", "record": "qa/星陨之后/基地手机体验.md" },
-        { "gate": "host", "command": "专用 TauriTavern 同一 PNG 的手机入口、派工、回执及重开保存验收", "result": "NOT_RUN", "record": "PROGRESS.md" }
+        { "gate": "host", "command": "专用 TauriTavern 同一 PNG 的手机入口、派工、回执及重开保存验收", "result": "NOT_RUN", "record": "qa/星陨之后/基地手机体验.md" }
       ],
-      "next_step": "等待用户指定专用 TauriTavern 资料和连接；核对 SHA-256 37c7c53d9218cd3167a882b0e4ca01111fed1e70c0c25d1b76c5615da88f1837 的正式 PNG，按基地手机体验.md 验收，不操作当前游玩档。"
+      "next_step": "等专用资料，核对候选 PNG 后按基地手机体验.md 验收。"
     },
     {
       "id": "CARD-UX-NINE",
       "name": "九项游玩体验增强",
-      "description": "修炼记录、异常筛选、底栏布局、开局定位、显示偏好、失散线索、预警、资源预测与连接恢复。",
+      "description": "九项交互的路径和预期见九项体验.md。",
       "status": "awaiting_manual",
       "scope": ["src/星陨之后", "qa/星陨之后", "PROGRESS.md", "DECISIONS.md", "session-handoff.md", "feature_list.json"],
       "dependencies": [],
-      "acceptance": [
-        "九项交互分别由实际入口或逻辑测试验证，不修改数值规则、旧档、引用语义或自动重放写入。",
-        "本地、隔离浏览器通过后以同一 PNG 等待专用真实宿主验收。"
-      ],
+      "acceptance": ["九项交互分别由实际入口或逻辑测试验证，不修改数值规则、旧档、引用语义或自动重放写入。", "本地、隔离浏览器通过后以同一 PNG 等待专用真实宿主验收。"],
       "required_gates": ["local", "browser", "host"],
       "evidence": [
-        { "gate": "local", "command": "pnpm.cmd check（2026-12-15 最新角色卡重新导出）", "result": "PASS", "record": "PROGRESS.md" },
-        { "gate": "browser", "command": "pnpm.cmd qa:base 及 opening、status、phone、resource 浏览器脚本", "result": "PASS", "record": "PROGRESS.md" },
-        { "gate": "host", "command": "专用 TauriTavern 同一 PNG 九项玩家路径验收", "result": "NOT_RUN", "record": "PROGRESS.md" }
+        { "gate": "local", "command": "pnpm.cmd check（2026-12-15 最新角色卡重新导出）", "result": "PASS", "record": "qa/星陨之后/九项体验.md" },
+        { "gate": "browser", "command": "pnpm.cmd qa:base 及 opening、status、phone、resource 浏览器脚本", "result": "PASS", "record": "qa/星陨之后/九项体验.md" },
+        { "gate": "host", "command": "专用 TauriTavern 同一 PNG 九项玩家路径验收", "result": "NOT_RUN", "record": "qa/星陨之后/九项体验.md" }
       ],
-      "next_step": "等待指定的专用宿主和可消耗样本，按 PROGRESS.md 的九项路径验收同一 PNG。"
+      "next_step": "等专用样本，按九项体验.md 复核同一 PNG。"
     },
     {
       "id": "CARD-BODY-DELTA",
       "name": "女性身体记录的可信正增量结算",
-      "description": "四项累计数仅接受有正文依据的1～3增量，每人每项每助手楼层备选最多+3；保留可信开局一次初始化和玩家手动编辑，联动节点、风险与防重。",
+      "description": "按助手楼层及备选核准有正文依据的四项增量。",
       "status": "awaiting_manual",
       "scope": ["src/星陨之后", "qa/星陨之后", "PROGRESS.md", "DECISIONS.md", "session-handoff.md", "feature_list.json"],
       "dependencies": [],
@@ -59,12 +81,12 @@
         { "gate": "local", "command": "Node v26.13.1 pnpm.cmd check（含身体记录与结算流程）", "result": "PASS", "record": "PROGRESS.md" },
         { "gate": "host", "command": "专用TauriTavern同一PNG的身体记录更新与保存验收", "result": "NOT_RUN", "record": "PROGRESS.md" }
       ],
-      "next_step": "等待专用真实宿主验收，不操作玩家存档。"
+      "next_step": "等专用真实宿主核对增量、防重与重开保存。"
     },
     {
       "id": "CARD-BASE-LIST",
       "name": "基地列表化与连续工作单",
-      "description": "按已批准方案移除伪3D地图，以设施和工程列表、统一工作单、有界草稿及受控职业修复取代空间操作；不改玩法、票据、存档和引用赋值语义。",
+      "description": "用 React 列表和工作单取代伪 3D 地图。",
       "status": "awaiting_manual",
       "scope": ["src/星陨之后", "qa/星陨之后", "package.json", "PROGRESS.md", "DECISIONS.md", "session-handoff.md", "feature_list.json"],
       "dependencies": [],
@@ -78,14 +100,14 @@
       "evidence": [
         { "gate": "local", "command": "Node v26.13.1 pnpm check；定向strict TS/ESLint（4c构件，432逻辑/28QA/91素材）", "result": "PASS", "record": "qa/星陨之后/基地列表化.md" },
         { "gate": "browser", "command": "qa:base、正式PNG三入口、四规模及100次整体预算（用户确认D-008；RSS归因风险保留）", "result": "PASS", "record": "qa/星陨之后/基地列表化.md" },
-        { "gate": "host", "command": "同一PNG的专用TauriTavern列表化交互与保存验收", "result": "NOT_RUN", "record": "PROGRESS.md" }
+        { "gate": "host", "command": "同一PNG的专用TauriTavern列表化交互与保存验收", "result": "NOT_RUN", "record": "qa/星陨之后/基地列表化.md" }
       ],
-      "next_step": "用户已按D-008确认整体预算验收；同一4c候选完成本地/隔离验证，RSS增长风险保持NOT_ATTRIBUTED。等待用户指定专用TauriTavern资料/连接，按同一PNG验证交互、保存及长期资源；不得操作当前游玩档或标done。"
+      "next_step": "按 D-008 复核同一 PNG 的交互、保存与长期资源。RSS 增长仍未归因。"
     },
     {
       "id": "CARD-LOAD-PERFORMANCE",
       "name": "单份静态资源与楼层加载优化",
-      "description": "按用户批准的性能方案实施轻量楼层入口、卡内单份资源、外部刷新合并及保持引用隔离的受控源码去重；不新增运行时外部依赖、不降低图片质量或改玩法。",
+      "description": "单份卡内资源、历史门控与后台刷新合并。",
       "status": "awaiting_manual",
       "scope": ["src/星陨之后", "qa/星陨之后", "PROGRESS.md", "DECISIONS.md", "session-handoff.md", "feature_list.json"],
       "dependencies": [],
@@ -97,16 +119,16 @@
       ],
       "required_gates": ["local", "browser", "host"],
       "evidence": [
-        { "gate": "local", "command": "Node v26.13.1 pnpm check（优化后）", "result": "PASS", "record": "PROGRESS.md" },
+        { "gate": "local", "command": "Node v26.13.1 pnpm check（优化后）", "result": "PASS", "record": "qa/星陨之后/加载性能.md" },
         { "gate": "browser", "command": "正式 PNG 的 status-browser、phone-browser、resource-browser 隔离回归", "result": "PASS", "record": "qa/星陨之后/加载性能.md" },
-        { "gate": "host", "command": "同一 PNG 的专用 TauriTavern 加载/禁用手机/历史及热更新验收", "result": "NOT_RUN", "record": "PROGRESS.md" }
+        { "gate": "host", "command": "同一 PNG 的专用 TauriTavern 加载/禁用手机/历史及热更新验收", "result": "NOT_RUN", "record": "qa/星陨之后/加载性能.md" }
       ],
-      "next_step": "用户提供专用 TauriTavern 验收安排后，使用同一 PNG 核实脚本数据往返、停用/历史/热更新与真实冷暖缓存加载；未执行前保持 awaiting_manual。"
+      "next_step": "用同一 PNG 验证脚本数据往返、停用读取、历史、热更新和冷暖加载。"
     },
     {
       "id": "HARNESS-001",
       "name": "建立角色卡开发 harness",
-      "description": "为核心卡建立可恢复的会话入口、范围和状态、可运行检查、决策与交接。",
+      "description": "建立会话入口、任务门槛与交接。",
       "status": "done",
       "scope": [
         "AGENTS.md",
@@ -133,72 +155,40 @@
       ],
       "required_gates": ["local"],
       "evidence": [
-        {
-          "gate": "local",
-          "command": "pnpm.cmd check",
-          "result": "PASS",
-          "record": "PROGRESS.md"
-        }
+        { "gate": "local", "command": "pnpm.cmd check", "result": "PASS", "record": "PROGRESS.md" }
       ],
-      "next_step": "harness 已完成；下次会话从 PROGRESS.md 恢复，询问用户下一项开发目标。"
+      "next_step": "按根入口恢复会话。"
     },
     {
       "id": "CARD-BASE-ACCEPTANCE",
       "name": "基地全景的剩余真实客户端验收",
-      "description": "沿用建设进度中的剩余手动项：扣料、退款和重开保存。实现与历史只读检查已有记录，本次没有重新签发。",
+      "description": "补齐建设进度中未执行的真实写入。",
       "status": "awaiting_manual",
       "scope": ["qa/星陨之后/建设进度.md", "qa/星陨之后/建筑验收.md", "src/星陨之后"],
       "dependencies": [],
-      "acceptance": [
-        "在用户指定可消耗的测试资料中确认建造，核对仅扣一次材料。",
-        "派工后取消工程，核对退款；重开聊天核对保存结果。",
-        "记录当前正式 PNG 的 SHA-256、宿主版本与每一步实际观察。"
-      ],
+      "acceptance": ["在用户指定可消耗的测试资料中确认建造，核对仅扣一次材料。", "派工后取消工程，核对退款；重开聊天核对保存结果。", "记录当前正式 PNG 的 SHA-256、宿主版本与每一步实际观察。"],
       "required_gates": ["local", "host"],
       "evidence": [
-        {
-          "gate": "local",
-          "command": "pnpm.cmd check",
-          "result": "PASS",
-          "record": "PROGRESS.md"
-        },
-        {
-          "gate": "host",
-          "command": "qa/星陨之后/建设进度.md 的剩余手动验收",
-          "result": "NOT_RUN",
-          "record": "qa/星陨之后/建设进度.md"
-        }
+        { "gate": "local", "command": "pnpm.cmd check", "result": "PASS", "record": "PROGRESS.md" },
+        { "gate": "host", "command": "qa/星陨之后/建设进度.md 的剩余手动验收", "result": "NOT_RUN", "record": "qa/星陨之后/建设进度.md" }
       ],
-      "next_step": "用户此前选择留待手动验收；等待其安排，再在可消耗测试档执行，不操作当前游玩存档。"
+      "next_step": "等用户指定可消耗测试档，不操作当前游玩档。"
     },
     {
       "id": "CARD-PLAYER-ACCEPTANCE",
       "name": "完整 TauriTavern 玩家验收与签发",
-      "description": "沿用现有 QA 门槛，完成首次玩家体验、恢复、故障检测及建筑用例；本地检查不能替代。",
+      "description": "首次玩家体验、恢复、故障检测及建筑签发。",
       "status": "awaiting_manual",
       "scope": ["qa/星陨之后"],
       "dependencies": ["CARD-BASE-ACCEPTANCE"],
-      "acceptance": [
-        "按玩家验收单在专用 TauriTavern 资料中完成要求的全部用例，记录实际观察。",
-        "首次自由试用、按步骤复测、故障检测和真实宿主结果分别记录。",
-        "同一正式 PNG 的验收报告经 pnpm qa:release 校验通过后才能签发。"
-      ],
+      "acceptance": ["按玩家验收单在专用 TauriTavern 资料中完成要求的全部用例，记录实际观察。", "首次自由试用、按步骤复测、故障检测和真实宿主结果分别记录。", "同一正式 PNG 的验收报告经 pnpm qa:release 校验通过后才能签发。"],
       "required_gates": ["local", "host", "release"],
       "evidence": [
-        {
-          "gate": "local",
-          "command": "pnpm.cmd check",
-          "result": "PASS",
-          "record": "PROGRESS.md"
-        },
-        {
-          "gate": "host",
-          "command": "qa/星陨之后/玩家验收.md 与建筑验收.md",
-          "result": "NOT_RUN",
-          "record": "qa/星陨之后/建设进度.md"
-        }
+        { "gate": "local", "command": "pnpm.cmd check", "result": "PASS", "record": "PROGRESS.md" },
+        { "gate": "host", "command": "qa/星陨之后/玩家验收.md 与建筑验收.md", "result": "NOT_RUN", "record": "qa/星陨之后/README.md" },
+        { "gate": "release", "command": "pnpm qa:release <报告>", "result": "NOT_RUN", "record": "qa/星陨之后/README.md" }
       ],
-      "next_step": "等待用户安排首次玩家与专用测试资料；按 QA README 准备同一构件，保持未签发。"
+      "next_step": "等首次玩家与专用资料，按 QA 说明准备同一构件。"
     }
   ]
 }

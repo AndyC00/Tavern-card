@@ -5,7 +5,7 @@ The editable card lives in [`src/星陨之后/`](src/星陨之后/README.md). Fr
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm test         # logic, a fresh card build, PNG checks, and QA tool checks; not a player sign-off
+pnpm check        # harness, card build, logic and PNG tests, QA self-tests, assets and diff
 # To rebuild only the distributable later: pnpm build:card
 ```
 
@@ -16,18 +16,11 @@ The card uses its original packer for the worldbook, inline scripts, HTML and pl
 template's webpack watcher do not rebuild this card. `pnpm build` runs the card packer and the template's production
 webpack build. For new standalone webpack projects, create a sibling directory under `src/`.
 
-## Agent development sessions
+## Development and acceptance
 
-Start with [AGENTS.md](AGENTS.md), [PROGRESS.md](PROGRESS.md), and [DECISIONS.md](DECISIONS.md). Run `pnpm check` at
-session start and end (`pnpm.cmd check` in Windows PowerShell; `make check` is an alias where make is installed). The
-[harness guide](docs/harness.md) maps changes to checks and explains task evidence and handoff. Local checks do not sign
-off TauriTavern player acceptance.
-
-## Testing the card as a player
-
-Use the [TauriTavern QA kit](qa/星陨之后/README.md) and the [Chinese tester sheet](qa/星陨之后/玩家验收.md). `pnpm test`
-is a local build and regression check, not proof that any player can click through the opening. Release sign-off
-additionally requires observed results for the exact PNG in a real TauriTavern test profile.
+Start with [AGENTS.md](AGENTS.md). The [verification matrix](docs/harness.md) maps changes to extra tests.
+For player acceptance, use the [QA kit](qa/星陨之后/README.md) and [tester sheet](qa/星陨之后/玩家验收.md).
+Sign-off requires observed results for the same PNG in a dedicated TauriTavern profile.
 
 ## Upstream template
 

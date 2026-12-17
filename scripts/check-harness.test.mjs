@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import test from 'node:test';
-import { validatePaths, validateTracker } from './check-harness.mjs';
+import { validatePaths, validateSession, validateTracker } from './check-harness.mjs';
 
 const task = (id, overrides = {}) => ({
   id,
@@ -87,18 +87,37 @@ test('失败或未执行结果不能复用先前 PASS，补充新 PASS 后才可
   }
 });
 
-test('路径必须存在于仓库内，缺失证据文件或越界路径均失败', () => {
+function temporaryRoot(t) {
   const root = mkdtempSync(join(tmpdir(), 'tavern-harness-'));
-  try {
-    writeFileSync(join(root, 'record.md'), 'observed result');
-    assert.doesNotThrow(() => validatePaths(root, ['record.md']));
-    assert.throws(() => validatePaths(root, ['missing.md']), /路径不存在/);
-    assert.throws(() => validatePaths(root, ['../outside.md']), /路径必须在仓库内/);
-    assert.throws(() => validatePaths(root, ['Z:outside.md']), /路径必须在仓库内/);
-    assert.throws(() => validatePaths(root, [join(root, 'record.md')]), /路径必须在仓库内/);
-  } finally {
+  t.after(() => {
     assert.equal(dirname(root), tmpdir());
     assert(basename(root).startsWith('tavern-harness-'));
     rmSync(root, { recursive: true, force: true });
+  });
+  return root;
+}
+
+test('路径必须存在于仓库内，缺失证据文件或越界路径均失败', t => {
+  const root = temporaryRoot(t);
+  writeFileSync(join(root, 'record.md'), 'observed result');
+  assert.doesNotThrow(() => validatePaths(root, ['record.md']));
+  assert.throws(() => validatePaths(root, ['missing.md']), /路径不存在/);
+  for (const path of ['../outside.md', 'Z:outside.md', join(root, 'record.md')]) {
+    assert.throws(() => validatePaths(root, [path]), /路径必须在仓库内/);
+  }
+});
+
+test('进度和交接均拒绝空文件或纯空白', t => {
+  const root = temporaryRoot(t);
+  const files = ['PROGRESS.md', 'session-handoff.md'];
+  for (const file of files) writeFileSync(join(root, file), '等待真实宿主验收');
+  assert.doesNotThrow(() => validateSession(root));
+  for (const file of files) {
+    const path = join(root, file);
+    for (const content of ['', '  \n\t']) {
+      writeFileSync(path, content);
+      assert.throws(() => validateSession(root), { message: `${file} 不能为空` });
+    }
+    writeFileSync(path, '等待真实宿主验收');
   }
 });

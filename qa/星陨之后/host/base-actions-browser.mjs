@@ -198,6 +198,17 @@ try {
       .getByRole('button', { name: '详情', exact: true })
       .click();
   };
+  const openRainBatch = async (tab, action) => {
+    await reset(tab === '工程' ? 'project' : 'normal');
+    await button(tab).click();
+    await page.getByText('同型建筑批量管理', { exact: true }).click();
+    await page.getByRole('combobox', { name: '批量蓝图类型', exact: true }).selectOption('rain');
+    await page
+      .getByRole('heading', { name: '雨水收集棚', exact: true })
+      .locator('..')
+      .getByRole('button', { name: action, exact: true })
+      .click();
+  };
   const commit = async type => {
     await button(`确认${type}`).click();
     await page.waitForFunction(type => qa.read().actions.some(a => a.类型 === type), type);
@@ -327,15 +338,7 @@ try {
   await facility(5);
   assert.match(await page.locator('.detail-panel').innerText(), /兽潮 · 第 451 天 · 还有 1 天/);
   checks.push('forecast shows the scheduled event as readable player text');
-  await reset();
-  await button('设施').click();
-  await page.getByText('同型建筑批量管理', { exact: true }).click();
-  await page.getByRole('combobox', { name: '批量蓝图类型', exact: true }).selectOption('rain');
-  await page
-    .getByRole('heading', { name: '雨水收集棚', exact: true })
-    .locator('..')
-    .getByRole('button', { name: '运营派工', exact: true })
-    .click();
+  await openRainBatch('设施', '运营派工');
   await page.getByRole('spinbutton', { name: '空闲', exact: true }).fill('1');
   result = await commit('批量派工');
   assert.equal(
@@ -345,30 +348,14 @@ try {
     1,
   );
   checks.push('batch operation staffing forwards the selected blueprint and total workers');
-  await reset('project');
-  await button('工程').click();
-  await page.getByText('同型建筑批量管理', { exact: true }).click();
-  await page.getByRole('combobox', { name: '批量蓝图类型', exact: true }).selectOption('rain');
-  await page
-    .getByRole('heading', { name: '雨水收集棚', exact: true })
-    .locator('..')
-    .getByRole('button', { name: '施工派工', exact: true })
-    .click();
+  await openRainBatch('工程', '施工派工');
   await page.getByRole('spinbutton', { name: '空闲', exact: true }).fill('2');
   result = await commit('批量施工派工');
   assert.equal(
     Object.values(result.state.聚落.建筑系统.工程).reduce((n, x) => n + x.投入人数, 0),
     2,
   );
-  await reset();
-  await button('设施').click();
-  await page.getByText('同型建筑批量管理', { exact: true }).click();
-  await page.getByRole('combobox', { name: '批量蓝图类型', exact: true }).selectOption('rain');
-  await page
-    .getByRole('heading', { name: '雨水收集棚', exact: true })
-    .locator('..')
-    .getByRole('button', { name: '批量升级', exact: true })
-    .click();
+  await openRainBatch('设施', '批量升级');
   result = await commit('批量升级');
   const batchUpgrades = Object.values(result.state.聚落.建筑系统.工程);
   assert.equal(batchUpgrades.length, 1);

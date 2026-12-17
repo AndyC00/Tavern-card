@@ -665,7 +665,7 @@ try {
     });
   }
 
-  await test('invalid staffing remains visible above closed zero-availability professions and cannot confirm', async () => {
+  async function prepareZeroAvailability() {
     await reset();
     await open();
     // Use the player's real save path to prepare two unassigned zero-availability careers.
@@ -679,11 +679,16 @@ try {
     assert.equal(setup.writes.length, 1);
     assert.equal(setup.state.聚落.分工.医护, 0);
     assert.equal(setup.state.聚落.分工.研究员, 0);
-    // Keep the total nonnegative so the real validator reaches the specific medic error.
-    await page.getByRole('spinbutton', { name: '工匠', exact: true }).fill('1');
     const workers = page.getByRole('region', { name: '施工职业来源', exact: true });
     const advanced = workers.locator('details');
     const medical = workers.getByRole('spinbutton', { name: '医护', exact: true });
+    return { workers, advanced, medical };
+  }
+
+  await test('invalid staffing remains visible above closed zero-availability professions and cannot confirm', async () => {
+    const { workers, advanced, medical } = await prepareZeroAvailability();
+    // Keep the total nonnegative so the real validator reaches the specific medic error.
+    await page.getByRole('spinbutton', { name: '工匠', exact: true }).fill('1');
     const primaryMedical = workers
       .locator(':scope > .worker-row')
       .getByRole('spinbutton', { name: '医护', exact: true });
@@ -774,20 +779,7 @@ try {
   });
 
   await test('continuous keyboard staffing input retains focus and the full invalid value when leaving advanced fields', async () => {
-    await reset();
-    await open();
-    await field('医护').fill('0');
-    await field('研究员').fill('0');
-    await save().click();
-    await editor().waitFor({ state: 'detached' });
-    await awaitQuote();
-    const setup = await read();
-    assert.equal(setup.writes.length, 1);
-    assert.equal(setup.state.聚落.分工.医护, 0);
-    assert.equal(setup.state.聚落.分工.研究员, 0);
-    const workers = page.getByRole('region', { name: '施工职业来源', exact: true });
-    const advanced = workers.locator('details');
-    const medical = workers.getByRole('spinbutton', { name: '医护', exact: true });
+    const { workers, advanced, medical } = await prepareZeroAvailability();
     await advanced.locator('summary').click();
     await medical.click();
     await page.keyboard.press('ControlOrMeta+A');

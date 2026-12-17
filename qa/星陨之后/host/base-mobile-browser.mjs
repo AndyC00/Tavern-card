@@ -138,8 +138,7 @@ async function onScreen(locator, bounds, name) {
   return box;
 }
 
-async function checkMobile(page) {
-  const viewport = { x: 0, y: 0, ...page.viewportSize() };
+async function openPhone(page, query = '') {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.setDefaultTimeout(8000);
@@ -149,7 +148,7 @@ async function checkMobile(page) {
       body: '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0"><iframe hidden></iframe>',
     }),
   );
-  await page.goto('http://mobile-base.test/');
+  await page.goto(`http://mobile-base.test/${query}`);
   await page.addScriptTag({ path: lodash });
   await page.addScriptTag({ content: engine });
   await page.evaluate(installService, scripts);
@@ -159,6 +158,12 @@ async function checkMobile(page) {
   const phone = page.locator('#星陨手机宿主 #phone');
   const body = phone.locator('#body');
   await page.locator('#星陨手机宿主 #ball').tap();
+  return { phone, body, errors };
+}
+
+async function checkMobile(page) {
+  const viewport = { x: 0, y: 0, ...page.viewportSize() };
+  const { phone, body, errors } = await openPhone(page);
   await body.locator('[data-base-resume]').waitFor();
   await phone.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
   const before = await page.evaluate(() => qa.state());
@@ -281,25 +286,7 @@ async function checkMobile(page) {
 }
 
 async function checkReadonly(page) {
-  const errors = [];
-  page.on('pageerror', e => errors.push(e.message));
-  page.setDefaultTimeout(8000);
-  await page.route('**/*', route =>
-    route.fulfill({
-      contentType: 'text/html',
-      body: '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0"><iframe hidden></iframe>',
-    }),
-  );
-  await page.goto('http://mobile-base.test/?readonly=1');
-  await page.addScriptTag({ path: lodash });
-  await page.addScriptTag({ content: engine });
-  await page.evaluate(installService, scripts);
-  const frame = page.frames()[1];
-  await frame.evaluate(installBridge);
-  await frame.addScriptTag({ content: phoneScript });
-  const phone = page.locator('#星陨手机宿主 #phone');
-  const body = phone.locator('#body');
-  await page.locator('#星陨手机宿主 #ball').tap();
+  const { body, errors } = await openPhone(page, '?readonly=1');
   const open = body.locator('[data-base-open="设施"]').first();
   await open.waitFor();
   assert.equal(await body.locator('[data-base-suggest]').count(), 0, '只读手机摘要不应提供派工建议');
@@ -322,6 +309,21 @@ console.log('Packed mobile base SHA-256:', sha256(png));
 const browser = await chromium.launch(
   process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN } : { channel: 'chrome' },
 );
+
+async function runViewport(width, height, check) {
+  const page = await browser.newPage({
+    viewport: { width, height },
+    isMobile: true,
+    hasTouch: true,
+    locale: 'zh-CN',
+  });
+  try {
+    await check(page);
+  } finally {
+    await page.close();
+  }
+}
+
 try {
   for (const [width, height] of [
     [320, 568],
@@ -330,33 +332,13 @@ try {
     [390, 844],
     [430, 932],
   ]) {
-    const page = await browser.newPage({
-      viewport: { width, height },
-      isMobile: true,
-      hasTouch: true,
-      locale: 'zh-CN',
-    });
-    try {
-      await checkMobile(page);
-      console.log(
-        `PASS ${width}×${height}: phone entry / water previews / fixed controls / single commit / bottom nav / construction`,
-      );
-    } finally {
-      await page.close();
-    }
+    await runViewport(width, height, checkMobile);
+    console.log(
+      `PASS ${width}×${height}: phone entry / water previews / fixed controls / single commit / bottom nav / construction`,
+    );
   }
-  const readonlyPage = await browser.newPage({
-    viewport: { width: 320, height: 568 },
-    isMobile: true,
-    hasTouch: true,
-    locale: 'zh-CN',
-  });
-  try {
-    await checkReadonly(readonlyPage);
-    console.log('PASS 320×568: readonly summary / disabled staffing / no confirmation');
-  } finally {
-    await readonlyPage.close();
-  }
+  await runViewport(320, 568, checkReadonly);
+  console.log('PASS 320×568: readonly summary / disabled staffing / no confirmation');
 } finally {
   await browser.close();
 }

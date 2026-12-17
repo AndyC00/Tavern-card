@@ -4,7 +4,7 @@
 
 - `pnpm test:logic` 是规则和模拟事件回归；`pnpm qa:artifact` 核对重新打包的正式 PNG；`pnpm qa:selftest`
   校验 QA 工具自身。这三者都不能证明真实客户端按钮可用。
-- `host/*-browser.mjs` 使用独立 Chromium 和夹具。`pnpm qa:base` 的真实 React/Pixi 与 Web
+- `host/*-browser.mjs` 使用独立 Chromium 和夹具。`pnpm qa:base` 的React 列表 与 Web
   Worker 回归仍属于隔离浏览器验证，不冒充 TauriTavern。
 - `host/driver.mjs` 只按 `host/README.md` 使用已明确指定的专用 TauriTavern
   QA 连接，不探测私人资料、不自动启用调试或改用付费模型。

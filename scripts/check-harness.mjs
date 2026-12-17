@@ -84,15 +84,19 @@ export function validatePaths(root, paths) {
   }
 }
 
+export function validateSession(root) {
+  for (const file of ['PROGRESS.md', 'session-handoff.md']) {
+    assert(readFileSync(resolve(root, file), 'utf8').trim(), `${file} 不能为空`);
+  }
+}
+
 export function checkHarness(root) {
   const files = readdirSync(root);
   assert(files.includes('PROGRESS.md') && !files.includes('progress.md'), '只使用大写 PROGRESS.md');
   validatePaths(root, [
     'AGENTS.md',
-    'PROGRESS.md',
     'DECISIONS.md',
     'feature_list.json',
-    'session-handoff.md',
     'init.sh',
     'Makefile',
     'docs/harness.md',
@@ -100,6 +104,7 @@ export function checkHarness(root) {
     'src/星陨之后/AGENTS.md',
     'qa/星陨之后/AGENTS.md',
   ]);
+  validateSession(root);
   const features = validateTracker(JSON.parse(readFileSync(resolve(root, 'feature_list.json'), 'utf8')));
   validatePaths(
     root,
