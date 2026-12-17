@@ -6,7 +6,7 @@
       "id": "ART-BASE-ICON-STUDY",
       "name": "基地建筑图标选稿",
       "description": "以同组六座建筑比较图标风格，按 D-013 试画现代旧建筑的末世手工改建。保留现有正式素材。",
-      "status": "awaiting_manual",
+      "status": "done",
       "scope": ["docs/建筑图标选稿", "DECISIONS.md", "PROGRESS.md", "feature_list.json", "session-handoff.md"],
       "dependencies": [],
       "acceptance": [
@@ -19,7 +19,7 @@
         { "gate": "local", "command": "pnpm check", "result": "PASS", "record": "PROGRESS.md" },
         { "gate": "browser", "command": "隔离 Chromium 打开 docs/建筑图标选稿/index.html，检查 A 至 I 原图、三档尺寸及 I 版透明度", "result": "PASS", "record": "PROGRESS.md" }
       ],
-      "next_step": "等用户对老街、旧厂与透明底样稿的选稿反馈。"
+      "next_step": "用户已选定 I 版（D-014）。后续分级制作以选定稿为准。"
     },
     {
       "id": "CARD-MAID-STAFFING",

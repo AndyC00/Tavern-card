@@ -1,6 +1,12 @@
 # 《星陨之后》基地建筑图标选稿
 
-[打开尺寸对照](index.html) · [H 老街雨后](H.png) · [F 旧厂黄昏](F.png) · [I 独立图标](I.png)
+[I 选定稿](I.png) · [打开尺寸对照](index.html) · [H 老街雨后](H.png) · [F 旧厂黄昏](F.png)
+
+## 选定方案 · I 透明底写实图标
+
+以现代老街为取材背景，保留旧建筑的真实材质和幸存者手工改建的痕迹。去掉周边街景，单独呈现建筑。比如车棚留下弯曲的旧车架和锈柱，后来加上的蓝篷、导水槽和水桶说明它现在用来收集雨水。
+
+![I 版透明底样稿，上排为雨水收集棚、净水站、灵田，下排为酒馆、修炼塔、灵能塔](I.png)
 
 ## 现代末世 · 旧建筑手工改建
 
@@ -46,7 +52,7 @@ BOTTOM CENTRE. An existing tall concrete cylindrical silo transformed into a ver
 BOTTOM RIGHT. An old brick factory elevator penthouse converted to a spiritual long range communications station. A conspicuous large white microwave dish and a slim hand-braced triangular antenna mast mounted to the chipped flat roof. Salvaged scaffolding poles and sagging black cables tied onto sunburned brickwork. Small raw turquoise crystal with copper winding in a glass insulator next to the mast, very restrained. The recognizable huge white asymmetric parabolic dish dominates the silhouette.
 ```
 
-### I · 独立图标
+### I · 透明底写实图标（选定）
 
 ```text
 undefined
