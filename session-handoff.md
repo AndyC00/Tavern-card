@@ -2,11 +2,11 @@
 
 ## 当前目标 / Current Objective
 
-`ART-BROTHEL-WELCOME` 完成。妓院三级图标已加入穿短裙的成年女子迎客。
+`ART-CAFE-TAVERN-WELCOME` 完成。女仆咖啡厅和酒馆的三档图标均已加入迎客人物。
 
 ## 涉及文件 / Files
 
-`界面/基地全景/assets/brothel-1.webp` 至 `brothel-3.webp`、`illustration-prompts.json` 和 `工具/检查基地素材.mjs`。本次提示词约定见 D-016，验证与新版哈希见 [项目进度](PROGRESS.md)。
+`界面/基地全景/assets/` 内的 `maid-cafe` 和 `tavern` 各三级 WebP、`illustration-prompts.json` 和 `工具/检查基地素材.mjs`。任务见 `feature_list.json`，提示词约定见 [D-017](DECISIONS.md)，验证与新版哈希见 [项目进度](PROGRESS.md)。
 
 ## 阻塞 / Blockers
 

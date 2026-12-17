@@ -7,6 +7,11 @@ import { 建筑蓝图表, 建筑等级配置 } from '../共用/建筑目录.ts';
 const directory = resolve(import.meta.dirname, '../界面/基地全景');
 const style =
   '参考 docs/建筑图标选稿/I.png，采用真实照片质感。幸存者在现代老街既有建筑上手工改建，保留原用途痕迹，突出当前功能。固定斜视角，完整建筑居中，四周留白，透明背景，无文字、无水印、无边框。';
+const welcomeScenes = {
+  brothel: '保留成年女子在暖灯和红帘前招手迎客的场景。',
+  'maid-cafe': '身穿迷你女仆裙和过膝袜的成年女仆在店前招手迎客。',
+  tavern: '身穿超短百褶裙的成年日式陪酒女在酒馆门前招手迎客。',
+};
 
 export async function inspectBaseAssets() {
   const manifest = JSON.parse(await readFile(resolve(directory, 'assets.json'), 'utf8'));
@@ -14,7 +19,7 @@ export async function inspectBaseAssets() {
     Array.from({ length: blueprint.最大等级 }, (_, index) => {
       const level = index + 1,
         config = 建筑等级配置(blueprint.ID, level);
-      const people = blueprint.ID === 'brothel' ? '保留成年女子在暖灯和红帘前招手迎客的场景。' : '无人。';
+      const people = welcomeScenes[blueprint.ID] ?? '无人。';
       return {
         key: `${blueprint.ID}:${level}`,
         blueprint: blueprint.ID,

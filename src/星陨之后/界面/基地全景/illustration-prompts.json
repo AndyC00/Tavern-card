@@ -580,42 +580,42 @@
       "file": "assets/tavern-1.webp",
       "tool": "codex_image_generate",
       "generation": "street-tavern",
-      "source_crop": [131, 143, 593, 581]
+      "source_crop": [52, 57, 672, 667]
     },
     {
       "key": "tavern:2",
       "file": "assets/tavern-2.webp",
       "tool": "codex_image_generate",
       "generation": "street-tavern",
-      "source_crop": [841, 142, 1330, 582]
+      "source_crop": [761, 56, 1411, 667]
     },
     {
       "key": "tavern:3",
       "file": "assets/tavern-3.webp",
       "tool": "codex_image_generate",
       "generation": "street-tavern",
-      "source_crop": [1563, 133, 2056, 590]
+      "source_crop": [1460, 27, 2160, 697]
     },
     {
       "key": "maid-cafe:1",
       "file": "assets/maid-cafe-1.webp",
       "tool": "codex_image_generate",
       "generation": "street-maid-cafe",
-      "source_crop": [125, 139, 599, 584]
+      "source_crop": [55, 42, 668, 681]
     },
     {
       "key": "maid-cafe:2",
       "file": "assets/maid-cafe-2.webp",
       "tool": "codex_image_generate",
       "generation": "street-maid-cafe",
-      "source_crop": [835, 120, 1337, 604]
+      "source_crop": [738, 58, 1434, 666]
     },
     {
       "key": "maid-cafe:3",
       "file": "assets/maid-cafe-3.webp",
       "tool": "codex_image_generate",
       "generation": "street-maid-cafe",
-      "source_crop": [1562, 123, 2057, 601]
+      "source_crop": [1459, 25, 2160, 698]
     },
     {
       "key": "brothel:1",
@@ -643,32 +643,34 @@
     {
       "id": "street-tavern",
       "tool": "codex_image_generate",
-      "source_attachment": "sha256:cbba6ceb01eed4088429c7b5b7a8aebe3e0374edb89d5344587f65827e715ac7",
+      "source_attachment": "sha256:9d20ea12c21df3466563dd8e108f8d641fa6ab2231351f9da5b33c9bd7aee4d8",
       "source_dimensions": [2172, 724],
       "style_reference": "docs/建筑图标选稿/I.png",
-      "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. Landscape 3:2. EXACTLY 6 buildings in 3 columns x 2 rows. Each row is one facility with stages 1,2,3 from left to right. TOP ROW: Tavern from reference bottom left: retain old green orange stripe convenience store, fridge and amber bottle shelves. 1 one floor, tiny hatch bar on beer kegs, neon beer mug. 2 widen the opening with a reclaimed red awning, long counter and stools, strings of warm bulbs. 3 add full occupied rooftop timber beer terrace under second red awning and side brewery tanks. BOTTOM ROW: Maid cafe converted from pastel mint tiled bakery. Cream scallop canopy with black bows, warm window, projecting pink neon teacup symbol. 1 tiny coffee window with espresso machine. 2 add large glass pastry counter wing, pavement tea tables and salvaged pink parasol. 3 add full second floor glass sunroom, black and cream frilled curtains, flower-box balcony and stair.",
-      "original": "sha256:b5904e098329c2849c4eb21476b9687d7789cc4ba30f75d26e20bc50f6c82e2d",
-      "original_dimensions": [1536, 1024],
+      "prompt": "Use case: precise-object-edit. Image 1 is the real production game asset to edit. Preserve this 3:1 horizontal strip of three photorealistic building cutouts: one complete building centered in each equal square, exactly three separate cutouts from left to right, each with a comfortable clear margin on all four sides. Output 2172 × 724 transparent PNG. Keep TRUE ALPHA TRANSPARENCY around each isolated structure, even through gaps. Absolutely no street, backdrop, opaque rectangle, ground plane, color field, frame, dividing lines, text or watermark.\nThis is one contemporary Chinese urban building expanded by survivors through three upgrades in the same role-playing game. Keep the original distinctive structure, tactile weathered reused materials, improvised repairs, ivy and precise three-quarter camera perspective. Add the adult staff outside in the foreground inviting customers to enter. Each building remains the hero, the staff are clearly visible, smiling, poised and friendly. Full-length natural standing poses for all ground-level staff, plausible door-relative scale, full figure about 85% of door height, clearly separated hands, visible shoes on the threshold. Natural adult proportions, refined realistic faces, anatomically correct hands, beautiful front lighting and strong figure contrast for small icons. Treat this as a believable street photograph. Use vivid warm practical light inside. Do not hide anyone behind furniture. No close-ups. No crowds or additional figures. Exactly one staff member on the left, two in the center, three on the right. All staff are clearly mature women in their thirties.\nTheme: a convivial Japanese-style hostess tavern in a worn convenience store, lively at blue hour. Keep the old weathered green-white-orange stripe across the fascia, doorway, glass fridge, hand-built keg bar and amber neon beer mug pictogram. Golden bottle shelves glowing inside, deep coral warmth and a few small red Japanese paper lanterns with no writing at the door. Lighting remains bright enough to see the patched façade clearly. Adult Japanese lounge hostesses in their thirties in sophisticated evening hospitality outfits with very short sharply pleated miniskirts, opaque dark tights, neatly tailored satin wrap jackets, gold earrings and ankle boots. Clearly visible fan-like pleats with highlights. Mature salon hairstyles and understated evening makeup. Confident and approachable, natural hospitality gestures.\nLEFT LEVEL ONE: Keep the single-floor striped corner shop with its open bar. One adult hostess with dark wavy hair wearing an ivory satin wrap jacket and a deep red very short pleated skirt at the left entrance, smiling and beckoning to passersby with one raised hand while her other hand indicates the bar. Do not obscure the neon beer mug.\nCENTER LEVEL TWO: Preserve the original shop and the same hostess in her original spot, the wide red awning and long bar with stools. Add a second adult hostess in an emerald jacket and very short black pleated skirt, hair in an elegant updo, at the right end of the bar raising a golden beer glass in a welcoming toast.\nRIGHT LEVEL THREE: Keep both women and the expanded ground floor, brewery tanks, rooftop terrace and string lights. Add a third adult hostess in a scarlet jacket with a pleated skirt standing on the upstairs terrace, happily waving above the railing. Let the upgraded building feel like an atmospheric neighborhood nightspot.",
+      "original": "sha256:699a561130563efc4d8c01219d1b62fa732563dcf9eaad3b4ef0e37984034a15",
+      "original_dimensions": [2172, 724],
       "original_crops": [
-        [31, 34, 493, 472],
-        [519, 34, 1008, 474],
-        [1030, 11, 1523, 468]
-      ]
+        [42, 66, 662, 676],
+        [740, 68, 1390, 679],
+        [1464, 17, 2164, 687]
+      ],
+      "edit_reference": "sha256:cbba6ceb01eed4088429c7b5b7a8aebe3e0374edb89d5344587f65827e715ac7"
     },
     {
       "id": "street-maid-cafe",
       "tool": "codex_image_generate",
-      "source_attachment": "sha256:7409a875a44e5ce971c30051a6e89a7710bf4304d57d316bfeee4b26da7e7c52",
+      "source_attachment": "sha256:9da63b5b3dcd501ab58ae63837273156229fcebdaf2263cae56091799fd51b06",
       "source_dimensions": [2172, 724],
       "style_reference": "docs/建筑图标选稿/I.png",
-      "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. Landscape 3:2. EXACTLY 6 buildings in 3 columns x 2 rows. Each row is one facility with stages 1,2,3 from left to right. TOP ROW: Tavern from reference bottom left: retain old green orange stripe convenience store, fridge and amber bottle shelves. 1 one floor, tiny hatch bar on beer kegs, neon beer mug. 2 widen the opening with a reclaimed red awning, long counter and stools, strings of warm bulbs. 3 add full occupied rooftop timber beer terrace under second red awning and side brewery tanks. BOTTOM ROW: Maid cafe converted from pastel mint tiled bakery. Cream scallop canopy with black bows, warm window, projecting pink neon teacup symbol. 1 tiny coffee window with espresso machine. 2 add large glass pastry counter wing, pavement tea tables and salvaged pink parasol. 3 add full second floor glass sunroom, black and cream frilled curtains, flower-box balcony and stair.",
-      "original": "sha256:b5904e098329c2849c4eb21476b9687d7789cc4ba30f75d26e20bc50f6c82e2d",
-      "original_dimensions": [1536, 1024],
+      "prompt": "Use case: precise-object-edit. Image 1 is the real production game asset to edit. Preserve this 3:1 horizontal strip of three photorealistic building cutouts: one complete building centered in each equal square, exactly three separate cutouts from left to right, each with a comfortable clear margin on all four sides. Output 2172 × 724 transparent PNG. Keep TRUE ALPHA TRANSPARENCY around each isolated structure, even through gaps. Absolutely no street, backdrop, opaque rectangle, ground plane, color field, frame, dividing lines, text or watermark.\nThis is one contemporary Chinese urban building expanded by survivors through three upgrades in the same role-playing game. Keep the original distinctive structure, tactile weathered reused materials, improvised repairs, ivy and precise three-quarter camera perspective. Add the adult staff outside in the foreground inviting customers to enter. Each building remains the hero, the staff are clearly visible, smiling, poised and friendly. Full-length natural standing poses for all ground-level staff, plausible door-relative scale, full figure about 85% of door height, clearly separated hands, visible shoes on the threshold. Natural adult proportions, refined realistic faces, anatomically correct hands, beautiful front lighting and strong figure contrast for small icons. Treat this as a believable street photograph. Use vivid warm practical light inside. Do not hide anyone behind furniture. No close-ups. No crowds or additional figures. Exactly one staff member on the left, two in the center, three on the right. All staff are clearly mature women in their thirties.\nTheme: a charming Japanese-style maid café built from the old mint-tiled bakery. Retain the cream scalloped awning with black bows, climbing vines, espresso window, flowers and pink neon cup pictogram. Cheerful soft morning daylight, warm pastry case, blush-pink accents. Staff are adult East Asian café maids in their thirties in matching black and white French maid uniforms: short flared black mini maid dresses with puff sleeves and white ruffled trim, fitted white bib aprons, black opaque over-the-knee stockings reaching above the knees, dark Mary Jane shoes, white frilly maid headbands and a pink neck bow. Make the black skirt, white apron and tall socks unmistakable. Authentic hospitality uniforms.\nLEFT LEVEL ONE: Keep the little original bakery kiosk. One maid with dark pinned-up hair outside near the left door, smiling to the street, one hand raised in a welcoming wave, the other holding a small pink menu with no writing. Keep the pink cup sign visible.\nCENTER LEVEL TWO: Same original kiosk and same welcoming maid. Keep the expanded glazed pastry wing, outdoor café tables and pink lace parasol. Add a second adult maid with a bob standing beside the parasol, showing a small tray with a white cup and inviting guests to a table with an open palm.\nRIGHT LEVEL THREE: Preserve both maids, kiosk and pastry wing, retain the added upper glass tea room, flowered balcony and exterior stairs. Add a third adult maid waving from the upper balcony above the flowers. The scene is lively and inviting. Show a clearly legible progression from the same original little storefront.",
+      "original": "sha256:958125d53474591c512aaf2ad313c2e787a318751fdf66cf07b3423222f474f4",
+      "original_dimensions": [2172, 724],
       "original_crops": [
-        [11, 559, 485, 1004],
-        [516, 518, 1018, 1002],
-        [1032, 510, 1527, 988]
-      ]
+        [13, 31, 626, 670],
+        [704, 78, 1400, 686],
+        [1458, 10, 2159, 683]
+      ],
+      "edit_reference": "sha256:7409a875a44e5ce971c30051a6e89a7710bf4304d57d316bfeee4b26da7e7c52"
     },
     {
       "id": "street-brothel",

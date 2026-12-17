@@ -3,6 +3,24 @@
   "project": "星陨之后",
   "features": [
     {
+      "id": "ART-CAFE-TAVERN-WELCOME",
+      "name": "女仆咖啡厅与酒馆分级迎客图标",
+      "description": "为两处经营建筑各三级加入符合主题的成年迎宾人物，保留改建结构。",
+      "status": "done",
+      "scope": ["src/星陨之后/界面/基地全景", "src/星陨之后/工具/检查基地素材.mjs", "PROGRESS.md", "DECISIONS.md", "feature_list.json", "session-handoff.md"],
+      "dependencies": ["ART-BASE-ICONS", "ART-BROTHEL-WELCOME"],
+      "acceptance": [
+        "咖啡厅以迷你女仆裙、过膝袜为特征，酒馆以日式陪酒女与超短百褶裙为特征，逐级保留前身和迎客动作。",
+        "固定两组提示词，最多重试 5 次。核对 6 张透明 WebP、正式 PNG 内嵌、其余 85 张未变。"
+      ],
+      "required_gates": ["local", "browser"],
+      "evidence": [
+        { "gate": "local", "command": "pnpm check，readCardPng 逐图比对并核对两组提示词哈希", "result": "PASS", "record": "PROGRESS.md" },
+        { "gate": "browser", "command": "CHROME_BIN=/usr/bin/google-chrome node qa/星陨之后/host/base-art-browser.mjs 及多尺寸审阅", "result": "PASS", "record": "PROGRESS.md" }
+      ],
+      "next_step": "六张图标已替换并打包。真实客户端验收使用新版 PNG。"
+    },
+    {
       "id": "ART-BROTHEL-WELCOME",
       "name": "妓院分级图标迎客场景",
       "description": "在妓院各级图标中增加身穿短裙的成年女子揽客，保留老旅馆改建特征。",
