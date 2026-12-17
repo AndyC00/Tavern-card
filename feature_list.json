@@ -3,6 +3,24 @@
   "project": "星陨之后",
   "features": [
     {
+      "id": "ART-BASE-ICONS",
+      "name": "现代老街建筑分级图标",
+      "description": "按 I 版制作并直接替换全套图标，逐级保留前身并扩建。",
+      "status": "done",
+      "scope": ["src/星陨之后/界面/基地全景", "src/星陨之后/工具/检查基地素材.mjs", "PROGRESS.md", "DECISIONS.md", "feature_list.json", "session-handoff.md"],
+      "dependencies": ["ART-BASE-ICON-STUDY"],
+      "acceptance": [
+        "25 类共 91 张透明 384px WebP 原位替换，逐项记录提示词与来源。",
+        "逐类审阅用途、氛围、前级结构继承和扩建差异。"
+      ],
+      "required_gates": ["local", "browser"],
+      "evidence": [
+        { "gate": "local", "command": "pnpm check，readCardPng 逐项对照 assets.json 和 WebP 字节", "result": "PASS", "record": "PROGRESS.md" },
+        { "gate": "browser", "command": "CHROME_BIN=/usr/bin/google-chrome node qa/星陨之后/host/base-art-browser.mjs 并逐行审阅", "result": "PASS", "record": "PROGRESS.md" }
+      ],
+      "next_step": "素材已替换。后续真实客户端验收使用新 PNG。"
+    },
+    {
       "id": "ART-BASE-ICON-STUDY",
       "name": "基地建筑图标选稿",
       "description": "以同组六座建筑比较图标风格，按 D-013 试画现代旧建筑的末世手工改建。保留现有正式素材。",

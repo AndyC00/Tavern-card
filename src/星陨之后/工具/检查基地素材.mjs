@@ -6,7 +6,7 @@ import { 建筑蓝图表, 建筑等级配置 } from '../共用/建筑目录.ts';
 
 const directory = resolve(import.meta.dirname, '../界面/基地全景');
 const style =
-  '写实手绘废土游戏建筑插画；旧木、帆布、锈铁与低饱和卡其色，温暖灯光。三分之四等距俯视，完整建筑居中，四周留白，透明背景，无文字、无水印、无边框、无人。';
+  '参考 docs/建筑图标选稿/I.png，采用真实照片质感。幸存者在现代老街既有建筑上手工改建，保留原用途痕迹，突出当前功能。固定斜视角，完整建筑居中，四周留白，透明背景，无文字、无水印、无边框、无人。';
 
 export async function inspectBaseAssets() {
   const manifest = JSON.parse(await readFile(resolve(directory, 'assets.json'), 'utf8'));
@@ -19,7 +19,7 @@ export async function inspectBaseAssets() {
         blueprint: blueprint.ID,
         name: blueprint.名称,
         level,
-        prompt: `${style}独立绘制「${blueprint.名称}」第 ${level}/${blueprint.最大等级} 级建筑。每级应有清晰的结构与设施差异，升级通过扩建、增加工位或设备体现，不能只换颜色。用途：${JSON.stringify({ 产出: config.产出, 能力: config.效果 })}。`,
+        prompt: `${style}绘制「${blueprint.名称}」第 ${level}/${blueprint.最大等级} 级建筑。升级保留前一级主体和标志性细节，通过扩建、增加工位或设备体现，不能只换颜色。用途：${JSON.stringify({ 产出: config.产出, 能力: config.效果 })}。`,
       };
     }),
   );

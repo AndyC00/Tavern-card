@@ -1,603 +1,880 @@
 {
-  "style": "写实手绘废土建筑，旧木、帆布、锈铁与低饱和卡其色，温暖灯光；等距俯视，完整建筑，透明背景；升级通过结构与设施扩展体现。",
+  "style": "I 版透明底照片写实。现代老街既有建筑经幸存者手工改造，保持原结构和视角，按等级累加设备与空间。",
   "records": [
     {
       "key": "rain:1",
       "file": "assets/rain-1.webp",
-      "tool": "built-in imagegen",
-      "note": "早期样张；原始提示词未保存在工作区。沿用用户已确认的旧木、帆布与锈铁画风。"
+      "tool": "codex_image_generate",
+      "generation": "street-rain",
+      "source_crop": [41, 88, 393, 478]
     },
     {
       "key": "rain:3",
       "file": "assets/rain-3.webp",
-      "tool": "built-in imagegen",
-      "note": "早期样张；原始提示词未保存在工作区。沿用用户已确认的旧木、帆布与锈铁画风。"
+      "tool": "codex_image_generate",
+      "generation": "street-rain",
+      "source_crop": [960, 19, 1513, 461]
     },
     {
       "key": "rain:2",
       "file": "assets/rain-2.webp",
-      "tool": "built-in imagegen",
-      "note": "早期样张；原始提示词未保存在工作区。沿用用户已确认的旧木、帆布与锈铁画风。"
+      "tool": "codex_image_generate",
+      "generation": "street-rain",
+      "source_crop": [447, 77, 916, 475]
     },
     {
       "key": "power:1",
       "file": "assets/power-1.webp",
-      "tool": "built-in imagegen",
-      "note": "早期样张；原始提示词未保存在工作区。沿用用户已确认的旧木、帆布与锈铁画风。"
+      "tool": "codex_image_generate",
+      "generation": "street-power",
+      "source_crop": [48, 107, 584, 594]
     },
     {
       "key": "fish:1",
       "file": "assets/fish-1.webp",
-      "tool": "built-in imagegen",
-      "note": "早期样张；原始提示词未保存在工作区。沿用用户已确认的旧木、帆布与锈铁画风。"
+      "tool": "codex_image_generate",
+      "generation": "street-fish",
+      "source_crop": [29, 592, 406, 994]
     },
     {
       "key": "fish:2",
       "file": "assets/fish-2.webp",
-      "tool": "built-in imagegen",
-      "note": "早期样张；原始提示词未保存在工作区。沿用用户已确认的旧木、帆布与锈铁画风。"
+      "tool": "codex_image_generate",
+      "generation": "street-fish",
+      "source_crop": [434, 607, 912, 994]
     },
     {
       "key": "fish:3",
       "file": "assets/fish-3.webp",
-      "tool": "built-in imagegen",
-      "note": "早期样张；原始提示词未保存在工作区。沿用用户已确认的旧木、帆布与锈铁画风。"
+      "tool": "codex_image_generate",
+      "generation": "street-fish",
+      "source_crop": [939, 515, 1523, 1001]
     },
     {
       "key": "gather:1",
       "file": "assets/gather-1.webp",
-      "tool": "built-in imagegen",
-      "note": "早期样张；原始提示词未保存在工作区。沿用用户已确认的旧木、帆布与锈铁画风。"
+      "tool": "codex_image_generate",
+      "generation": "street-gather",
+      "source_crop": [17, 612, 464, 993]
     },
     {
       "key": "gather:2",
       "file": "assets/gather-2.webp",
-      "tool": "built-in imagegen",
-      "note": "早期样张；原始提示词未保存在工作区。沿用用户已确认的旧木、帆布与锈铁画风。"
+      "tool": "codex_image_generate",
+      "generation": "street-gather",
+      "source_crop": [494, 598, 956, 993]
     },
     {
       "key": "gather:3",
       "file": "assets/gather-3.webp",
-      "tool": "built-in imagegen",
-      "note": "早期样张；原始提示词未保存在工作区。沿用用户已确认的旧木、帆布与锈铁画风。"
+      "tool": "codex_image_generate",
+      "generation": "street-gather",
+      "source_crop": [978, 559, 1534, 987]
     },
     {
       "key": "herb:1",
       "file": "assets/herb-1.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Medicinal herb garden level 1/3: tiny fenced medicinal nursery, two raised herb beds, small timber potting shelter with patched canvas, hanging drying herbs, ceramic plant pots and a watering barrel."
+      "tool": "codex_image_generate",
+      "generation": "street-herb",
+      "source_crop": [9, 600, 410, 974]
     },
     {
       "key": "power:2",
       "file": "assets/power-2.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, entire architecture centered in a square composition with 10% empty margins, actual transparent background. Old salvaged timber, patched khaki canvas, rusted corrugated iron and worn masonry; subdued earth colors and small warm lanterns. Readable crisp silhouette at small size. No text, labels, UI, watermark, people, backdrop, scenic landscape, or modern pristine sci-fi surfaces. Generator house level 2/4: medium timber-and-corrugated-iron shed with TWO salvaged diesel generators visible in two open bays, two exhaust pipes and organized small fuel barrels. Rustic repairable industrial technology."
+      "tool": "codex_image_generate",
+      "generation": "street-power",
+      "source_crop": [649, 17, 1240, 587]
     },
     {
       "key": "power:3",
       "file": "assets/power-3.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, entire architecture centered in a square composition with 10% empty margins, actual transparent background. Old salvaged timber, patched khaki canvas, rusted corrugated iron and worn masonry; subdued earth colors and small warm lanterns. Readable crisp silhouette at small size. No text, labels, UI, watermark, people, backdrop, scenic landscape, or modern pristine sci-fi surfaces. Generator house level 3/4: reinforced brick and reclaimed-timber power house, THREE visible diesel engine bays, three exhaust stacks, side fuel tank, exterior copper cabling and old switchboard. Expanded medium industrial facility."
+      "tool": "codex_image_generate",
+      "generation": "street-power",
+      "source_crop": [5, 723, 621, 1169]
     },
     {
       "key": "power:4",
       "file": "assets/power-4.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, entire architecture centered in a square composition with 10% empty margins, actual transparent background. Old salvaged timber, patched khaki canvas, rusted corrugated iron and worn masonry; subdued earth colors and small warm lanterns. Readable crisp silhouette at small size. No text, labels, UI, watermark, people, backdrop, scenic landscape, or modern pristine sci-fi surfaces. Generator house level 4/4: largest developed settlement diesel power house, broad sturdy rusted iron roof over FOUR large salvaged generator bays, tall grouped exhaust stacks, two safe exterior fuel tanks, fenced old transformer beside a control annex. Visibly more extensive structure than earlier stages, modest practical infrastructure."
+      "tool": "codex_image_generate",
+      "generation": "street-power",
+      "source_crop": [633, 687, 1252, 1178]
     },
     {
       "key": "salvage:1",
       "file": "assets/salvage-1.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, entire architecture centered in a square composition with 10% empty margins, actual transparent background. Old salvaged timber, patched khaki canvas, rusted corrugated iron and worn masonry; subdued earth colors and small warm lanterns. Readable crisp silhouette at small size. No text, labels, UI, watermark, people, backdrop, scenic landscape, or modern pristine sci-fi surfaces. Salvage yard level 1/4: compact timber lean-to over a dismantling workbench, small pile of scrap planks and rusted steel panels, hanging hand tools and one low materials rack."
+      "tool": "codex_image_generate",
+      "generation": "street-salvage",
+      "source_crop": [37, 76, 591, 538]
     },
     {
       "key": "salvage:2",
       "file": "assets/salvage-2.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, entire architecture centered in a square composition with 10% empty margins, actual transparent background. Old salvaged timber, patched khaki canvas, rusted corrugated iron and worn masonry; subdued earth colors and small warm lanterns. Readable crisp silhouette at small size. No text, labels, UI, watermark, people, backdrop, scenic landscape, or modern pristine sci-fi surfaces. Salvage yard level 2/4: doubled timber dismantling shed with two workbenches, hand-operated metal cutting wheel, sorted piles of beams and sheet metal, open material bins, patched canvas awning."
+      "tool": "codex_image_generate",
+      "generation": "street-salvage",
+      "source_crop": [631, 78, 1233, 538]
     },
     {
       "key": "salvage:3",
       "file": "assets/salvage-3.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, entire architecture centered in a square composition with 10% empty margins, actual transparent background. Old salvaged timber, patched khaki canvas, rusted corrugated iron and worn masonry; subdued earth colors and small warm lanterns. Readable crisp silhouette at small size. No text, labels, UI, watermark, people, backdrop, scenic landscape, or modern pristine sci-fi surfaces. Salvage yard level 3/4: developed recycling yard with a sturdy corrugated iron workshop, timber gantry hoist lifting scrap, mechanical cutting bench, three neatly divided scrap bays and wheeled cart, wider footprint."
+      "tool": "codex_image_generate",
+      "generation": "street-salvage",
+      "source_crop": [20, 691, 601, 1209]
     },
     {
       "key": "salvage:4",
       "file": "assets/salvage-4.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, entire architecture centered in a square composition with 10% empty margins, actual transparent background. Old salvaged timber, patched khaki canvas, rusted corrugated iron and worn masonry; subdued earth colors and small warm lanterns. Readable crisp silhouette at small size. No text, labels, UI, watermark, people, backdrop, scenic landscape, or modern pristine sci-fi surfaces. Salvage yard level 4/4: large efficient salvage works with twin roofed dismantling bays, tall reclaimed-steel gantry crane, a rugged scrap press, organized stacks of salvaged beams and metal sheets, side sorting platform. Largest tier, robust industrial architecture still built from reused materials."
+      "tool": "codex_image_generate",
+      "generation": "street-salvage",
+      "source_crop": [627, 634, 1242, 1213]
     },
     {
       "key": "fuel:1",
       "file": "assets/fuel-1.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Fuel reclamation station level 1/3: compact corrugated-metal lean-to containing a single old still and oil drum furnace, coiled condenser pipe, a few sealed fuel cans, simple non-burning safe workbench."
+      "tool": "codex_image_generate",
+      "generation": "street-fuel",
+      "source_crop": [17, 60, 432, 471]
     },
     {
       "key": "fuel:2",
       "file": "assets/fuel-2.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Fuel reclamation station level 2/3: medium salvaged industrial workshop with two distillation stills and condensers, enlarged covered drum storage, linked piping, small collection tanks and timber support platforms."
+      "tool": "codex_image_generate",
+      "generation": "street-fuel",
+      "source_crop": [462, 60, 958, 472]
     },
     {
       "key": "fuel:3",
       "file": "assets/fuel-3.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Fuel reclamation station level 3/3: largest fuel recovery facility with three tall distillation columns, broad roofed processing bays, external cylindrical storage tanks, service walkways and organized used-oil drums; warm muted industrial details."
+      "tool": "codex_image_generate",
+      "generation": "street-fuel",
+      "source_crop": [985, 60, 1531, 471]
     },
     {
       "key": "herb:2",
       "file": "assets/herb-2.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Medicinal herb garden level 2/3: expanded nursery with four organized raised herb beds, timber potting workshop and drying canopy, irrigation barrel, shelves of seedlings and several flowering medicinal plants."
+      "tool": "codex_image_generate",
+      "generation": "street-herb",
+      "source_crop": [420, 613, 947, 976]
     },
     {
       "key": "herb:3",
       "file": "assets/herb-3.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Medicinal herb garden level 3/3: mature large medicinal nursery with six clearly organized planted beds, reclaimed window-glass greenhouse wing, spacious rustic preparation and drying house, irrigation channels and seedling racks."
+      "tool": "codex_image_generate",
+      "generation": "street-herb",
+      "source_crop": [949, 544, 1529, 963]
     },
     {
       "key": "water:1",
       "file": "assets/water-1.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Water purification station level 1/4: simple small open-sided timber shed containing one large blue recycled barrel filter, sand-and-gravel filtration barrels connected with pipes, covered clean water tank and hand valve."
+      "tool": "codex_image_generate",
+      "generation": "street-water",
+      "source_crop": [51, 57, 584, 581]
     },
     {
       "key": "water:2",
       "file": "assets/water-2.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Water purification station level 2/4: expanded two-bay timber and iron shed, two cylindrical filter columns, linked settling troughs, two blue clean water tanks, mechanical pump and organized pipework."
+      "tool": "codex_image_generate",
+      "generation": "street-water",
+      "source_crop": [678, 58, 1211, 581]
     },
     {
       "key": "water:3",
       "file": "assets/water-3.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Water purification station level 3/4: sturdy reclaimed-brick purification workshop with three upright filter columns, elevated water tank, visible settling basins, rusty pump equipment and roof maintenance platform."
+      "tool": "codex_image_generate",
+      "generation": "street-water",
+      "source_crop": [41, 688, 617, 1239]
     },
     {
       "key": "water:4",
       "file": "assets/water-4.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Water purification station level 4/4: large developed purification plant with four clearly distinct filter columns, multi-bay brick and timber pump house, elevated reservoir, two settling pools, service catwalks and extensive practical pipes. Largest tier."
+      "tool": "codex_image_generate",
+      "generation": "street-water",
+      "source_crop": [634, 651, 1249, 1233]
     },
     {
       "key": "housing:1",
       "file": "assets/housing-1.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Residential quarter level 1/4: one modest patched timber dwelling with a khaki canvas porch, warm small windows, clay cooking stove, folded laundry and a rain barrel. Cozy practical survivor shelter."
+      "tool": "codex_image_generate",
+      "generation": "street-housing",
+      "source_crop": [35, 56, 516, 574]
     },
     {
       "key": "housing:2",
       "file": "assets/housing-2.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Residential quarter level 2/4: a pair of linked timber-and-plaster family dwellings with corrugated roofs, shared covered porch and small enclosed common courtyard, warm windows, laundry line and water pots."
+      "tool": "codex_image_generate",
+      "generation": "street-housing",
+      "source_crop": [610, 57, 1263, 572]
     },
     {
       "key": "housing:3",
       "file": "assets/housing-3.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Residential quarter level 3/4: three connected two-story reclaimed timber and brick homes around a compact communal courtyard, small external stairs, balconies, warm windows, patched roofs and laundry."
+      "tool": "codex_image_generate",
+      "generation": "street-housing",
+      "source_crop": [6, 644, 577, 1221]
     },
     {
       "key": "housing:4",
       "file": "assets/housing-4.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Residential quarter level 4/4: mature dense but cozy residential compound, four connected sturdy two-story timber-and-brick residences, shared courtyard, upper balconies, sheltered walkways and warm lanterns. Biggest habitation tier without becoming a modern apartment block."
+      "tool": "codex_image_generate",
+      "generation": "street-housing",
+      "source_crop": [577, 614, 1239, 1207]
     },
     {
       "key": "workshop:1",
       "file": "assets/workshop-1.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Artisan workshop level 1/4: small open timber smith-and-carpenter hut, simple workbench, tools hanging on wall, tiny stone forge with warm embers, metal parts on shelves."
+      "tool": "codex_image_generate",
+      "generation": "street-workshop",
+      "source_crop": [54, 108, 545, 563]
     },
     {
       "key": "workshop:2",
       "file": "assets/workshop-2.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Artisan workshop level 2/4: expanded two-bay timber workshop with patched corrugated roof, improved forge and bellows, lathe, two workbenches and organized racks of standard machine parts."
+      "tool": "codex_image_generate",
+      "generation": "street-workshop",
+      "source_crop": [584, 135, 1235, 552]
     },
     {
       "key": "workshop:3",
       "file": "assets/workshop-3.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Artisan workshop level 3/4: sturdy brick and timber fabrication workshop, THREE open production bays, a tall forge chimney, belt-driven lathe, small overhead lifting beam and organized component storage."
+      "tool": "codex_image_generate",
+      "generation": "street-workshop",
+      "source_crop": [15, 763, 616, 1158]
     },
     {
       "key": "workshop:4",
       "file": "assets/workshop-4.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game building sprite, realistic hand-painted Chinese post-apocalyptic settlement. Isometric three-quarter view from above, whole architecture centered in a square composition with 10% empty margins, true transparent background. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, scenic landscape, pristine sci-fi. Artisan workshop level 4/4: largest developed settlement machine shop, four work bays under broad rusted iron roofing, reinforced brick forge, large overhead hoist, paired lathes, upper loft and well-organized metal component racks."
+      "tool": "codex_image_generate",
+      "generation": "street-workshop",
+      "source_crop": [628, 682, 1246, 1152]
     },
     {
       "key": "ranch:1",
       "file": "assets/ranch-1.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game BUILDING SPRITE, realistic hand-painted Chinese post-apocalyptic settlement architecture. Isometric three-quarter view from above, entire building and its small foundation centered in SQUARE composition with 10% empty margins, TRUE TRANSPARENT BACKGROUND. Isolated cutout like a strategy game building icon, not a landscape painting. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and small warm lanterns. Readable architectural silhouette at small scale. No text, labels, UI, watermark, humans, backdrop, sky, horizon, surrounding landscape, photoreal outdoor scene, modern pristine sci-fi. Livestock farm level 1/4: tiny rustic timber barn with patched canvas roof, small fenced chicken run and rabbit hutches, feed sacks, drinking trough and a few small hens; no humans."
+      "tool": "codex_image_generate",
+      "generation": "street-ranch",
+      "source_crop": [38, 134, 600, 581]
     },
     {
       "key": "ranch:2",
       "file": "assets/ranch-2.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game BUILDING SPRITE, realistic hand-painted Chinese post-apocalyptic settlement architecture. Isometric three-quarter view from above, entire building and its small foundation centered in SQUARE composition with 10% empty margins, TRUE TRANSPARENT BACKGROUND. Isolated cutout like a strategy game building icon, not a landscape painting. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and small warm lanterns. Readable architectural silhouette at small scale. No text, labels, UI, watermark, humans, backdrop, sky, horizon, surrounding landscape, photoreal outdoor scene, modern pristine sci-fi. Livestock farm level 2/4: enlarged timber barn with corrugated iron roof, separate chicken run and goat pen, raised hay rack, two modest goats, troughs and organized feed store; no humans."
+      "tool": "codex_image_generate",
+      "generation": "street-ranch",
+      "source_crop": [640, 133, 1236, 558]
     },
     {
       "key": "ranch:3",
       "file": "assets/ranch-3.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game BUILDING SPRITE, realistic hand-painted Chinese post-apocalyptic settlement architecture. Isometric three-quarter view from above, entire building and its small foundation centered in SQUARE composition with 10% empty margins, TRUE TRANSPARENT BACKGROUND. Isolated cutout like a strategy game building icon, not a landscape painting. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and small warm lanterns. Readable architectural silhouette at small scale. No text, labels, UI, watermark, humans, backdrop, sky, horizon, surrounding landscape, photoreal outdoor scene, modern pristine sci-fi. Livestock farm level 3/4: substantial rural livestock compound with two adjoining barn bays, two fenced pens for goats and pigs, hay loft, feed storage lean-to, water barrels and cart; few small animals only, no humans."
+      "tool": "codex_image_generate",
+      "generation": "street-ranch",
+      "source_crop": [12, 808, 619, 1168]
     },
     {
       "key": "ranch:4",
       "file": "assets/ranch-4.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game BUILDING SPRITE, realistic hand-painted Chinese post-apocalyptic settlement architecture. Isometric three-quarter view from above, entire building and its small foundation centered in SQUARE composition with 10% empty margins, TRUE TRANSPARENT BACKGROUND. Isolated cutout like a strategy game building icon, not a landscape painting. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and small warm lanterns. Readable architectural silhouette at small scale. No text, labels, UI, watermark, humans, backdrop, sky, horizon, surrounding landscape, photoreal outdoor scene, modern pristine sci-fi. Livestock farm level 4/4: largest organized livestock farm with broad three-bay barn, elevated hayloft, poultry wing, three distinct fenced pens and troughs, central feed preparation shed; few small livestock and no humans. Complex must remain readable as one building sprite."
+      "tool": "codex_image_generate",
+      "generation": "street-ranch",
+      "source_crop": [638, 680, 1248, 1164]
     },
     {
       "key": "spirit-farm:1",
       "file": "assets/spirit-farm-1.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game BUILDING SPRITE, realistic hand-painted Chinese post-apocalyptic settlement architecture. Isometric three-quarter view from above, entire building and its small foundation centered in SQUARE composition with 10% empty margins, TRUE TRANSPARENT BACKGROUND. Isolated cutout like a strategy game building icon, not a landscape painting. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and small warm lanterns. Readable architectural silhouette at small scale. No text, labels, UI, watermark, humans, backdrop, sky, horizon, surrounding landscape, photoreal outdoor scene, modern pristine sci-fi. Spiritual crop field level 1/5: a tiny raised cultivation plot of pale green grain with faint muted teal glimmers, low stone borders, a primitive timber tool lean-to, one small worn stone focus and a water barrel. Restrained low magic in a practical wasteland farm, not high fantasy."
+      "tool": "codex_image_generate",
+      "generation": "street-spirit-farm",
+      "source_crop": [36, 37, 471, 498]
     },
     {
       "key": "spirit-farm:2",
       "file": "assets/spirit-farm-2.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game BUILDING SPRITE, realistic hand-painted Chinese post-apocalyptic settlement architecture. Isometric three-quarter view from above, entire building and its small foundation centered in SQUARE composition with 10% empty margins, TRUE TRANSPARENT BACKGROUND. Isolated cutout like a strategy game building icon, not a landscape painting. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and small warm lanterns. Readable architectural silhouette at small scale. No text, labels, UI, watermark, humans, backdrop, sky, horizon, surrounding landscape, photoreal outdoor scene, modern pristine sci-fi. Spiritual crop field level 2/5: two terraced grain plots with low stone irrigation channels, enlarged rustic timber canopy, TWO small weathered teal-glowing stone focuses, healthy pale green crops. Subtle spiritual technology, no large magical effects."
+      "tool": "codex_image_generate",
+      "generation": "street-spirit-farm",
+      "source_crop": [546, 37, 990, 496]
     },
     {
       "key": "spirit-farm:3",
       "file": "assets/spirit-farm-3.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game BUILDING SPRITE, realistic hand-painted Chinese post-apocalyptic settlement architecture. Isometric three-quarter view from above, entire building and its small foundation centered in SQUARE composition with 10% empty margins, TRUE TRANSPARENT BACKGROUND. Isolated cutout like a strategy game building icon, not a landscape painting. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and small warm lanterns. Readable architectural silhouette at small scale. No text, labels, UI, watermark, humans, backdrop, sky, horizon, surrounding landscape, photoreal outdoor scene, modern pristine sci-fi. Spiritual crop field level 3/5: three terraced cultivated grain beds, a sturdier timber and tile-roof seed storehouse, branching irrigation channels, THREE small stone focuses linked by dim teal inlays. Practical agricultural architecture, restrained glow."
+      "tool": "codex_image_generate",
+      "generation": "street-spirit-farm",
+      "source_crop": [1047, 23, 1515, 497]
     },
     {
       "key": "spirit-farm:4",
       "file": "assets/spirit-farm-4.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game BUILDING SPRITE, realistic hand-painted Chinese post-apocalyptic settlement architecture. Isometric three-quarter view from above, entire building and its small foundation centered in SQUARE composition with 10% empty margins, TRUE TRANSPARENT BACKGROUND. Isolated cutout like a strategy game building icon, not a landscape painting. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and small warm lanterns. Readable architectural silhouette at small scale. No text, labels, UI, watermark, humans, backdrop, sky, horizon, surrounding landscape, photoreal outdoor scene, modern pristine sci-fi. Spiritual crop field level 4/5: broad four-plot tiered cultivation garden, stone retaining walls, reclaimed-glass seedling greenhouse beside a timber granary, FOUR small teal stone focuses and controlled irrigation. Visibly developed spiritual agriculture, muted restrained light."
+      "tool": "codex_image_generate",
+      "generation": "street-spirit-farm",
+      "source_crop": [18, 567, 494, 1009]
     },
     {
       "key": "spirit-farm:5",
       "file": "assets/spirit-farm-5.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game BUILDING SPRITE, realistic hand-painted Chinese post-apocalyptic settlement architecture. Isometric three-quarter view from above, entire building and its small foundation centered in SQUARE composition with 10% empty margins, TRUE TRANSPARENT BACKGROUND. Isolated cutout like a strategy game building icon, not a landscape painting. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, subdued earth colors and small warm lanterns. Readable architectural silhouette at small scale. No text, labels, UI, watermark, humans, backdrop, sky, horizon, surrounding landscape, photoreal outdoor scene, modern pristine sci-fi. Spiritual crop field level 5/5: largest mature spiritual agriculture complex with five clearly organized terraced crop beds, central robust timber-and-worn-stone granary, greenhouse wing, raised irrigation reservoir and FIVE small spiritual stone focuses with subtle teal channels. Rich green grain, practical settlement setting and restrained magic."
+      "tool": "codex_image_generate",
+      "generation": "street-spirit-farm",
+      "source_crop": [525, 521, 1002, 1003]
     },
     {
       "key": "warehouse:1",
       "file": "assets/warehouse-1.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game BUILDING SPRITE, realistic hand-painted Chinese post-apocalyptic settlement architecture. Isometric three-quarter view from above, entire building centered on a compact foundation in a SQUARE composition with 10% empty margins, true transparent background. Isolated cutout, not a landscape. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, muted earth colors, small warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, sky, surrounding scenery, pristine sci-fi. Public warehouse level 1/4: small raised wooden storehouse with patched corrugated roof, open doorway showing stacked crates and sacks, front loading platform and one barrel."
+      "tool": "codex_image_generate",
+      "generation": "street-warehouse",
+      "source_crop": [77, 122, 500, 530]
     },
     {
       "key": "warehouse:2",
       "file": "assets/warehouse-2.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game BUILDING SPRITE, realistic hand-painted Chinese post-apocalyptic settlement architecture. Isometric three-quarter view from above, entire building centered on a compact foundation in a SQUARE composition with 10% empty margins, true transparent background. Isolated cutout, not a landscape. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, muted earth colors, small warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, sky, surrounding scenery, pristine sci-fi. Public warehouse level 2/4: medium two-bay storehouse with reinforced timber walls, loft windows, covered loading porch, organized stacks of crates, grain sacks and barrels."
+      "tool": "codex_image_generate",
+      "generation": "street-warehouse",
+      "source_crop": [640, 107, 1236, 566]
     },
     {
       "key": "warehouse:3",
       "file": "assets/warehouse-3.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game BUILDING SPRITE, realistic hand-painted Chinese post-apocalyptic settlement architecture. Isometric three-quarter view from above, entire building centered on a compact foundation in a SQUARE composition with 10% empty margins, true transparent background. Isolated cutout, not a landscape. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, muted earth colors, small warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, sky, surrounding scenery, pristine sci-fi. Public warehouse level 3/4: large sturdy two-story reclaimed brick and timber warehouse, tall central loading door, side storage annex, a simple hoist and sheltered loading platform with organized supply crates."
+      "tool": "codex_image_generate",
+      "generation": "street-warehouse",
+      "source_crop": [11, 726, 627, 1200]
     },
     {
       "key": "warehouse:4",
       "file": "assets/warehouse-4.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One standalone production game BUILDING SPRITE, realistic hand-painted Chinese post-apocalyptic settlement architecture. Isometric three-quarter view from above, entire building centered on a compact foundation in a SQUARE composition with 10% empty margins, true transparent background. Isolated cutout, not a landscape. Old salvaged timber, khaki canvas, rusted corrugated iron and worn masonry, muted earth colors, small warm lanterns. Clear silhouette at small scale. No text, labels, UI, watermark, people, backdrop, sky, surrounding scenery, pristine sci-fi. Public warehouse level 4/4: largest settlement supply depot with three connected reinforced storehouse wings, multiple loading doors, roof hoist, elevated walkways and broad covered loading platforms, neatly separated sacks, barrels and crates."
+      "tool": "codex_image_generate",
+      "generation": "street-warehouse",
+      "source_crop": [635, 671, 1255, 1182]
     },
     {
       "key": "research:1",
       "file": "assets/research-1.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Research institute level 1/4: small timber and brick study workshop, patched tiled roof, open bay with a study desk, books, old microscope and a subtle teal crystal in a small apparatus; a modest scholar's workshop."
+      "tool": "codex_image_generate",
+      "generation": "street-research",
+      "source_crop": [34, 127, 564, 542]
     },
     {
       "key": "wall:1",
       "file": "assets/wall-1.webp",
-      "tool": "built-in imagegen",
-      "prompt": "One isolated game building sprite on a TRUE TRANSPARENT background, square canvas, isometric three-quarter camera from above, entire structure visible with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal, warm lanterns, muted brown and olive palette. Subject: settlement fortification level 1 of 5, a modest central gate built from rough sharpened timber with short angled palisade sections, a few low sandbags and one lantern. Small primitive footprint. No people, no text, no labels, no background landscape, no sky, no border."
+      "tool": "codex_image_generate",
+      "generation": "street-wall",
+      "source_crop": [14, 143, 497, 467]
     },
     {
       "key": "wall:3",
       "file": "assets/wall-3.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Fortification level 3/5: heavy timber and iron gate between TWO short masonry towers, short stone-base ramparts with wooden fighting platforms, patched watch canopies. Stronger and wider than palisade."
+      "tool": "codex_image_generate",
+      "generation": "street-wall",
+      "source_crop": [1036, 143, 1523, 458]
     },
     {
       "key": "wall:4",
       "file": "assets/wall-4.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Fortification level 4/5: broad fortified masonry gatehouse with upper covered watch chamber, two sturdy side towers, reinforced iron gates and crenellated short rampart wings."
+      "tool": "codex_image_generate",
+      "generation": "street-wall",
+      "source_crop": [14, 592, 499, 972]
     },
     {
       "key": "research:2",
       "file": "assets/research-2.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Research institute level 2/4: expanded two-wing reclaimed timber laboratory with tiled-and-iron roof, two study benches, shelves of records, salvage instruments and a small teal crystal testing chamber."
+      "tool": "codex_image_generate",
+      "generation": "street-research",
+      "source_crop": [635, 116, 1245, 522]
     },
     {
       "key": "research:3",
       "file": "assets/research-3.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Research institute level 3/4: large two-story stone and timber research house with archive loft, glass-window experiment wing, modest copper antenna apparatus and several workstations with restrained teal crystal accents."
+      "tool": "codex_image_generate",
+      "generation": "street-research",
+      "source_crop": [14, 717, 617, 1221]
     },
     {
       "key": "research:4",
       "file": "assets/research-4.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Research institute level 4/4: highest-tier scholarly research complex with sturdy two-story archive hall, two attached glass-roof laboratory bays, rooftop brass observation instruments and protected teal crystal experiment apparatus. Reused practical materials and warm lamps."
+      "tool": "codex_image_generate",
+      "generation": "street-research",
+      "source_crop": [631, 639, 1248, 1217]
     },
     {
       "key": "tower:1",
       "file": "assets/tower-1.webp",
-      "tool": "built-in imagegen",
-      "prompt": "One production game BUILDING SPRITE, realistic hand-painted Chinese post-collapse settlement style. Isolated on true transparent background, square canvas, complete structure centered with generous empty margins, three-quarter isometric view from above. Weathered reused timber, worn stone, khaki canvas, patched iron and traditional roof tiles, muted brown/olive palette, warm lanterns and restrained teal spiritual details. Crisp silhouette readable at small scale. No humans, text, numbers, labels, watermark, sky, surrounding landscape, scenic backdrop or pristine sci-fi. Cultivation tower level 1/6: squat TWO-story Chinese-style square timber and stone tower, old tiled double roof, compact foundation, a single small teal spiritual focus by the entrance. Clearly lowest tier of a vertical tower upgrade series."
+      "tool": "codex_image_generate",
+      "generation": "street-tower",
+      "source_crop": [72, 169, 448, 495]
     },
     {
       "key": "tower:2",
       "file": "assets/tower-2.webp",
-      "tool": "built-in imagegen",
-      "prompt": "One production game BUILDING SPRITE, realistic hand-painted Chinese post-collapse settlement style. Isolated on true transparent background, square canvas, complete structure centered with generous empty margins, three-quarter isometric view from above. Weathered reused timber, worn stone, khaki canvas, patched iron and traditional roof tiles, muted brown/olive palette, warm lanterns and restrained teal spiritual details. Crisp silhouette readable at small scale. No humans, text, numbers, labels, watermark, sky, surrounding landscape, scenic backdrop or pristine sci-fi. Cultivation tower level 2/6: THREE-story square timber and stone pagoda-like practice tower, weathered tiled roofs, exterior stair to first balcony, two small teal crystal accents. Distinctively taller than tier1."
+      "tool": "codex_image_generate",
+      "generation": "street-tower",
+      "source_crop": [582, 86, 969, 494]
     },
     {
       "key": "tower:3",
       "file": "assets/tower-3.webp",
-      "tool": "built-in imagegen",
-      "prompt": "One production game BUILDING SPRITE, realistic hand-painted Chinese post-collapse settlement style. Isolated on true transparent background, square canvas, complete structure centered with generous empty margins, three-quarter isometric view from above. Weathered reused timber, worn stone, khaki canvas, patched iron and traditional roof tiles, muted brown/olive palette, warm lanterns and restrained teal spiritual details. Crisp silhouette readable at small scale. No humans, text, numbers, labels, watermark, sky, surrounding landscape, scenic backdrop or pristine sci-fi. Cultivation tower level 3/6: FOUR-story practice tower with sturdy stone lower levels and timber upper balconies, tiered worn tile roofs, three small teal spiritual focuses and compact base."
+      "tool": "codex_image_generate",
+      "generation": "street-tower",
+      "source_crop": [1107, 19, 1487, 494]
     },
     {
       "key": "tower:4",
       "file": "assets/tower-4.webp",
-      "tool": "built-in imagegen",
-      "prompt": "One production game BUILDING SPRITE, realistic hand-painted Chinese post-collapse settlement style. Isolated on true transparent background, square canvas, complete structure centered with generous empty margins, three-quarter isometric view from above. Weathered reused timber, worn stone, khaki canvas, patched iron and traditional roof tiles, muted brown/olive palette, warm lanterns and restrained teal spiritual details. Crisp silhouette readable at small scale. No humans, text, numbers, labels, watermark, sky, surrounding landscape, scenic backdrop or pristine sci-fi. Cultivation tower level 4/6: FIVE-story practice tower, reinforced worn stone base, rich but practical timber galleries and five tiered old tiled roofs, small side annex and four restrained teal focuses."
+      "tool": "codex_image_generate",
+      "generation": "street-tower",
+      "source_crop": [87, 535, 418, 996]
     },
     {
       "key": "tower:5",
       "file": "assets/tower-5.webp",
-      "tool": "built-in imagegen",
-      "prompt": "One production game BUILDING SPRITE, realistic hand-painted Chinese post-collapse settlement style. Isolated on true transparent background, square canvas, complete structure centered with generous empty margins, three-quarter isometric view from above. Weathered reused timber, worn stone, khaki canvas, patched iron and traditional roof tiles, muted brown/olive palette, warm lanterns and restrained teal spiritual details. Crisp silhouette readable at small scale. No humans, text, numbers, labels, watermark, sky, surrounding landscape, scenic backdrop or pristine sci-fi. Cultivation tower level 5/6: SIX-story tall cultivation tower with sturdy stone buttresses, intricate weathered timber balconies, six roof tiers, two small training annexes and five subtle teal focuses. Full tower visible, generous top margin."
+      "tool": "codex_image_generate",
+      "generation": "street-tower",
+      "source_crop": [544, 562, 1005, 994]
     },
     {
       "key": "tower:6",
       "file": "assets/tower-6.webp",
-      "tool": "built-in imagegen",
-      "prompt": "One production game BUILDING SPRITE, realistic hand-painted Chinese post-collapse settlement style. Isolated on true transparent background, square canvas, complete structure centered with generous empty margins, three-quarter isometric view from above. Weathered reused timber, worn stone, khaki canvas, patched iron and traditional roof tiles, muted brown/olive palette, warm lanterns and restrained teal spiritual details. Crisp silhouette readable at small scale. No humans, text, numbers, labels, watermark, sky, surrounding landscape, scenic backdrop or pristine sci-fi. Cultivation tower level 6/6: SEVEN-story monumental but rustic Chinese cultivation tower, tallest tier, weathered stone and timber, seven clear old tiled roof tiers, reinforced raised foundation, symmetrical small side halls, six discreet teal focuses. Entire tower including peak in frame, generous margins."
+      "tool": "codex_image_generate",
+      "generation": "street-tower",
+      "source_crop": [1072, 514, 1505, 995]
     },
     {
       "key": "training:1",
       "file": "assets/training-1.webp",
-      "tool": "built-in imagegen",
-      "prompt": "One production game BUILDING SPRITE, realistic hand-painted Chinese post-collapse settlement style. Isolated on true transparent background, square canvas, complete structure centered with generous empty margins, three-quarter isometric view from above. Weathered reused timber, worn stone, khaki canvas, patched iron and traditional roof tiles, muted brown/olive palette, warm lanterns and restrained teal spiritual details. Crisp silhouette readable at small scale. No humans, text, numbers, labels, watermark, sky, surrounding landscape, scenic backdrop or pristine sci-fi. Cultivation practice room level 1/3: small rustic meditation hall with open sliding wooden doors showing two straw meditation mats, low incense table, weathered stone foundation and a very subtle teal stone focus."
+      "tool": "codex_image_generate",
+      "generation": "street-training",
+      "source_crop": [8, 100, 381, 485]
     },
     {
       "key": "training:2",
       "file": "assets/training-2.webp",
-      "tool": "built-in imagegen",
-      "prompt": "One production game BUILDING SPRITE, realistic hand-painted Chinese post-collapse settlement style. Isolated on true transparent background, square canvas, complete structure centered with generous empty margins, three-quarter isometric view from above. Weathered reused timber, worn stone, khaki canvas, patched iron and traditional roof tiles, muted brown/olive palette, warm lanterns and restrained teal spiritual details. Crisp silhouette readable at small scale. No humans, text, numbers, labels, watermark, sky, surrounding landscape, scenic backdrop or pristine sci-fi. Cultivation practice room level 2/3: expanded timber and stone meditation hall with a higher tiled roof, adjoining sheltered practice veranda, four straw mats, protected incense brazier and two dim teal stone focuses."
+      "tool": "codex_image_generate",
+      "generation": "street-training",
+      "source_crop": [391, 127, 899, 482]
     },
     {
       "key": "training:3",
       "file": "assets/training-3.webp",
-      "tool": "built-in imagegen",
-      "prompt": "One production game BUILDING SPRITE, realistic hand-painted Chinese post-collapse settlement style. Isolated on true transparent background, square canvas, complete structure centered with generous empty margins, three-quarter isometric view from above. Weathered reused timber, worn stone, khaki canvas, patched iron and traditional roof tiles, muted brown/olive palette, warm lanterns and restrained teal spiritual details. Crisp silhouette readable at small scale. No humans, text, numbers, labels, watermark, sky, surrounding landscape, scenic backdrop or pristine sci-fi. Cultivation practice room level 3/3: mature well-built meditation courtyard hall with three connected practice rooms, raised stone platform, covered timber veranda, six mats, calm lantern light and a restrained circular teal inlay in the courtyard."
+      "tool": "codex_image_generate",
+      "generation": "street-training",
+      "source_crop": [909, 108, 1527, 489]
     },
     {
       "key": "wall:2",
       "file": "assets/wall-2.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Fortification level 2/5: reinforced central timber gate with rusty metal plates, thicker short palisade wings and a raised timber watch platform beside it, sandbags and lanterns. Compact defensive gate segment."
+      "tool": "codex_image_generate",
+      "generation": "street-wall",
+      "source_crop": [526, 147, 1010, 464]
     },
     {
       "key": "wall:5",
       "file": "assets/wall-5.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Fortification level 5/5: strongest reclaimed-stone fortress gate segment, tall central two-story gatehouse, twin reinforced watchtowers, thick short angled ramparts, timber fighting galleries and massive iron-banded gate. Practical survivor construction, not a whole city."
+      "tool": "codex_image_generate",
+      "generation": "street-wall",
+      "source_crop": [526, 597, 1010, 975]
     },
     {
       "key": "forecast:1",
       "file": "assets/forecast-1.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Astrological weather watch station level 1/3: low circular rough stone observation platform with small worn timber canopy, one old brass telescope and simple wind vane, chart desk and a lantern. A compact practical survivor lookout."
+      "tool": "codex_image_generate",
+      "generation": "street-forecast",
+      "source_crop": [14, 585, 429, 1004]
     },
     {
       "key": "forecast:2",
       "file": "assets/forecast-2.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Astrological weather watch station level 2/3: elevated square masonry-and-timber observation pavilion with open rooftop, two brass observation instruments, wind vane, patched canvas shelter and weather station equipment. Larger platform and protected chart room below."
+      "tool": "codex_image_generate",
+      "generation": "street-forecast",
+      "source_crop": [459, 584, 913, 1005]
     },
     {
       "key": "forecast:3",
       "file": "assets/forecast-3.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Astrological weather watch station level 3/3: substantial two-story octagonal stone-and-timber observatory with broad open roof deck, large brass armillary sphere, telescope and separate weather mast, enclosed chart room with warm windows. Highest-tier yet weathered reclaimed architecture."
+      "tool": "codex_image_generate",
+      "generation": "street-forecast",
+      "source_crop": [939, 541, 1525, 1007]
     },
     {
       "key": "hospital:1",
       "file": "assets/hospital-1.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Settlement clinic level 1/4: small weathered timber clinic beneath a patched canvas roof, one herb preparation bench, clay medicine jars and a small cot under a side awning. Simple practical early settlement building."
+      "tool": "codex_image_generate",
+      "generation": "street-hospital",
+      "source_crop": [32, 124, 611, 519]
     },
     {
       "key": "hospital:2",
       "file": "assets/hospital-2.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Settlement clinic level 2/4: expanded timber medical building with tiled main roof, attached canvas ward, two medicine preparation benches, clean cloth bundles, extra storage cupboards and water barrel. Clearly larger floor plan than a single clinic hut."
+      "tool": "codex_image_generate",
+      "generation": "street-hospital",
+      "source_crop": [642, 179, 1260, 505]
     },
     {
       "key": "hospital:3",
       "file": "assets/hospital-3.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Settlement hospital level 3/4: substantial two-wing brick and timber hospital with glass-roof medicine preparation bay, three sheltered treatment stations, water tank and rusty power conduit. Distinct practical expanded hospital architecture."
+      "tool": "codex_image_generate",
+      "generation": "street-hospital",
+      "source_crop": [12, 738, 629, 1222]
     },
     {
       "key": "hospital:4",
       "file": "assets/hospital-4.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Settlement hospital level 4/4: highest-tier compact two-story brick and timber hospital complex with two attached ward wings, broad covered dispensary, herb drying racks, rooftop water tanks and backup power shed, warm light. Weathered reclaimed materials."
+      "tool": "codex_image_generate",
+      "generation": "street-hospital",
+      "source_crop": [637, 634, 1252, 1219]
     },
     {
       "key": "identify:1",
       "file": "assets/identify-1.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Relic appraisal workshop level 1/3: small timber shop with patched canvas awning, single jeweler-style relic examination bench, magnifying lens on brass arm, brushes and ceramic shards, locked wooden specimen chest. Weathered practical survivor workshop."
+      "tool": "codex_image_generate",
+      "generation": "street-identify",
+      "source_crop": [25, 42, 462, 484]
     },
     {
       "key": "identify:2",
       "file": "assets/identify-2.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Relic appraisal workshop level 2/3: expanded brick-and-timber shop with tiled roof, two side-by-side examination stations under canvas awning, brass magnifying lenses, ceramic shards in sorting trays and reinforced specimen cabinet."
+      "tool": "codex_image_generate",
+      "generation": "street-identify",
+      "source_crop": [505, 42, 1009, 476]
     },
     {
       "key": "identify:3",
       "file": "assets/identify-3.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Relic appraisal institute level 3/3: compact two-story weathered archive workshop with attached glass-roof examination hall, multiple brass magnifying lens stations, protected artifact display cases and locked storage annex. Practical reclaimed materials and archaeological tools."
+      "tool": "codex_image_generate",
+      "generation": "street-identify",
+      "source_crop": [1032, 10, 1523, 480]
     },
     {
       "key": "signal:1",
       "file": "assets/signal-1.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Spiritual communication tower level 1/3: compact timber and rusty steel lattice tower rising from a small patched-canvas operator hut, one protected turquoise crystal resonator at top and thick cables into a generator box. Clearly communication equipment, not temple."
+      "tool": "codex_image_generate",
+      "generation": "street-signal",
+      "source_crop": [74, 108, 413, 494]
     },
     {
       "key": "signal:2",
       "file": "assets/signal-2.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Spiritual communication tower level 2/3: medium-height reinforced lattice tower with two separate turquoise crystal resonator frames, small dish and copper cabling, expanded timber communications cabin with side equipment bay. Reclaimed machinery and patched canvas."
+      "tool": "codex_image_generate",
+      "generation": "street-signal",
+      "source_crop": [513, 18, 896, 494]
     },
     {
       "key": "signal:3",
       "file": "assets/signal-3.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Spiritual communication tower level 3/3: advanced reinforced lattice communications tower on solid masonry base, three protected crystal resonator rings at different heights, multiple copper cable runs and two connected operator cabins. Strong distinctive silhouette, rusty steel and wood."
+      "tool": "codex_image_generate",
+      "generation": "street-signal",
+      "source_crop": [981, 11, 1508, 493]
     },
     {
       "key": "teleport:1",
       "file": "assets/teleport-1.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Dormant ancient-array waystation level 1/3: one broken engraved circular stone platform with cracked upright ring fragments, small timber guard hut and patched canvas covering, dim dormant turquoise stone in center. Archaeological survivor infrastructure, no active portal or magical beams."
+      "tool": "codex_image_generate",
+      "generation": "street-teleport",
+      "source_crop": [20, 557, 452, 997]
     },
     {
       "key": "teleport:2",
       "file": "assets/teleport-2.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Dormant ancient-array waystation level 2/3: partially restored engraved stone ring platform with three standing arch segments braced by rusty iron, expanded timber shelter and crystal control bench, tidy supply crates. Dormant faint turquoise stones only, no active portal."
+      "tool": "codex_image_generate",
+      "generation": "street-teleport",
+      "source_crop": [489, 545, 1003, 988]
     },
     {
       "key": "teleport:3",
       "file": "assets/teleport-3.webp",
-      "tool": "built-in imagegen",
-      "prompt": "Use case: stylized-concept. One isolated game BUILDING SPRITE on a true TRANSPARENT background. Square canvas, isometric three-quarter view from above, complete architecture centered on compact foundation with clear margins. Realistic hand-painted Chinese post-apocalyptic settlement style, weathered timber, patched khaki canvas, rusted metal and worn masonry, warm lamps, muted earthy palette. Crisp readable silhouette. No people, text, numbers, logos, labels, sky, scenic background, framing, pristine sci-fi. Dormant ancient-array waystation level 3/3: fully reinforced circular ancient stone ring platform beneath a large broken arch stabilized with metal braces, twin weathered timber service cabins, protected crystal console and broad masonry foundation. An advanced restored ruin waystation, no active portal."
+      "tool": "codex_image_generate",
+      "generation": "street-teleport",
+      "source_crop": [1018, 531, 1531, 979]
     },
     {
       "key": "tavern:1",
       "file": "assets/tavern-1.webp",
       "tool": "codex_image_generate",
-      "generation": "business-tavern-20261204",
-      "source_crop": [0, 0, 661, 724],
-      "prompt": "Left sprite: compact single-story tavern with counter, tankards and wooden barrels, small porch."
+      "generation": "street-tavern",
+      "source_crop": [131, 143, 593, 581]
     },
     {
       "key": "tavern:2",
       "file": "assets/tavern-2.webp",
       "tool": "codex_image_generate",
-      "generation": "business-tavern-20261204",
-      "source_crop": [661, 0, 1383, 724],
-      "prompt": "Center sprite: significantly different two-story building with broad dining terrace, balcony, barrel storage and side chimney."
+      "generation": "street-tavern",
+      "source_crop": [841, 142, 1330, 582]
     },
     {
       "key": "tavern:3",
       "file": "assets/tavern-3.webp",
       "tool": "codex_image_generate",
-      "generation": "business-tavern-20261204",
-      "source_crop": [1383, 0, 2172, 724],
-      "prompt": "Right sprite: grand three-story main building, connected side dining hall, layered wraparound balconies, courtyard tables and masonry cellar arch."
+      "generation": "street-tavern",
+      "source_crop": [1563, 133, 2056, 590]
     },
     {
       "key": "maid-cafe:1",
       "file": "assets/maid-cafe-1.webp",
       "tool": "codex_image_generate",
-      "generation": "business-maid-cafe-20261204",
-      "source_crop": [0, 0, 571, 724],
-      "prompt": "Left sprite: compact one-story coffee hut with a small tea table, cream scalloped awning, coffee counter and pastry service."
+      "generation": "street-maid-cafe",
+      "source_crop": [125, 139, 599, 584]
     },
     {
       "key": "maid-cafe:2",
       "file": "assets/maid-cafe-2.webp",
       "tool": "codex_image_generate",
-      "generation": "business-maid-cafe-20261204",
-      "source_crop": [571, 0, 1295, 724],
-      "prompt": "Center sprite: two-story cafe with ruffled cream awnings on both floors, a large balcony tea terrace, visible pastry display."
+      "generation": "street-maid-cafe",
+      "source_crop": [835, 120, 1337, 604]
     },
     {
       "key": "maid-cafe:3",
       "file": "assets/maid-cafe-3.webp",
       "tool": "codex_image_generate",
-      "generation": "business-maid-cafe-20261204",
-      "source_crop": [1295, 0, 2172, 724],
-      "prompt": "Right sprite: larger three-story cafe complex with additional kitchen wing, broad courtyard tea tables, a glass sunroom made of salvaged panes and layered cream awnings."
+      "generation": "street-maid-cafe",
+      "source_crop": [1562, 123, 2057, 601]
     },
     {
       "key": "brothel:1",
       "file": "assets/brothel-1.webp",
       "tool": "codex_image_generate",
-      "generation": "business-brothel-20261204",
-      "source_crop": [0, 0, 627, 724],
-      "prompt": "Left sprite: small single-story private timber house with screened porch and two red lanterns, empty architecture only."
+      "generation": "street-brothel",
+      "source_crop": [134, 196, 590, 528]
     },
     {
       "key": "brothel:2",
       "file": "assets/brothel-2.webp",
       "tool": "codex_image_generate",
-      "generation": "business-brothel-20261204",
-      "source_crop": [627, 0, 1357, 724],
-      "prompt": "Center sprite: visibly expanded two-story guesthouse with multiple shuttered rooms, latticed balcony and private walled courtyard, empty architecture only."
+      "generation": "street-brothel",
+      "source_crop": [862, 140, 1310, 583]
     },
     {
       "key": "brothel:3",
       "file": "assets/brothel-3.webp",
       "tool": "codex_image_generate",
-      "generation": "business-brothel-20261204",
-      "source_crop": [1357, 0, 2172, 724],
-      "prompt": "Right sprite: expansive three-story main lodging wing connected to side room/bathhouse annex, broad balconies and courtyard garden with privacy walls, empty architecture only."
+      "generation": "street-brothel",
+      "source_crop": [1563, 125, 2057, 599]
     }
   ],
   "business_generations": [
     {
-      "id": "business-tavern-20261204",
+      "id": "street-tavern",
       "tool": "codex_image_generate",
-      "model": "configured default; no model override or fallback",
-      "source_attachment": "sha256:3aeb518f24df75fc506402f3625ad4e83ac228e4207d5b2a6dcb8692d95ca131",
+      "source_attachment": "sha256:cbba6ceb01eed4088429c7b5b7a8aebe3e0374edb89d5344587f65827e715ac7",
       "source_dimensions": [2172, 724],
-      "style_reference": "assets/housing-2.webp",
-      "prompt": "Generate THREE large distinct tavern building game sprites, arranged LEFT, CENTER, RIGHT in a single horizontal row on TRUE TRANSPARENT background. Each whole building must fit safely within its own third of the image, with wide transparent gutters, no overlap, no cropped edges. The building from image1 is STYLE REFERENCE ONLY. Match realistic hand-painted Chinese post-apocalyptic architecture, patched khaki canvas and rusted iron roofs, weathered wood and worn masonry, warm lanterns, detailed crisp isometric three-quarter elevated view. LEFT is level1 tavern: compact single-story tavern with counter, tankards and wooden barrels, small porch. CENTER is level2 tavern: significantly different two-story building with broad dining terrace, balcony, barrel storage and side chimney. RIGHT is level3 tavern: grand three-story main building, connected side dining hall, layered wraparound balconies, courtyard tables and masonry cellar arch. No people, no letters or signage text, no numbers, no borders, no floor tiles or scene background, no gray matte fringe. Each building occupies 80% of its own column width, equally sharp, completely separate. This is a three-sprite asset sheet, not a scene."
+      "style_reference": "docs/建筑图标选稿/I.png",
+      "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. Landscape 3:2. EXACTLY 6 buildings in 3 columns x 2 rows. Each row is one facility with stages 1,2,3 from left to right. TOP ROW: Tavern from reference bottom left: retain old green orange stripe convenience store, fridge and amber bottle shelves. 1 one floor, tiny hatch bar on beer kegs, neon beer mug. 2 widen the opening with a reclaimed red awning, long counter and stools, strings of warm bulbs. 3 add full occupied rooftop timber beer terrace under second red awning and side brewery tanks. BOTTOM ROW: Maid cafe converted from pastel mint tiled bakery. Cream scallop canopy with black bows, warm window, projecting pink neon teacup symbol. 1 tiny coffee window with espresso machine. 2 add large glass pastry counter wing, pavement tea tables and salvaged pink parasol. 3 add full second floor glass sunroom, black and cream frilled curtains, flower-box balcony and stair.",
+      "original": "sha256:b5904e098329c2849c4eb21476b9687d7789cc4ba30f75d26e20bc50f6c82e2d",
+      "original_dimensions": [1536, 1024],
+      "original_crops": [
+        [31, 34, 493, 472],
+        [519, 34, 1008, 474],
+        [1030, 11, 1523, 468]
+      ]
     },
     {
-      "id": "business-maid-cafe-20261204",
+      "id": "street-maid-cafe",
       "tool": "codex_image_generate",
-      "model": "configured default; no model override or fallback",
-      "source_attachment": "sha256:78f1dbb1ec983fbbe49ec662bce838ffaa0d23e49d46d14d9dd83dc62b4a363b",
+      "source_attachment": "sha256:7409a875a44e5ce971c30051a6e89a7710bf4304d57d316bfeee4b26da7e7c52",
       "source_dimensions": [2172, 724],
-      "style_reference": "assets/housing-2.webp",
-      "prompt": "Generate THREE large distinct maid-cafe building game sprites, arranged LEFT, CENTER, RIGHT in a single horizontal row on TRUE TRANSPARENT background. Each complete building must fit safely within its own third of the image, wide transparent gutters, no overlap, no cropped edges. Image1 is STYLE REFERENCE ONLY. Match its realistic hand-painted Chinese post-apocalyptic architecture, weathered timber, patched khaki/rusted iron roof, worn plaster, warm lanterns, detailed crisp isometric three-quarter elevated view. Distinctive cafe elements: cream scalloped fabric awnings, teacups, coffee counter, pastry service and small flower pots. LEFT level1 is a compact one-story coffee hut with a small tea table. CENTER level2 is a two-story cafe with ruffled cream awnings on both floors, a large balcony tea terrace, visible pastry display. RIGHT level3 is a larger three-story cafe complex with additional kitchen wing, broad courtyard tea tables, a glass sunroom made of salvaged panes and layered cream awnings. Strong structural differences between levels. No people or maids shown, no letters or signage text, no numbers, no borders, no scene background, no gray matte fringe. Each whole building occupies 80% of its own column width, separate and sharp. This is a three-sprite asset sheet, not a scene."
+      "style_reference": "docs/建筑图标选稿/I.png",
+      "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. Landscape 3:2. EXACTLY 6 buildings in 3 columns x 2 rows. Each row is one facility with stages 1,2,3 from left to right. TOP ROW: Tavern from reference bottom left: retain old green orange stripe convenience store, fridge and amber bottle shelves. 1 one floor, tiny hatch bar on beer kegs, neon beer mug. 2 widen the opening with a reclaimed red awning, long counter and stools, strings of warm bulbs. 3 add full occupied rooftop timber beer terrace under second red awning and side brewery tanks. BOTTOM ROW: Maid cafe converted from pastel mint tiled bakery. Cream scallop canopy with black bows, warm window, projecting pink neon teacup symbol. 1 tiny coffee window with espresso machine. 2 add large glass pastry counter wing, pavement tea tables and salvaged pink parasol. 3 add full second floor glass sunroom, black and cream frilled curtains, flower-box balcony and stair.",
+      "original": "sha256:b5904e098329c2849c4eb21476b9687d7789cc4ba30f75d26e20bc50f6c82e2d",
+      "original_dimensions": [1536, 1024],
+      "original_crops": [
+        [11, 559, 485, 1004],
+        [516, 518, 1018, 1002],
+        [1032, 510, 1527, 988]
+      ]
     },
     {
-      "id": "business-brothel-20261204",
+      "id": "street-brothel",
       "tool": "codex_image_generate",
-      "model": "configured default; no model override or fallback",
-      "source_attachment": "sha256:6515ab57aa473dac78b644860f240d13ab150985965a3da8cd1b72993dc3a04d",
+      "source_attachment": "sha256:6b937503fa11e49fac9160c2ae752b7cb31ff2e2cb56aae731a30b0f03342c7d",
       "source_dimensions": [2172, 724],
-      "style_reference": "assets/housing-2.webp",
-      "prompt": "Generate THREE large distinct private adults-only guesthouse/pleasure-house BUILDING EXTERIOR game sprites, arranged LEFT, CENTER, RIGHT in a single horizontal row on TRUE TRANSPARENT background. No people, nudity or sexual content; only empty architecture. Each complete building must fit safely within its own third of the image, wide transparent gutters, no overlap or cropped edges. Image1 is STYLE REFERENCE ONLY. Match realistic hand-painted Chinese post-apocalyptic settlement architecture, patched canvas/rusted iron roofs, weathered timber and worn plaster/masonry, detailed crisp isometric three-quarter elevated view. The three buildings share discreet muted burgundy curtains, lattice privacy screens, warm red lanterns and enclosed entrances. LEFT level1 is a small single-story private timber house with screened porch and two red lanterns. CENTER level2 is a visibly expanded two-story guesthouse with multiple shuttered rooms, latticed balcony and private walled courtyard. RIGHT level3 is an expansive three-story main lodging wing connected to side room/bathhouse annex, broad balconies and courtyard garden with privacy walls. Show clear structural upgrades rather than color changes. No letters or signage text, no numbers, no borders, no scene background or floor tiles, no gray matte fringe. Each whole building occupies 80% of its own column width, separate and sharp. This is a three-sprite asset sheet, not a scene."
+      "style_reference": "docs/建筑图标选稿/I.png",
+      "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. Landscape 3:2. EXACTLY 6 buildings in 3 columns x 2 rows. Each row is one facility with stages 1,2,3 from left to right. TOP ROW: Discreet adults-only private guesthouse exterior converted from a dilapidated city motel, dark crimson privacy curtains, mauve neon arch and shaded amber door lamps, no people or sexual imagery. 1 small ground level curtained reception and shuttered side room. 2 add second floor of private rooms with red drapes and screened walkway. 3 add a third storey and side bath annex with tanks, enclosed courtyard and privacy screens. BOTTOM ROW: Food gathering station in a battered green urban produce stall, yellow striped market awning, baskets brimming with wild roots, mushrooms, edible greens. 1 simple open collecting booth. 2 add broad timber sorting tables and stacked crates. 3 add second side bay with tall racks hanging dried produce, roof loft, many fruit baskets.",
+      "original": "sha256:adeb5b2db7512333832c5d7a909ea95e7ea3840085ebf5eeab7be78575882dbe",
+      "original_dimensions": [1536, 1024],
+      "original_crops": [
+        [24, 159, 480, 491],
+        [530, 46, 978, 489],
+        [1036, 12, 1530, 486]
+      ]
     }
   ],
   "business_conversion": {
-    "tool": "installed Pillow; no added dependency",
-    "process": "Crop separate complete buildings from generated source sheets; remove alpha<32 generation noise, normalize alpha>=248 to255; fit longest edge340px with Lanczos on transparent384px canvas; clear alpha<4 resize noise; encode WebP quality87 method6.",
-    "note": "Two earlier nine-building atlas trials were rejected for insufficient sprite resolution and are not shipped. Final nine assets use the three higher-resolution generated sheets above, never copies of existing building artwork."
-  }
+    "tool": "Chromium Canvas",
+    "process": "Losslessly pack each business row into a 2172x724 transparent PNG with 724px cells using original_crops. Extract source_crop, fit to 350px on transparent 384px canvas, WebP quality 0.91."
+  },
+  "generations": [
+    {
+      "id": "street-rain",
+      "tool": "codex_image_generate",
+      "source_attachment": "sha256:3f7a3a4eaa798875c41ee60fe81efe06244e057ad4c5739cbce979c73822d71b",
+      "source_dimensions": [1536, 1024],
+      "style_reference": "docs/建筑图标选稿/I.png",
+      "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. Landscape 3:2. EXACTLY 6 buildings in 3 columns x 2 rows. Each row is one facility with stages 1,2,3 from left to right. TOP ROW: Rain harvester, match reference upper left. Keep teal arched old bicycle shed, rusty wheel rack, vivid blue improvised tarp funnel pouring into blue drum. 1 single short bay, one barrel. 2 extend shed with a second bay, additional gutters and row of barrels. 3 add tall metal tank on braced timber tower beside it, larger wing tarp and pipework. BOTTOM ROW: Fishing dock made by modifying a former ferry ticket kiosk with faded orange metal canopy, plank landing on short pilings, hanging fishing net with orange floats and silver catch. 1 tiny kiosk and one net. 2 extend landing with fish drying racks and stacked fish crates. 3 retain all; add second roofed side platform and tall wooden net hoist with suspended catch."
+    },
+    {
+      "id": "street-fish",
+      "tool": "codex_image_generate",
+      "source_attachment": "sha256:3f7a3a4eaa798875c41ee60fe81efe06244e057ad4c5739cbce979c73822d71b",
+      "source_dimensions": [1536, 1024],
+      "style_reference": "docs/建筑图标选稿/I.png",
+      "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. Landscape 3:2. EXACTLY 6 buildings in 3 columns x 2 rows. Each row is one facility with stages 1,2,3 from left to right. TOP ROW: Rain harvester, match reference upper left. Keep teal arched old bicycle shed, rusty wheel rack, vivid blue improvised tarp funnel pouring into blue drum. 1 single short bay, one barrel. 2 extend shed with a second bay, additional gutters and row of barrels. 3 add tall metal tank on braced timber tower beside it, larger wing tarp and pipework. BOTTOM ROW: Fishing dock made by modifying a former ferry ticket kiosk with faded orange metal canopy, plank landing on short pilings, hanging fishing net with orange floats and silver catch. 1 tiny kiosk and one net. 2 extend landing with fish drying racks and stacked fish crates. 3 retain all; add second roofed side platform and tall wooden net hoist with suspended catch."
+    },
+    {
+      "id": "street-gather",
+      "tool": "codex_image_generate",
+      "source_attachment": "sha256:adeb5b2db7512333832c5d7a909ea95e7ea3840085ebf5eeab7be78575882dbe",
+      "source_dimensions": [1536, 1024],
+      "style_reference": "docs/建筑图标选稿/I.png",
+      "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. Landscape 3:2. EXACTLY 6 buildings in 3 columns x 2 rows. Each row is one facility with stages 1,2,3 from left to right. TOP ROW: Discreet adults-only private guesthouse exterior converted from a dilapidated city motel, dark crimson privacy curtains, mauve neon arch and shaded amber door lamps, no people or sexual imagery. 1 small ground level curtained reception and shuttered side room. 2 add second floor of private rooms with red drapes and screened walkway. 3 add a third storey and side bath annex with tanks, enclosed courtyard and privacy screens. BOTTOM ROW: Food gathering station in a battered green urban produce stall, yellow striped market awning, baskets brimming with wild roots, mushrooms, edible greens. 1 simple open collecting booth. 2 add broad timber sorting tables and stacked crates. 3 add second side bay with tall racks hanging dried produce, roof loft, many fruit baskets."
+    },
+    {
+      "id": "street-fuel",
+      "tool": "codex_image_generate",
+      "source_attachment": "sha256:4bed8cd08a7ac83ae01822ffbe463ea58a44a551dc0a1691b38e3c7b947fbf7c",
+      "source_dimensions": [1536, 1024],
+      "style_reference": "docs/建筑图标选稿/I.png",
+      "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. Landscape 3:2. EXACTLY 6 buildings in 3 columns x 2 rows. Each row is one facility with stages 1,2,3 from left to right. TOP ROW: Fuel reclaim yard in abandoned roadside petrol station, keep yellow canopy and cracked old red pump. 1 open bay of jerrycans and used oil barrels. 2 add shaded salvage oil processing rack and pipework, raised platform. 3 attach big horizontal salvaged tanker with service ladder and side bay of barrels. BOTTOM ROW: Medicinal herb nursery in repurposed glass florist kiosk with mint frames and faded green pharmacy cross. 1 front troughs lush broad leaves and purple medicinal blossoms. 2 add outdoor raised beds and hanging bundles of herbs. 3 add full glass side greenhouse with nursery racks and drying loft."
+    },
+    {
+      "id": "street-herb",
+      "tool": "codex_image_generate",
+      "source_attachment": "sha256:4bed8cd08a7ac83ae01822ffbe463ea58a44a551dc0a1691b38e3c7b947fbf7c",
+      "source_dimensions": [1536, 1024],
+      "style_reference": "docs/建筑图标选稿/I.png",
+      "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. Landscape 3:2. EXACTLY 6 buildings in 3 columns x 2 rows. Each row is one facility with stages 1,2,3 from left to right. TOP ROW: Fuel reclaim yard in abandoned roadside petrol station, keep yellow canopy and cracked old red pump. 1 open bay of jerrycans and used oil barrels. 2 add shaded salvage oil processing rack and pipework, raised platform. 3 attach big horizontal salvaged tanker with service ladder and side bay of barrels. BOTTOM ROW: Medicinal herb nursery in repurposed glass florist kiosk with mint frames and faded green pharmacy cross. 1 front troughs lush broad leaves and purple medicinal blossoms. 2 add outdoor raised beds and hanging bundles of herbs. 3 add full glass side greenhouse with nursery racks and drying loft."
+    },
+    {
+      "id": "street-signal",
+      "tool": "codex_image_generate",
+      "source_attachment": "sha256:3a76acedc694e8bf8a25d3c41feb85c3c021a416019a7b8b66197a963f9c134b",
+      "source_dimensions": [1536, 1024],
+      "style_reference": "docs/建筑图标选稿/I.png",
+      "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. Landscape 3:2. EXACTLY 6 buildings in 3 columns x 2 rows. Each row is one facility with stages 1,2,3 from left to right. TOP ROW: Spiritual communications relay, reference lower right. Keep small crumbling rooftop utility cabin with red white lattice telecom mast, glowing turquoise mineral inside copper wire jar. 1 short mast, slim aerial panels. 2 taller mast, white dish, second copper resonator and cables. 3 add second smaller mast and larger angled parabolic dish, upper aerials, wide equipment annex. BOTTOM ROW: Weather observation station on old school rooftop. Bright white louvered weather box, orange windsock and spinning cup sensor on mast. 1 small stairwell hut with those instruments. 2 build observation deck and large tilted telescope over hut. 3 add separate white split observatory dome with telescope plus instrument catwalk."
+    },
+    {
+      "id": "street-forecast",
+      "tool": "codex_image_generate",
+      "source_attachment": "sha256:3a76acedc694e8bf8a25d3c41feb85c3c021a416019a7b8b66197a963f9c134b",
+      "source_dimensions": [1536, 1024],
+      "style_reference": "docs/建筑图标选稿/I.png",
+      "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. Landscape 3:2. EXACTLY 6 buildings in 3 columns x 2 rows. Each row is one facility with stages 1,2,3 from left to right. TOP ROW: Spiritual communications relay, reference lower right. Keep small crumbling rooftop utility cabin with red white lattice telecom mast, glowing turquoise mineral inside copper wire jar. 1 short mast, slim aerial panels. 2 taller mast, white dish, second copper resonator and cables. 3 add second smaller mast and larger angled parabolic dish, upper aerials, wide equipment annex. BOTTOM ROW: Weather observation station on old school rooftop. Bright white louvered weather box, orange windsock and spinning cup sensor on mast. 1 small stairwell hut with those instruments. 2 build observation deck and large tilted telescope over hut. 3 add separate white split observatory dome with telescope plus instrument catwalk."
+    },
+    {
+      "id": "street-identify",
+      "tool": "codex_image_generate",
+      "source_attachment": "sha256:81db18e781e9ec8e833aa7d9ed59d857977ecd1ab1bc94deeb88d64e3abe5ed7",
+      "source_dimensions": [1536, 1024],
+      "style_reference": "docs/建筑图标选稿/I.png",
+      "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. Landscape 3:2. EXACTLY 6 buildings in 3 columns x 2 rows. Each row is one facility with stages 1,2,3 from left to right. TOP ROW: Relic appraisal studio converted antique repair shop. Keep oxidised bronze round artifact on illuminated worktable, big articulated magnifier arm, warm gold light. 1 open booth with bench. 2 add glazed inspection cabinet and racks of dusty excavated pottery. 3 add second floor skylit analysis studio, large brass orbital scanner framing relic. BOTTOM ROW: Broken teleport array outpost in a ruined city subway entrance. Keep chipped concrete stair portal with surviving teal roof band, ancient fractured stone ring carved with abstract geometric channels, subtle violet glow. 1 half ring and travel crates. 2 rebuild most ring in steel supports, add cable drums and canvas checkpoint. 3 nearly complete ring with luminous violet core, extended raised boarding deck and extra power shed."
+    },
+    {
+      "id": "street-teleport",
+      "tool": "codex_image_generate",
+      "source_attachment": "sha256:81db18e781e9ec8e833aa7d9ed59d857977ecd1ab1bc94deeb88d64e3abe5ed7",
+      "source_dimensions": [1536, 1024],
+      "style_reference": "docs/建筑图标选稿/I.png",
+      "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. Landscape 3:2. EXACTLY 6 buildings in 3 columns x 2 rows. Each row is one facility with stages 1,2,3 from left to right. TOP ROW: Relic appraisal studio converted antique repair shop. Keep oxidised bronze round artifact on illuminated worktable, big articulated magnifier arm, warm gold light. 1 open booth with bench. 2 add glazed inspection cabinet and racks of dusty excavated pottery. 3 add second floor skylit analysis studio, large brass orbital scanner framing relic. BOTTOM ROW: Broken teleport array outpost in a ruined city subway entrance. Keep chipped concrete stair portal with surviving teal roof band, ancient fractured stone ring carved with abstract geometric channels, subtle violet glow. 1 half ring and travel crates. 2 rebuild most ring in steel supports, add cable drums and canvas checkpoint. 3 nearly complete ring with luminous violet core, extended raised boarding deck and extra power shed."
+    },
+    {
+      "id": "street-power",
+      "tool": "codex_image_generate",
+      "source_attachment": "sha256:2d7e3c65a0c5b27d74b345d195462282ee80d02f9bdd054f87166dab83ce5976",
+      "source_dimensions": [1254, 1254],
+      "style_reference": "docs/建筑图标选稿/I.png",
+      "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. SQUARE 2x2 grid EXACTLY FOUR buildings. One continuous progression in reading order, top left 1 top right 2 bottom left 3 bottom right 4. Old orange municipal generator house with visible large ochre diesel engine, black exhaust stack, heavy cable spool and yellow lightning symbol. 1 tiny brick pump shed, open engine bay. 2 bolt on second engine and tall striped exhaust. 3 build side transformer yard with ceramic insulators and poles. 4 add upper control room, overhead cable gantry, more cooling fans and stacks."
+    },
+    {
+      "id": "street-water",
+      "tool": "codex_image_generate",
+      "source_attachment": "sha256:7b6ebb97d430efd0f7fee42114803d3702299d4242902c8b46e5328e78374bc7",
+      "source_dimensions": [1254, 1254],
+      "style_reference": "docs/建筑图标选稿/I.png",
+      "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. SQUARE 2x2 grid EXACTLY FOUR buildings. One continuous progression in reading order, top left 1 top right 2 bottom left 3 bottom right 4. Reference top middle old auto garage with rusty roller shutter, hanging tire, striped pillar, BLUE hoses, white jugs. 1 single steel filter tank. 2 add second big upright tank and blue filter bank. 3 expand concrete apron with round blue settling basin and railings. 4 attach raised water cistern on braced tower and another processing bay."
+    },
+    {
+      "id": "street-workshop",
+      "tool": "codex_image_generate",
+      "source_attachment": "sha256:59f64943c60f41d24908bc14988fbe18fac776b33ac3b4374a3b11af4c02456c",
+      "source_dimensions": [1254, 1254],
+      "style_reference": "docs/建筑图标选稿/I.png",
+      "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. SQUARE 2x2 grid EXACTLY FOUR buildings. One continuous progression in reading order, top left 1 top right 2 bottom left 3 bottom right 4. Machinist workshop in old red brick repair garage, worn blue folding doors, large exposed green lathe and prominent steel gear, orange work lights. 1 single open machine bay. 2 add side workbench and belt-driven drill press. 3 extend roof with yellow overhead chain hoist and second machine bay. 4 add corrugated upper mezzanine, more machine tools and large side gantry carrying a gear."
+    },
+    {
+      "id": "street-training",
+      "tool": "codex_image_generate",
+      "source_attachment": "sha256:0ae8d436e244974ec90404b1734a180e353543c3bef50ea9c965f0a24291b351",
+      "source_dimensions": [1536, 1024],
+      "style_reference": "docs/建筑图标选稿/I.png",
+      "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. Landscape 3:2. EXACTLY 6 buildings in 3 columns x 2 rows. Each row is one facility with stages 1,2,3 from left to right. TOP ROW: Match the upper row of image 2; extract cleanly on a real alpha transparent background. No white matte, no checkerboard. Meditation room in old neighborhood ground floor martial arts gym. Keep tiled front, rolled bamboo blinds, low wooden platform, lit incense burner, round woven floor cushions, subtle pale jade practice circle. 1 single open room. 2 extend to adjacent bay, low privacy partitions and plants. 3 enclose larger courtyard practice floor with hanging vines, add side meditation cabin. Always low and horizontal. BOTTOM ROW: Same alternate angle.",
+      "second_reference": {
+        "source_attachment": "sha256:0dd6b97c4187359966c7670ba60598b67fdcc89435e9d3e68baf3b8e2890346b",
+        "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. Landscape 3:2. EXACTLY 6 buildings in 3 columns x 2 rows. Each row is one facility with stages 1,2,3 from left to right. TOP ROW: Meditation room in old neighborhood ground floor martial arts gym. Keep tiled front, rolled bamboo blinds, low wooden platform, lit incense burner, round woven floor cushions, subtle pale jade practice circle. 1 single open room. 2 extend to adjacent bay, low privacy partitions and plants. 3 enclose larger courtyard practice floor with hanging vines, add side meditation cabin. Always low and horizontal. BOTTOM ROW: Alternative views of the same three stages of this ground floor gym."
+      }
+    },
+    {
+      "id": "street-salvage",
+      "tool": "codex_image_generate",
+      "source_attachment": "sha256:5ebb3cda734a6f17b95ce4ea74b98ccb74d947413a1bea45d705ab0287e47c69",
+      "source_dimensions": [1254, 1254],
+      "style_reference": "docs/建筑图标选稿/I.png",
+      "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. SQUARE 2x2 grid EXACTLY FOUR buildings. One continuous progression in reading order, top left 1 top right 2 bottom left 3 bottom right 4. Salvage yard in abandoned car scrapyard, crushed rusty car shell and piles of sorted metal beams under ragged yellow sheet metal shed. 1 single car shell, tools. 2 add timber sorting platform with stacked tires and copper scrap. 3 extend with yellow jib crane lifting scrap. 4 larger braced gantry crane, elevated cab and second bay stacked crushed vehicles."
+    },
+    {
+      "id": "street-ranch",
+      "tool": "codex_image_generate",
+      "source_attachment": "sha256:0472481f20ab6004c9b87bbd63fc400f3f42b938fe34312f6829078cff4fca71",
+      "source_dimensions": [1254, 1254],
+      "style_reference": "docs/建筑图标选稿/I.png",
+      "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. SQUARE 2x2 grid EXACTLY FOUR buildings. One continuous progression in reading order, top left 1 top right 2 bottom left 3 bottom right 4. Old roadside freight depot adapted for livestock with rusty red corrugated roof, fenced pens, hay and visible healthy goats. 1 small shelter and one goat. 2 extend rail pen, add feeding trough and goats. 3 add second low barn with hay loft and chicken run. 4 add tall grain feed silo, expanded covered enclosure and livestock."
+    },
+    {
+      "id": "street-warehouse",
+      "tool": "codex_image_generate",
+      "source_attachment": "sha256:ebb0fd50d11d3d52763af4d59f16fc46ad1a32fdd8e6295ae9e0920161987757",
+      "source_dimensions": [1263, 1246],
+      "style_reference": "docs/建筑图标选稿/I.png",
+      "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. SQUARE 2x2 grid EXACTLY FOUR buildings. One continuous progression in reading order, top left 1 top right 2 bottom left 3 bottom right 4. Public warehouse in repurposed old logistics depot. Retain blue corrugated gable, open yellow roller door, tall pallet racks of food sacks and sealed crates. 1 single loading bay. 2 extend platform with stacked pallets and hand truck. 3 attach second full warehouse bay with additional crates. 4 add elevated inventory office, container annex and covered loading dock with yellow forklift."
+    },
+    {
+      "id": "street-research",
+      "tool": "codex_image_generate",
+      "source_attachment": "sha256:e03d97f1e76d3af4df6a55559ffc42482b8feeb074b14fce175a86f58c049e03",
+      "source_dimensions": [1254, 1254],
+      "style_reference": "docs/建筑图标选稿/I.png",
+      "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. SQUARE 2x2 grid EXACTLY FOUR buildings. One continuous progression in reading order, top left 1 top right 2 bottom left 3 bottom right 4. Research institute in abandoned city technical college. Retain stained white tile, cobalt windows and big open lab window with a visible microscope and glass specimen vessel holding faintly cyan crystal. 1 single salvaged lab. 2 add glass sample preparation wing with lab benches. 3 add second storey instrument room with rooftop vents. 4 attach tall glazed atrium with enormous copper ring test apparatus and cool lit samples, rooftop exhaust bank."
+    },
+    {
+      "id": "street-hospital",
+      "tool": "codex_image_generate",
+      "source_attachment": "sha256:a20eb5a7192662d15504446f6fbf85e8948d0bc4ae84ec18267aa1039a9a372a",
+      "source_dimensions": [1263, 1246],
+      "style_reference": "docs/建筑图标选稿/I.png",
+      "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. SQUARE 2x2 grid EXACTLY FOUR buildings. One continuous progression in reading order, top left 1 top right 2 bottom left 3 bottom right 4. Settlement hospital converted from small old neighborhood clinic, white tiles with very prominent red medical cross, pale blue trim and stocked sickbeds. 1 ground floor treatment front, stretcher. 2 add side triage canvas tent and beds. 3 add second ward floor and outdoor steel stairs. 4 attach tall inpatient wing, rooftop tanks and covered receiving ramp with old ambulance."
+    },
+    {
+      "id": "street-wall",
+      "tool": "codex_image_generate",
+      "source_attachment": "sha256:cad8f086d01fda04ea5e6cf89e7c627dff2e661936e3891d26bd5da466abb7c5",
+      "source_dimensions": [1536, 1024],
+      "style_reference": "docs/建筑图标选稿/I.png",
+      "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. Landscape 3:2 SIX cells 3 columns by 2 rows. Single building expansion sequence in READING order top left, top center, top right, bottom left, bottom center, bottom right. Settlement perimeter gate in repurposed Chinese housing estate entrance. Retain original small weathered red brick security booth and rusty yellow black striped barrier arm at center. 1 improvised roadblock from traffic barricades, tyres. 2 extend either side with tall salvaged wooden fencing. 3 underpin wooden fence with thick stone walls, heavy timber gate. 4 raise concrete city wall and steel double doors above original gate, parapet walkway. 5 reinforce side walls with metal crossbracing and heavy steel plating, add enclosed upper lookout and lights. 6 alternate fifth stage. No weapons."
+    },
+    {
+      "id": "street-spirit-farm",
+      "tool": "codex_image_generate",
+      "source_attachment": "sha256:daa15bdeb70044dd3c8d53b1a921f52c24aeef0b7bc7502c2aab6084393139da",
+      "source_dimensions": [1536, 1024],
+      "style_reference": "docs/建筑图标选稿/I.png",
+      "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. Landscape 3:2 SIX cells 3 columns by 2 rows. Single building expansion sequence in READING order top left, top center, top right, bottom left, bottom center, bottom right. Spirit rice farm converted old apartment rooftop, reference top right. Preserve weathered stairwell door, rusty tank, red brick raised plots and striking lush gold rice with soft jade sparks. 1 one brick plot. 2 extend to second terrace and PVC irrigation. 3 add third cascading terrace with visible water channels and luminous mineral focuses. 4 add raised glass growing shelter across rear and water wheel beside beds. 5 extend to large vertical stepped farm with two reclaimed greenhouse wings and raised irrigation header tank, gentle jade qi wisps. 6 alternate fifth stage."
+    },
+    {
+      "id": "street-housing",
+      "tool": "codex_image_generate",
+      "source_attachment": "sha256:36faf5ac7f09ecbfb4fae03464c4c969ced32268100312ce87f7e7b0bac77c13",
+      "source_dimensions": [1263, 1245],
+      "style_reference": "docs/建筑图标选稿/I.png",
+      "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. SQUARE 2x2 grid EXACTLY FOUR buildings. One continuous progression in reading order, top left 1 top right 2 bottom left 3 bottom right 4. Survivors housing in old Chinese apartment block with dirty cream tile, turquoise windows, security cages and vibrant laundry lines. 1 two-storey narrow walkup, boarded windows and warm lit rooms. 2 add side rooms, exterior steel stairs and hanging laundry. 3 add rooftop sleeping quarters and drying terrace. 4 attach taller occupied apartment wing connected with footbridge, rooftop tanks and planted balconies. Preserve the identical buildings from image 2 and remove the whole white background and grid. Return genuine transparent PNG, no matte.",
+      "second_reference": {
+        "source_attachment": "sha256:d332d1d7bcf6dd0f15eeb9b4bc1c7d94a8293eb15281fc57a4a544526b0b0dae",
+        "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. SQUARE 2x2 grid EXACTLY FOUR buildings. One continuous progression in reading order, top left 1 top right 2 bottom left 3 bottom right 4. Survivors housing in old Chinese apartment block with dirty cream tile, turquoise windows, security cages and vibrant laundry lines. 1 two-storey narrow walkup, boarded windows and warm lit rooms. 2 add side rooms, exterior steel stairs and hanging laundry. 3 add rooftop sleeping quarters and drying terrace. 4 attach taller occupied apartment wing connected with footbridge, rooftop tanks and planted balconies."
+      }
+    },
+    {
+      "id": "street-tower",
+      "tool": "codex_image_generate",
+      "source_attachment": "sha256:69a277f41cc9a095f4c1c4281b31d846936aef803c46501bc17d5c1d0119375a",
+      "source_dimensions": [1536, 1024],
+      "style_reference": "docs/建筑图标选稿/I.png",
+      "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. Landscape 3:2 SIX cells 3 columns by 2 rows. Single building expansion sequence in READING order top left, top center, top right, bottom left, bottom center, bottom right. Qi cultivation tower match lower middle of reference, old stained tiled apartment with visible open meditation floors, bamboo roll blinds, round cushions, warm lamps, old air conditioning. Strong luminous jade ring fixed to front of top meditation hall, copper conduits spiralling on outside. 1 two floors. 2 add third open hall and bamboo blinds. 3 add fourth storey, steel external stairs. 4 build glowing roof meditation pavilion and copper coil. 5 add side annex with bridge and crystal pylons. 6 raise tall additional roof sanctuary with luminous turquoise ring halo and bright encased crystal. No pagoda."
+    }
+  ],
+  "conversion": "内置 imagegen 生成透明分级图集。source_crop 为左上和右下边界（右下不含）。Chromium Canvas 保持比例居中，最长边 350px，透明 384px WebP，质量 0.91。经营建筑先将对应行无缩放排入独立图集，见 business_conversion。"
 }
