@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星陨之后 · 基地建筑图标选稿</title>
+<style>
+  body { margin: 0 auto; padding: 32px 14px; max-width: 1320px; background: #f3eedf; color: #203f37; font: 15px/1.6 system-ui, sans-serif; text-align: center; }
+  h1 { margin: 0; font: bold 28px/1.5 serif; }
+  p { margin: 6px auto 20px; color: #655c4b; }
+  fieldset { border: 0; padding: 0; margin: 0; }
+  label { display: inline-block; cursor: pointer; padding: 9px; accent-color: #20473d; }
+  main { --size: 54px; display: flex; flex-wrap: wrap; gap: 24px 16px; justify-content: center; margin: 18px auto 24px; }
+  body:has(#wide:checked) main { --size: 74px; }
+  body:has(#detail:checked) main { --size: min(120px, (100vw - 52px) / 3); }
+  figure { margin: 0; }
+  figcaption { margin: 0 0 8px; font-weight: 700; }
+  .sheet { display: grid; grid-template-columns: repeat(3, var(--size)); width: fit-content; padding: 10px; background: #fffaf0; border: 1px solid #d9cbb3; border-radius: 10px; }
+  .sheet img { display: block; width: var(--size); }
+  a.sheet img { width: calc(var(--size) * 3); grid-column: 1 / -1; }
+  a.sheet:hover, a.sheet:focus-visible { outline: 2px solid #326556; }
+  a { color: inherit; }
+  small { color: #655c4b; }
+</style>
+<h1>星陨之后 · 基地建筑图标</h1>
+<p>上排　雨水收集棚 ／ 净水站 ／ 灵田<br>下排　酒馆 ／ 修炼塔 ／ 灵能塔</p>
+<fieldset>
+  <legend>切换单座建筑的显示尺寸，点击样稿查看原图</legend>
+  <label><input type="radio" name="size" checked> 54 px · 窄屏</label>
+  <label><input type="radio" name="size" id="wide"> 74 px · 宽屏</label>
+  <label><input type="radio" name="size" id="detail"> 最大 120 px · 升级对照</label>
+</fieldset>
+<main>
+  <figure>
+    <figcaption>当前素材</figcaption>
+    <div class="sheet">
+      <img src="../../src/星陨之后/界面/基地全景/assets/rain-2.webp" alt="雨水收集棚 2 级">
+      <img src="../../src/星陨之后/界面/基地全景/assets/water-2.webp" alt="净水站 2 级">
+      <img src="../../src/星陨之后/界面/基地全景/assets/spirit-farm-2.webp" alt="灵田 2 级">
+      <img src="../../src/星陨之后/界面/基地全景/assets/tavern-2.webp" alt="酒馆 2 级">
+      <img src="../../src/星陨之后/界面/基地全景/assets/tower-3.webp" alt="修炼塔 3 级">
+      <img src="../../src/星陨之后/界面/基地全景/assets/signal-2.webp" alt="灵能塔 2 级">
+    </div>
+  </figure>
+  <figure>
+    <figcaption>A · 晴光赛璐璐</figcaption>
+    <a class="sheet" href="A.png"><img src="A.png" alt="放大查看晴光赛璐璐六座建筑"></a>
+  </figure>
+  <figure>
+    <figcaption>B · 废土微缩模型</figcaption>
+    <a class="sheet" href="B.png"><img src="B.png" alt="放大查看废土微缩模型六座建筑"></a>
+  </figure>
+  <figure>
+    <figcaption>C · 东方套色木刻</figcaption>
+    <a class="sheet" href="C.png"><img src="C.png" alt="放大查看东方套色木刻六座建筑"></a>
+  </figure>
+  <figure>
+    <figcaption>D · 精绘像素</figcaption>
+    <a class="sheet" href="D.png"><img src="D.png" alt="放大查看精绘像素六座建筑"></a>
+  </figure>
+</main>
+<small>当前素材选用三级修炼塔和其余五座二级建筑。四版样稿只比较造型和画风，未定级。<a href="README.md">生成提示词</a></small>
+</html>
