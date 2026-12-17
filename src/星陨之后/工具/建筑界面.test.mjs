@@ -151,7 +151,8 @@ test('职业派工按准入展示、编辑时加回本目标人手，零需求�
   }, 工程: {} }, 劳动力: { 职业: { 食物收集: { 总量: 5, 运营占用: 3, 施工占用: 1, 可派: 1 } } } });
   const html = h.ui.渲染();
   const fields = [...html.matchAll(/<input[^>]+data-building-key="运营:f"[^>]*>/g)].map(x => x[0]);
-  assert.equal(fields.length, 1); assert.match(fields[0], /职业:食物收集/); assert.match(fields[0], /max="3"/);
+  assert.equal(fields.length, 2); assert.match(fields[1], /职业:女仆/);
+  assert.match(fields[0], /职业:食物收集/); assert.match(fields[0], /max="3"/);
   assert.doesNotMatch(html, /data-building-action="派工" data-building-id="w"/);
   assert.doesNotMatch(html, /data-building-action="批量派工" data-building-id="warehouse"/);
   await h.click('派工', 'f'); assert.equal(h.previews.at(-1).职业派工.食物收集, 2);

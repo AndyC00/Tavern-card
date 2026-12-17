@@ -3,6 +3,25 @@
   "project": "星陨之后",
   "features": [
     {
+      "id": "CARD-MAID-STAFFING",
+      "name": "女仆跨建筑运营补位",
+      "description": "酒馆、妓院仍为专属职业，其他开放岗位允许女仆运营。",
+      "status": "awaiting_manual",
+      "scope": ["src/星陨之后", "qa/星陨之后", "PROGRESS.md", "DECISIONS.md", "feature_list.json", "session-handoff.md"],
+      "dependencies": [],
+      "acceptance": [
+        "原有职业可用，建议先用原岗位职业再补女仆，施工、专属岗位、人口与占用限制不变。",
+        "单座、批量、日结和界面验证通过，同一 PNG 待专用宿主核实派工及保存。"
+      ],
+      "required_gates": ["local", "browser", "host"],
+      "evidence": [
+        { "gate": "local", "command": "pnpm check 及派工、目录、界面和存档定向回归", "result": "PASS", "record": "PROGRESS.md" },
+        { "gate": "browser", "command": "pnpm qa:base 与 node qa/星陨之后/host/building-browser.mjs", "result": "PASS", "record": "PROGRESS.md" },
+        { "gate": "host", "command": "专用 TauriTavern 同一 PNG 的 BLD-04 女仆补位专项", "result": "NOT_RUN", "record": "qa/星陨之后/建筑验收.md" }
+      ],
+      "next_step": "等指定专用资料后，复核建议、混派、专属限制及重开保存。"
+    },
+    {
       "id": "HARNESS-002",
       "name": "精简文档与测试",
       "description": "恢复交接，清理过时计划和重复步骤，保持角色卡执行代码不变。",

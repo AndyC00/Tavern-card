@@ -127,6 +127,11 @@ try {
               运行日: 450,
               运行状态: '运行',
             };
+          if (mode === 'maid') {
+            state.聚落.男性人数 = 20;
+            state.聚落.女性人数 = 20;
+            state.聚落.分工.女仆 = 1;
+          }
           system.序号 = 5;
           system.研究点 = 50;
           system.远端绑定 = ['失联旧站'];
@@ -338,6 +343,13 @@ try {
   await facility(5);
   assert.match(await page.locator('.detail-panel').innerText(), /兽潮 · 第 451 天 · 还有 1 天/);
   checks.push('forecast shows the scheduled event as readable player text');
+  await reset('maid');
+  await page.locator('[data-row-id="建筑-3"]').getByRole('button', { name: '安排运营', exact: true }).click();
+  await page.getByRole('spinbutton', { name: '研究员', exact: true }).fill('2');
+  await page.getByRole('spinbutton', { name: '女仆（女性限定）', exact: true }).fill('1');
+  result = await commit('派工');
+  assert.deepEqual(result.state.聚落.建筑系统.实例['建筑-3'].职业派工, { 研究员: 2, 女仆: 1 });
+  checks.push('research accepts mixed specialist and maid staffing through the facility list');
   await openRainBatch('设施', '运营派工');
   await page.getByRole('spinbutton', { name: '空闲', exact: true }).fill('1');
   result = await commit('批量派工');

@@ -55,9 +55,9 @@ export function 校验建筑职业派工(stat, 明细, 选项) {
   }
   return 表;
 }
-export function 分取建筑职业派工(余额, 上限) {
+export function 分取建筑职业派工(余额, 上限, 顺序 = 派工职业列表) {
   const 表 = {};
-  for (const 职业 of 派工职业列表) {
+  for (const 职业 of 顺序) {
     const 数 = Math.min(余额[职业] ?? 0, 上限);
     if (数) { 表[职业] = 数; 余额[职业] -= 数; 上限 -= 数; }
   }

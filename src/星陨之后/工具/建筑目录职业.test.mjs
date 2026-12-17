@@ -21,12 +21,14 @@ const 经营建筑 = ['tavern', 'maid-cafe', 'brothel'];
 const 基地文件 = name => new URL(`../界面/基地全景/${name}`, import.meta.url);
 const 世界书 = async name => YAML.parse(await readFile(new URL(`../世界书/${name}.yaml`, import.meta.url), 'utf8'));
 
-test('目录v3的25项蓝图均使用准确且不可变的正式职业准入', () => {
-  assert.equal(建筑目录版本, 3);
+test('目录v4的25项蓝图均使用准确且不可变的正式职业准入', () => {
+  assert.equal(建筑目录版本, 4);
   assert.equal(建筑蓝图表.length, 25);
   assert.deepEqual(建筑蓝图表.map(x => x.ID).sort(), Object.keys(职业准入).sort());
   for (const 蓝图 of 建筑蓝图表) {
-    assert.deepEqual(蓝图.允许职业, 职业准入[蓝图.ID]);
+    const 原职业 = 职业准入[蓝图.ID];
+    const 补位 = 原职业 !== '全部' && !经营建筑.includes(蓝图.ID);
+    assert.deepEqual(蓝图.允许职业, 补位 ? [...原职业, '女仆'] : 原职业, 蓝图.ID);
     assert.ok(Object.isFrozen(蓝图));
     if (Array.isArray(蓝图.允许职业)) {
       assert.ok(Object.isFrozen(蓝图.允许职业));

@@ -172,6 +172,25 @@ test('migration then trusted staffing saves a worker and previews half the catal
   await assert.rejects(reopenService.提交(reopenView().票据, { 类型: '派工', 实例ID: id, 人数: 3, 职业派工: { 食物收集: 3 } }), /超出上限/);
 });
 
+test('packed staffing rejects pre-change quotes and retains mixed maid staffing after reopening', async () => {
+  const records = parseChat(source);
+  const workers = records.at(-1).variables[0].stat_data.聚落.分工;
+  workers.女仆 = 1;
+  workers.食物收集 = 1;
+  const env = await boot(jsonl(records));
+  const service = env.services.get('星陨之后_建筑');
+  const view = () => service.查看(env.state(), env.rows.length - 1);
+  await service.提交(view().票据, { 类型: '迁移' });
+  const id = Object.values(view().系统.实例).find(x => x.名称 === base).ID;
+  const action = { 类型: '派工', 实例ID: id, 人数: 2, 职业派工: { 食物收集: 1, 女仆: 1 } };
+  await assert.rejects(service.提交({ ...view().票据, 建筑报价版本: 3 }, action), /建筑报价版本已变化/);
+  await service.提交(view().票据, action);
+  const reopened = await boot(env.save());
+  const saved = reopened.services.get('星陨之后_建筑').查看(reopened.state(), reopened.rows.length - 1);
+  assert.deepEqual(plain(saved.系统.实例[id].职业派工), action.职业派工);
+  assert.equal(saved.收支.资源.find(x => x.资源ID === '食物').产出, 12);
+});
+
 test('actual encounter starts at round zero and one deterministic guard settles and survives reopening', async () => {
   const env = await boot();
   const service = env.services.get('星陨之后_战斗');

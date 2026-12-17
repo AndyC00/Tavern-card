@@ -11,34 +11,34 @@ const 建筑资源名 = {
   机件: '标准机件',
   晶核: '晶核',
 };
-export const 建筑目录版本 = 3;
-// 只列正式职业；「全部」也允许空闲居民，由引擎统一核验。
+export const 建筑目录版本 = 4;
+// 按运营补位顺序列出正式职业；「全部」也允许空闲居民，由引擎统一核验。
 const 建筑职业准入 = {
   rain: '全部',
-  fish: ['食物收集'],
-  gather: ['食物收集'],
+  fish: ['食物收集', '女仆'],
+  gather: ['食物收集', '女仆'],
   tavern: ['陪酒女'],
   'maid-cafe': ['女仆'],
   brothel: ['妓女'],
-  salvage: ['工匠', '食物收集'],
-  water: ['工匠', '研究员'],
-  fuel: ['工匠'],
-  power: ['工匠'],
-  ranch: ['食物收集'],
-  'spirit-farm': ['食物收集', '研究员'],
-  herb: ['食物收集', '医护'],
-  workshop: ['工匠'],
+  salvage: ['工匠', '食物收集', '女仆'],
+  water: ['工匠', '研究员', '女仆'],
+  fuel: ['工匠', '女仆'],
+  power: ['工匠', '女仆'],
+  ranch: ['食物收集', '女仆'],
+  'spirit-farm': ['食物收集', '研究员', '女仆'],
+  herb: ['食物收集', '医护', '女仆'],
+  workshop: ['工匠', '女仆'],
   housing: '全部',
   warehouse: '全部',
   wall: '全部',
-  research: ['研究员'],
+  research: ['研究员', '女仆'],
   training: '全部',
   tower: '全部',
-  hospital: ['医护'],
-  signal: ['工匠', '研究员'],
-  identify: ['研究员'],
-  forecast: ['研究员'],
-  teleport: ['工匠', '研究员'],
+  hospital: ['医护', '女仆'],
+  signal: ['工匠', '研究员', '女仆'],
+  identify: ['研究员', '女仆'],
+  forecast: ['研究员', '女仆'],
+  teleport: ['工匠', '研究员', '女仆'],
 };
 for (const 职业 of Object.values(建筑职业准入)) if (Array.isArray(职业)) Object.freeze(职业);
 Object.freeze(建筑职业准入);

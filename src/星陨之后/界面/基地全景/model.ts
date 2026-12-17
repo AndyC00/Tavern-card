@@ -75,7 +75,7 @@ export const migrationNeeded = (view: RecordData) =>
   Boolean(view.迁移?.需要迁移 || (view.系统 && Number(view.系统.版本 ?? 0) < 2));
 export function allowedWorkers(id: string, construction = false): readonly string[] {
   const allowed = (blueprint(id) as RecordData | undefined)?.允许职业;
-  return construction || allowed === '全部' ? workerKeys : occupationKeys.filter(key => allowed?.includes(key));
+  return construction || allowed === '全部' ? workerKeys : [...(allowed ?? [])];
 }
 export const assignmentTotal = (assignments: RecordData = {}) =>
   Object.values(assignments).reduce<number>((sum, value) => sum + Number(value), 0);
@@ -121,9 +121,10 @@ const workerOrder = ['空闲', '工匠', ...occupationKeys.filter(key => key !==
 function fitWorkers(total: number, keys: readonly string[], free: RecordData, current: RecordData) {
   const result: RecordData = {};
   let remaining = total;
+  // 通用岗位与施工沿用原顺序，专岗按蓝图顺序补足，女仆排在原职业之后。
+  const order = keys.includes('空闲') ? workerOrder : keys;
   for (const pool of [current, free]) {
-    for (const key of workerOrder) {
-      if (!keys.includes(key)) continue;
+    for (const key of order) {
       const used = result[key] ?? 0;
       const extra = Math.min(remaining, Math.min(free[key], Number(pool[key] ?? 0)) - used);
       if (extra > 0) {

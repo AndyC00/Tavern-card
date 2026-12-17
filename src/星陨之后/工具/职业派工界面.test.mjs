@@ -12,7 +12,7 @@ const stripImports = text => text.replace(/^import[\s\S]*?from\s+['"][^'"]+['"];
   .replace(/^export\s*\{[^}]+\};?\s*$/gm, '').replaceAll('export ', '');
 const names = ['allowedWorkers', 'availableWorkers', 'assignmentTotal', 'constructionAction', 'existingAssignments', 'formatAssignments',
   'formatMaterials', 'formatResources', 'mergeAssignments', 'migrationAssignments', 'migrationNeeded', 'migrationWorkerSnapshot',
-  'workerKeys', 'workerActions', 'withAssignments', 'validateAction'];
+  'workerKeys', 'workerActions', 'staffingPlan', 'withAssignments', 'validateAction'];
 function evaluate(source, fileName, context) {
   const result = ts.transpileModule(source, { fileName, compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, jsx: ts.JsxEmit.React }, reportDiagnostics: true });
   assert.equal(result.diagnostics.length, 0, `${fileName}语法`);
@@ -32,12 +32,31 @@ const snapshot = () => ({ state: {}, identity: 'a', revision: 'r1', view: { 系�
 
 test('模型按正式职业和蓝图准入取来源，施工允许八职业及空闲', () => {
   assert.deepEqual(plain(model.allowedWorkers('maid-cafe')), ['女仆']);
-  assert.deepEqual(plain(model.allowedWorkers('fish')), ['食物收集']);
+  assert.deepEqual(plain(model.allowedWorkers('fish')), ['食物收集', '女仆']);
   assert.equal(model.allowedWorkers('fish', true).length, 9);
   assert.ok(model.allowedWorkers('rain').includes('空闲'));
   assert.ok(!model.allowedWorkers('fish').includes('空闲'));
   assert.equal(model.constructionAction('升级'), true); assert.equal(model.constructionAction('批量施工派工'), true);
   assert.equal(model.constructionAction('派工'), false);
+});
+
+test('运营建议优先原职业，缺人再用女仆并保留手选来源', () => {
+  const s = snapshot();
+  const action = { 类型: '派工', 实例ID: 'f' };
+  const fish = s.view.系统.实例.f;
+  fish.职业派工 = {};
+  s.view.劳动力.职业.食物收集 = { 可派: 2 };
+  const plan = model.staffingPlan(s, action);
+  assert.deepEqual(plain(plan.adjust(2).职业派工), { 食物收集: 2 });
+  assert.deepEqual(plain(plan.adjust(3).职业派工), { 食物收集: 2, 女仆: 1 });
+  const manual = model.staffingPlan(s, { ...action, 职业派工: { 女仆: 1 } });
+  assert.deepEqual(plain(manual.adjust(2).职业派工), { 女仆: 1, 食物收集: 1 });
+  fish.蓝图ID = 'hospital';
+  assert.deepEqual(plain(model.staffingPlan(s, action).adjust(3).职业派工), { 女仆: 1 });
+  for (const id of ['tavern', 'brothel']) {
+    fish.蓝图ID = id;
+    assert.equal(model.staffingPlan(s, action).max, 0);
+  }
 });
 
 test('模型合并同型职业明细，编辑可用加回原派，转派按同职业增加', () => {
