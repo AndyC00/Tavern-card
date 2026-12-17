@@ -2,11 +2,11 @@
 
 ## 当前目标 / Current Objective
 
-`ART-BASE-ICONS` 完成，25 类建筑全部 91 个等级已按 I 版原位替换。
+`ART-BROTHEL-WELCOME` 完成。妓院三级图标已加入穿短裙的成年女子迎客。
 
 ## 涉及文件 / Files
 
-`界面/基地全景/assets/`、`illustration-prompts.json` 和 `工具/检查基地素材.mjs`。决策 D-015，证据与新版哈希见 [项目进度](PROGRESS.md)。
+`界面/基地全景/assets/brothel-1.webp` 至 `brothel-3.webp`、`illustration-prompts.json` 和 `工具/检查基地素材.mjs`。本次提示词约定见 D-016，验证与新版哈希见 [项目进度](PROGRESS.md)。
 
 ## 阻塞 / Blockers
 

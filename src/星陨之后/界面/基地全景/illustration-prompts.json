@@ -622,21 +622,21 @@
       "file": "assets/brothel-1.webp",
       "tool": "codex_image_generate",
       "generation": "street-brothel",
-      "source_crop": [134, 196, 590, 528]
+      "source_crop": [46, 96, 677, 628]
     },
     {
       "key": "brothel:2",
       "file": "assets/brothel-2.webp",
       "tool": "codex_image_generate",
       "generation": "street-brothel",
-      "source_crop": [862, 140, 1310, 583]
+      "source_crop": [766, 31, 1406, 693]
     },
     {
       "key": "brothel:3",
       "file": "assets/brothel-3.webp",
       "tool": "codex_image_generate",
       "generation": "street-brothel",
-      "source_crop": [1563, 125, 2057, 599]
+      "source_crop": [1466, 15, 2154, 708]
     }
   ],
   "business_generations": [
@@ -673,17 +673,18 @@
     {
       "id": "street-brothel",
       "tool": "codex_image_generate",
-      "source_attachment": "sha256:6b937503fa11e49fac9160c2ae752b7cb31ff2e2cb56aae731a30b0f03342c7d",
+      "source_attachment": "sha256:e4c4b0ac6f1681de7b137ad73d193ed90e40731386be9acfd931496d2ddaeea8",
       "source_dimensions": [2172, 724],
       "style_reference": "docs/建筑图标选稿/I.png",
-      "prompt": "Photorealistic-natural game sprite sheet. Image 1 is the approved art direction. Match its photographic realism, real human scale and oblique street-level view precisely. Modern Chinese urban buildings after collapse, survivors HAND-RETROFIT existing recognizable premises. Keep original stained concrete or brick, rust, bent metal, wear and traces of weeds contrasting with improvised additions lashed, welded and bolted on, patches, warm practical lights, signs of active use. Honest daylight. No illustration, toy, ancient or futuristic architecture. Each sprite is a clean photographic cutout on TRUE TRANSPARENT alpha with transparent gaps and no scene background, no display base or street, no text, numbers, borders, labels, people or watermark. Strict equal square grid. Each building centered and wholly inside its own cell with 9% clear margins ON ALL SIDES for slicing, no overlap. Show the SAME building progressively expanded in place. Preserve all prior work, key colors, details and exact camera angle from one stage to the next. Each upgrade should dramatically change silhouette and capacity by ADDING structures, never just recoloring or repeating. Landscape 3:2. EXACTLY 6 buildings in 3 columns x 2 rows. Each row is one facility with stages 1,2,3 from left to right. TOP ROW: Discreet adults-only private guesthouse exterior converted from a dilapidated city motel, dark crimson privacy curtains, mauve neon arch and shaded amber door lamps, no people or sexual imagery. 1 small ground level curtained reception and shuttered side room. 2 add second floor of private rooms with red drapes and screened walkway. 3 add a third storey and side bath annex with tanks, enclosed courtyard and privacy screens. BOTTOM ROW: Food gathering station in a battered green urban produce stall, yellow striped market awning, baskets brimming with wild roots, mushrooms, edible greens. 1 simple open collecting booth. 2 add broad timber sorting tables and stacked crates. 3 add second side bay with tall racks hanging dried produce, roof loft, many fruit baskets.",
-      "original": "sha256:adeb5b2db7512333832c5d7a909ea95e7ea3840085ebf5eeab7be78575882dbe",
-      "original_dimensions": [1536, 1024],
+      "prompt": "Use case: precise-object-edit. Please edit this actual production game asset, a transparent horizontal row of three photographic building cutouts. Keep the original 3:1 composition, camera angle, the three separate buildings, their silhouettes and construction details. Deliver a transparent 2172 × 724 PNG, one entire building centered in each 724 square, clear margins on all sides, no overlap and no scenery. These are upgrade levels of the same old Chinese urban guesthouse in a post-collapse settlement. Keep the weathered tiles, patched sheet metal roofs, creeping plants, old rolling shutter and exterior equipment just as in the reference.\nGive each small building a vivid, welcoming evening atmosphere. Add fully dressed adult Chinese women in their thirties who work at the entrance, smiling and beckoning to passersby to come in. They wear modern, smart, coordinated outfits with short above-the-knee skirts, opaque tights, ankle boots and tailored long-sleeved jackets. Natural, confident, friendly standing poses. Believable anatomy and scale relative to the door. The building remains the main subject. Light the women clearly with warm amber porch lights so that the gestures and color contrast read at icon size. Keep their silhouettes separated. Enhance the reflected pink light of the existing curved neon and the glow behind the deep red velvet curtains. Rich color, realistic detail, everyday street photography.\nLeft, level 1: The original one-story building. ONE adult woman with a dark bob, an ivory jacket and a scarlet short skirt standing on the doorstep. With one hand she holds the curtain aside, extending her other arm toward the entrance in a friendly invitation.\nCenter, level 2: Same doorway, same woman, same outfit. Retain the second story with balcony. ADD a second adult woman in a red jacket and black short skirt at the upper balcony waving one hand to the street above the railing.\nRight, level 3: Preserve those two women in the same positions. Keep the third floor, rooftop water tanks and screened side courtyard. ADD a third adult woman in teal jacket and matching short skirt standing at the side garden entrance to the right, inviting visitors with a raised gold folding fan.\nExactly one, two and three people respectively. No other figures, no captions, no writing, no logos, no borders, no landscape, no checkerboard or colored backdrop. Preserve true alpha transparency between and around the three complete buildings.",
+      "original": "sha256:47fc54047e9c97dd5131ce241075bda899d94941ae4a0876f6ba85269893bab3",
+      "original_dimensions": [2172, 724],
       "original_crops": [
-        [24, 159, 480, 491],
-        [530, 46, 978, 489],
-        [1036, 12, 1530, 486]
-      ]
+        [35, 150, 666, 682],
+        [740, 26, 1380, 688],
+        [1471, 6, 2159, 699]
+      ],
+      "edit_reference": "sha256:6b937503fa11e49fac9160c2ae752b7cb31ff2e2cb56aae731a30b0f03342c7d"
     }
   ],
   "business_conversion": {

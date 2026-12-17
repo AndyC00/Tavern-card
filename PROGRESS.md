@@ -2,12 +2,18 @@
 
 ## 当前状态 / Current State
 
+- `ART-BROTHEL-WELCOME` 完成。妓院三张图标已替换，保留门前挑帘、逐级增加阳台招手与侧门持扇迎客。未改派工、交互或存档。
 - `ART-BASE-ICONS` 已按 [I 版](docs/建筑图标选稿/I.png) 原位替换全部 25 类、91 张分级图标（D-013 至 D-015）。保留现代老街建筑和手工改建痕迹。仅更新美术和素材说明。
 - 更新日期 / Last Updated 2026-12-17。女仆可为新增的 14 类开放建筑补位，酒馆和妓院保留原专属职业（D-012）。`CARD-MAID-STAFFING` 与此前 7 项卡片任务均为 `awaiting_manual`。
 
 ## 验证证据 / Verification Evidence
 
-- 新版 `src/星陨之后/导出/星陨之后.png` SHA-256 为 `ee8dd3913d7c3848f742c7cea5b7b2afabc93180eb0fe9891c5b8abf3e1162a4`。Node v26.13.1 执行 `pnpm check` 通过。用 `readCardPng` 解出卡片，逐项确认 91 份 WebP 的完整 Base64 均已内嵌，生成记录和裁切范围齐全。
+- 迎客版本 `src/星陨之后/导出/星陨之后.png` SHA-256 为 `c70be1956c2eb46ae4779ccb668d2ca2b7020490b584325809aaf707e05d1828`。Node v26.13.1 执行 `pnpm check` 通过。`readCardPng` 核对内嵌 91/91，相对 `08bebe3` 只改动三张妓院 WebP。D-016 固定提示词首轮成功，重试 0 次，生成记录中提示词 SHA-256 为 `9de37c0796ae4c89db7d30776e8c25989eb6b6a7a4f7d838b9443d2ee81e0713`。
+- `CHROME_BIN=/usr/bin/google-chrome node qa/星陨之后/host/base-art-browser.mjs` 91/91 通过。本地 `qa-local/entrance/preview.png` 对照 344、120、74、54 像素，最小尺寸下阳台人物手势较小。真实宿主 `NOT_RUN`。
+
+### 全套插画版本
+
+- `08bebe3` 导出 PNG SHA-256 为 `ee8dd3913d7c3848f742c7cea5b7b2afabc93180eb0fe9891c5b8abf3e1162a4`。Node v26.13.1 执行 `pnpm check` 通过。用 `readCardPng` 解出卡片，逐项确认 91 份 WebP 的完整 Base64 均已内嵌，生成记录和裁切范围齐全。
 - `CHROME_BIN=/usr/bin/google-chrome node qa/星陨之后/host/base-art-browser.mjs` 通过，91 张均可解码、384px 方形且含透明像素。审阅 `qa-local/icon-production/page0.png` 至 `page4.png` 五页全等级图，核对原建筑和扩建特征。可重新生成 `qa-local/base-panorama/gallery.html`。无交互改动，真实宿主 `NOT_RUN`。
 
 ### 选稿与派工版本

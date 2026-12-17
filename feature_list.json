@@ -3,6 +3,24 @@
   "project": "星陨之后",
   "features": [
     {
+      "id": "ART-BROTHEL-WELCOME",
+      "name": "妓院分级图标迎客场景",
+      "description": "在妓院各级图标中增加身穿短裙的成年女子揽客，保留老旅馆改建特征。",
+      "status": "done",
+      "scope": ["src/星陨之后/界面/基地全景", "src/星陨之后/工具/检查基地素材.mjs", "PROGRESS.md", "DECISIONS.md", "feature_list.json", "session-handoff.md"],
+      "dependencies": ["ART-BASE-ICONS"],
+      "acceptance": [
+        "三张图保留老旅馆改建和逐级扩建特征，加入成年女子迎客，核对列表小图。",
+        "原位替换 384px 透明 WebP，更新生成记录，核实正式 PNG 内嵌和其余 88 张图标未变。"
+      ],
+      "required_gates": ["local", "browser"],
+      "evidence": [
+        { "gate": "local", "command": "pnpm check，readCardPng 逐图比对并核对提示词哈希", "result": "PASS", "record": "PROGRESS.md" },
+        { "gate": "browser", "command": "CHROME_BIN=/usr/bin/google-chrome node qa/星陨之后/host/base-art-browser.mjs 及多尺寸审阅", "result": "PASS", "record": "PROGRESS.md" }
+      ],
+      "next_step": "已替换并打包。真实客户端验收使用新版 PNG。"
+    },
+    {
       "id": "ART-BASE-ICONS",
       "name": "现代老街建筑分级图标",
       "description": "按 I 版制作并直接替换全套图标，逐级保留前身并扩建。",
