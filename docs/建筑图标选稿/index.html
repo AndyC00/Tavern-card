@@ -9,7 +9,8 @@
   p { margin: 6px auto 20px; color: #655c4b; }
   fieldset { border: 0; padding: 0; margin: 0; }
   label { display: inline-block; cursor: pointer; padding: 9px; accent-color: #20473d; }
-  main { --size: 54px; display: flex; flex-wrap: wrap; gap: 24px 16px; justify-content: center; margin: 18px auto 24px; }
+  main { --size: 54px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin: 18px auto 24px; }
+  h2 { flex-basis: 100%; font: bold 19px/1.4 serif; margin: 8px 0 0; }
   body:has(#wide:checked) main { --size: 74px; }
   body:has(#detail:checked) main { --size: min(120px, (100vw - 52px) / 3); }
   figure { margin: 0; }
@@ -30,6 +31,19 @@
   <label><input type="radio" name="size" id="detail"> 最大 120 px · 升级对照</label>
 </fieldset>
 <main>
+  <h2>末世后的手工改建</h2>
+  <figure>
+    <figcaption>H · 老街雨后</figcaption>
+    <a class="sheet" href="H.png"><img src="H.png" alt="放大查看居民区的手工改建"></a>
+  </figure>
+  <figure>
+    <figcaption>F · 旧厂黄昏</figcaption>
+    <a class="sheet" href="F.png"><img src="F.png" alt="放大查看工业区的手工改建"></a>
+  </figure>
+  <figure>
+    <figcaption>I · 独立图标</figcaption>
+    <a class="sheet" href="I.png"><img src="I.png" alt="放大查看从老街雨后提取的独立建筑"></a>
+  </figure>
   <figure>
     <figcaption>当前素材</figcaption>
     <div class="sheet">
@@ -41,6 +55,16 @@
       <img src="../../src/星陨之后/界面/基地全景/assets/signal-2.webp" alt="灵能塔 2 级">
     </div>
   </figure>
+  <h2>早期试稿 · 现代建筑</h2>
+  <figure>
+    <figcaption>E · 城区改建</figcaption>
+    <a class="sheet" href="E.png"><img src="E.png" alt="放大查看城区改建的六座建筑"></a>
+  </figure>
+  <figure>
+    <figcaption>G · 重建聚落</figcaption>
+    <a class="sheet" href="G.png"><img src="G.png" alt="放大查看重建聚落的六座建筑"></a>
+  </figure>
+  <h2>第一轮 · 画风探索</h2>
   <figure>
     <figcaption>A · 晴光赛璐璐</figcaption>
     <a class="sheet" href="A.png"><img src="A.png" alt="放大查看晴光赛璐璐六座建筑"></a>
@@ -58,5 +82,5 @@
     <a class="sheet" href="D.png"><img src="D.png" alt="放大查看精绘像素六座建筑"></a>
   </figure>
 </main>
-<small>当前素材选用三级修炼塔和其余五座二级建筑。四版样稿只比较造型和画风，未定级。<a href="README.md">生成提示词</a></small>
+<small>当前素材选用三级修炼塔和其余五座二级建筑。各版样稿只比较造型和画风，未定级。<a href="README.md">生成提示词</a></small>
 </html>

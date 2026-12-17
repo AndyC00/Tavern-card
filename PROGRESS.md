@@ -2,12 +2,12 @@
 
 ## 当前状态 / Current State
 
-- `ART-BASE-ICON-STUDY` 已生成[四版建筑图标样稿](docs/建筑图标选稿/index.html)，待用户选定画风。角色卡的 25 类建筑、91 张正式插画未变。
+- `ART-BASE-ICON-STUDY` 按 D-013 新增[现代末世改建样稿](docs/建筑图标选稿/index.html)，主看 H 老街、F 旧厂、I 透明底。待用户选稿，角色卡的 25 类建筑、91 张正式插画未变。
 - 更新日期 / Last Updated 2026-12-17。女仆可为新增的 14 类开放建筑补位，酒馆和妓院保留原专属职业（D-012）。`CARD-MAID-STAFFING` 与此前 7 项卡片任务均为 `awaiting_manual`。
 
 ## 验证证据 / Verification Evidence
 
-- 图标选稿使用 Node v26.13.1。首次 `pnpm check` 受沙箱写锁和回环监听限制，获准在沙箱外重跑通过。`CHROME_BIN=/usr/bin/google-chrome node qa/星陨之后/host/base-art-browser.mjs` 验证旧图 91/91。隔离 Chromium 打开选稿页，6 张旧图及 4 张样稿均解码，320、390、1320 像素视口切换三档尺寸，无横向溢出。真机宿主为 `NOT_RUN`。
+- 图标选稿使用 Node v26.13.1，`pnpm check` 通过。隔离 Chromium 打开选稿页，6 张旧图及 9 张样稿均解码，九个原图链接可用。320、390、1320 像素视口切换三档尺寸，无横向溢出。I 版六格的透明像素比例约 25% 至 59%。结果见本地 `qa-local/starfall-modern-54.png` 等尺寸对照。真机宿主为 `NOT_RUN`。
 - 当前候选 `src/星陨之后/导出/星陨之后.png` SHA-256 为 `7e3f3453be1f5fd98ec27e8a02ad5bb77d0418e62dd5d210826884e22ebbf6f5`。目录报价版本 4，存档格式未变。
 - Node v26.13.1 下 `pnpm check` 通过。目录、派工和两套界面定向回归从 7 项失败到 54/54 通过。`node --test qa/星陨之后/fixture.test.mjs` 5/5 通过，含旧报价拒绝与模拟重开后混派保存。
 - `CHROME_BIN=/usr/bin/google-chrome pnpm qa:base` 通过，含研究院 2 名研究员与 1 名女仆共同运营、五档手机与只读。`node qa/星陨之后/host/building-browser.mjs` 旧工程册通过。隔离 Chromium 结果不签发宿主。
@@ -19,6 +19,6 @@
 
 ## 下一步 / Next steps
 
-先确认[图标画风](docs/建筑图标选稿/README.md)，本轮只做选稿。
+等用户确认[手工改建样稿](docs/建筑图标选稿/README.md)的呈现形式，本轮只做选稿。
 
 待用户指定专用资料，按[建筑验收 BLD-04](qa/星陨之后/建筑验收.md)核对女仆补位。其他任务沿用各自证据，换版重新取证。

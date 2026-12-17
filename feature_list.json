@@ -5,20 +5,21 @@
     {
       "id": "ART-BASE-ICON-STUDY",
       "name": "基地建筑图标选稿",
-      "description": "以同组六座建筑比较四种画风，供用户选定方向。保留现有正式素材。",
+      "description": "以同组六座建筑比较图标风格，按 D-013 试画现代旧建筑的末世手工改建。保留现有正式素材。",
       "status": "awaiting_manual",
-      "scope": ["docs/建筑图标选稿", "PROGRESS.md", "feature_list.json", "session-handoff.md"],
+      "scope": ["docs/建筑图标选稿", "DECISIONS.md", "PROGRESS.md", "feature_list.json", "session-handoff.md"],
       "dependencies": [],
       "acceptance": [
-        "四版样稿顺序一致，便于对照雨水收集棚与净水站、修炼塔与灵能塔的功能特征。",
+        "保留首轮四版样稿，各版顺序一致，便于对照雨水收集棚与净水站、修炼塔与灵能塔的功能特征。",
+        "新版样稿呈现照片质感，能够辨认现代建筑原有用途与末世后的手工改动。",
         "能在列表尺寸对照当前素材并打开原图，用户选定画风。"
       ],
       "required_gates": ["local", "browser"],
       "evidence": [
         { "gate": "local", "command": "pnpm check", "result": "PASS", "record": "PROGRESS.md" },
-        { "gate": "browser", "command": "隔离 Chromium 打开 docs/建筑图标选稿/index.html 并切换三档尺寸", "result": "PASS", "record": "PROGRESS.md" }
+        { "gate": "browser", "command": "隔离 Chromium 打开 docs/建筑图标选稿/index.html，检查 A 至 I 原图、三档尺寸及 I 版透明度", "result": "PASS", "record": "PROGRESS.md" }
       ],
-      "next_step": "等用户确认画风或给出下一轮试稿要求。"
+      "next_step": "等用户对老街、旧厂与透明底样稿的选稿反馈。"
     },
     {
       "id": "CARD-MAID-STAFFING",
