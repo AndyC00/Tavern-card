@@ -277,6 +277,7 @@
       "required_gates": ["local", "host", "release"],
       "evidence": [
         { "gate": "local", "command": "pnpm.cmd check", "result": "PASS", "record": "PROGRESS.md" },
+        { "gate": "local", "command": "pnpm.cmd check（2026-12-18 最新源码重新导出，PNG cbaf0786ba998017eb9f58741b753f68abd8cbb1e7702d5f5bef22a16ab1187e）", "result": "PASS", "record": "PROGRESS.md" },
         { "gate": "host", "command": "qa/星陨之后/玩家验收.md 与建筑验收.md", "result": "NOT_RUN", "record": "qa/星陨之后/README.md" },
         { "gate": "release", "command": "pnpm qa:release <报告>", "result": "NOT_RUN", "record": "qa/星陨之后/README.md" }
       ],

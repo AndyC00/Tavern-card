@@ -2,12 +2,21 @@
 
 ## 当前状态 / Current State
 
+- 2026-12-18 按用户要求从最新源码重新导出 `src/星陨之后/导出/星陨之后.png`（v1.3，16,853,763 字节）。本轮仅导出和记录本地验证，人工验收状态仍为 `awaiting_manual`。
 - `ART-CAFE-TAVERN-WELCOME` 完成。女仆咖啡厅和酒馆各三级共六张图标已替换。迎客人物随升级从一人增加到三人，保留原店面和各级扩建特征。未改派工、交互或存档。
 - `ART-BROTHEL-WELCOME` 完成。妓院三张图标已替换，保留门前挑帘、逐级增加阳台招手与侧门持扇迎客。未改派工、交互或存档。
 - `ART-BASE-ICONS` 已按 [I 版](docs/建筑图标选稿/I.png) 原位替换全部 25 类、91 张分级图标（D-013 至 D-015）。保留现代老街建筑和手工改建痕迹。仅更新美术和素材说明。
 - 更新日期 / Last Updated 2026-12-17。女仆可为新增的 14 类开放建筑补位，酒馆和妓院保留原专属职业（D-012）。`CARD-MAID-STAFFING` 与此前 7 项卡片任务均为 `awaiting_manual`。
 
 ## 验证证据 / Verification Evidence
+
+### 2026-12-18 最新源码导出
+
+- Node v26.13.1 下执行 `pnpm.cmd check` 通过，包含专用 `build:card`、8 项 Harness 测试、466 项逻辑测试、正式 PNG 检查、29 项 QA 自检与 91/91 素材检查。
+- 正式 PNG SHA-256：`cbaf0786ba998017eb9f58741b753f68abd8cbb1e7702d5f5bef22a16ab1187e`；尺寸 1024×1536，卡片版本 v1.3，内含 4 个脚本与 6 条正则。
+- 本次未执行浏览器、真实 TauriTavern 或签发验收，均为 `NOT_RUN`。历史验收记录不签发本次构件。
+
+### 女仆咖啡厅与酒馆迎客版本
 
 - 女仆咖啡厅与酒馆迎客版 `src/星陨之后/导出/星陨之后.png` SHA-256 为 `ee3400fb041ee1d8179ae2d4d02663331f407d9ab236ef75a4e5889f5cfaa36b`。Node v26.13.1 下 `pnpm check` 通过。`readCardPng` 核对 91/91 张 WebP 已内嵌，相对 `1dcbec1` 仅这两家店的六张图标有变化。
 - D-017 两组均首轮成功，重试 0 次。核对 [生成记录](src/星陨之后/界面/基地全景/illustration-prompts.json) 与生成前固定的提示词、参考图、生成原图和分级图集哈希一致。咖啡厅提示词 SHA-256 为 `b1fb8945608b25a7eec80f724dbd6122a62b9fbbc5c8f05d6a67bd8e16764ad0`，酒馆为 `b4f02fac2c11be663f8988a608ee3717b702072e99b0e5e5a990a074d1ae75dd`。
