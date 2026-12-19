@@ -147,6 +147,25 @@ function NumberField({
     </label>
   );
 }
+function StorageWarning({ view }: { view: RecordData }) {
+  const storage = view.仓储;
+  const lines: string[] = [];
+  for (const [unit, capacity] of Object.entries<number>(storage?.容量 ?? {})) {
+    const used = storage.已用[unit] ?? 0;
+    if (used < capacity) continue;
+    const pending = storage.待领.filter((item: RecordData) => item.单位 === unit);
+    lines.push(`公共仓已满（${used} / ${capacity} ${unit}），当前待领 ${pending.length ? formatMaterials(pending) : `0 ${unit}`}`);
+  }
+  const overflow = (view.收支?.资源 ?? [])
+    .filter((row: RecordData) => row.待领 > 0)
+    .map((row: RecordData) => ({ ...row, 数量: row.待领 }));
+  if (overflow.length) lines.push(`预计下次跨日仓容不足，${formatMaterials(overflow)} 无法入库，将转为待领。`);
+  return lines.length > 0 && (
+    <div className="notice danger" role="status" aria-label="仓容提醒">
+      {lines.map(line => <div key={line}>{line}</div>)}
+    </div>
+  );
+}
 function ResourceRows({ rows }: { rows: RecordData[] }) {
   return (
     <div className="resource-rows">
@@ -924,6 +943,7 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
             }}
           >
             {!detail && banners}
+            {!blocks && (home || (!phone && tab === '设施') || tab === '账目') && <StorageWarning view={view} />}
             {blocks ? (
               <div className="opening">
                 <p>先确认据点资料，再开始建设。</p>

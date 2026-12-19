@@ -156,7 +156,11 @@ try {
               state = upgrade.新状态;
             }
           }
+          if (mode === 'storage-fit') state.物资.库存.材.数量 = 180;
+          if (mode === 'storage-risk') state.物资.库存.材.数量 = 190;
           if (mode === 'ledger') {
+            state.物资.库存.材.数量 = 200;
+            system.待领产出.食物 = { 资源ID: '食物', 名称: '食物', 数量: 12, 单位: '份' };
             system.操作记录 = Array.from({ length: 45 }, (_, i) => ({
               天数: i + 1,
               对象: '浦江议事会',
@@ -374,8 +378,18 @@ try {
   assert.equal(batchUpgrades[0].类型, '升级');
   assert.equal(batchUpgrades[0].目标等级, 2);
   checks.push('batch construction staffing and batch upgrade preserve authoritative state transitions');
+  const storage = page.getByLabel('仓容提醒');
+  await reset('storage-fit');
+  assert.equal(await storage.count(), 0);
+  await reset('storage-risk');
+  assert.match(await storage.innerText(), /预计下次跨日.*水 10 份/);
+  assert.doesNotMatch(await storage.innerText(), /已满/);
   await reset('ledger');
+  assert.match(await storage.innerText(), /已满.*200.*200.*份/);
+  assert.match(await storage.innerText(), /当前待领.*食物 12 份/);
   await button('账目').click();
+  assert.match(await page.locator('.ledger').getByLabel('仓容提醒').innerText(), /预计下次跨日.*水 20 份/);
+  checks.push('warehouse capacity, pending stock and next-day overflow stay distinct');
   await page.getByText('历史工程与操作回执', { exact: true }).click();
   await button('操作回执下一页').click();
   await button('操作回执下一页').click();

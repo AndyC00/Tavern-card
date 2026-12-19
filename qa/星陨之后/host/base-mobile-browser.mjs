@@ -49,6 +49,7 @@ function installService(scripts) {
   const project = 提交建筑操作(state, build);
   if (!project.成功) throw Error(project.原因);
   state = project.新状态;
+  if (location.search === '?full') state.物资.库存.建材.数量 = 240;
 
   const commits = [];
   const previews = [];
@@ -337,6 +338,19 @@ try {
       `PASS ${width}×${height}: phone entry / water previews / fixed controls / single commit / bottom nav / construction`,
     );
   }
+  await runViewport(320, 568, async page => {
+    const { body, errors } = await openPhone(page, '?full');
+    await body.locator('[data-base-resume]').tap();
+    const dialog = page.locator('dialog[data-starfall-base]');
+    const warning = dialog.getByLabel('仓容提醒');
+    await fits(warning, { x: 0, y: 0, width: 320, height: 568 }, '营地仓容提醒');
+    assert.match(await warning.innerText(), /已满.*400.*400.*份/);
+    assert.match(await warning.innerText(), /预计下次跨日.*食物 12 份/);
+    await dialog.locator('.base-nav').getByRole('button', { name: '账目', exact: true }).tap();
+    assert.match(await dialog.locator('.ledger').getByLabel('仓容提醒').innerText(), /当前待领.*0 份/);
+    assert.deepEqual(errors, []);
+  });
+  console.log('PASS 320×568: warehouse warnings on camp and ledger');
   await runViewport(320, 568, checkReadonly);
   console.log('PASS 320×568: readonly summary / disabled staffing / no confirmation');
 } finally {

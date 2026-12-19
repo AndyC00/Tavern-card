@@ -2,16 +2,16 @@
 
 ## 当前目标 / Current Objective
 
-2026-12-20 检查基地建筑产耗与采集站日账。模拟跨日确认口粮耗尽当日产出、仓满转待领都可能显示净额 0。未发现计算错误，保留现有显示。
+2026-12-20 完成公共仓满仓与预计溢出提醒，已重新打包。桌面设施首页、手机营地和两端账目共用提醒。
 
 ## 涉及文件 / Files
 
-更新 PROGRESS.md、DECISIONS.md、feature_list.json 和本交接。逐级检查和跨日模拟结果见项目进度。未改源码或玩家数据。
+改动基地全景 App.tsx、base-actions-browser.mjs、base-mobile-browser.mjs、建筑验收 BLD-08、PROGRESS.md、DECISIONS.md、feature_list.json 和本交接。检查与 PNG 哈希见项目进度。
 
 ## 阻塞 / Blockers
 
-缺原例同日明细，无法区分实际触发条件。浏览器和真实宿主为 NOT_RUN，基地验收仍为 awaiting_manual。
+本地检查与浏览器通过。真实宿主未指定专用资料，CARD-STORAGE-WARNING 保持 awaiting_manual。
 
 ## 下次会话 / Next Session
 
-如有原例截图，核对账目日期、岗位产出、口粮消耗、仓容及待领。真实验收仍等用户指定专用资料。
+使用同一 PNG 在指定的 TauriTavern 专用资料执行 BLD-08。未操作玩家档。

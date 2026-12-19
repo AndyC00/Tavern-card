@@ -3,6 +3,22 @@
   "project": "星陨之后",
   "features": [
     {
+      "id": "CARD-STORAGE-WARNING",
+      "name": "公共仓满仓与预计溢出提醒",
+      "description": "基地首页和账目分别展示实时仓容与预计无法入库的产出。",
+      "status": "awaiting_manual",
+      "scope": ["src/星陨之后/界面/基地全景", "qa/星陨之后", "PROGRESS.md", "DECISIONS.md", "feature_list.json", "session-handoff.md"],
+      "dependencies": [],
+      "acceptance": ["当前已满显示单位、用量、上限和待领数量，预计溢出单列，恰好可入库不误报。"],
+      "required_gates": ["local", "browser", "host"],
+      "evidence": [
+        { "gate": "local", "command": "pnpm.cmd check", "result": "PASS", "record": "PROGRESS.md" },
+        { "gate": "browser", "command": "pnpm.cmd qa:base", "result": "PASS", "record": "PROGRESS.md" },
+        { "gate": "host", "command": "专用 TauriTavern 执行 BLD-08", "result": "NOT_RUN", "record": "qa/星陨之后/建筑验收.md" }
+      ],
+      "next_step": "使用同一 PNG 在指定的专用资料中验证 BLD-08。"
+    },
+    {
       "id": "ART-CAFE-TAVERN-WELCOME",
       "name": "女仆咖啡厅与酒馆分级迎客图标",
       "description": "为两处经营建筑各三级加入符合主题的成年迎宾人物，保留改建结构。",
