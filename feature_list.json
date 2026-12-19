@@ -261,7 +261,7 @@
       "acceptance": ["在用户指定可消耗的测试资料中确认建造，核对仅扣一次材料。", "派工后取消工程，核对退款；重开聊天核对保存结果。", "记录当前正式 PNG 的 SHA-256、宿主版本与每一步实际观察。"],
       "required_gates": ["local", "host"],
       "evidence": [
-        { "gate": "local", "command": "pnpm.cmd check", "result": "PASS", "record": "PROGRESS.md" },
+        { "gate": "local", "command": "pnpm.cmd check，Node 临时逐级产耗与打包脚本跨日模拟", "result": "PASS", "record": "PROGRESS.md" },
         { "gate": "host", "command": "qa/星陨之后/建设进度.md 的剩余手动验收", "result": "NOT_RUN", "record": "qa/星陨之后/建设进度.md" }
       ],
       "next_step": "等用户指定可消耗测试档，不操作当前游玩档。"
