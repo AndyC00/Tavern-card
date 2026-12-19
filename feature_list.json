@@ -161,6 +161,20 @@
       "next_step": "等指定专用资料后，复核建议、混派、专属限制及重开保存。"
     },
     {
+      "id": "HARNESS-004",
+      "name": "精简文档与 QA",
+      "description": "删除过时选稿资料和重复的操作说明、空白报告。",
+      "status": "done",
+      "scope": ["docs", "qa/星陨之后", "feature_list.json", "session-handoff.md", "DECISIONS.md"],
+      "dependencies": ["HARNESS-003"],
+      "acceptance": ["保留正式素材引用、21 项签发用例、专项验证与历史证据，文档链接可用。"],
+      "required_gates": ["local"],
+      "evidence": [
+        { "gate": "local", "command": "pnpm.cmd check", "result": "PASS", "record": "qa/星陨之后/Harness验证.md" }
+      ],
+      "next_step": "按 QA 说明生成正式报告，专项用例按编号记录。"
+    },
+    {
       "id": "HARNESS-003",
       "name": "滚动更新进度与交接",
       "description": "按需读取当前任务和主题决策，分离历史证据，自动校验会话记录。",

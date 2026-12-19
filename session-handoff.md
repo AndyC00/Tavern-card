@@ -6,17 +6,16 @@
 
 ## 当前目标 / Current Objective
 
-本轮维护 HARNESS-003，已将历史证据迁入主题 QA 文档。未改角色卡源码。
+HARNESS-004 已清理重复文档和验收空表，未改卡片源码或 QA 程序。
 
 ## 涉及文件 / Files
 
-- 会话入口与状态见 `AGENTS.md`、`docs/harness.md`、任务表、进度、决策与本交接。
-- 查询与校验见 `package.json`、`scripts/check-harness*.mjs`。迁移记录见 [Harness 验证](qa/星陨之后/Harness验证.md)。
+`docs/`、`qa/星陨之后/` 与任务表。核对结果见 [Harness 验证](qa/星陨之后/Harness验证.md)。
 
 ## 阻塞 / Blockers
 
-标准开局仍待用户答复，见[进度](PROGRESS.md)。原计算改动已在 `712a206` 提交。
+标准开局仍待确认生效时机与自填人口规则。
 
 ## 下次会话 / Next Session
 
-1. 运行 `pnpm harness:current`，按进度中的问题卡继续标准开局。
+1. 按[进度](PROGRESS.md)用问题卡确认两项规则，再接入开局表单。
