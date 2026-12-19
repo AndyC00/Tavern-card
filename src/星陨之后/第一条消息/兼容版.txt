@@ -484,7 +484,7 @@ details.card > summary::-webkit-details-marker { display: none; }
         <label class="f"><span>堕落（0–100）</span><input type="number" min="0" max="100" id="${id('堕落')}" placeholder="由 AI 定"></label>
         <label class="f"><span>与陆知行的关系</span><select id="${id('与陆知行关系')}">${opt(关系, 预.关系提示 || '由 AI 定')}</select></label>
         <label class="f"><span>心爱之人</span><input type="text" id="${id('心爱之人')}" placeholder="由 AI 定"></label>
-        <label class="f wide"><span>心上人（每行一个：姓名 爱意 关系 [公开]）</span><textarea id="${id('心上人')}" placeholder="例：吴老汉 35 暧昧&#10;陈默 60 秘密恋人">${esc(预.心上人 || '')}</textarea></label>
+        <label class="f wide"><span>心上人（每行一个：姓名 爱意 关系 [公开]）</span><textarea id="${id('心上人')}" placeholder="例：甲 35 暧昧&#10;乙 60 秘密恋人">${esc(预.心上人 || '')}</textarea></label>
         ${伴侣栏(名, 预.伴侣 || [])}
       </div>` + 身体栏(id);
   const 忠诚栏 = (id, 说明) => `<div class="sub-h">忠诚</div>
@@ -544,7 +544,7 @@ details.card > summary::-webkit-details-marker { display: none; }
         <label class="f"><span>异能（名称·系别）</span><input type="text" class="a-异能" placeholder="例：风·元素系；空着由 AI 定"></label>
         <label class="f"><span>品级</span><select class="a-品级">${opt(品级, '由 AI 定')}</select></label>
         <label class="f wide"><span>开局状态</span><textarea class="a-开局状态" placeholder="外貌、性格、处境、和谁亲近……空着由 AI 补全"></textarea></label>
-        <label class="f wide"><span>名分伴侣（可以不止一人，用“、”隔开）</span><input type="text" class="a-名分伴侣" placeholder="例：沈曼青、林小雨；没有就不填"></label>
+        <label class="f wide"><span>名分伴侣（可以不止一人，用“、”隔开）</span><input type="text" class="a-名分伴侣" placeholder="例：甲、乙；没有就不填"></label>
       </div>
       <div class="only-female">
         <div class="grid" style="margin-top:8px">

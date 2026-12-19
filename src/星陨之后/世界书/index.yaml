@@ -58,7 +58,6 @@ entries:
   - $include: 势力/驼铃商队.yaml
   - $include: 势力/黑鬃狼王.yaml
   - $include: 势力/种公.yaml
-  - $include: 配角/聚落居民.yaml
   - $include: 好感/爱意与堕落总控.yaml
   - $include: 好感/对他人的爱意.yaml
   - $include: 人物/沈曼青/沈曼青·爱意.yaml

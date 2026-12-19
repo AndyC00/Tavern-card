@@ -3,6 +3,25 @@
   "project": "星陨之后",
   "features": [
     {
+      "id": "CARD-REMOVE-RESIDENTS",
+      "name": "移除聚落固定居民名单",
+      "description": "移除世界书 ID 58，改用泛称和开局占位名，保留临时居民与玩家自定义人物。",
+      "status": "awaiting_manual",
+      "scope": ["src/星陨之后/世界书", "src/星陨之后/脚本/结算/世界动态资料.js", "src/星陨之后/界面/开局页/开局表单.js", "src/星陨之后/第一条消息/兼容版.txt", "PROGRESS.md", "DECISIONS.md", "feature_list.json", "session-handoff.md"],
+      "dependencies": [],
+      "acceptance": [
+        "正式 PNG 无 ID 58、九名预设居民姓名、别名及配角池引用，其他 110 条世界书的编号、顺序和触发配置不变。",
+        "开局示例使用甲、乙，玩家仍可填写同名同行者和人物关系，存档结构不变。"
+      ],
+      "required_gates": ["local", "browser", "host"],
+      "evidence": [
+        { "gate": "local", "command": "pnpm.cmd check", "result": "PASS", "record": "PROGRESS.md" },
+        { "gate": "browser", "command": "node qa/星陨之后/host/opening-browser.mjs", "result": "PASS", "record": "PROGRESS.md" },
+        { "gate": "host", "command": "专用 TauriTavern 核对世界书、开局示例与自填同行者关系", "result": "NOT_RUN", "record": "PROGRESS.md" }
+      ],
+      "next_step": "在指定的 TauriTavern 专用资料中用本版 PNG 核对开局与世界书。"
+    },
+    {
       "id": "CARD-STORAGE-WARNING",
       "name": "公共仓满仓与预计溢出提醒",
       "description": "基地首页和账目分别展示实时仓容与预计无法入库的产出。",

@@ -13,7 +13,7 @@
         <label class="f"><span>堕落（0–100）</span><input type="number" min="0" max="100" id="${id('堕落')}" placeholder="由 AI 定"></label>
         <label class="f"><span>与陆知行的关系</span><select id="${id('与陆知行关系')}">${opt(关系, 预.关系提示 || '由 AI 定')}</select></label>
         <label class="f"><span>心爱之人</span><input type="text" id="${id('心爱之人')}" placeholder="由 AI 定"></label>
-        <label class="f wide"><span>心上人（每行一人：姓名 爱意 关系，可加「公开」或「未公开」）</span><textarea id="${id('心上人')}" placeholder="例：吴老汉 35 暧昧&#10;陈默 60 恋人 未公开">${esc(预.心上人 || '')}</textarea></label>
+        <label class="f wide"><span>心上人（每行一人：姓名 爱意 关系，可加「公开」或「未公开」）</span><textarea id="${id('心上人')}" placeholder="例：甲 35 暧昧&#10;乙 60 恋人 未公开">${esc(预.心上人 || '')}</textarea></label>
         ${伴侣栏(名, 预.伴侣 || [], false)}
       </div>` + 身体栏(id);
   const 忠诚栏 = (id, 说明) => `<div class="sub-h">忠诚</div>
