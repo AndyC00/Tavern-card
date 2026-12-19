@@ -2,6 +2,8 @@
 
 ## 当前状态 / Current State
 
+- 2026-12-20 `OPS-TAURI-LIVE` 已接入正在运行的 TauriTavern，后台监听首次发布 `2550bb42`，客户端已应用。未改卡片源码。
+
 - 2026-12-20 `CARD-REMOVE-RESIDENTS` 已移除聚落固定居民名单，重新打包并通过本地和浏览器检查。真实宿主待验，状态为 `awaiting_manual`。
 
 - 2026-12-20 `CARD-STORAGE-WARNING` 已打包，状态为 `awaiting_manual`。管理基地的桌面设施首页、手机营地和两端账目显示仓容提醒。未改库存、日结、存档或领取逻辑。
@@ -15,6 +17,12 @@
 - 更新日期 / Last Updated 2026-12-17。女仆可为新增的 14 类开放建筑补位，酒馆和妓院保留原专属职业（D-012）。`CARD-MAID-STAFFING` 与此前 7 项卡片任务均为 `awaiting_manual`。
 
 ## 验证证据 / Verification Evidence
+
+### 2026-12-20 TauriTavern 实时同步
+
+- `pnpm.cmd check` 通过。单跑 `node --test src/星陨之后/工具/TauriTavern监听.test.mjs` 8/8 通过，含新增文件触发重新发布。
+- 原位更新本地同步扩展，重载客户端后运行 `node src/星陨之后/工具/TauriTavern/监听.mjs`。构建与发布的 revision 均为 `2550bb42795535c78fb77c8379cd116e237cd46705cbb2122d813100a3f7a4fa`。回读客户端角色 PNG 的 chara、ccv3 两份数据，开场白、4 个脚本正文、6 条正则替换文本及静态资源与源码一致。绑定世界书 110/110 条正文按 ID 匹配。
+- 临时空文件创建和移除时后台进程均有活动，输出不变时未重复发布。日志和进程号见本机 `src/星陨之后/导出/tauritavern-watch.*`。玩家交互验收为 `NOT_RUN`。
 
 ### 2026-12-20 移除聚落固定居民名单
 
@@ -68,6 +76,8 @@
 - 历史证据来自 `git show ba2840c:PROGRESS.md`。12-05 的 `pnpm.cmd check` 通过（HARNESS-001 和两项验收的本地基线）。12-15 修复 Windows 路径和结算回归后同命令通过（CARD-BODY-DELTA，`de0709e`）。两次均未签发真实宿主。
 
 ## 下一步 / Next steps
+
+监听停止或电脑重启后，按[实时开发说明](src/星陨之后/README.md#在-tauritavern-中实时开发)重新启动单个监听进程。
 
 在指定的 TauriTavern 专用资料导入本版 PNG，确认世界书无 ID 58，开局心上人提示显示甲、乙，自填同名同行者与关系后保存并重开核对。
 

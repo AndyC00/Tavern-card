@@ -3,6 +3,21 @@
   "project": "星陨之后",
   "features": [
     {
+      "id": "OPS-TAURI-LIVE",
+      "name": "接入当前 TauriTavern 并开启源码监听",
+      "description": "使用既有监听器和本地同步扩展原位更新角色与绑定世界书。",
+      "status": "done",
+      "scope": ["src/星陨之后/工具/TauriTavern", "PROGRESS.md", "DECISIONS.md", "feature_list.json", "session-handoff.md"],
+      "dependencies": [],
+      "acceptance": ["监听进程持续运行，发布版本与源码一致，客户端角色和绑定世界书已更新。"],
+      "required_gates": ["local", "host"],
+      "evidence": [
+        { "gate": "local", "command": "pnpm.cmd check && node --test src/星陨之后/工具/TauriTavern监听.test.mjs", "result": "PASS", "record": "PROGRESS.md" },
+        { "gate": "host", "command": "node src/星陨之后/工具/TauriTavern/监听.mjs，回读 TauriTavern 角色与绑定世界书", "result": "PASS", "record": "PROGRESS.md" }
+      ],
+      "next_step": "保持单个监听进程，电脑重启后按卡片 README 重新启动。"
+    },
+    {
       "id": "CARD-REMOVE-RESIDENTS",
       "name": "移除聚落固定居民名单",
       "description": "移除世界书 ID 58，改用泛称和开局占位名，保留临时居民与玩家自定义人物。",
