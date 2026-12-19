@@ -2,6 +2,8 @@
 
 ## 当前状态 / Current State
 
+- 2026-12-20 `CARD-STANDARD-START` 进行中。标准开局计算与四档日结测试已完成，待接入玩家入口。
+
 - 2026-12-20 `OPS-TAURI-LIVE` 已接入正在运行的 TauriTavern，后台监听首次发布 `2550bb42`，客户端已应用。未改卡片源码。
 
 - 2026-12-20 `CARD-REMOVE-RESIDENTS` 已移除聚落固定居民名单，重新打包并通过本地和浏览器检查。真实宿主待验，状态为 `awaiting_manual`。
@@ -17,6 +19,10 @@
 - 更新日期 / Last Updated 2026-12-17。女仆可为新增的 14 类开放建筑补位，酒馆和妓院保留原专属职业（D-012）。`CARD-MAID-STAFFING` 与此前 7 项卡片任务均为 `awaiting_manual`。
 
 ## 验证证据 / Verification Evidence
+
+### 2026-12-20 标准聚落开局
+
+- 核心计算阶段 `pnpm.cmd check` 通过，471 项逻辑、8 项 Harness、29 项 QA 自检和 91 张插画通过。建筑开局测试四档先失败，接入计算后均在第六天缺粮、第八天缺水。第三天补岗开工、第五天派工后模拟至第十四天无短缺或待领。开局浏览器与真实宿主为 `NOT_RUN`。
 
 ### 2026-12-20 TauriTavern 实时同步
 
@@ -76,6 +82,8 @@
 - 历史证据来自 `git show ba2840c:PROGRESS.md`。12-05 的 `pnpm.cmd check` 通过（HARNESS-001 和两项验收的本地基线）。12-15 修复 Windows 路径和结算回归后同命令通过（CARD-BODY-DELTA，`de0709e`）。两次均未签发真实宿主。
 
 ## 下一步 / Next steps
+
+确认标准开局的玩家入口、自填人口规则，接入并验证正式 PNG。
 
 监听停止或电脑重启后，按[实时开发说明](src/星陨之后/README.md#在-tauritavern-中实时开发)重新启动单个监听进程。
 

@@ -180,7 +180,7 @@ const 聚落 = object({
     工期余量: z.number().min(0).lt(1).optional().catch(undefined),
   })),
   // 缺省保持 undefined：老档必须经过玩家迁移确认，不可因 schema 解析被当成新系统。
-  建筑开局草案: z.object({ 说明: text(''), 规模: text(''), 已确认: flag(false) }).optional(),
+  建筑开局草案: z.object({ 说明: text(''), 规模: text(''), 方案: z.enum(['标准', '空白', '自定义']).optional(), 已确认: flag(false) }).optional(),
   建筑系统: z.looseObject({
     版本: z.union([z.literal(1), z.literal(2)]), 目录版本: number(1, 1),
     实例: record(object({

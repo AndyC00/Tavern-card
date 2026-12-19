@@ -113,7 +113,7 @@ function 建筑扣料(stat, 材料) {
   }
   return '';
 }
-function 建筑入料(stat, 料) {
+export function 建筑入料(stat, 料) {
   stat.物资 ??= {};
   stat.物资.库存 ??= {};
   const 库 = stat.物资.库存;

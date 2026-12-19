@@ -3,6 +3,22 @@
   "project": "星陨之后",
   "features": [
     {
+      "id": "CARD-STANDARD-START",
+      "name": "标准聚落开局与五天粮七天水",
+      "description": "按人口一次确认设施、岗位和公共储备，保留空白、自定义和旧档。",
+      "status": "in_progress",
+      "scope": ["src/星陨之后", "qa/星陨之后", "PROGRESS.md", "DECISIONS.md", "feature_list.json", "session-handoff.md"],
+      "dependencies": [],
+      "acceptance": ["四档标准开局第六天缺粮、第八天缺水。补岗并补建一至两座一级采集站后食水自给。旧档和已确认方案不可重复领取。"],
+      "required_gates": ["local", "browser", "host"],
+      "evidence": [
+        { "gate": "local", "command": "pnpm.cmd check", "result": "PASS", "record": "PROGRESS.md" },
+        { "gate": "browser", "command": "node qa/星陨之后/host/opening-browser.mjs", "result": "NOT_RUN", "record": "PROGRESS.md" },
+        { "gate": "host", "command": "TauriTavern 专用资料验证标准开局", "result": "NOT_RUN", "record": "PROGRESS.md" }
+      ],
+      "next_step": "接入开局选项与确认入口，核对自填人口和正式 PNG。"
+    },
+    {
       "id": "OPS-TAURI-LIVE",
       "name": "接入当前 TauriTavern 并开启源码监听",
       "description": "使用既有监听器和本地同步扩展原位更新角色与绑定世界书。",
