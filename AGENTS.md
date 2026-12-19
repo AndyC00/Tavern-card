@@ -10,8 +10,9 @@
 
 ## 会话开始 / Startup Workflow
 
-1. 读 [PROGRESS.md](PROGRESS.md) 的当前状态和下一步，再读 [DECISIONS.md](DECISIONS.md)。
-2. 核对 [feature_list.json](feature_list.json)、[交接](session-handoff.md) 和 `git status --short`。
+1. 读 [PROGRESS.md](PROGRESS.md) 和[最近交接](session-handoff.md)，核对 `git status --short`。
+2. 运行 `pnpm harness:current` 查看 [feature_list.json](feature_list.json) 的进行项。按主题查[决策](DECISIONS.md)和该任务的证据。
+   无进行项时按用户指定的目标查任务表，不自动开启新任务。
 3. 从仓库根目录跑 `pnpm check`（Bash 可用 `./init.sh`）。基线失败先记录和定位，依赖未就绪时停止检查并说明原因。
 4. One feature at a time。按下一步继续已有任务。检查 scope 和 dependencies，最多一个 `in_progress`。
    改卡前读[源码约定](src/星陨之后/AGENTS.md)，改 QA 或准备验收前读[验收约定](qa/星陨之后/AGENTS.md)。
@@ -26,7 +27,8 @@
 
 ## 会话结束 / End of Session
 
-1. 更新任务 status 和 evidence，未执行记 `NOT_RUN`。进度写当前状态、验证证据（Verification Evidence）和下一步（Next steps）。
-2. 追加已确认的决策。交接只写本轮涉及文件、阻塞与下一步。长期证据放对应 QA 文档，避免重复粘贴。
+1. 长期证据先写对应 QA 文档，再更新任务 status 和 evidence，未执行记 `NOT_RUN`。已确认决策按主题追加，编号唯一。
+2. 每轮覆盖进度（最多 60 行）与交接（最多 40 行），同步更新日期和接续任务。进度只写当前状态、阻塞、验证摘要和下一步（Next steps）。
+   交接只写本轮目标、文件、阻塞与接续动作。具体格式见[会话记录](docs/harness.md#会话记录)。
 3. 重跑 `pnpm check`，审查差异和暂存文件，只提交本次已完成工作。排除忽略产物、私人资料、密钥和录像。
    提交后核对工作区。检查或提交受阻时如实交接。

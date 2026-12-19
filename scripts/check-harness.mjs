@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { isAbsolute, resolve } from 'node:path';
+import { isAbsolute, resolve, win32 } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 
@@ -31,16 +31,30 @@ const tracker = z.strictObject({
   features: z.array(feature).min(1),
 });
 
+const latestEvidence = item => new Map(item.evidence.map(entry => [entry.gate, entry]));
+
+export function currentTasks(features) {
+  return features
+    .filter(item => item.status === 'in_progress')
+    .map(item => ({ ...item, evidence: [...latestEvidence(item).values()] }));
+}
+
 // Pure validation is exported so tests can submit broken states without editing the real tracker.
 export function validateTracker(input) {
   const { features } = tracker.parse(input);
   const byId = new Map(features.map(item => [item.id, item]));
   assert.equal(byId.size, features.length, '任务 ID 必须唯一');
-  assert(features.filter(item => item.status === 'in_progress').length <= 1, '最多一个 in_progress 任务');
+  assert(currentTasks(features).length <= 1, '最多一个 in_progress 任务');
 
   for (const item of features) {
     assert.equal(new Set(item.dependencies).size, item.dependencies.length, `${item.id}: 重复依赖`);
     assert.equal(new Set(item.required_gates).size, item.required_gates.length, `${item.id}: 重复门槛`);
+    for (const { record } of item.evidence) {
+      assert(
+        !['progress.md', 'session-handoff.md'].includes(win32.normalize(record).toLowerCase()),
+        `${item.id}: 长期证据请写入对应的 QA 文档并更新 record，不能引用 ${record}`,
+      );
+    }
     for (const dependency of item.dependencies) {
       assert(byId.has(dependency), `${item.id}: 未知依赖 ${dependency}`);
       assert.notEqual(dependency, item.id, `${item.id}: 不可自依赖`);
@@ -52,9 +66,9 @@ export function validateTracker(input) {
       );
     }
     if (item.status === 'done') {
-      const latest = new Map(item.evidence.map(entry => [entry.gate, entry.result]));
+      const latest = latestEvidence(item);
       assert(
-        item.required_gates.every(name => latest.get(name) === 'PASS'),
+        item.required_gates.every(name => latest.has(name) && latest.get(name).result === 'PASS'),
         `${item.id}: 完成项缺少门槛 PASS`,
       );
     }
@@ -84,11 +98,58 @@ export function validatePaths(root, paths) {
   }
 }
 
-export function validateSession(root) {
-  for (const file of ['PROGRESS.md', 'session-handoff.md']) {
-    assert(readFileSync(resolve(root, file), 'utf8').trim(), `${file} 不能为空`);
+function readSnapshot(root, file, limit, headings, task) {
+  const body = readFileSync(resolve(root, file), 'utf8').replace(/\r\n?/g, '\n').replace(/\n$/, '');
+  assert(body.trim(), `${file} 不能为空`);
+  const lines = body.split('\n');
+  assert(lines.length <= limit, `${file} 最多 ${limit} 行，当前 ${lines.length} 行。覆盖旧内容，详细记录移到 QA。`);
+  const field = name => {
+    const entries = lines.filter(line => line.startsWith(name + '：'));
+    assert.equal(entries.length, 1, `${file} 缺少或重复字段 ${name}`);
+    return entries[0].slice(name.length + 1).trim();
+  };
+  const date = field('更新日期');
+  assert(z.iso.date().safeParse(date).success, `${file} 更新日期应为有效的 YYYY-MM-DD`);
+  assert.equal(field('接续任务'), task, `${file} 接续任务应为 ${task}，请核对 pnpm harness:current`);
+
+  const sections = new Map();
+  for (const block of body.split(/^## /m).slice(1)) {
+    const [title, ...content] = block.split('\n');
+    const name = title.split(' / ')[0].trim();
+    assert(!sections.has(name), `${file} 重复章节 ${name}，请原位更新`);
+    sections.set(name, content.join('\n').trim());
   }
+  for (const name of headings) assert(sections.get(name), `${file} 缺少 ${name} 或内容为空`);
+  const next = headings.at(-1);
+  const steps = sections
+    .get(next)
+    .split('\n')
+    .filter(line => line.trim());
+  assert(
+    steps.length <= 3 && steps.every(line => /^(?:\d+\.|-)\s+\S/.test(line)),
+    `${file} ${next} 只写 1～3 项列表，每项一行`,
+  );
+  return date;
 }
+
+export function validateSession(root, features) {
+  const [active] = currentTasks(features);
+  const task = active ? active.id : '无';
+  const progress = readSnapshot(root, 'PROGRESS.md', 60, ['当前状态', '阻塞事项', '验证证据', '下一步'], task);
+  const handoff = readSnapshot(root, 'session-handoff.md', 40, ['当前目标', '涉及文件', '阻塞', '下次会话'], task);
+  assert.equal(handoff, progress, '更新日期不一致，请同步覆盖进度和交接');
+}
+
+export function validateDecisions(body) {
+  const ids = new Set();
+  for (const [, id] of body.matchAll(/^-\s+(?:\*\*)?(D-\d+)\b/gm)) {
+    assert(!ids.has(id), `DECISIONS.md 重复决策编号 ${id}，请为新决策分配独立编号`);
+    ids.add(id);
+  }
+  assert(ids.size, 'DECISIONS.md 缺少决策编号');
+}
+
+const readTracker = root => validateTracker(JSON.parse(readFileSync(resolve(root, 'feature_list.json'), 'utf8')));
 
 export function checkHarness(root) {
   const files = readdirSync(root);
@@ -104,8 +165,9 @@ export function checkHarness(root) {
     'src/星陨之后/AGENTS.md',
     'qa/星陨之后/AGENTS.md',
   ]);
-  validateSession(root);
-  const features = validateTracker(JSON.parse(readFileSync(resolve(root, 'feature_list.json'), 'utf8')));
+  const features = readTracker(root);
+  validateSession(root, features);
+  validateDecisions(readFileSync(resolve(root, 'DECISIONS.md'), 'utf8'));
   validatePaths(
     root,
     features.flatMap(item => [...item.scope, ...item.evidence.map(entry => entry.record)]),
@@ -115,11 +177,17 @@ export function checkHarness(root) {
 
 if (fileURLToPath(import.meta.url) === process.argv[1]) {
   try {
-    const features = checkHarness(resolve(import.meta.dirname, '..'));
-    console.log(
-      `Harness PASS: ${features.length} tasks; dependencies, scope paths and completion evidence are consistent.`,
-    );
-    console.log('Evidence records are declarations; real host acceptance must still be observed and reviewed.');
+    const root = resolve(import.meta.dirname, '..');
+    if (process.argv[2] === '--current') {
+      const [active] = currentTasks(readTracker(root));
+      console.log(active ? JSON.stringify(active, null, 2) : '无 in_progress 任务。');
+    } else {
+      const features = checkHarness(root);
+      console.log(
+        `Harness PASS: ${features.length} tasks; dependencies, scope paths and completion evidence are consistent.`,
+      );
+      console.log('Evidence records are declarations; real host acceptance must still be observed and reviewed.');
+    }
   } catch (error) {
     console.error(error instanceof z.ZodError ? z.prettifyError(error) : error.message);
     process.exitCode = 1;

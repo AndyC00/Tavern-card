@@ -2,6 +2,7 @@
   "scripts": {
     "check": "pnpm check:harness && pnpm build:card && pnpm test && pnpm qa:base-assets && git diff --check",
     "check:harness": "node scripts/check-harness.mjs && node --test scripts/check-harness.test.mjs",
+    "harness:current": "node scripts/check-harness.mjs --current",
     "build:dev": "webpack --mode development",
     "build": "pnpm build:card && webpack --mode production",
     "build:card": "node src/星陨之后/工具/打包.mjs",

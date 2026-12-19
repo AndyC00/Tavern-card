@@ -12,9 +12,9 @@
       "acceptance": ["四档标准开局第六天缺粮、第八天缺水。补岗并补建一至两座一级采集站后食水自给。旧档和已确认方案不可重复领取。"],
       "required_gates": ["local", "browser", "host"],
       "evidence": [
-        { "gate": "local", "command": "pnpm.cmd check", "result": "PASS", "record": "PROGRESS.md" },
-        { "gate": "browser", "command": "node qa/星陨之后/host/opening-browser.mjs", "result": "NOT_RUN", "record": "PROGRESS.md" },
-        { "gate": "host", "command": "TauriTavern 专用资料验证标准开局", "result": "NOT_RUN", "record": "PROGRESS.md" }
+        { "gate": "local", "command": "pnpm.cmd check", "result": "PASS", "record": "qa/星陨之后/开局验证.md" },
+        { "gate": "browser", "command": "node qa/星陨之后/host/opening-browser.mjs", "result": "NOT_RUN", "record": "qa/星陨之后/开局验证.md" },
+        { "gate": "host", "command": "TauriTavern 专用资料验证标准开局", "result": "NOT_RUN", "record": "qa/星陨之后/开局验证.md" }
       ],
       "next_step": "接入开局选项与确认入口，核对自填人口和正式 PNG。"
     },
@@ -28,8 +28,8 @@
       "acceptance": ["监听进程持续运行，发布版本与源码一致，客户端角色和绑定世界书已更新。"],
       "required_gates": ["local", "host"],
       "evidence": [
-        { "gate": "local", "command": "pnpm.cmd check && node --test src/星陨之后/工具/TauriTavern监听.test.mjs", "result": "PASS", "record": "PROGRESS.md" },
-        { "gate": "host", "command": "node src/星陨之后/工具/TauriTavern/监听.mjs，回读 TauriTavern 角色与绑定世界书", "result": "PASS", "record": "PROGRESS.md" }
+        { "gate": "local", "command": "pnpm.cmd check && node --test src/星陨之后/工具/TauriTavern监听.test.mjs", "result": "PASS", "record": "qa/星陨之后/构件与同步.md" },
+        { "gate": "host", "command": "node src/星陨之后/工具/TauriTavern/监听.mjs，回读 TauriTavern 角色与绑定世界书", "result": "PASS", "record": "qa/星陨之后/构件与同步.md" }
       ],
       "next_step": "保持单个监听进程，电脑重启后按卡片 README 重新启动。"
     },
@@ -46,9 +46,9 @@
       ],
       "required_gates": ["local", "browser", "host"],
       "evidence": [
-        { "gate": "local", "command": "pnpm.cmd check", "result": "PASS", "record": "PROGRESS.md" },
-        { "gate": "browser", "command": "node qa/星陨之后/host/opening-browser.mjs", "result": "PASS", "record": "PROGRESS.md" },
-        { "gate": "host", "command": "专用 TauriTavern 核对世界书、开局示例与自填同行者关系", "result": "NOT_RUN", "record": "PROGRESS.md" }
+        { "gate": "local", "command": "pnpm.cmd check", "result": "PASS", "record": "qa/星陨之后/开局验证.md" },
+        { "gate": "browser", "command": "node qa/星陨之后/host/opening-browser.mjs", "result": "PASS", "record": "qa/星陨之后/开局验证.md" },
+        { "gate": "host", "command": "专用 TauriTavern 核对世界书、开局示例与自填同行者关系", "result": "NOT_RUN", "record": "qa/星陨之后/开局验证.md" }
       ],
       "next_step": "在指定的 TauriTavern 专用资料中用本版 PNG 核对开局与世界书。"
     },
@@ -62,8 +62,8 @@
       "acceptance": ["当前已满显示单位、用量、上限和待领数量，预计溢出单列，恰好可入库不误报。"],
       "required_gates": ["local", "browser", "host"],
       "evidence": [
-        { "gate": "local", "command": "pnpm.cmd check", "result": "PASS", "record": "PROGRESS.md" },
-        { "gate": "browser", "command": "pnpm.cmd qa:base", "result": "PASS", "record": "PROGRESS.md" },
+        { "gate": "local", "command": "pnpm.cmd check", "result": "PASS", "record": "qa/星陨之后/建设进度.md" },
+        { "gate": "browser", "command": "pnpm.cmd qa:base", "result": "PASS", "record": "qa/星陨之后/建设进度.md" },
         { "gate": "host", "command": "专用 TauriTavern 执行 BLD-08", "result": "NOT_RUN", "record": "qa/星陨之后/建筑验收.md" }
       ],
       "next_step": "使用同一 PNG 在指定的专用资料中验证 BLD-08。"
@@ -81,8 +81,8 @@
       ],
       "required_gates": ["local", "browser"],
       "evidence": [
-        { "gate": "local", "command": "pnpm check，readCardPng 逐图比对并核对两组提示词哈希", "result": "PASS", "record": "PROGRESS.md" },
-        { "gate": "browser", "command": "CHROME_BIN=/usr/bin/google-chrome node qa/星陨之后/host/base-art-browser.mjs 及多尺寸审阅", "result": "PASS", "record": "PROGRESS.md" }
+        { "gate": "local", "command": "pnpm check，readCardPng 逐图比对并核对两组提示词哈希", "result": "PASS", "record": "qa/星陨之后/建筑插画验证.md" },
+        { "gate": "browser", "command": "CHROME_BIN=/usr/bin/google-chrome node qa/星陨之后/host/base-art-browser.mjs 及多尺寸审阅", "result": "PASS", "record": "qa/星陨之后/建筑插画验证.md" }
       ],
       "next_step": "六张图标已替换并打包。真实客户端验收使用新版 PNG。"
     },
@@ -99,8 +99,8 @@
       ],
       "required_gates": ["local", "browser"],
       "evidence": [
-        { "gate": "local", "command": "pnpm check，readCardPng 逐图比对并核对提示词哈希", "result": "PASS", "record": "PROGRESS.md" },
-        { "gate": "browser", "command": "CHROME_BIN=/usr/bin/google-chrome node qa/星陨之后/host/base-art-browser.mjs 及多尺寸审阅", "result": "PASS", "record": "PROGRESS.md" }
+        { "gate": "local", "command": "pnpm check，readCardPng 逐图比对并核对提示词哈希", "result": "PASS", "record": "qa/星陨之后/建筑插画验证.md" },
+        { "gate": "browser", "command": "CHROME_BIN=/usr/bin/google-chrome node qa/星陨之后/host/base-art-browser.mjs 及多尺寸审阅", "result": "PASS", "record": "qa/星陨之后/建筑插画验证.md" }
       ],
       "next_step": "已替换并打包。真实客户端验收使用新版 PNG。"
     },
@@ -117,8 +117,8 @@
       ],
       "required_gates": ["local", "browser"],
       "evidence": [
-        { "gate": "local", "command": "pnpm check，readCardPng 逐项对照 assets.json 和 WebP 字节", "result": "PASS", "record": "PROGRESS.md" },
-        { "gate": "browser", "command": "CHROME_BIN=/usr/bin/google-chrome node qa/星陨之后/host/base-art-browser.mjs 并逐行审阅", "result": "PASS", "record": "PROGRESS.md" }
+        { "gate": "local", "command": "pnpm check，readCardPng 逐项对照 assets.json 和 WebP 字节", "result": "PASS", "record": "qa/星陨之后/建筑插画验证.md" },
+        { "gate": "browser", "command": "CHROME_BIN=/usr/bin/google-chrome node qa/星陨之后/host/base-art-browser.mjs 并逐行审阅", "result": "PASS", "record": "qa/星陨之后/建筑插画验证.md" }
       ],
       "next_step": "素材已替换。后续真实客户端验收使用新 PNG。"
     },
@@ -136,8 +136,8 @@
       ],
       "required_gates": ["local", "browser"],
       "evidence": [
-        { "gate": "local", "command": "pnpm check", "result": "PASS", "record": "PROGRESS.md" },
-        { "gate": "browser", "command": "隔离 Chromium 打开 docs/建筑图标选稿/index.html，检查 A 至 I 原图、三档尺寸及 I 版透明度", "result": "PASS", "record": "PROGRESS.md" }
+        { "gate": "local", "command": "pnpm check", "result": "PASS", "record": "qa/星陨之后/建筑插画验证.md" },
+        { "gate": "browser", "command": "隔离 Chromium 打开 docs/建筑图标选稿/index.html，检查 A 至 I 原图、三档尺寸及 I 版透明度", "result": "PASS", "record": "qa/星陨之后/建筑插画验证.md" }
       ],
       "next_step": "用户已选定 I 版（D-014）。后续分级制作以选定稿为准。"
     },
@@ -154,11 +154,28 @@
       ],
       "required_gates": ["local", "browser", "host"],
       "evidence": [
-        { "gate": "local", "command": "pnpm check 及派工、目录、界面和存档定向回归", "result": "PASS", "record": "PROGRESS.md" },
-        { "gate": "browser", "command": "pnpm qa:base 与 node qa/星陨之后/host/building-browser.mjs", "result": "PASS", "record": "PROGRESS.md" },
+        { "gate": "local", "command": "pnpm check 及派工、目录、界面和存档定向回归", "result": "PASS", "record": "qa/星陨之后/建设进度.md" },
+        { "gate": "browser", "command": "pnpm qa:base 与 node qa/星陨之后/host/building-browser.mjs", "result": "PASS", "record": "qa/星陨之后/建设进度.md" },
         { "gate": "host", "command": "专用 TauriTavern 同一 PNG 的 BLD-04 女仆补位专项", "result": "NOT_RUN", "record": "qa/星陨之后/建筑验收.md" }
       ],
       "next_step": "等指定专用资料后，复核建议、混派、专属限制及重开保存。"
+    },
+    {
+      "id": "HARNESS-003",
+      "name": "滚动更新进度与交接",
+      "description": "按需读取当前任务和主题决策，分离历史证据，自动校验会话记录。",
+      "status": "done",
+      "scope": ["AGENTS.md", "docs/harness.md", "scripts", "package.json", "qa/星陨之后", "PROGRESS.md", "DECISIONS.md", "feature_list.json", "session-handoff.md"],
+      "dependencies": ["HARNESS-002"],
+      "acceptance": [
+        "进度与交接分别最多 60 行和 40 行，不限字节。拒绝失配的日期与接续任务、重复决策编号和失效的证据路径。",
+        "启动时只展示当前任务，原有 28 条进度引用可从各主题 QA 文档追溯，原任务状态与验收结果不变。"
+      ],
+      "required_gates": ["local"],
+      "evidence": [
+        { "gate": "local", "command": "pnpm.cmd check", "result": "PASS", "record": "qa/星陨之后/Harness验证.md" }
+      ],
+      "next_step": "启动时运行 pnpm harness:current，收尾时原位更新进度和交接。"
     },
     {
       "id": "HARNESS-002",
@@ -180,8 +197,8 @@
       "acceptance": ["空白进度或交接被拒绝，历史证据和未签发项可追溯。", "移除旧计划与重复说明，合并测试准备步骤，保留独有断言。"],
       "required_gates": ["local", "browser"],
       "evidence": [
-        { "gate": "local", "command": "pnpm check", "result": "PASS", "record": "PROGRESS.md" },
-        { "gate": "browser", "command": "CHROME_BIN=/usr/bin/google-chrome pnpm qa:base", "result": "PASS", "record": "PROGRESS.md" }
+        { "gate": "local", "command": "pnpm check", "result": "PASS", "record": "qa/星陨之后/Harness验证.md" },
+        { "gate": "browser", "command": "CHROME_BIN=/usr/bin/google-chrome pnpm qa:base", "result": "PASS", "record": "qa/星陨之后/Harness验证.md" }
       ],
       "next_step": "按根入口恢复，等待用户指定目标。"
     },
@@ -236,8 +253,8 @@
       ],
       "required_gates": ["local", "host"],
       "evidence": [
-        { "gate": "local", "command": "Node v26.13.1 pnpm.cmd check（含身体记录与结算流程）", "result": "PASS", "record": "PROGRESS.md" },
-        { "gate": "host", "command": "专用TauriTavern同一PNG的身体记录更新与保存验收", "result": "NOT_RUN", "record": "PROGRESS.md" }
+        { "gate": "local", "command": "Node v26.13.1 pnpm.cmd check（含身体记录与结算流程）", "result": "PASS", "record": "qa/星陨之后/构件与同步.md" },
+        { "gate": "host", "command": "专用TauriTavern同一PNG的身体记录更新与保存验收", "result": "NOT_RUN", "record": "qa/星陨之后/构件与同步.md" }
       ],
       "next_step": "等专用真实宿主核对增量、防重与重开保存。"
     },
@@ -313,7 +330,7 @@
       ],
       "required_gates": ["local"],
       "evidence": [
-        { "gate": "local", "command": "pnpm.cmd check", "result": "PASS", "record": "PROGRESS.md" }
+        { "gate": "local", "command": "pnpm.cmd check", "result": "PASS", "record": "qa/星陨之后/Harness验证.md" }
       ],
       "next_step": "按根入口恢复会话。"
     },
@@ -327,7 +344,7 @@
       "acceptance": ["在用户指定可消耗的测试资料中确认建造，核对仅扣一次材料。", "派工后取消工程，核对退款；重开聊天核对保存结果。", "记录当前正式 PNG 的 SHA-256、宿主版本与每一步实际观察。"],
       "required_gates": ["local", "host"],
       "evidence": [
-        { "gate": "local", "command": "pnpm.cmd check，Node 临时逐级产耗与打包脚本跨日模拟", "result": "PASS", "record": "PROGRESS.md" },
+        { "gate": "local", "command": "pnpm.cmd check，Node 临时逐级产耗与打包脚本跨日模拟", "result": "PASS", "record": "qa/星陨之后/建设进度.md" },
         { "gate": "host", "command": "qa/星陨之后/建设进度.md 的剩余手动验收", "result": "NOT_RUN", "record": "qa/星陨之后/建设进度.md" }
       ],
       "next_step": "等用户指定可消耗测试档，不操作当前游玩档。"
@@ -342,8 +359,8 @@
       "acceptance": ["按玩家验收单在专用 TauriTavern 资料中完成要求的全部用例，记录实际观察。", "首次自由试用、按步骤复测、故障检测和真实宿主结果分别记录。", "同一正式 PNG 的验收报告经 pnpm qa:release 校验通过后才能签发。"],
       "required_gates": ["local", "host", "release"],
       "evidence": [
-        { "gate": "local", "command": "pnpm.cmd check", "result": "PASS", "record": "PROGRESS.md" },
-        { "gate": "local", "command": "pnpm.cmd check（2026-12-18 最新源码重新导出，PNG cbaf0786ba998017eb9f58741b753f68abd8cbb1e7702d5f5bef22a16ab1187e）", "result": "PASS", "record": "PROGRESS.md" },
+        { "gate": "local", "command": "pnpm.cmd check", "result": "PASS", "record": "qa/星陨之后/Harness验证.md" },
+        { "gate": "local", "command": "pnpm.cmd check（2026-12-18 最新源码重新导出，PNG cbaf0786ba998017eb9f58741b753f68abd8cbb1e7702d5f5bef22a16ab1187e）", "result": "PASS", "record": "qa/星陨之后/构件与同步.md" },
         { "gate": "host", "command": "qa/星陨之后/玩家验收.md 与建筑验收.md", "result": "NOT_RUN", "record": "qa/星陨之后/README.md" },
         { "gate": "release", "command": "pnpm qa:release <报告>", "result": "NOT_RUN", "record": "qa/星陨之后/README.md" }
       ],
