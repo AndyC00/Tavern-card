@@ -32,7 +32,7 @@ export function 创建人物图片资源(环境 = window, 超时 = 10000) {
     try {
       if (销毁) return;
       const 响应 = await 环境.fetch('https://api.github.com/repos/AndyC00/Tavern-card/git/trees/main?recursive=1', {
-        signal: 控制.signal, credentials: 'omit',
+        signal: 控制.signal, credentials: 'omit', cache: 'no-cache',
       });
       if (!响应.ok) return;
       const 新索引 = 建立人物图片索引(await 响应.json());

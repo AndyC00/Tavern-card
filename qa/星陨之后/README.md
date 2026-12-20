@@ -25,5 +25,6 @@ pnpm qa:variants src/星陨之后/导出/星陨之后.png qa-local/故障卡
 按[任务表](../../feature_list.json)的 `evidence.record` 和任务 ID 查版本记录。历史结果仅适用于该版。
 
 - [开局](开局验证.md)、[建设与仓储](建设进度.md)、[建筑插画](建筑插画验证.md)、[构件与同步](构件与同步.md)、[Harness](Harness验证.md)。
+- [GitHub 人物图片](GitHub人物图片.md)记录动态目录、头像、本地相册兼容及失败降级。
 - [列表与工作单](基地列表化.md)、[手机派工](基地手机体验.md)、[加载性能](加载性能.md)、[七项定向修复](定向修复验收.md)、[九项体验](九项体验.md)保留专项复测路径。
 - `pnpm qa:economy` 对照四种人口规模的 14 日经济。模型越权夹具用 `--scenario building-attack`，发送 `星陨QA建筑攻击01` 至 `13`，分别核对合法天气和非法写入。

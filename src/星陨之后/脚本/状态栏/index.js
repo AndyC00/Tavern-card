@@ -1,6 +1,7 @@
 import { 创建服务恢复 } from '../../共用/服务恢复.ts'; // @inline
 import { 挂显示偏好 } from '../../共用/显示偏好.ts'; // @inline
 import { 创建建筑界面 } from '../../共用/建筑界面.ts'; // @inline
+import { 创建人物图片资源 } from './GitHub人物图片.ts'; // @inline
 
 // ===================== 《星陨之后》状态栏脚本 v1 =====================
 // 放在「星陨之后·结算」之后。两件事：
@@ -23,6 +24,7 @@ import { 创建建筑界面 } from '../../共用/建筑界面.ts'; // @inline
 // @include ../../共用/年龄.js
 // @include 角色数据.js
 // @include 手机外壳.js
+  const 人物图片 = 创建人物图片资源(宿窗);
 // @include 相册与存储.js
 // @include 手机组件.js
 // @include 固有外貌.ts

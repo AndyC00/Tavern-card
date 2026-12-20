@@ -86,20 +86,24 @@
   选('#body').addEventListener('click', async e => {
     const t = e.target.closest('.g-add, .g-nav, .g-img, .g-del, .g-first'); if (!t) return;
     e.stopPropagation();
-    const 名 = t.dataset.g, i = 相册.序.get(名) || 0;
+    const 名 = t.dataset.g;
+    相册.操作.add(名);
     if (t.classList.contains('g-add')) {
       if (!相册.忙.has(名)) { 加给谁 = 名; 加图票 = 手机交互状态.票(); 手机交互状态.选文件(选相册, t); }
       return;
     }
     if (t.classList.contains('g-nav')) return 翻(名, Number(t.dataset.d));
     if (t.classList.contains('g-img')) return 翻(名, 1);
+    const 图 = 当前相册图(名);
+    if (!图 || 图.来源 !== 'local') return;
+    const i = 图.本地序号;
     if (t.classList.contains('g-first') && i > 0) return 编辑相册(名, 列 => {
       列.unshift(列.splice(i, 1)[0]);
       return 0;
     });
     if (t.classList.contains('g-del')) {
       if (相册.忙.has(名)) return;
-      if (相册.删 !== 名) { 相册.删 = 名; return 画相册(名); }
+      if (相册.删 !== 名 || 相册.删图 !== 图.图片) { 相册.删 = 名; 相册.删图 = 图.图片; return 画相册(名); }
       return 编辑相册(名, 列 => {
         列.splice(i, 1);
         return Math.max(0, i - 1);

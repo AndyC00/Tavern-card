@@ -7,6 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { defaultPngPath, readCardPng } from '../artifact.mjs';
 import { 建筑蓝图表 } from '../../../src/星陨之后/共用/建筑目录.ts';
+import { 安装图片夹具, 验证人物图片 } from './phone-images-cases.mjs';
 
 const card = readCardPng(await readFile(process.argv[2] ?? defaultPngPath)).card.data;
 const scripts = card.extensions.tavern_helper.scripts;
@@ -106,6 +107,7 @@ try {
     [375, 'touch'],
   ]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: input === 'touch' });
+    const 图片夹具 = await 安装图片夹具(context);
     const page = await context.newPage(),
       errors = [];
     page.setDefaultTimeout(8000);
@@ -133,6 +135,7 @@ try {
     const before = await position();
     await activate(ball);
     await body.getByText('服务代数 1', { exact: false }).waitFor();
+    assert.equal(图片夹具.目录次数, 0, '基地页面不读取人物图片目录');
     assert.match(await body.innerText(), /青竹/);
     await page.evaluate(() => {
       window.__StarfallBasePanorama = {
@@ -218,6 +221,7 @@ try {
     assert.match(await body.innerText(), /秘密地点/);
     await activate(phone.locator('#base-app'));
     assert.match(await body.innerText(), /青竹/);
+    await 验证人物图片(page, 图片夹具);
     await close();
 
     const rect = await ball.boundingBox(),

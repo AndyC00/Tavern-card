@@ -7,6 +7,7 @@ import { runInNewContext } from 'node:vm';
 
 const 目录 = new URL('../脚本/状态栏/', import.meta.url);
 const 源码 = 名 => readFileSync(new URL(名, 目录), 'utf8');
+const 本地图资源 = { 获取人物图片: () => [], 读取图片目录: () => Promise.resolve() };
 const ctx = { AbortController, queueMicrotask };
 runInNewContext(stripTypeScriptTypes(源码('手机交互状态.ts')).replace(/^export /gm, '') + '\nglobalThis.创建 = 创建手机交互状态;', ctx);
 
@@ -231,7 +232,7 @@ test('真实相册/头像回调接线：迟到读写不重绘旧导航，当前�
   // 只替换 IndexedDB 传输层；执行原始相册/头像加载、编辑、渲染代码。
   const source = 源码('相册与存储.js').replace(/ {2}const 图库操作 = async [\s\S]*?(?= {2}const 图片链接)/, '  const 图库操作 = __io;\n');
   const sandbox = { 根: ui.根, 宿主: ui.宿主, 手机交互状态: ui.状态, console, CSS: { escape: s => s },
-    存: { 取: () => '' }, 宿窗: { toastr: {}, URL: {} }, esc: s => s,
+    存: { 取: () => '' }, 宿窗: { toastr: {}, URL: {} }, esc: s => s, 人物图片: 本地图资源,
     渲染: () => { avatarDraws++; }, __io: () => new Promise(resolve => pending.push(resolve)) };
   runInNewContext(source + '\nglobalThis.api = { 挂相册, 挂头像, 编辑相册, 相册 };', sandbox);
   ui.paint('甲', [makeGallery()]); sandbox.api.挂相册(); assert.equal(pending.length, 1);
@@ -278,6 +279,27 @@ test('跨页共享未完成头像读取：只让最新当前页订阅更新可�
     assert.equal(ui.根.activeElement, 仍可见 ? next : current, '保留乙页面自己的当前操作焦点');
     await sandbox.api.挂头像(); assert.equal(draws, 仍可见 ? 1 : 0, '已缓存的键不重复刷新');
   }
+});
+
+test('目录刚返回但尚未重画时，本地编辑目标不受远程列表插入影响', async () => {
+  const ui = 界面(); let html = '', 远程 = [], 保存;
+  const content = { set innerHTML(value) { html = value; } };
+  ui.根.querySelector = selector => selector.includes('.g-body') ? content : null;
+  const source = 源码('相册与存储.js').replace(/ {2}const 图库操作 = async [\s\S]*?(?= {2}const 图片链接)/, '  const 图库操作 = __io;\n');
+  const sandbox = { 根: ui.根, 宿主: ui.宿主, 手机交互状态: { 票: () => 1, 有效: () => true, 局部重绘: fn => fn() },
+    console, CSS: { escape: s => s }, esc: s => s, 宿窗: { URL: {}, toastr: {} },
+    人物图片: { 获取人物图片: () => 远程, 已加载: () => true },
+    __io: async (_, fn) => fn({ get: () => ['local-a', 'local-b'], put: 列 => { 保存 = 列; } }) };
+  runInNewContext(source + '\nglobalThis.api = { 读相册, 画相册, 当前相册图, 编辑相册, 相册 };', sandbox);
+  await sandbox.api.读相册('甲'); sandbox.api.画相册('甲');
+  assert.equal(sandbox.api.当前相册图('甲').图片, 'local-a');
+  远程 = [{ 来源: 'github', 链接: 'remote', 路径: '甲/图.png' }];
+  assert.equal(sandbox.api.当前相册图('甲').图片, 'local-a', '点击读取已绘制图片而非新列表里的远程首图');
+  const 图 = sandbox.api.当前相册图('甲');
+  await sandbox.api.编辑相册('甲', 列 => { 列.splice(图.本地序号, 1); return 0; });
+  assert.deepEqual([...保存], ['local-b']);
+  assert.match(html, /2 \/ 2/);
+  assert.equal(sandbox.api.当前相册图('甲').图片, 'local-b');
 });
 
 test('集成接线只保留内存状态，统一导航/局部重绘/聊天与卸载清理并守卫异步图片', () => {
