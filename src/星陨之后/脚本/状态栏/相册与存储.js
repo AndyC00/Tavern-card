@@ -154,7 +154,10 @@
         <span class="g-count">${i + 1} / ${列.length}</span>
         ${列.length > 1 ? `<button class="g-nav r" data-g="${esc(名)}" data-d="1" aria-label="下一张">›</button>` : ''}
       </div>
-      ${图.来源 === 'local' ? `<div class="g-tools"><button class="g-first" data-g="${esc(名)}">设为本地首张</button><button class="g-del ${相册.删 === 名 && 相册.删图 === 图.图片 ? 'warn' : ''}" data-g="${esc(名)}">${相册.删 === 名 && 相册.删图 === 图.图片 ? '再点一次确认删除' : '删除这张'}</button></div>` : ''}
+      <div class="g-tools">
+        ${已就绪 ? `<button type="button" class="g-avatar" data-g="${esc(名)}">设为头像</button>` : ''}
+        ${图.来源 === 'local' ? `<button class="g-first" data-g="${esc(名)}">设为本地首张</button><button class="g-del ${相册.删 === 名 && 相册.删图 === 图.图片 ? 'warn' : ''}" data-g="${esc(名)}">${相册.删 === 名 && 相册.删图 === 图.图片 ? '再点一次确认删除' : '删除这张'}</button>` : ''}
+      </div>
     </div>
     <div class="g-frame">${已就绪 ? `<img class="g-img" data-g="${esc(名)}" src="${esc(链接)}" alt="${esc(名)}的相册图片">` : '<div class="g-empty">载入中……</div>'}</div>`;
     if (!已就绪) 人物图片.加载远程图片(图).then(成功 => {

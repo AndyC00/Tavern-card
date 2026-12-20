@@ -48,15 +48,25 @@
   const 选图 = document.createElement('input'); 选图.type = 'file'; 选图.accept = 'image/*'; 选图.style.display = 'none'; 根.appendChild(选图);
   let 换谁 = '', 换图票;
   const 头像忙 = new Set();
-  const 保存头像 = async (键, 文件, 时票) => {
+  const 保存头像 = async (键, 图, 时票) => {
     if (头像忙.has(键)) return;
     头像忙.add(键);
     const 库键 = JSON.parse(键), [类别] = 库键;
     try {
-      await 验证图片(文件);
+      let 文件 = 图.图片;
+      if (图.来源 === 'github') {
+        try {
+          文件 = await 人物图片.取头像副本(图);
+          await 验证图片(文件);
+        } catch { return; }
+      } else await 验证图片(文件);
+      if (!宿主.isConnected) return;
       await 图库操作('readwrite', 表 => 表.put(文件, 库键));
       更新头像缓存(键, 文件);
-      if (手机交互状态.有效(时票)) 渲染(true);
+      if (手机交互状态.有效(时票)) {
+        渲染(true);
+        return true;
+      }
     } catch (error) {
       console.warn(`[星陨之后·手机] ${类别}保存失败`, error);
       宿窗.toastr?.error?.(`${类别}保存失败，请检查图片格式和浏览器存储空间。`);
@@ -65,7 +75,7 @@
   选图.addEventListener('change', () => {
     const 文件 = 选图.files?.[0];
     选图.value = '';
-    if (文件 && 换谁 && 换图票) void 保存头像(换谁, 文件, 换图票);
+    if (文件 && 换谁 && 换图票) void 保存头像(换谁, { 来源: 'local', 图片: 文件 }, 换图票);
   });
   // 相册事件
   const 选相册 = document.createElement('input'); 选相册.type = 'file'; 选相册.accept = 'image/*'; 选相册.multiple = true; 选相册.style.display = 'none'; 根.appendChild(选相册);
@@ -84,7 +94,7 @@
     }, 加图票);
   });
   选('#body').addEventListener('click', async e => {
-    const t = e.target.closest('.g-add, .g-nav, .g-img, .g-del, .g-first'); if (!t) return;
+    const t = e.target.closest('.g-add, .g-nav, .g-img, .g-avatar, .g-del, .g-first'); if (!t) return;
     e.stopPropagation();
     const 名 = t.dataset.g;
     相册.操作.add(名);
@@ -95,6 +105,16 @@
     if (t.classList.contains('g-nav')) return 翻(名, Number(t.dataset.d));
     if (t.classList.contains('g-img')) return 翻(名, 1);
     const 图 = 当前相册图(名);
+    if (t.classList.contains('g-avatar')) {
+      const 键 = 头像键(名);
+      if (头像忙.has(键)) return;
+      相册.删 = ''; 相册.删图 = undefined;
+      t.textContent = '保存中…';
+      const 成功 = await 保存头像(键, 图, 手机交互状态.票());
+      if (成功) 宿窗.toastr?.success?.('已设为头像');
+      else t.textContent = '设为头像';
+      return;
+    }
     if (!图 || 图.来源 !== 'local') return;
     const i = 图.本地序号;
     if (t.classList.contains('g-first') && i > 0) return 编辑相册(名, 列 => {

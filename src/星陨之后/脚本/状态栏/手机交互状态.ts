@@ -20,7 +20,7 @@ export function 创建手机交互状态(根: ShadowRoot, 宿主: HTMLElement) {
     if (d.facilityStaff !== undefined) return JSON.stringify(['staff', d.facilityStaff, d.staffDelta]);
     if (d.av !== undefined) return `avatar-edit:${d.av}`;
     if (d.avview !== undefined) return `avatar-view:${d.avview}`;
-    if (d.g !== undefined) return JSON.stringify(['gallery', d.g, ['g-add', 'g-nav', 'g-first', 'g-del', 'g-img'].find(c => 元素.classList.contains(c)), d.d]);
+    if (d.g !== undefined) return JSON.stringify(['gallery', d.g, ['g-add', 'g-nav', 'g-avatar', 'g-first', 'g-del', 'g-img'].find(c => 元素.classList.contains(c)), d.d]);
     if (d.outfitPart !== undefined) return JSON.stringify(['outfit', d.outfitPerson, d.outfitPart]);
     if (d.xyStat !== undefined) return JSON.stringify(['stat', d.xyStat, 元素.closest<HTMLElement>('[data-phone-action]')?.dataset.phoneAction]);
     if (d.npcDelete !== undefined) return `delete:${d.npcDelete}`;

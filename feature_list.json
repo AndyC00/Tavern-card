@@ -9,12 +9,12 @@
       "status": "awaiting_manual",
       "scope": ["src/星陨之后", "qa/星陨之后", "PROGRESS.md", "DECISIONS.md", "feature_list.json", "session-handoff.md"],
       "dependencies": [],
-      "acceptance": ["目录每脚本实例只请求一次，按原始人物键精确匹配并递归发现图片，重载后自动读取仓库变动。", "远程自然排序在前，本地上传在后，自定义头像优先，编辑只操作本地图片且兼容旧图库。", "按需加载、十秒超时，远程失败不显示破图或应用错误，不干扰导航和本地功能。"],
+      "acceptance": ["目录每脚本实例只请求一次，按原始人物键精确匹配并递归发现图片，重载后自动读取仓库变动。", "远程自然排序在前，本地上传在后，自定义头像优先，编辑只操作本地图片且兼容旧图库。", "按需加载、十秒超时，远程失败不显示破图或应用错误，不干扰导航和本地功能。", "当前相册的远程或本地照片可设为人物头像，独立保存在本机，离线或删除原图后仍可查看。"],
       "required_gates": ["local", "browser", "host"],
       "evidence": [
         { "gate": "local", "command": "pnpm.cmd check；node --test src/星陨之后/工具/GitHub人物图片.test.mjs src/星陨之后/工具/手机交互状态.test.mjs", "result": "PASS", "record": "qa/星陨之后/GitHub人物图片.md" },
         { "gate": "browser", "command": "CHROME_BIN 指向本机 Chrome，node qa/星陨之后/host/phone-browser.mjs、status-browser.mjs、resource-browser.mjs", "result": "PASS", "record": "qa/星陨之后/GitHub人物图片.md" },
-        { "gate": "host", "command": "同一 PNG 在专用 TauriTavern 验证在线头像、相册、本地上传和离线降级", "result": "NOT_RUN", "record": "qa/星陨之后/GitHub人物图片.md" }
+        { "gate": "host", "command": "同一 PNG 在专用 TauriTavern 验证在线头像、相册、本地上传、相册设为头像和离线重开", "result": "NOT_RUN", "record": "qa/星陨之后/GitHub人物图片.md" }
       ],
       "next_step": "指定专用 TauriTavern 资料，按 GitHub人物图片.md 验证同一 PNG，不写入现有玩家档。"
     },

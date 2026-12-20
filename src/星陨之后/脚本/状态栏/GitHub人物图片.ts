@@ -25,21 +25,21 @@ export function 创建人物图片资源(环境 = window, 超时 = 10000) {
   let 目录请求: Promise<void> | undefined, 索引 = new Map<string, 远程写真[]>(), 销毁 = false;
   const 成功 = new Set<string>(), 失败 = new Set<string>(), 读取中 = new Map<string, Promise<boolean>>();
   const 取消 = new Set<() => void>();
-  const 读取图片目录 = () => 目录请求 ??= (async () => {
+  const 读取资源 = async <T>(地址: string, 解析: (响应: Response) => Promise<T>, cache: RequestCache) => {
     const 控制 = new AbortController(), 停止 = () => 控制.abort();
     取消.add(停止);
     const 定时 = setTimeout(停止, 超时);
     try {
-      if (销毁) return;
-      const 响应 = await 环境.fetch('https://api.github.com/repos/AndyC00/Tavern-card/git/trees/main?recursive=1', {
-        signal: 控制.signal, credentials: 'omit', cache: 'no-cache',
-      });
-      if (!响应.ok) return;
-      const 新索引 = 建立人物图片索引(await 响应.json());
-      if (!销毁) 索引 = 新索引;
-    } catch { /* 远程读取失败保持本地功能。 */ }
-    finally { clearTimeout(定时); 取消.delete(停止); }
-  })();
+      if (销毁) throw Error('disposed');
+      const 响应 = await 环境.fetch(地址, { signal: 控制.signal, credentials: 'omit', cache });
+      if (!响应.ok) throw Error(String(响应.status));
+      return await 解析(响应);
+    } finally { clearTimeout(定时); 取消.delete(停止); }
+  };
+  const 读取图片目录 = () => 目录请求 ??= 读取资源(
+    'https://api.github.com/repos/AndyC00/Tavern-card/git/trees/main?recursive=1',
+    async 响应 => 建立人物图片索引(await 响应.json()), 'no-cache',
+  ).then(新索引 => { if (!销毁) 索引 = 新索引; }).catch(() => { /* 读取失败保留本地相册。 */ });
   const 获取人物图片 = (名: string) => (索引.get(名) || []).filter(图 => !失败.has(图.链接));
   const 加载远程图片 = (图: 远程写真): Promise<boolean> => {
     const 链接 = 图.链接;
@@ -72,6 +72,7 @@ export function 创建人物图片资源(环境 = window, 超时 = 10000) {
   };
   return {
     读取图片目录, 获取人物图片, 加载远程图片, 获取默认头像,
+    取头像副本: (图: 远程写真) => 读取资源(图.链接, 响应 => 响应.blob(), 'force-cache'),
     已加载: (图: 远程写真) => 成功.has(图.链接),
     销毁: () => { 销毁 = true; for (const 停止 of [...取消]) 停止(); 索引.clear(); 成功.clear(); 失败.clear(); 读取中.clear(); },
   };
