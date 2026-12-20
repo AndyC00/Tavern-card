@@ -462,7 +462,10 @@ const 记录 = object({
   })).optional().catch(undefined),
   搜刮结果: z.object({
     楼层: z.number().int().nonnegative(), 页: z.number().int().nonnegative(), 正文: z.number(),
-    提示: z.array(z.string()), 补单: z.object({ 地点: z.string(), 来源: z.string().optional(), 来源编号: z.string().optional() }).optional(),
+    提示: z.array(z.string()), 补单: z.object({
+      地点: z.string(), 来源: z.string().optional(), 来源编号: z.string().optional(),
+      证据: z.string().optional(), 已入账: z.record(z.string(), z.number().int().positive()).optional(),
+    }).optional(),
   }).optional().catch(undefined),
   搜刮点: z.record(z.string(), z.object({
     名称: z.string(), 地点: z.string(), 风险: z.string(), 已打开: z.boolean(),

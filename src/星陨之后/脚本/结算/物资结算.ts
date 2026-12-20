@@ -249,6 +249,16 @@ function 结算物资操作(s: 状态提示记录, 前: 状态提示记录 | nul
     try { 通报.push('【交易已结算】' + 成交报价(s, 成交)); }
     catch (error) { 通报.push(`【交易未结算】${(error as Error).message}`); }
   }
+  const 补单 = 记.搜刮结果?.补单 as 搜刮补单 | undefined;
+  if (补单?.证据 && !补单.已入账) {
+    const 新增 = new Map<string, number>();
+    for (const [键, 项] of Object.entries<状态提示记录>(s.物资.库存)) {
+      const 名称 = 项.名称 || 键;
+      const 增量 = num(项.数量) - num(前库[键]?.数量);
+      if (增量 > 0 && 补单.证据.includes(名称)) 新增.set(名称, (新增.get(名称) ?? 0) + 增量);
+    }
+    补单.已入账 = Object.fromEntries(新增);
+  }
 }
 
 function 准备剧情交易(s: 状态提示记录, 前: 状态提示记录, 通报: string[], 申请: 物资条款 | undefined,

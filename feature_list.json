@@ -3,6 +3,22 @@
   "project": "星陨之后",
   "features": [
     {
+      "id": "CARD-LOOT-UI",
+      "name": "修复搜刮面板漏触发",
+      "description": "按玩家动作及本轮搜获证据显示清单或手动补单。",
+      "status": "awaiting_manual",
+      "scope": ["src/星陨之后", "qa/星陨之后", "PROGRESS.md", "DECISIONS.md", "feature_list.json", "session-handoff.md"],
+      "dependencies": [],
+      "acceptance": ["明确搜刮后纯文字列表可手动补单并领取，普通询问不会触发，已入账数量不重复领取。"],
+      "required_gates": ["local", "browser", "host"],
+      "evidence": [
+        { "gate": "local", "command": "pnpm.cmd check", "result": "PASS", "record": "qa/星陨之后/搜刮验证.md" },
+        { "gate": "browser", "command": "node qa/星陨之后/host/status-browser.mjs", "result": "PASS", "record": "qa/星陨之后/搜刮验证.md" },
+        { "gate": "host", "command": "TauriTavern 专用资料验证搜刮补单和领取", "result": "NOT_RUN", "record": "qa/星陨之后/搜刮验证.md" }
+      ],
+      "next_step": "用指定的专用资料验证同一 PNG 的搜刮补单和领取。"
+    },
+    {
       "id": "CARD-STANDARD-START",
       "name": "标准聚落开局与五天粮七天水",
       "description": "按人口一次确认设施、岗位和公共储备，保留空白、自定义和旧档。",

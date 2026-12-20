@@ -6,6 +6,7 @@
 
 ## 当前状态 / Current State
 
+CARD-LOOT-UI 已修复搜刮触发和手动补单，待专用资料验收。
 标准聚落开局进行中。已完成四档人口的设施、分工与公共储备计算和日结测试，尚未接入开局表单。
 已确认的范围见 [D-021](DECISIONS.md#开局与居民)。
 
@@ -16,6 +17,7 @@
 ## 验证证据 / Verification Evidence
 
 - `pnpm.cmd check` 通过。四档均在第六天缺粮、第八天缺水，补岗和补建后模拟至第十四天无短缺。
+- [搜刮验证](qa/星陨之后/搜刮验证.md)本地与隔离 Chrome 通过，真实宿主 NOT_RUN。
 - 开局浏览器与真实 TauriTavern 均为 `NOT_RUN`。详见[开局验证](qa/星陨之后/开局验证.md)。
 
 ## 下一步 / Next steps

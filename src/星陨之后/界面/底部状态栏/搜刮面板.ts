@@ -90,7 +90,7 @@ function 当前搜刮面板内容() {
         aria-label="收取一件${esc(物.名称 || 物.键)}"${禁用}>+1</button></div>`).join('')}</section>`).join('');
   return `${待确认.length ? 地点 : ''}${搜刮.点.length || 搜刮.结果 ? `<header class="loot-heading"><h2>搜刮</h2><div class="loot-load"><span>剩余负重</span> <b>${千克文本(搜刮.负重.剩余)}</b></div></header>` : ''}${来源}
     <div class="loot-actions">${搜刮.点.length ? `<button type="button" data-loot-all${禁用}>一键收取</button><small>优先收取较轻的物品，装不下的留在原处。</small>` : ''}
-    ${搜刮.结果?.补单 ? `<button type="button" data-loot-recover${禁用}>补清单</button>` : ''}
+    ${搜刮.结果?.补单 ? `<button type="button" data-loot-recover${禁用}>补清单</button><small>点击后调用模型核对本轮正文，物品仍需手动领取。</small>` : ''}
     <span class="loot-receipt" role="status">${[...(搜刮.结果?.提示 ?? []), 搜刮提交中 || 搜刮提示].filter(Boolean).map(esc).join('<br>')}</span></div>`;
 }
 

@@ -138,6 +138,24 @@ try {
       assert.ok((await frame.locator('#head .meta').textContent()).includes(probe), 'HTML in state must remain text');
       assert.equal(await frame.locator('#head img').count(), 0, 'State escaped into HTML');
       if (mode === 'direct') {
+        await frame.locator('#bar').evaluate(() => {
+          window.补单次数 = 0;
+          window.星陨之后_搜刮 = {
+            查看: () => ({
+              票据: { 楼层: 2, 页: 0, 聊天: window.SillyTavern.getCurrentChatId(), 正文: window.fixtureRows[2].mes }, 负重: { 剩余: 1000 },
+              结果: { 提示: ['本轮缺少搜刮清单。'], 补单: {} }, 点: [],
+            }),
+            补单: () => { window.补单次数++; throw Error('补清单超时，请重试。'); },
+          };
+        });
+        const recover = frame.locator('[data-loot-recover]');
+        await recover.waitFor({ timeout: 9000 });
+        assert.equal(await recover.evaluate(() => window.补单次数), 0);
+        await recover.click();
+        assert.match(await frame.locator('#loot').innerText(), /补清单超时/);
+        assert.equal(await recover.evaluate(() => window.补单次数), 1);
+        assert.ok(await recover.isEnabled());
+        await recover.evaluate(() => { delete window.星陨之后_搜刮; });
         const tabs = frame.locator('#tabs button');
         for (const width of [320, 390, 900]) {
           await page.setViewportSize({ width, height: 900 });
