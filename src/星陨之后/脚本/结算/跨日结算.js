@@ -250,8 +250,8 @@
     const 身体初始化 = 前?.开局?.已完成 ? 保护身体记录(stat, 前, 开局写入, 身体通报) : new Set();
     const 身体反馈 = stat.记录?.身体记录反馈;
     if (stat.记录) delete stat.记录.身体记录反馈;
-    const 身体正文 = 回复?.role === 'assistant' && !回复.is_hidden && !Mvu.isDuringExtraAnalysis()
-      ? 本次剧情正文(回复.message || 原文) : '';
+    const 身体正文 = 回复?.role === 'assistant' && !回复.is_hidden
+      ? 本次剧情正文(回复.message) : '';
     const 身体上下文 = { 前, 正文: 身体正文, 初始化: 身体初始化 };
     if (前?.开局?.已完成 && 身体反馈 !== undefined) {
       if (按时点结算) 身体通报.push('【身体记录】跨日或分段事件需在实际时间节点提交增量，终点申请未入账。');

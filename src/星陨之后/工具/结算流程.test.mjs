@@ -2865,6 +2865,45 @@ test('身体记录正式事件链逐项接纳明确发生的加一加二加三�
   }
 });
 
+test('身体记录普通及额外解析均以当前助手正文核准增量，补丁自身不能提供依据', async () => {
+  for (const 额外解析 of [false, true]) {
+    const 初 = 身体初值();
+    for (const 项目 of 身体项目) 初.人物.苏婉.身体记录[项目] = 0;
+    const 环 = 环境(初);
+    环.ctx.Mvu.isDuringExtraAnalysis = () => 额外解析;
+    const 申请 = 身体项目.map(项目 => 身体申请(项目));
+    const 正文 = 申请.map(项 => 项.依据).join('');
+    const 后 = await 环.更新('继续当前场景。', { '/记录/身体记录反馈': 申请 }, 正文);
+    assert.deepEqual(身体总值(后), [1, 1, 1, 1], `额外解析=${额外解析}`);
+    const 重析 = await 身体同楼解析(环, 后, { '/记录/身体记录反馈': 申请 });
+    assert.deepEqual(身体总值(重析), [1, 1, 1, 1], '重解析不能重复累计');
+
+    const 补丁 = '<UpdateVariable><JSONPatch>' + JSON.stringify([
+      { op: 'add', path: '/记录/身体记录反馈', value: 申请 },
+    ]) + '</JSONPatch></UpdateVariable>';
+    for (const 消息 of ['苏婉正在休息。', '', 补丁, '<analysis>' + 正文 + '</analysis>']) {
+      const 伪证 = 环境(身体初值());
+      伪证.ctx.Mvu.isDuringExtraAnalysis = () => 额外解析;
+      const 未发生 = await 伪证.更新('继续。', {}, 消息);
+      const 拒绝 = await 身体同楼解析(伪证, 未发生, { '/记录/身体记录反馈': 申请 }, 正文 + 补丁);
+      assert.deepEqual(身体总值(拒绝), [20, 20, 20, 20], '缺少可见正文依据时不能使用解析文本补证');
+      assert.match(拒绝.记录.结算.报告, /缺少有效事件依据/);
+    }
+  }
+});
+
+test('身体记录额外解析的跨日节点使用实际正文且保留按时点计数', async () => {
+  const 环 = 环境(身体初值({ 世界: { 天数: 8, 时间: '23:40' } }));
+  环.ctx.Mvu.isDuringExtraAnalysis = () => true;
+  const 申请 = 身体申请('无保护内射');
+  const 后 = await 环.更新('过一小时。', { '/记录/时间推进': { 分钟: 60, 节点: [
+    { 分钟: 30, 变化: [{ 路径: '/记录/身体记录反馈', 值: [申请] }] },
+  ] } }, 申请.依据);
+  assert.equal(后.世界.天数, 9);
+  assert.equal(后.人物.苏婉.身体记录.无保护内射, 21);
+  assert.equal(后.人物.苏婉.身体记录.受孕窗风险, 8);
+});
+
 test('身体记录直接设置总值包括旧值加一全部拒绝，其他天气补丁正常', async () => {
   for (const 总值 of [0, 19, 21, 999999]) {
     const 环 = 环境(身体初值());

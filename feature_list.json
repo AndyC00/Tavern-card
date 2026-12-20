@@ -295,14 +295,18 @@
         "口腔、阴道、肛门、无保护内射总值禁止AI直接赋值、下降、清零及父级/移动旁路，仅核准1～3整数正增量，无事件不变。",
         "每人每项每助手楼层备选累计最多+3，续写共享、重复解析防重、备选隔离；可信待补字段仅一次初始化，玩家编辑和旧档历史值保留。",
         "受孕窗风险只来自核准新增量，跨日节点按发生时点计算，截断后的节点不入账。",
+        "手机持续打开时四项累计与同楼变量一致，普通及额外解析的合法增量可入账；保留旧值，历史漏记不自动补录。",
         "定向回归与pnpm check通过；真实宿主未执行则保持awaiting_manual，不操作当前玩家资料。"
       ],
       "required_gates": ["local", "host"],
       "evidence": [
         { "gate": "local", "command": "Node v26.13.1 pnpm.cmd check（含身体记录与结算流程）", "result": "PASS", "record": "qa/星陨之后/构件与同步.md" },
-        { "gate": "host", "command": "专用TauriTavern同一PNG的身体记录更新与保存验收", "result": "NOT_RUN", "record": "qa/星陨之后/构件与同步.md" }
+        { "gate": "host", "command": "专用TauriTavern同一PNG的身体记录更新与保存验收", "result": "NOT_RUN", "record": "qa/星陨之后/构件与同步.md" },
+        { "gate": "local", "command": "Node v26.13.1 pnpm.cmd check；node --test src/星陨之后/工具/身体记录.test.mjs src/星陨之后/工具/结算流程.test.mjs", "result": "PASS", "record": "qa/星陨之后/构件与同步.md" },
+        { "gate": "browser", "command": "CHROME_BIN=本机Chrome node qa/星陨之后/host/phone-browser.mjs；node qa/星陨之后/host/status-browser.mjs；node qa/星陨之后/host/resource-browser.mjs", "result": "PASS", "record": "qa/星陨之后/构件与同步.md" },
+        { "gate": "host", "command": "本版PNG的专用TauriTavern同楼身体累计、解析模式、防重及保存重开验收", "result": "NOT_RUN", "record": "qa/星陨之后/构件与同步.md" }
       ],
-      "next_step": "等专用真实宿主核对增量、防重与重开保存。"
+      "next_step": "指定专用资料，核对本版PNG的同楼四项自动刷新、实际MVU解析模式、防重、续写、备选及保存重开。"
     },
     {
       "id": "CARD-BASE-LIST",

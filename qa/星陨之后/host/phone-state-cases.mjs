@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+
+export async function 验证身体计数同步(page, activate, close, ball) {
+  const phone = page.locator('#星陨手机宿主 #phone');
+  const body = phone.locator('#body');
+  const 项目 = ['口腔', '阴道', '肛门', '无保护内射'];
+  const 读计数 = () => body.locator('.counts .cnt[data-phone-action] b').allTextContents();
+  const 等计数 = async 值 => {
+    await page.waitForFunction(值 => {
+      const 根 = document.getElementById('星陨手机宿主').shadowRoot;
+      return JSON.stringify([...根.querySelectorAll('.counts .cnt[data-phone-action] b')].map(el => el.textContent)) === JSON.stringify(值);
+    }, 值.map(String));
+    assert.deepEqual(await 读计数(), 值.map(String));
+  };
+  await page.evaluate(() => {
+    window.rows.at(-1).variables[0].stat_data.人物.苏婉 = {
+      性别: '女', 状态: '同行', 身体记录: { 口腔: 0, 阴道: 2, 肛门: 3, 无保护内射: 4 },
+    };
+  });
+  await activate(ball);
+  await activate(phone.locator('#family-app'));
+  await activate(phone.locator('#contact-strip [data-n="苏婉"]'));
+  await 等计数([0, 2, 3, 4]);
+
+  // MVU 的结束事件发生在楼层写回之前；写回后的宿主事件应补上这次刷新。
+  for (const [延迟, 事件, 值] of [
+    [5, 'message-updated', [1, 2, 3, 4]],
+    [150, 'message-rendered', [2, 5, 6, 7]],
+    [500, 'message-updated', [3, 8, 9, 10]],
+  ]) {
+    await page.evaluate(async ({ 延迟, 事件, 项目, 值 }) => {
+      for (const f of window.__phoneEvents['mvu-ended']) f();
+      await new Promise(resolve => setTimeout(resolve, 延迟));
+      Object.assign(window.rows.at(-1).variables[0].stat_data.人物.苏婉.身体记录, Object.fromEntries(项目.map((k, i) => [k, 值[i]])));
+      for (const f of window.__phoneEvents[事件]) f(window.rows.length - 1);
+    }, { 延迟, 事件, 项目, 值 });
+    await 等计数(值);
+  }
+
+  // 丢失写回事件时仍能读到同楼新值，状态未变时保留现有 DOM。
+  await page.evaluate(() => {
+    const 根 = document.getElementById('星陨手机宿主').shadowRoot;
+    window.__countNode = 根.querySelector('.counts');
+  });
+  await page.waitForTimeout(2200);
+  assert.equal(await page.evaluate(() => window.__countNode.isConnected), true, '无变化的定时检查不能重绘');
+  await page.evaluate(() => { window.rows.at(-1).variables[0].stat_data.人物.苏婉.身体记录.口腔 = 11; });
+  await 等计数([11, 8, 9, 10]);
+
+  await close();
+  const 收起读取 = await page.evaluate(() => window.__phoneReads);
+  await page.waitForTimeout(2200);
+  assert.equal(await page.evaluate(() => window.__phoneReads), 收起读取, '手机关闭时停止读取');
+  await page.evaluate(() => { window.rows = JSON.parse(JSON.stringify(window.rows)); });
+  await activate(ball);
+  await 等计数([11, 8, 9, 10]);
+  await page.evaluate(() => window.__星陨手机__.销毁());
+  const 销毁读取 = await page.evaluate(() => window.__phoneReads);
+  await page.waitForTimeout(2200);
+  assert.equal(await page.evaluate(() => window.__phoneReads), 销毁读取, '销毁后停止读取');
+  assert.equal(await page.evaluate(() => Object.values(window.__phoneEvents).every(项 => 项.size === 0)), true, '销毁后解绑事件');
+  console.log('PASS 身体计数：同楼四项、延迟写回、丢失事件、无变化不重绘、关闭/销毁、JSON重开');
+}

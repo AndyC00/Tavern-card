@@ -43,7 +43,12 @@ import { 创建人物图片资源 } from './GitHub人物图片.ts'; // @inline
   const 停止数值编辑 = 挂数值编辑(选('#body'), 选('.screen'), () => 读状态楼层()?.选项.message_id, () => 渲染(true), 连接.等待);
   // ---------- 事件 ----------
   const 解绑 = [];
-  let 刷新定时;
+  let 刷新定时, 自动刷新定时;
+  const 设置自动刷新 = 开 => {
+    clearTimeout(刷新定时);
+    clearInterval(自动刷新定时);
+    if (开) 自动刷新定时 = setInterval(() => 渲染(), 2000);
+  };
   const 排队刷新 = () => {
     if (!机.classList.contains('on')) { 球.classList.add('new'); return; }
     clearTimeout(刷新定时);
@@ -54,7 +59,7 @@ import { 创建人物图片资源 } from './GitHub人物图片.ts'; // @inline
     监听('xingyun_stat_edited', 排队刷新);
     if (typeof tavern_events !== 'undefined') {
       监听(tavern_events.MESSAGE_RECEIVED, id => { setTimeout(() => 补占位(id), 600); 排队刷新(); });
-      for (const e of ['CHAT_CHANGED', 'MESSAGE_SENT', 'MESSAGE_DELETED', 'MESSAGE_SWIPED', 'MESSAGE_EDITED', 'GENERATION_ENDED', 'GENERATION_STOPPED']) {
+      for (const e of ['CHAT_CHANGED', 'MESSAGE_SENT', 'MESSAGE_DELETED', 'MESSAGE_SWIPED', 'MESSAGE_EDITED', 'MESSAGE_UPDATED', 'CHARACTER_MESSAGE_RENDERED', 'GENERATION_ENDED', 'GENERATION_STOPPED']) {
         if (tavern_events[e]) 监听(tavern_events[e], 排队刷新);
       }
       for (const e of ['MESSAGE_SENT', 'MESSAGE_RECEIVED', 'MESSAGE_DELETED', 'MESSAGE_SWIPED', 'MESSAGE_UPDATED', 'USER_MESSAGE_RENDERED', 'CHARACTER_MESSAGE_RENDERED', 'MORE_MESSAGES_LOADED']) {
@@ -74,7 +79,7 @@ import { 创建人物图片资源 } from './GitHub人物图片.ts'; // @inline
   更新历史折叠();
   const 手机 = {
     销毁: () => {
-      clearTimeout(刷新定时);
+      设置自动刷新(false);
       手机交互状态.销毁();
       解绑.forEach(f => f());
       宿窗.removeEventListener('resize', 改尺寸);

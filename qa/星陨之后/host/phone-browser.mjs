@@ -8,6 +8,7 @@ import { chromium } from 'playwright-core';
 import { defaultPngPath, readCardPng } from '../artifact.mjs';
 import { 建筑蓝图表 } from '../../../src/星陨之后/共用/建筑目录.ts';
 import { 安装图片夹具, 验证人物图片 } from './phone-images-cases.mjs';
+import { 验证身体计数同步 } from './phone-state-cases.mjs';
 
 const card = readCardPng(await readFile(process.argv[2] ?? defaultPngPath)).card.data;
 const scripts = card.extensions.tavern_helper.scripts;
@@ -31,8 +32,10 @@ function installBridge() {
       parent.__resourceReads++;
       return structuredClone(parent.scripts);
     },
-    getVariables: ({ type, message_id }) =>
-      type === 'message' ? structuredClone(parent.rows.at(message_id)?.variables?.[0] ?? {}) : {},
+    getVariables: ({ type, message_id }) => {
+      parent.__phoneReads++;
+      return type === 'message' ? structuredClone(parent.rows.at(message_id)?.variables?.[0] ?? {}) : {};
+    },
     getChatMessages: id => {
       const r = parent.rows.at(id);
       return r
@@ -48,9 +51,14 @@ function installBridge() {
           ]
         : [];
     },
-    waitGlobalInitialized: name => (name === '星陨之后_建筑' ? Promise.resolve() : new Promise(() => {})),
-    eventOn: () => ({ stop() {} }),
-    tavern_events: {},
+    waitGlobalInitialized: name => (['星陨之后_建筑', 'Mvu'].includes(name) ? Promise.resolve() : new Promise(() => {})),
+    eventOn: (event, callback) => {
+      const callbacks = parent.__phoneEvents[event] ??= new Set();
+      callbacks.add(callback);
+      return { stop: () => callbacks.delete(callback) };
+    },
+    Mvu: { events: { VARIABLE_UPDATE_ENDED: 'mvu-ended' } },
+    tavern_events: { MESSAGE_UPDATED: 'message-updated', CHARACTER_MESSAGE_RENDERED: 'message-rendered', CHAT_CHANGED: 'chat-changed' },
   });
 }
 function installService() {
@@ -82,7 +90,7 @@ const server = createServer((req, res) => {
     ],
     '/host.js': [
       'text/javascript',
-      `window.rows=${JSON.stringify(rows)}; window.scripts=${JSON.stringify(scripts)}; window.__resourceReads=0; window.SillyTavern={getContext:()=>({getCurrentChatId:()=>'phone-regression'})};`,
+      `window.rows=${JSON.stringify(rows)}; window.scripts=${JSON.stringify(scripts)}; window.__resourceReads=0; window.__phoneReads=0; window.__phoneEvents={}; window.SillyTavern={getContext:()=>({getCurrentChatId:()=>'phone-regression'})};`,
     ],
     '/service': ['text/html', '<!doctype html><body><script src="/service.js"></script>'],
     '/service.js': ['text/javascript', `(${installService.toString()})();`],
@@ -260,6 +268,7 @@ try {
       1,
       'Phone base management reuses the single persisted resource read',
     );
+    await 验证身体计数同步(page, activate, close, ball);
     assert.deepEqual(errors, []);
     console.log(
       `PASS ${width}px ${input}: click stays put, manual drag, cancel, detached service hot reload, readable base`,

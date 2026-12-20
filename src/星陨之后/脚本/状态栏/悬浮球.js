@@ -16,6 +16,7 @@
   const 开关 = 开 => {
     if (!开) 手机交互状态.收起();
     机.classList.toggle('on', 开);
+    设置自动刷新(开);
     球.classList.toggle('hide', 开);   // 窄屏时手机打开就藏起小球，用右上角的 ✕ 收起
     if (开) { 球.classList.remove('new'); 摆机(); 渲染(true); }
   };
