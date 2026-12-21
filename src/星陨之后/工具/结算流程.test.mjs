@@ -274,9 +274,10 @@ test('底栏允许直接点候选确认搜刮来源，另一备选无法提交�
   assert.doesNotMatch(面板.innerHTML, /地点待确认/);
 });
 
-function 环境(初 = 初值()) {
+function 环境(初 = 初值(), 自动分类 = true) {
   const 楼 = [{ role: 'assistant', message: '开场', swipes: ['开场'], data: { stat_data: 初 }, message_id: 0, swipe_id: 0 }];
-  const 监听 = new Map(), 请求 = [], 服务 = new Map();
+  const 监听 = new Map(), 请求 = [], 分类请求 = [], 分类参考 = new Map(), 分类定时 = [];
+  const 服务 = new Map();
   let 输入框 = '';
   let 回执序号 = 0;
   const 注册 = (键, 回调) => {
@@ -297,30 +298,47 @@ function 环境(初 = 初值()) {
     crypto: { randomUUID: () => `test-${++回执序号}` },
     console: { debug() {}, info() {}, warn() {}, error: (...内容) => assert.fail(内容.join(' ')) },
     eventOn: 注册, eventMakeFirst: 注册, eventMakeLast: 注册, eventEmit: async () => {}, initializeGlobal: (键, 值) => 服务.set(键, 值),
-    setTimeout, clearTimeout, performance,
+    setTimeout: (回调, 毫秒) => 毫秒 === 80 ? (分类定时.push(回调), undefined) : setTimeout(回调, 毫秒),
+    clearTimeout, performance, stopGenerationById() {},
     waitGlobalInitialized: async () => {},
     SillyTavern: { getCurrentChatId: () => '测试存档' },
     tavern_events: { MESSAGE_RECEIVED: '消息', GENERATION_AFTER_COMMANDS: '生成', CHAT_COMPLETION_PROMPT_READY: '提示词',
       GENERATION_ENDED: '生成结束', GENERATION_STOPPED: '停止', CHAT_CHANGED: '切换', GENERATE_AFTER_COMBINE_PROMPTS: '纯文本',
-      GENERATION_STARTED: '生成开始', WORLDINFO_ENTRIES_LOADED: '世界书' },
+      MESSAGE_UPDATED: '消息更新', GENERATION_STARTED: '生成开始', WORLDINFO_ENTRIES_LOADED: '世界书' },
     Mvu: { events: { VARIABLE_UPDATE_STARTED: '开始', COMMAND_PARSED: '补丁', VARIABLE_UPDATE_ENDED: '结束' },
       getMvuData: 读变量, replaceMvuData: 写变量, isDuringExtraAnalysis: () => false },
     getLastMessageId: () => 楼.length - 1, getChatMessages: 读消息, getVariables: 读变量, replaceVariables: 写变量,
-    generateRaw: async 配置 => { 请求.push(配置); return '两份史料的先后顺序可核实。'; },
+    generateRaw: async 配置 => {
+      if (配置.tools) {
+        分类请求.push(配置);
+        const { items } = JSON.parse(配置.ordered_prompts[1].content);
+        return { content: '', tool_calls: [{ type: 'function', function: { name: 'classify_loot_items',
+          arguments: JSON.stringify({ items: items.map(物 => ({ id: 物.id, category: 分类参考.get(物.name) ?? '其他' })) }) } }] };
+      }
+      请求.push(配置);
+      return '两份史料的先后顺序可核实。';
+    },
     createChatMessages: async 消息 => { for (const { role, message } of 消息) 新楼(role, message); },
     setChatMessages: async 消息 => { for (const { message_id, ...更改 } of 消息) Object.assign(楼[message_id], 更改); },
     triggerSlash: async () => {},
   };
   runInNewContext(脚本.find(项 => 项.name.endsWith('_结算')).content
-    .replace('globalThis.__星陨结算__ = {', 'globalThis.__星陨结算__ = { 读快照变量, 写快照变量, 压缩快照档案,'), ctx);
+    .replace('globalThis.__星陨结算__ = {', 'globalThis.__星陨结算__ = { 自动搜刮分类, 调度搜刮分类, 读快照变量, 写快照变量, 压缩快照档案,'), ctx);
   const 发事件 = async (键, ...参数) => {
     for (const 回调 of 监听.get(键) ?? []) await 回调(...参数);
+    if (自动分类 && 键 === '消息') await ctx.__星陨结算__.自动搜刮分类();
   };
   const 新楼 = (role, message) => 楼.push({ role, message, swipes: [message], data: {}, message_id: 楼.length, swipe_id: 0 }) - 1;
   const 末状态 = () => ctx.__星陨结算__.读快照变量({ type: 'message', message_id: 楼.length - 1 }).stat_data;
   const 就绪 = new Promise(resolve => setImmediate(resolve));
   const 更新 = async (输入, 变更, 正文 = '本轮正文。') => {
     await 就绪;
+    const 记分类 = 值 => {
+      if (!值 || typeof 值 !== 'object') return;
+      if (值.名称) 分类参考.set(值.名称, 库存分类.includes(值.分类) ? 值.分类 : '其他');
+      Object.values(值).forEach(记分类);
+    };
+    记分类(变更);
     const 原 = 末状态();
     新楼('user', 输入);
     const id = 新楼('assistant', 正文);
@@ -332,9 +350,10 @@ function 环境(初 = 初值()) {
     当前.stat_data = Schema.parse(当前.stat_data);
     await 发事件('结束', 当前, 前);
     写变量(当前, { message_id: id });
+    if (自动分类) await ctx.__星陨结算__.自动搜刮分类();
     return 末状态();
   };
-  return { 楼, 请求, 服务, 就绪, 新楼, 发事件, 末状态, 更新, ctx, 填输入框: 文本 => { 输入框 = 文本; } };
+  return { 楼, 请求, 分类请求, 分类定时, 服务, 就绪, 新楼, 发事件, 末状态, 更新, ctx, 填输入框: 文本 => { 输入框 = 文本; } };
 }
 
 test('剧情推进按需准备，在正常正文请求中单独注入，并在实际回复上保存纪要与耗时', async () => {
@@ -1777,6 +1796,221 @@ test('正文搜刮补单扣除本轮已入账的同名数量', async () => {
   }) };
   await 服务.补单(查看().票据, 查看().指纹);
   assert.equal(查看().点[0].物品[0].数量, 1);
+});
+
+function 分类函数结果(items, name = 'classify_loot_items') {
+  return { content: '', tool_calls: [{ type: 'function', function: { name, arguments: JSON.stringify({ items }) } }] };
+}
+
+test('主剧情分类由独立函数核准，待选无法领取，批次枚举只含本批编号', async () => {
+  const 环 = 环境(初值(), false);
+  await 环.更新('搜刮木箱', { '/记录/搜刮反馈': { 操作: '查看', 来源: '木箱', 清单: [
+    { 名称: '罐头', 分类: '食物', 数量: 2, 分类状态: '已确认', 分类已请求: true },
+    { 名称: '钳子', 分类: '乱写' }, { 名称: '照片', 分类: '其他' },
+  ] } });
+  const { 查看, 服务, 面板, 刷新 } = 搜刮测试面板(环);
+  assert.ok(查看().点[0].物品.every(物 => 物.分类状态 === '待选' && 物.分类 === '其他' && !物.分类已请求));
+  assert.match(面板.innerHTML, /data-loot-all disabled/);
+  await assert.rejects(服务.执行(查看().票据, 查看().指纹), /先选择/);
+  const 前 = 环.末状态(), 楼数 = 环.楼.length;
+  let 调用 = 0;
+  环.ctx.generateRaw = async 配置 => {
+    调用++;
+    assert.equal(配置.json_schema, undefined);
+    assert.equal(配置.should_silence, true);
+    assert.equal(配置.max_chat_history, 0);
+    assert.equal(配置.tool_choice.function.name, 'classify_loot_items');
+    const 参数 = 配置.tools[0].function.parameters.properties.items.items.properties;
+    assert.deepEqual(Array.from(参数.category.enum), 库存分类);
+    assert.deepEqual(Array.from(参数.id.enum), ['L1', 'L2', 'L3']);
+    assert.doesNotMatch(配置.ordered_prompts[1].content, /分类|记录|人物/);
+    return 分类函数结果([{ id: 'L1', category: '食物' }, { id: 'L2', category: '工具' }, { id: 'L3', category: '其他' }]);
+  };
+  await 环.ctx.__星陨结算__.自动搜刮分类();
+  await 环.ctx.__星陨结算__.自动搜刮分类();
+  assert.equal(调用, 1);
+  assert.deepEqual(环.末状态().物资, 前.物资);
+  assert.deepEqual(环.末状态().世界, 前.世界);
+  assert.equal(环.楼.length, 楼数);
+  assert.deepEqual(Array.from(查看().点[0].物品, 物 => [物.分类, 物.分类状态]), [['食物', '已确认'], ['工具', '已确认'], ['其他', '已确认']]);
+  刷新();
+  assert.doesNotMatch(面板.innerHTML, /data-loot-all disabled/);
+  await 服务.执行(查看().票据, 查看().指纹);
+  assert.equal(环.末状态().物资.库存.罐头.数量, 2);
+});
+
+test('函数分类逐项拒绝未知重复越权及堆叠装备，只领取已确认项', async () => {
+  const 环 = 环境(初值(), false);
+  await 环.更新('搜刮箱子', { '/记录/搜刮反馈': { 清单: [
+    { 名称: '水' }, { 名称: '刀', 数量: 3 }, { 名称: '药' }, { 名称: '布' }, { 名称: '照片' },
+  ] } });
+  环.ctx.generateRaw = async () => 分类函数结果([
+    { id: 'L1', category: '饮水' }, { id: 'L2', category: '武器' },
+    { id: 'L3', category: '药品' }, { id: 'L3', category: '药品' },
+    { id: 'L4', category: '材料', 数量: 100 }, { id: 'L5', category: '纪念品' },
+    { id: '不存在', category: '遗物' },
+  ]);
+  const { 查看, 服务 } = 搜刮测试面板(环);
+  await 服务.分类(查看().票据);
+  assert.equal(查看().点[0].物品.filter(物 => 物.分类状态 === '已确认').length, 1);
+  const 收 = await 服务.执行(查看().票据, 查看().指纹);
+  assert.equal(收.待选, 4);
+  assert.deepEqual(Object.keys(环.末状态().物资.库存), ['水']);
+  const 物 = 查看().点[0].物品.find(物 => 物.名称 === '照片');
+  await 服务.修改分类(查看().票据, 查看().指纹, { 来源: 查看().点[0].编号, 物品: 物.编号 }, '其他');
+  assert.equal(查看().点[0].物品.find(物 => 物.名称 === '照片').分类状态, '已确认');
+});
+
+test('分类函数失败保留清单且自动请求仅一次，主动重试可恢复', async () => {
+  const 错误结果 = ['普通文本', 分类函数结果([], 'wrong'), { content: '', tool_calls: [] },
+    { tool_calls: [{ function: { name: 'classify_loot_items', arguments: 'invalid' } }] },
+    { tool_calls: [...分类函数结果([]).tool_calls, ...分类函数结果([]).tool_calls] }];
+  for (const 结果 of 错误结果) {
+    const 环 = 环境(初值(), false);
+    await 环.更新('搜刮箱子', { '/记录/搜刮反馈': { 清单: [{ 名称: '水', 分类: '饮水' }] } });
+    const { 查看, 服务 } = 搜刮测试面板(环);
+    let 调用 = 0;
+    环.ctx.generateRaw = async () => { 调用++; return 结果; };
+    await 环.ctx.__星陨结算__.自动搜刮分类();
+    await 环.ctx.__星陨结算__.自动搜刮分类();
+    assert.equal(调用, 1);
+    assert.equal(查看().点[0].物品[0].分类状态, '待选');
+    assert.equal(查看().分类中, false);
+    assert.equal(查看().点[0].物品[0].分类已请求, true);
+    环.ctx.generateRaw = async () => 分类函数结果([{ id: 'L1', category: '饮水' }]);
+    await 服务.分类(查看().票据);
+    assert.equal(查看().点[0].物品[0].分类状态, '已确认');
+  }
+});
+
+test('分类请求防并发，迟到响应不能覆盖手选及其他库存变化', async () => {
+  const 环 = 环境(初值(), false);
+  await 环.更新('搜刮木箱', { '/记录/搜刮反馈': { 清单: [{ 名称: '水' }, { 名称: '照片' }] } });
+  const { 查看, 服务 } = 搜刮测试面板(环);
+  let 返回;
+  环.ctx.generateRaw = () => new Promise(resolve => { 返回 = resolve; });
+  const 请求 = 服务.分类(查看().票据);
+  await assert.rejects(服务.分类(查看().票据), /正在分类/);
+  await new Promise(resolve => setImmediate(resolve));
+  const 首 = 查看().点[0];
+  await 服务.修改分类(查看().票据, 查看().指纹, { 来源: 首.编号, 物品: 首.物品[0].编号 }, '工具');
+  const 数据 = 环.楼.at(-1).data;
+  数据.stat_data.物资.库存.奖章 = { 名称: '奖章', 分类: '其他', 数量: 1 };
+  返回(分类函数结果([{ id: 'L1', category: '饮水' }, { id: 'L2', category: '其他' }]));
+  await 请求;
+  assert.equal(查看().点[0].物品[0].分类, '工具');
+  assert.equal(查看().点[0].物品[1].分类状态, '已确认');
+  assert.equal(环.末状态().物资.库存.奖章.数量, 1);
+});
+
+test('分类超时停止请求，迟到结果无效，待选与尝试标记可保存', async () => {
+  const 环 = 环境(初值(), false);
+  await 环.更新('搜刮木箱', { '/记录/搜刮反馈': { 清单: [{ 名称: '水' }] } });
+  let 超时, 返回, 停止 = [];
+  环.ctx.setTimeout = (fn, ms) => { assert.equal(ms, 15000); 超时 = fn; };
+  环.ctx.stopGenerationById = id => 停止.push(id);
+  环.ctx.generateRaw = () => new Promise(resolve => { 返回 = resolve; });
+  const { 查看, 服务 } = 搜刮测试面板(环);
+  const 请求 = 服务.分类(查看().票据);
+  const 拒绝 = assert.rejects(请求, /超时/);
+  await new Promise(resolve => setImmediate(resolve));
+  超时();
+  await 拒绝;
+  返回(分类函数结果([{ id: 'L1', category: '饮水' }]));
+  assert.match(停止[0], /^xingyun-loot-category/);
+  assert.equal(查看().点[0].物品[0].分类状态, '待选');
+  const 保存 = Schema.parse(环.末状态());
+  assert.equal(Object.values(保存.记录.搜刮点)[0].物品[0].分类已请求, true);
+});
+
+test('多来源和已执行时间节点合并分类，重复调度不重复请求', async () => {
+  const 环 = 环境(初值({ 当前地点: '青竹', 天数: 90 }), false);
+  const 反馈 = 来源 => ({ 操作: '查看', 来源, 清单: [{ 名称: '水' }] });
+  await 环.更新('搜刮青竹到第二天', { '/记录/时间推进': { 分钟: 1440,
+    节点: [{ 分钟: 60, 变化: [{ 路径: '/记录/搜刮反馈', 值: [反馈('蓝箱'), 反馈('红箱')] }] }] },
+  });
+  const { 查看 } = 搜刮测试面板(环);
+  assert.equal(查看().点.length, 2);
+  const 标识 = 查看().点.flatMap(点 => 点.物品.map(物 => 物.分类标识));
+  assert.equal(new Set(标识).size, 2);
+  let 次数 = 0;
+  环.ctx.generateRaw = async 配置 => {
+    次数++;
+    const { items } = JSON.parse(配置.ordered_prompts[1].content);
+    assert.equal(items.length, 2);
+    return 分类函数结果(items.map(物 => ({ id: 物.id, category: '饮水' })));
+  };
+  await 环.发事件('生成结束');
+  for (const 回调 of 环.分类定时.splice(0)) await 回调();
+  await new Promise(resolve => setImmediate(resolve));
+  await 环.发事件('消息更新', 环.楼.length - 1);
+  await 环.ctx.__星陨结算__.自动搜刮分类();
+  assert.equal(次数, 1);
+  assert.ok(查看().点.every(点 => 点.物品.every(物 => 物.分类状态 === '已确认')));
+});
+
+test('地点待确认的物品参与分类，确认地点不会丢失或重做分类', async () => {
+  const 环 = 环境(初值({ 当前地点: '青竹', 地图: { '青竹·储物间': {}, '白石·储物间': {} } }), false);
+  await 环.更新('去储物间搜刮', { '/记录/搜刮反馈': { 操作: '查看', 来源: '蓝箱', 清单: [{ 名称: '电池' }] } },
+    '陆知行来到储物间，翻开蓝箱，搜出了电池。');
+  assert.equal(Object.keys(环.末状态().记录.搜刮地点待确认).length, 1);
+  const { 查看, 服务 } = 搜刮测试面板(环);
+  let 返回;
+  环.ctx.generateRaw = () => new Promise(resolve => { 返回 = resolve; });
+  const 请求 = 环.ctx.__星陨结算__.自动搜刮分类();
+  await new Promise(resolve => setImmediate(resolve));
+  const 地点项 = 查看().待确认.find(项 => 项.名称 === '蓝箱');
+  await 服务.确认地点(查看().票据, 查看().地点指纹, 地点项.编号, '青竹·储物间');
+  返回(分类函数结果([{ id: 'L1', category: '材料' }]));
+  await 请求;
+  const 物 = Object.values(环.末状态().记录.搜刮点)[0].物品[0];
+  assert.equal(物.分类, '材料');
+  assert.equal(物.分类状态, '已确认');
+  assert.equal(物.分类已请求, true);
+});
+
+test('切换聊天或备选后分类结果失效且不会写入旧快照', async () => {
+  for (const 类型 of ['聊天', '备选']) {
+    const 环 = 环境(初值(), false);
+    await 环.更新('搜刮木箱', { '/记录/搜刮反馈': { 清单: [{ 名称: '水' }] } });
+    const { 查看, 服务 } = 搜刮测试面板(环);
+    let 返回;
+    环.ctx.generateRaw = () => new Promise(resolve => { 返回 = resolve; });
+    const 请求 = 服务.分类(查看().票据);
+    const 拒绝 = assert.rejects(请求, /停止|变化|过期/);
+    await new Promise(resolve => setImmediate(resolve));
+    if (类型 === '聊天') { 环.ctx.SillyTavern.getCurrentChatId = () => '另一个聊天'; await 环.发事件('切换'); }
+    else 环.楼.at(-1).swipe_id = 1;
+    返回(分类函数结果([{ id: 'L1', category: '饮水' }]));
+    await 拒绝;
+    assert.equal(Object.values(环.楼.at(-1).data.stat_data.记录.搜刮点)[0].物品[0].分类状态, '待选');
+  }
+});
+
+test('补单备用请求使用分类枚举，兼容重试去除Schema且不自动重发', async () => {
+  const 环 = 环境();
+  await 环.就绪;
+  环.新楼('user', '搜刮木箱');
+  await 环.发事件('消息', 环.新楼('assistant', '从木箱翻出两瓶水。'), 'normal');
+  const { 查看, 服务, 面板, 刷新 } = 搜刮测试面板(环);
+  let 次数 = 0;
+  环.ctx.generateRaw = async 配置 => {
+    次数++;
+    if (次数 === 1) {
+      assert.equal(配置.tools, undefined);
+      assert.deepEqual(Array.from(配置.json_schema.value.properties.清单.items.properties.分类.enum), 库存分类);
+      throw Error('不支持 JSON Schema');
+    }
+    assert.equal(配置.json_schema, undefined);
+    return JSON.stringify({ 来源: '木箱', 清单: [{ 名称: '水', 证据: '两瓶水', 数量: 2, 单位: '瓶', 分类: '饮水' }] });
+  };
+  await 面板.click({ target: { closest: () => ({ dataset: { lootRecover: '' } }) } });
+  assert.equal(次数, 1);
+  刷新();
+  assert.match(面板.innerHTML, /data-loot-compatible/);
+  await 服务.补单(查看().票据, 查看().指纹, true);
+  assert.equal(次数, 2);
+  assert.equal(查看().点[0].物品[0].分类状态, '已确认');
 });
 
 test('纯正文搜刮可手动补单，优先 UnbirthDB，证据不足或楼层切换时不写入', async () => {

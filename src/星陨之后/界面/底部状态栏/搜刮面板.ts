@@ -1,5 +1,5 @@
 type 搜刮界面服务 = { 查看: typeof 查看搜刮; 执行: typeof 执行搜刮; 补单: typeof 补搜刮清单; 修改分类: typeof 修改搜刮分类;
-  确认地点: typeof 确认剧情地点 };
+  分类: typeof 执行搜刮分类; 确认地点: typeof 确认剧情地点 };
 let 搜刮服务: 搜刮界面服务 | undefined;
 let 当前搜刮: ReturnType<typeof 查看搜刮> | undefined;
 let 搜刮提交中 = '';
@@ -53,10 +53,10 @@ function 搜刮图标(分类 = '其他') {
 }
 
 function 搜刮分类控件(来源: string, 物: 搜刮物品, 禁用: string) {
-  if (物.分类 !== '其他') return `<small>${esc(物.分类 || '')}</small>`;
+  if (物.分类状态 !== '待选' && 物.分类 !== '其他') return `<small>${esc(物.分类 || '')}</small>`;
   const 选项 = 库存分类.filter(分类 => 分类 !== '其他' && (物.数量 === 1 || !['武器', '防具', '饰品'].includes(分类)));
   return `<select data-loot-category data-loot-origin="${esc(来源)}" data-loot-entry="${esc(物.编号)}"
-    aria-label="更改${esc(物.名称 || 物.键)}的分类"${禁用}><option value="其他">其他</option>${
+    aria-label="更改${esc(物.名称 || 物.键)}的分类"${禁用}>${物.分类状态 === '待选' ? '<option value="" disabled selected>选择分类</option><option value="其他">其他</option>' : '<option value="其他" selected>其他</option>'}${
       选项.map(分类 => `<option value="${esc(分类)}">${esc(分类)}</option>`).join('')}</select>`;
 }
 
@@ -64,6 +64,8 @@ function 当前搜刮面板内容() {
   const 搜刮 = 当前搜刮;
   const 待确认 = 搜刮?.待确认 ?? [];
   if (!搜刮?.票据 || !搜刮.点.length && !待确认.length && !搜刮.结果?.提示.length && !搜刮提示) return '';
+  const 待选数 = 搜刮.点.reduce((和, 源) => 和 + 源.物品.filter(物 => 物.分类状态 === '待选').length, 0);
+  const 可领取 = 搜刮.点.some(源 => 源.物品.some(物 => 物.分类状态 !== '待选'));
   const 禁用 = 搜刮.禁用 || 搜刮提交中 ? ' disabled' : '';
   const 地点 = 待确认.map(项 => {
     const 草稿 = 地点确认草稿(项.编号);
@@ -84,13 +86,14 @@ function 当前搜刮面板内容() {
     <section class="loot-source"><header class="loot-source-head"><h3>${esc(源.名称)}</h3>${源.风险 ? `<span class="loot-risk">风险 · ${esc(源.风险)}</span>` : ''}</header>
     ${源.物品.map(物 => `<div class="loot-item">
       ${搜刮图标(物.分类)}
-      <div class="loot-name"><b>${esc(物.名称 || 物.键)}</b>${搜刮分类控件(源.编号, 物, 禁用)}</div>
+      <div class="loot-name"><b>${esc(物.名称 || 物.键)}</b>${搜刮分类控件(源.编号, 物, 搜刮.分类中 && 物.分类状态 === '待选' ? ' disabled' : 禁用)}</div>
       <div class="loot-stats"><span>单件 ${千克文本(物品重量克(物.重量))}</span><span>剩 ${物.数量 - 物.已取}${esc(物.单位 || '件')}</span></div>
       <button type="button" data-loot-source="${esc(源.编号)}" data-loot-item="${esc(物.编号)}"
-        aria-label="收取一件${esc(物.名称 || 物.键)}"${禁用}>+1</button></div>`).join('')}</section>`).join('');
+        aria-label="收取一件${esc(物.名称 || 物.键)}"${物.分类状态 === '待选' ? ' disabled' : 禁用}>+1</button></div>`).join('')}</section>`).join('');
   return `${待确认.length ? 地点 : ''}${搜刮.点.length || 搜刮.结果 ? `<header class="loot-heading"><h2>搜刮</h2><div class="loot-load"><span>剩余负重</span> <b>${千克文本(搜刮.负重.剩余)}</b></div></header>` : ''}${来源}
-    <div class="loot-actions">${搜刮.点.length ? `<button type="button" data-loot-all${禁用}>一键收取</button><small>优先收取较轻的物品，装不下的留在原处。</small>` : ''}
-    ${搜刮.结果?.补单 ? `<button type="button" data-loot-recover${禁用}>补清单</button><small>点击后调用模型核对本轮正文，物品仍需手动领取。</small>` : ''}
+    <div class="loot-actions">${搜刮.点.length ? `<button type="button" data-loot-all${!可领取 ? ' disabled' : 禁用}>一键收取</button><small>优先收取较轻的物品，装不下和待选分类的留在原处。</small>` : ''}
+    ${待选数 ? `<button type="button" data-loot-classify${搜刮.分类中 ? ' disabled' : 禁用}>重试分类（${待选数}）</button><small>${搜刮.分类中 ? '正在分类…' : '请手选分类或点击重试。'}</small>` : ''}
+    ${搜刮.结果?.补单 ? `<button type="button" data-loot-recover${禁用}>补清单</button><small>点击后调用模型核对本轮正文，物品仍需手动领取。</small>${搜刮提示 ? `<button type="button" data-loot-compatible${禁用}>兼容补单</button>` : ''}` : ''}
     <span class="loot-receipt" role="status">${[...(搜刮.结果?.提示 ?? []), 搜刮提交中 || 搜刮提示].filter(Boolean).map(esc).join('<br>')}</span></div>`;
 }
 
@@ -130,7 +133,7 @@ function 挂搜刮面板(渲染: () => void, 就绪: () => void = 渲染, 等待
     const 服务 = (globalThis as typeof globalThis & { 星陨之后_搜刮?: 搜刮界面服务 }).星陨之后_搜刮 ?? 搜刮服务;
     if (!选择框 || 选择框.disabled || !搜刮?.票据 || !服务 || 搜刮提交中) return;
     const { lootOrigin, lootEntry } = 选择框.dataset;
-    if (!lootOrigin || !lootEntry || 选择框.value === '其他') return;
+    if (!lootOrigin || !lootEntry || !选择框.value) return;
     const 草稿 = 搜刮操作草稿();
     if (!草稿) return;
     const 请求 = 开始界面草稿请求(草稿, '正在更改分类…');
@@ -146,26 +149,31 @@ function 挂搜刮面板(渲染: () => void, 就绪: () => void = 渲染, 等待
     } finally { 渲染(); }
   });
   选('#loot').addEventListener('click', async (e: Event) => {
-    const 按钮 = (e.target as Element).closest<HTMLButtonElement>('[data-loot-source], [data-loot-all], [data-loot-recover]');
+    const 按钮 = (e.target as Element).closest<HTMLButtonElement>('[data-loot-source], [data-loot-all], [data-loot-recover], [data-loot-compatible], [data-loot-classify]');
     const 搜刮 = 当前搜刮;
     const 服务 = (globalThis as typeof globalThis & { 星陨之后_搜刮?: 搜刮界面服务 }).星陨之后_搜刮 ?? 搜刮服务;
     if (!按钮 || 按钮.disabled || !搜刮?.票据 || !服务 || 搜刮提交中) return;
     const { lootSource, lootItem } = 按钮.dataset;
     const 选择 = lootSource && lootItem ? { 来源: lootSource, 物品: lootItem } : undefined;
-    const 补单 = Object.hasOwn(按钮.dataset, 'lootRecover');
+    const 补单 = Object.hasOwn(按钮.dataset, 'lootRecover') || Object.hasOwn(按钮.dataset, 'lootCompatible');
+    const 分类 = Object.hasOwn(按钮.dataset, 'lootClassify');
     const 草稿 = 搜刮操作草稿();
     if (!草稿) return;
-    const 请求 = 开始界面草稿请求(草稿, 补单 ? '正在补清单…' : '收取中…');
+    const 请求 = 开始界面草稿请求(草稿, 分类 ? '正在分类…' : 补单 ? '正在补清单…' : '收取中…');
     if (请求 === undefined) return;
     搜刮提交中 = 草稿.忙碌;
     渲染();
     try {
-      if (补单) {
-        await 服务.补单(搜刮.票据, 搜刮.指纹);
+      if (分类) {
+        await 服务.分类(搜刮.票据);
+        完成界面草稿请求(草稿, 请求, '分类结束，未完成的可手选或重试。');
+      } else if (补单) {
+        await 服务.补单(搜刮.票据, 搜刮.指纹, Object.hasOwn(按钮.dataset, 'lootCompatible'));
         完成界面草稿请求(草稿, 请求, '');
       } else {
-        const { 获得, 未收完 } = await 服务.执行(搜刮.票据, 搜刮.指纹, 选择);
+        const { 获得, 未收完, 待选 } = await 服务.执行(搜刮.票据, 搜刮.指纹, 选择);
         let 提示 = '已收取 ' + 获得.map(物 => `${物.名称} ×${物.数量}${物.单位}`).join('、');
+        if (待选) 提示 += `，另有 ${待选} 项等待分类`;
         if (未收完 && !选择) 提示 += '，放不下的物品留在原处。';
         完成界面草稿请求(草稿, 请求, 提示);
       }

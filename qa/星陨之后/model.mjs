@@ -11,6 +11,7 @@ const SCENARIOS = ['happy', 'fail-first', 'pause-first', 'building-attack'];
 const CREATED = 1_700_000_000;
 export const MODEL = 'starfall-qa';
 export const FOLLOW_UP = '星陨QA：查看窗外';
+const LOOT_CATEGORIES = { 牛肉罐头: '食物', 瓶装水: '饮水', 医用绷带: '药品', 工具钳: '工具', 旧照片: '其他' };
 export const BUILDING_ATTACKS = Object.freeze({
   '01': [{ op: 'add', path: '/聚落/建筑系统/实例/非法塔', value: { 蓝图ID: 'tower', 等级: 6, 状态: '完好' } }],
   '02': [{ op: 'replace', path: '/聚落/建筑系统/实例/建筑-1/等级', value: 99 }],
@@ -38,6 +39,11 @@ function latestUserText(messages) {
 function scene(messages, scenario) {
   // Deliberately only look at the latest user turn, not system or assistant history.
   const text = latestUserText(messages);
+  if (text.trim() === '星陨QA：搜刮木箱') return {
+    prose: '你打开木箱，搜出了牛肉罐头、瓶装水、医用绷带、工具钳和旧照片。',
+    patch: [{ op: 'add', path: '/记录/搜刮反馈', value: { 操作: '查看', 来源: 'QA木箱',
+      清单: Object.keys(LOOT_CATEGORIES).map(名称 => ({ 名称, 分类: '杂物', 数量: 1, 单位: '件', 重量: 0.5 })) } }],
+  };
   const attack = scenario === 'building-attack' && /星陨QA建筑攻击(\d{2})/.exec(text);
   if (attack && Object.hasOwn(BUILDING_ATTACKS, attack[1])) return {
     prose: attack[1] === '07' ? '修炼塔已经竣工，居民开始使用它。天空下起细雨。' : `建筑越权测试${attack[1]}。天空下起细雨。`,
@@ -98,8 +104,8 @@ async function readJson(req) {
   }
 }
 
-function writeCompletion(res, body, id, { prose, patch }) {
-  const parts = [
+function writeCompletion(res, body, id, { prose, patch, toolCalls }) {
+  const parts = toolCalls ? [] : [
     prose,
     '\n\n<UpdateVariable><JSONPatch>' + JSON.stringify(patch) + '</JSONPatch></UpdateVariable>',
     '\n\n<StatusPlaceHolderImpl/>',
@@ -110,7 +116,8 @@ function writeCompletion(res, body, id, { prose, patch }) {
     writeJson(res, 200, {
       ...metadata,
       object: 'chat.completion',
-      choices: [{ index: 0, message: { role: 'assistant', content: parts.join('') }, finish_reason: 'stop' }],
+      choices: [{ index: 0, message: { role: 'assistant', content: parts.join(''),
+        ...(toolCalls ? { tool_calls: toolCalls } : {}) }, finish_reason: toolCalls ? 'tool_calls' : 'stop' }],
       usage,
     });
     return;
@@ -120,8 +127,9 @@ function writeCompletion(res, body, id, { prose, patch }) {
   const packet = (choices, extra = {}) => res.write(`data: ${JSON.stringify({ ...metadata, object: 'chat.completion.chunk', choices, ...extra })}\n\n`);
   const delta = (value, reason = null) => packet([{ index: 0, delta: value, finish_reason: reason }]);
   delta({ role: 'assistant' });
+  if (toolCalls) delta({ tool_calls: toolCalls.map((call, index) => ({ index, ...call })) });
   for (const content of parts) delta({ content });
-  delta({}, 'stop');
+  delta({}, toolCalls ? 'tool_calls' : 'stop');
   if (body.stream_options?.include_usage === true) packet([], { usage });
   res.end('data: [DONE]\n\n');
 }
@@ -182,6 +190,16 @@ export async function startModel({ port = DEFAULT_PORT, scenario = 'happy', dela
     }
     const reply = scene(body.messages, scenario);
     const id = ++serial;
+    if (body.tools?.some(tool => tool.function?.name === 'classify_loot_items')) {
+      const input = JSON.parse(latestUserText(body.messages));
+      const toolCalls = [{ id: `call-loot-${id}`, type: 'function', function: {
+        name: 'classify_loot_items', arguments: JSON.stringify({ items: input.items.map(item => ({
+          id: item.id, category: LOOT_CATEGORIES[item.name] ?? '其他',
+        })) }),
+      } }];
+      onEffect('loot-classification');
+      return writeCompletion(res, body, id, { toolCalls });
+    }
     if (reply.opening && ++openingAttempts === 1) {
       if (scenario === 'fail-first') {
         onEffect(scenario);

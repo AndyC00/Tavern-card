@@ -22,6 +22,20 @@ async function fixture(t, options) {
 
 const user = content => ({ role: 'user', content });
 
+test('搜刮夹具先交清单，再以函数调用返回编号和分类', async t => {
+  const { chat } = await fixture(t, {});
+  const { patch } = parseReply(await nonStreaming(await chat([user('星陨QA：搜刮木箱')])));
+  assert.equal(patch[0].path, '/记录/搜刮反馈');
+  assert.equal(patch[0].value.清单.length, 5);
+  const response = await chat([user(JSON.stringify({ items: [{ id: 'L1', name: '牛肉罐头' }, { id: 'L2', name: '旧照片' }] }))],
+    { tools: [{ type: 'function', function: { name: 'classify_loot_items' } }], tool_choice: 'required' });
+  const result = await response.json();
+  assert.equal(result.choices[0].finish_reason, 'tool_calls');
+  const call = result.choices[0].message.tool_calls[0];
+  assert.equal(call.function.name, 'classify_loot_items');
+  assert.deepEqual(JSON.parse(call.function.arguments).items, [{ id: 'L1', category: '食物' }, { id: 'L2', category: '其他' }]);
+});
+
 test('building attack fixture emits each requested attack plus a legal weather update', async t => {
   const { chat } = await fixture(t, { scenario: 'building-attack' });
   for (const [id, attack] of Object.entries(BUILDING_ATTACKS)) {

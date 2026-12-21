@@ -155,7 +155,48 @@ try {
         assert.match(await frame.locator('#loot').innerText(), /补清单超时/);
         assert.equal(await recover.evaluate(() => window.补单次数), 1);
         assert.ok(await recover.isEnabled());
-        await recover.evaluate(() => { delete window.星陨之后_搜刮; });
+        assert.ok(await frame.locator('[data-loot-compatible]').isVisible());
+        for (const width of [320, 900]) {
+          await page.setViewportSize({ width, height: 900 });
+          await frame.locator('#bar').evaluate(() => {
+            window.分类夹具 = { 次数: 0, 分类中: false, 物品: [
+              { 编号: '1', 键: '水', 名称: '水', 分类: '饮水', 分类状态: '已确认', 数量: 1, 已取: 0, 重量: 0.5 },
+              { 编号: '2', 键: '刀', 名称: '刀', 分类: '其他', 分类状态: '待选', 数量: 3, 已取: 0, 重量: 0.5 },
+            ] };
+            window.星陨之后_搜刮 = {
+              查看: () => ({
+                票据: { 楼层: 2, 页: 0, 聊天: SillyTavern.getCurrentChatId(), 正文: window.fixtureRows[2].mes },
+                负重: { 剩余: 1000 }, 点: [{ 编号: '蓝箱', 名称: '蓝箱', 物品: window.分类夹具.物品 }],
+                分类中: window.分类夹具.分类中,
+              }),
+              修改分类: (_票, _指, 选择, 分类) => {
+                const 物 = window.分类夹具.物品.find(物 => 物.编号 === 选择.物品);
+                物.分类 = 分类; 物.分类状态 = '已确认';
+              },
+              分类: async () => {
+                window.分类夹具.次数++;
+                window.分类夹具.分类中 = true;
+                await new Promise(resolve => setTimeout(resolve, 200));
+                window.分类夹具.分类中 = false;
+                throw Error('模型不支持分类函数，请手选或重试。');
+              },
+            };
+          });
+          const select = frame.locator('[data-loot-category]');
+          await select.waitFor({ timeout: 9000 });
+          await select.locator('option[value=""]').waitFor({ state: 'attached', timeout: 9000 });
+          assert.equal(await select.locator('option[value="武器"]').count(), 0);
+          assert.ok(await frame.locator('[data-loot-item="2"]').isDisabled());
+          assert.ok(await frame.locator('[data-loot-item="1"]').isEnabled());
+          await frame.locator('[data-loot-classify]').click();
+          await frame.getByRole('status').filter({ hasText: '模型不支持分类函数' }).waitFor();
+          assert.equal(await select.evaluate(() => window.分类夹具.次数), 1);
+          await select.selectOption('其他');
+          await frame.locator('[data-loot-classify]').waitFor({ state: 'detached' });
+          assert.ok(await frame.locator('[data-loot-item="2"]').isEnabled());
+          assert.ok(await frame.locator('[data-loot-all]').isEnabled());
+        }
+        await frame.locator('#bar').evaluate(() => { delete window.星陨之后_搜刮; });
         const tabs = frame.locator('#tabs button');
         for (const width of [320, 390, 900]) {
           await page.setViewportSize({ width, height: 900 });

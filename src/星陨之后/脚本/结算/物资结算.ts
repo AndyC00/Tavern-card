@@ -1,4 +1,4 @@
-type 物资手续项 = { 键: string; 数量: number; 来源总量?: number; 名称?: string; 分类?: string; 单位?: string; 阶位?: number; 品质?: string;
+type 物资手续项 = { 键: string; 数量: number; 来源总量?: number; 名称?: string; 分类?: import('../../共用/库存.ts').物品分类值; 单位?: string; 阶位?: number; 品质?: string;
   重量?: number; 晶核来源?: string; 功法品级?: string };
 type 物资条款 = { 类型: '交易' | '搜刮'; 来源: string; 给出: 物资手续项[]; 获得: 物资手续项[];
   结算积分?: { 账户: '领地' | '官方'; 变化: number } };
@@ -13,7 +13,7 @@ function 校验登记物资(输入: 物资手续项, 需属性: boolean): 物资
   if (!键 || ['__proto__', 'constructor', 'prototype'].includes(键) || !Number.isSafeInteger(数量) || 数量 < 1) {
     throw Error('请填写有效物品和正整数数量。');
   }
-  if (需属性 && (!名称 || !库存分类.includes(分类 ?? '')) || 阶位 !== undefined && (!Number.isInteger(阶位) || 阶位 < 0 || 阶位 > 11) ||
+  if (需属性 && (!名称 || !是物品分类(分类)) || 阶位 !== undefined && (!Number.isInteger(阶位) || 阶位 < 0 || 阶位 > 11) ||
     品质 !== undefined && !库存品质.includes(品质) || 晶核来源 !== undefined && !['非人', '人类已处理', '人类未处理', '特殊', '未知'].includes(晶核来源) ||
     功法品级 !== undefined && !品级序.slice(0, 9).includes(功法品级)) throw Error('请核对物品属性。');
   const 重量 = 输入.重量 === undefined ? undefined : 物品重量克(输入.重量) / 1000;

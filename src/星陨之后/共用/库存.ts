@@ -1,6 +1,6 @@
 type 库存条目 = {
   名称?: string;
-  分类?: string;
+  分类?: 物品分类值;
   归属?: string;
   位置?: string;
   数量?: number;
@@ -15,7 +15,11 @@ type 库存状态 = {
   物资?: { 库存?: Record<string, 库存条目> };
 };
 
-export const 库存分类 = ['材料', '食物', '饮水', '药品', '丹药', '药剂', '晶核', '武器', '防具', '饰品', '工具', '空间物品', '功法秘籍', '遗物', '其他'];
+export const 库存分类 = ['材料', '食物', '饮水', '药品', '丹药', '药剂', '晶核', '武器', '防具', '饰品', '工具', '空间物品', '功法秘籍', '遗物', '其他'] as const;
+export type 物品分类值 = typeof 库存分类[number];
+export function 是物品分类(值: unknown): 值 is 物品分类值 {
+  return typeof 值 === 'string' && (库存分类 as readonly string[]).includes(值);
+}
 export const 库存品质 = ['无', '白', '绿', '蓝', '紫', '金', '彩'];
 export const 默认物品重量 = 0.5;
 

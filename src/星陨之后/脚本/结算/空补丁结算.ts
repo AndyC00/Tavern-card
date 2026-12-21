@@ -90,7 +90,10 @@ function 挂空补丁结算() {
       if (待补丁.length && typeof Mvu.parseMessage === 'function') {
         新 = await Mvu.parseMessage(待补丁.join('\n'), 数据) ?? 数据;
       } else 结算(数据, 基准.stat_data, [], [], [], 落点.消息.message);
-      if (空补丁落点(楼层)?.签名 === 落点.签名) 写快照变量({ ...新, [空补丁结算键]: 落点.签名 }, 选项);
+      if (空补丁落点(楼层)?.签名 === 落点.签名) {
+        写快照变量({ ...新, [空补丁结算键]: 落点.签名 }, 选项);
+        调度搜刮分类(新.stat_data);
+      }
     } catch (error) {
       console.error('[星陨之后·结算] 空补丁继承失败', error);
     }

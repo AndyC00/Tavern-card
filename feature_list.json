@@ -3,6 +3,22 @@
   "project": "星陨之后",
   "features": [
     {
+      "id": "CARD-LOOT-CLASSIFY",
+      "name": "搜刮独立函数枚举分类",
+      "description": "主剧情新物品批量调用分类函数，待选不得领取，支持手选和主动重试。",
+      "status": "awaiting_manual",
+      "scope": ["src/星陨之后", "qa/星陨之后", "PROGRESS.md", "DECISIONS.md", "feature_list.json", "session-handoff.md"],
+      "dependencies": [],
+      "acceptance": ["新主剧情清单每轮只自动批量分类一次，分类值限现有15类。非法或失败项保留待选不可领取，正常项可领取，补单只补分类缺项，旧档及重复领取保护保持有效。"],
+      "required_gates": ["local", "browser", "host"],
+      "evidence": [
+        { "gate": "local", "command": "pnpm.cmd check", "result": "PASS", "record": "qa/星陨之后/搜刮验证.md" },
+        { "gate": "browser", "command": "CHROME_BIN 指定本机Chrome后 node qa/星陨之后/host/status-browser.mjs", "result": "PASS", "record": "qa/星陨之后/搜刮验证.md" },
+        { "gate": "host", "command": "同一PNG在指定专用TauriTavern验证分类工具请求及重开保存", "result": "NOT_RUN", "record": "qa/星陨之后/搜刮验证.md" }
+      ],
+      "next_step": "指定专用TauriTavern资料后用QA模型和同一PNG验收工具调用、失败手选及保存重开。"
+    },
+    {
       "id": "CARD-GITHUB-PORTRAITS",
       "name": "GitHub 动态人物头像与相册",
       "description": "按人物原始名称发现公开仓库图片，远程在前，本地上传在后，远程失败静默降级。",

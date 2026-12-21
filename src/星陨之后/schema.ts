@@ -5,7 +5,7 @@
 import z from 'zod';
 import { 是聚落条目键, 聚落标题上限, 聚落正文上限 } from './共用/聚落条目.ts'; // @inline
 import { 衣着部位, 规范外在 } from './共用/衣着.ts'; // @inline
-import { 库存分类, 库存品质, 默认物品重量, 物品重量克 } from './共用/库存.ts'; // @inline
+import { 库存分类, 是物品分类, 库存品质, 默认物品重量, 物品重量克 } from './共用/库存.ts'; // @inline
 import { 能力池初值, 能力池配对, 生存初值, 默认感染抗性 } from './共用/生存初值.ts'; // @inline
 import { 职业名称列表, 派工职业列表 } from './共用/职业.ts'; // @inline
 
@@ -394,6 +394,12 @@ const 通讯 = object({
   阻隔: z.boolean().optional().catch(undefined),
   灵能塔覆盖: z.boolean().optional().catch(undefined),
 });
+const 搜刮分类字段 = {
+  分类状态: z.enum(['待选', '已确认']).optional(),
+  分类批次: z.string().optional(),
+  分类标识: z.string().optional(),
+  分类已请求: z.boolean().optional(),
+};
 const 物资变动项 = z.object({
   键: z.string().trim().min(1).max(100), 数量: z.number().int().min(1).max(999999999),
   名称: z.string().trim().min(1).max(100).optional(), 分类: z.enum(物品分类).optional(),
@@ -458,7 +464,7 @@ const 记录 = object({
     楼层: z.number().int().nonnegative(), 页: z.number().int().nonnegative(), 玩家楼层: z.number().int().nonnegative(),
     序号: z.string(), 原文: z.string(), 候选: z.array(z.string()),
     反馈: z.object({ 操作: z.enum(['查看', '发现']), 来源: z.string(), 来源编号: z.string().optional(),
-      风险: z.string(), 清单: z.array(物资变动项).optional() }),
+      风险: z.string(), 清单: z.array(物资变动项.extend(搜刮分类字段)).optional() }),
   })).optional().catch(undefined),
   搜刮结果: z.object({
     楼层: z.number().int().nonnegative(), 页: z.number().int().nonnegative(), 正文: z.number(),
@@ -470,7 +476,7 @@ const 记录 = object({
   搜刮点: z.record(z.string(), z.object({
     名称: z.string(), 地点: z.string(), 风险: z.string(), 已打开: z.boolean(),
     物品: z.array(物资变动项.extend({
-      编号: z.string(), 已取: z.number().int().nonnegative(), 重量: 单件重量.prefault(默认物品重量),
+      ...搜刮分类字段, 编号: z.string(), 已取: z.number().int().nonnegative(), 重量: 单件重量.prefault(默认物品重量),
       地面属性: z.record(z.string(), z.unknown()).optional(),
     })),
   })).optional().catch(undefined),
