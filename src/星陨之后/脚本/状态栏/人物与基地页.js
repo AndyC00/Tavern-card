@@ -56,7 +56,7 @@ import { 物资所在场景, 同场同行队友 } from '../../共用/地点地�
       <div class="cnt ${num(记.无保护内射) ? 'hot' : ''}" data-phone-action="unprotected"${改('身体记录')}><b>${num(记.无保护内射)}</b><span>无保护内射</span></div>
       <div class="cnt ${num(记.受孕窗风险) ? 'hot' : ''}"><b>${num(记.受孕窗风险)}</b><span>受孕窗风险</span></div>
       <div class="cnt ${孕.状态 && 孕.状态 !== '无' ? 'hot' : ''}"${改('怀孕')}><b>${孕.状态 === '怀孕' ? num(孕.天数) + '天' : 孕.状态 === '分娩后' ? '产后' : '—'}</b><span>${孕.状态 === '怀孕' ? '孕期' + (孕.类型 && 孕.类型 !== '人类' ? '·' + esc(孕.类型) : '') : '怀孕'}</span></div></div>
-      ${记.最近 ? `<div class="t-soft" style="margin-top:8px" data-phone-action="recent"${改('身体记录')}>最近：${esc(记.最近)}</div>` : ''}</div>`;
+      <div class="t-soft" style="margin-top:8px;overflow-wrap:anywhere" data-phone-action="recent"${改('身体记录')}><div class="h-title">最近一次</div>${记.最近 ? esc(记.最近).replace(/\n/g, '<br>') : '暂无记录'}</div></div>`;
     h += `<div class="card"${改('内心话')}><div class="h-title">内心想法</div><div class="bubble">${人.内心话 ? esc(人.内心话) : '……'}</div></div>`;
     h += 衣着卡(名, 人);
     if (性别(名, 人) === '女') h += 固有外貌卡(名, 可编辑);

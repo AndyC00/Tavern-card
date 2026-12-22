@@ -21,6 +21,15 @@ export async function 验证身体计数同步(page, activate, close, ball) {
   await activate(phone.locator('#family-app'));
   await activate(phone.locator('#contact-strip [data-n="苏婉"]'));
   await 等计数([0, 2, 3, 4]);
+  const 最近 = body.locator('[data-phone-action="recent"]');
+  assert.match(await 最近.textContent(), /最近一次.*暂无记录/s);
+  const 新记录 = '时间　第 8 天 22:35\n对象　陈明 <img src=x onerror=alert(1)>\n地点　二楼主卧';
+  await page.evaluate(记录 => { window.rows.at(-1).variables[0].stat_data.人物.苏婉.身体记录.最近 = 记录; }, 新记录);
+  await 最近.getByText('对象　陈明', { exact: false }).waitFor();
+  assert.match(await 最近.innerText(), /时间　第 8 天 22:35\n对象　陈明.*\n地点　二楼主卧/s);
+  assert.equal(await 最近.locator('img').count(), 0, '最近记录必须转义');
+  await page.evaluate(() => { window.rows.at(-1).variables[0].stat_data.人物.苏婉.身体记录.最近 = '旧档自由格式的最近记录'; });
+  await 最近.getByText('旧档自由格式的最近记录', { exact: false }).waitFor();
 
   // MVU 的结束事件发生在楼层写回之前；写回后的宿主事件应补上这次刷新。
   for (const [延迟, 事件, 值] of [
@@ -54,6 +63,7 @@ export async function 验证身体计数同步(page, activate, close, ball) {
   await page.evaluate(() => { window.rows = JSON.parse(JSON.stringify(window.rows)); });
   await activate(ball);
   await 等计数([11, 8, 9, 10]);
+  assert.match(await 最近.textContent(), /旧档自由格式的最近记录/);
   await page.evaluate(() => window.__星陨手机__.销毁());
   const 销毁读取 = await page.evaluate(() => window.__phoneReads);
   await page.waitForTimeout(2200);

@@ -153,9 +153,11 @@ test('身体反馈核心常驻，增量协议、初始化例外与时间节点�
   const 核心 = 预览世界书(测试世界书轮次(测试状态(400), '我在窗边听风。'))[87];
   assert.match(核心, /add \/记录\/身体记录反馈/);
   assert.match(核心, /最多\s*64\s*项数组/);
-  for (const 字段 of ['人物', '项目', '增加', '依据', '口腔', '阴道', '肛门', '无保护内射']) assert.ok(核心.includes(字段), 字段);
+  for (const 字段 of ['人物', '项目', '对象', '地点', '依据', '口腔', '阴道', '肛门', '无保护内射']) assert.ok(核心.includes(字段), 字段);
   assert.match(核心, /逐字\s*2[～~–—-]240\s*字/);
-  assert.match(核心, /每助手楼层[／/]备选.*最多\s*\+3/);
+  assert.match(核心, /每助手楼层[／/]备选.*最多\s*\+1/);
+  assert.match(核心, /脚本固定\+1/);
+  assert.match(核心, /最近.*脚本.*AI不可直接修改/);
   assert.match(核心, /续写.*节点共享/);
   assert.match(核心, /同场同部位一次/);
   assert.match(核心, /只增不减/);
@@ -168,13 +170,13 @@ test('身体反馈核心常驻，增量协议、初始化例外与时间节点�
   assert.match(核心, /受孕窗风险.*脚本.*合法增量/);
 
   const 细则 = 条目(119).split('【身体记录与怀孕】')[1].split('【支线与暗线】')[0];
-  assert.match(细则, /每人每项.*\+3/);
+  assert.match(细则, /每人每项.*\+1/);
   assert.match(细则, /强度.*篇幅/);
   assert.match(细则, /可信前状态/);
   assert.match(细则, /截断.*不入账/);
   const 格式 = 条目(88);
   const 反馈 = JSON.parse(格式.match(/身体反馈示例：(\[.+\])/)[1]);
-  assert.deepEqual(反馈, [{ op: 'add', path: '/记录/身体记录反馈', value: [{ 人物: '苏婉', 项目: '阴道', 增加: 1, 依据: '苏婉与伴侣在卧室完成了一次同房。' }] }]);
+  assert.deepEqual(反馈, [{ op: 'add', path: '/记录/身体记录反馈', value: [{ 人物: '苏婉', 项目: '阴道', 对象: '伴侣', 地点: '卧室', 依据: '苏婉与伴侣在卧室完成了一次同房。' }] }]);
   const 时间 = JSON.parse(格式.match(/身体时间节点示例：(\[.+\])/)[1]);
   assert.equal(时间[0].path, '/记录/时间推进');
   assert.equal(时间[0].value.节点[0].变化[0].路径, '/记录/身体记录反馈');

@@ -322,7 +322,7 @@ const 人物 = object({
     口腔: number(0), 阴道: number(0), 肛门: number(0),
     无保护内射: number(0),
     受孕窗风险: number(0),                      // 【脚本】无保护内射发生在受孕窗内时自动 +1
-    最近: text(''),                              // 一句话：「第N天，和谁，哪里」
+    最近: text(''),                              // 【脚本】事件入账后记录时间、对象、地点；保留旧文本与玩家编辑
   }),
   生理: object({ 周期偏移: number(-1, -1, 27) }), // 【脚本】-1 时按姓名自动生成
   名分伴侣: text(''),                          // 只对男性生效：公开的妻子、恋人，可以不止一人，用“、”分隔
@@ -517,7 +517,9 @@ const 记录 = object({
   }).optional().catch(undefined),
   身体记录反馈: z.array(z.object({
     人物: z.string().trim().min(1), 项目: z.enum(['口腔', '阴道', '肛门', '无保护内射']),
-    增加: z.number().int().min(1).max(3), 依据: z.string().trim().min(2).max(240),
+    增加: z.number().int().min(1).max(3).optional(), // 兼容旧反馈，脚本固定 +1
+    对象: z.string().optional(), 地点: z.string().optional(),
+    依据: z.string().trim().min(2).max(240),
   }).catch(undefined)).max(64).optional().catch(undefined),
   身体记录回执: z.object({
     轮次: z.string(), 额度: z.record(z.string(), z.number().int().min(0).max(3)),

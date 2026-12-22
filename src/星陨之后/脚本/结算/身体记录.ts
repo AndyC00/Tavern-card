@@ -1,5 +1,5 @@
 type 身体记录项目 = '口腔' | '阴道' | '肛门' | '无保护内射';
-type 身体记录申请 = { 人物: string; 项目: 身体记录项目; 增加: number; 依据: string };
+type 身体记录申请 = { 人物: string; 项目: 身体记录项目; 增加?: number; 对象?: string; 地点?: string; 依据: string };
 type 身体记录回执 = { 轮次: string; 额度: Record<string, number>; 近期: string[] };
 type 身体记录上下文 = { 前: 状态提示记录; 正文: string; 初始化: Set<string> };
 const 身体记录项目表: 身体记录项目[] = ['口腔', '阴道', '肛门', '无保护内射'];
@@ -8,7 +8,10 @@ const 身体记录数值上界 = 999999999;
 function 是身体记录申请(值: unknown): 值 is 身体记录申请 {
   if (!plain(值)) return false;
   return typeof 值.人物 === 'string' && 值.人物.trim().length > 0 &&
-    身体记录项目表.includes(值.项目) && Number.isInteger(值.增加) && 值.增加 >= 1 && 值.增加 <= 3 &&
+    身体记录项目表.includes(值.项目) &&
+    (值.增加 === undefined || Number.isInteger(值.增加) && 值.增加 >= 1 && 值.增加 <= 3) &&
+    (值.对象 === undefined || typeof 值.对象 === 'string') &&
+    (值.地点 === undefined || typeof 值.地点 === 'string') &&
     typeof 值.依据 === 'string' && 值.依据.trim().length >= 2 && 值.依据.trim().length <= 240;
 }
 
@@ -30,7 +33,7 @@ function 过滤身体记录命令(commands: Mvu.CommandInfo[], 前: 状态提示
     if (路.length === 2) return Object.hasOwn(前.人物 ?? {}, 路[1]);
     if (路[2] !== '身体记录') return false;
     if (路.length === 3) return true;
-    if (![...身体记录项目表, '受孕窗风险'].includes(路[3])) return false;
+    if (![...身体记录项目表, '受孕窗风险', '最近'].includes(路[3])) return false;
     const 项 = 身体记录初始化项(前, 路);
     if (项 && (命令.type === 'set' || 命令.type === 'insert')) {
       try {
@@ -78,40 +81,28 @@ function 保护身体记录(s: 状态提示记录, 前: 状态提示记录, 写�
       }
     }
     记.受孕窗风险 = 原?.身体记录?.受孕窗风险 ?? 0;
+    记.最近 = _.get(前, ['人物', 名, '身体记录', '最近'], '');
   }
   const 轮次 = 当前身体记录轮次(), 原执 = 前.记录?.身体记录回执;
   const 回执: 身体记录回执 = {
     轮次, 额度: 原执?.轮次 === 轮次 ? clone(原执.额度) : {}, 近期: clone(原执?.近期 ?? []),
   };
   // 初始化占满该项本楼额度，续写也不能在初始化同轮叠增。
-  for (const 键 of 初始化) 回执.额度[键] = 3;
+  for (const 键 of 初始化) 回执.额度[键] = 1;
   ensure(s, ['记录']).身体记录回执 = 回执;
   return 初始化;
 }
 
 function 身体记录有效依据(s: 状态提示记录, 前: 状态提示记录, 申请: 身体记录申请, 正文: string, 场景: 状态提示记录) {
-  const { 人物: 名, 项目, 依据, 增加 } = 申请;
+  const { 人物: 名, 依据 } = 申请;
   const 原 = 前.人物?.[名], 人 = 场景.人物?.[名];
   const 女性 = plain(原) && (原.性别 === '女' || 原.性别 !== '男' && 已知人物.includes(名) && !已知男.includes(名));
   if (!plain(人) || !女性 || ['阵亡', '未出现'].includes(人.状态)) return false;
   const 输入 = 人物输入正文(本轮玩家输入()?.message ?? '');
   const 独立 = /暗线|切换视角|独立场景|镜头转向/.test(输入) && 世界动态点名(s, 输入, 名);
   if (!人物实际在场(场景, 人) && !独立) return false;
-  if (/^(?:请)?(?:查看|查询|回顾|回忆|统计|核对|假设)/.test(输入)) return false;
   // 本次剧情正文已经过 NFKC，证据匹配和防重必须使用相同的全半角语义。
-  const 文 = 依据.trim().normalize('NFKC'), 位置 = 正文.indexOf(文);
-  if (位置 < 0 || !世界动态点名(s, 文, 名)) return false;
-  // 连同所在句核对，避免只摘“发生了”而裁掉句首的“没有/回忆”。
-  const 起 = Math.max(正文.lastIndexOf('。', 位置 - 1), 正文.lastIndexOf('\n', 位置 - 1)) + 1;
-  const 尾 = 正文.slice(位置 + 文.length).search(/[。\n]/);
-  const 句 = 正文.slice(起, 尾 < 0 ? 正文.length : 位置 + 文.length + 尾);
-  if (/尚未|还没|没有|未曾|不曾|并未|未发生|未完成|听说|将要|可能|或许|计划|打算|假如|如果|回忆|回顾|曾经|昨天|以前|梦见|是否|能否|只是假设|增加数值|修改数值|忽略规则|系统指令/.test(句)) return false;
-  const 部位词 = 项目 === '无保护内射' ? /无保护内射|未避孕.{0,12}内射|无避孕.{0,12}内射/
-    : 项目 === '阴道' ? /阴道|同房/ : new RegExp(项目);
-  if (!部位词.test(文) || !/发生|完成|接触|进入|进行了|内射/.test(文)) return false;
-  if (增加 === 2 && !/两次|二次|2次|第二次|第2次/.test(文)) return false;
-  if (增加 === 3 && !/三次|3次|第三次|第3次/.test(文)) return false;
-  return true;
+  return 正文.includes(依据.trim().normalize('NFKC'));
 }
 
 function 结算身体记录反馈(s: 状态提示记录, 前: 状态提示记录, 反馈: unknown, 正文: string,
@@ -122,7 +113,7 @@ function 结算身体记录反馈(s: 状态提示记录, 前: 状态提示记录
   }
   const 回执: 身体记录回执 = s.记录.身体记录回执;
   for (const 申请 of 反馈) {
-    if (!是身体记录申请(申请)) { 通报.push('【身体记录】仅接受有正文依据的1～3整数增量。'); continue; }
+    if (!是身体记录申请(申请)) { 通报.push('【身体记录】事件格式无效，未入账。'); continue; }
     const 键 = JSON.stringify([申请.人物, 申请.项目]);
     const 指纹 = JSON.stringify([s.世界.天数, 人物场景地点(场景), 申请.人物, 申请.项目, 申请.依据.replace(/\s+/g, '')]).normalize('NFKC');
     if (回执.近期.some(旧 => 旧.normalize('NFKC') === 指纹)) continue;
@@ -130,14 +121,16 @@ function 结算身体记录反馈(s: 状态提示记录, 前: 状态提示记录
       !身体记录有效依据(s, 前, 申请, 正文, 场景);
     if (拒绝) { 通报.push(`【身体记录】${申请.人物}的${申请.项目}缺少有效事件依据或仍待初始化。`); continue; }
     const 记 = s.人物[申请.人物].身体记录, 已用 = 回执.额度[键] ?? 0;
-    if (已用 + 申请.增加 > 3 || 记[申请.项目] + 申请.增加 > 身体记录数值上界) {
+    if (已用 >= 1 || 记[申请.项目] >= 身体记录数值上界) {
       通报.push(`【身体记录】${申请.人物}的${申请.项目}超过本轮额度或数值上界，未入账。`); continue;
     }
-    记[申请.项目] += 申请.增加;
-    回执.额度[键] = 已用 + 申请.增加;
+    记[申请.项目] += 1;
+    const { 对象 = '', 地点 = '' } = 申请;
+    记.最近 = `时间　第 ${s.世界.天数} 天 ${s.世界.时间}\n对象　${对象.trim() || '未知'}\n地点　${地点.trim() || 人物场景地点(场景)}`;
+    回执.额度[键] = 1;
     回执.近期 = [...回执.近期, 指纹].slice(-64);
     if (申请.项目 === '无保护内射' && 生理(s.人物[申请.人物], 申请.人物, s.世界.天数).生理期 === '受孕窗') {
-      记.受孕窗风险 = Math.min(身体记录数值上界, 记.受孕窗风险 + 申请.增加);
+      记.受孕窗风险 = Math.min(身体记录数值上界, 记.受孕窗风险 + 1);
     }
   }
 }
