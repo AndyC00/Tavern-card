@@ -454,6 +454,11 @@ test('NPC应对按危重恢复、防护、斩杀、连携、印记与基础动�
   assert.equal(选([近杀, 雷斩], { 主角: { 潮湿: { 层: 1, 余: 2 } }, 对手: {} }), '试导电');
   assert.equal(选([近杀, 火斩]), '试近杀');
   assert.equal(选([近杀, 火斩], { 主角: { 潮湿: { 层: 1, 余: 2 } }, 对手: {} }), '试蒸发');
+  const 碎冰 = { ...近杀, 名称: '试碎冰', 系: '强化', 技能编号: 'body.wall' };
+  const 非重击 = { ...碎冰, 名称: '试崩拳', 技能编号: 'body.fist' };
+  const 寒冷 = { 主角: { 寒冷: { 层: 2, 余: 2 } }, 对手: {} };
+  assert.equal(选([近杀, 碎冰], 寒冷), '试碎冰');
+  assert.equal(选([近杀, 非重击], 寒冷), '试近杀');
   敌.能力池.生命 = 39;
   assert.equal(选([斩, 守, 疗]), '试疗');
   assert.equal(选([斩, 攻, 守]), '试守');
@@ -566,6 +571,18 @@ test('元素反应规则随正式招式进入战斗预览', async () => {
   assert.equal(雷动作.find(项 => 项.键 === '觉醒技能:thunder.arc').反应提示.includes('导电'), true);
   assert.equal(雷动作.find(项 => 项.键 === '觉醒技能:thunder.step').反应提示, '');
 
+  s.人物.陆知行.实力.主异能 = { 名称: '霜', 系别: '冰', 品级: 'D' };
+  const 冰动作 = battle.查看战斗(s, 聊天.length - 1).动作;
+  assert.equal(冰动作.find(项 => 项.键 === '觉醒技能:ice.shard').附加, '寒冷');
+  assert.equal(冰动作.find(项 => 项.键 === '觉醒技能:ice.shard').反应提示.includes('碎冰'), false);
+
+  s.人物.陆知行.实力.阶位 = 8;
+  s.人物.陆知行.实力.主异能 = { 名称: '体魄', 系别: '强化', 品级: 'D' };
+  const 强化动作 = battle.查看战斗(s, 聊天.length - 1).动作;
+  assert.equal(强化动作.find(项 => 项.键 === '觉醒技能:body.wall').反应提示.includes('碎冰'), true);
+  assert.equal(强化动作.find(项 => 项.键 === '觉醒技能:body.fist').反应提示.includes('碎冰'), false);
+  s.人物.陆知行.实力.阶位 = 2;
+
   s.人物.陆知行.实力.主异能 = { 名称: '澜', 系别: '水', 品级: 'D' };
   const 水动作 = battle.查看战斗(s, 聊天.length - 1).动作;
   assert.equal(水动作.find(项 => 项.键 === '觉醒技能:water.arrow').附加, '潮湿');
@@ -628,6 +645,27 @@ test('水系命中灼烧触发浇熄，清除灼烧并施加一层迟滞而不�
   assert.equal(浇熄.状态.对手.灼烧, undefined);
   assert.deepEqual(JSON.parse(JSON.stringify(浇熄.状态.对手.迟滞)), { 层: 1, 余: 1 }, '迟滞在对手行动后仍余一回合');
   assert.deepEqual(JSON.parse(JSON.stringify(浇熄.状态.对手.潮湿)), { 层: 1, 余: 1 }, '水系命中仍施加潮湿');
+});
+
+test('破城拳命中寒冷触发碎冰，每层增伤一成并清除全部寒冷', () => {
+  const { battle, 末层 } = 模拟();
+  const 人 = () => battle.读取战斗单位('陆知行', 末层().人物.陆知行);
+  const 敌 = () => battle.读取战斗单位('对练者', 末层().人物.对练者);
+  const 冰棱 = { 名称: '冰棱', 类型: '攻击', 技能: true, 体力: 1, 灵气: 1, 指定伤害: .1, 系: '冰', 技能编号: 'ice.shard', 附加: '寒冷' };
+  const 破城拳 = { 名称: '破城拳', 类型: '攻击', 技能: true, 体力: 1, 灵气: 1, 指定伤害: .28, 系: '强化', 技能编号: 'body.wall' };
+  const 崩拳 = { ...破城拳, 名称: '崩拳', 技能编号: 'body.fist' };
+  const 普通 = battle.结算单挑(人(), 敌(), 破城拳, () => 70);
+  const 冰击 = battle.结算单挑(人(), 敌(), 冰棱, () => 70);
+  assert.equal(冰击.战报[0].异常.some(话 => 话.includes('目标寒冷 1 层（2 回合）')), true);
+  assert.deepEqual(JSON.parse(JSON.stringify(冰击.状态.对手.寒冷)), { 层: 1, 余: 1 });
+  const 碎冰 = battle.结算单挑(人(), 敌(), 破城拳, () => 70, [], { 主角: {}, 对手: { 寒冷: { 层: 2, 余: 2 } } });
+  assert.equal(普通.战报[0].反应, undefined);
+  assert.equal(碎冰.战报[0].反应, '碎冰');
+  assert.equal(碎冰.战报[0].伤害, Math.round(普通.战报[0].伤害 * 1.2), '两层寒冷共提高两成伤害');
+  assert.equal(碎冰.战报[0].异常.some(话 => 话.includes('碎冰：本次伤害提高 20%，清除全部寒冷')), true);
+  assert.equal(碎冰.状态.对手.寒冷, undefined);
+  const 非重击 = battle.结算单挑(人(), 敌(), 崩拳, () => 70, [], { 主角: {}, 对手: { 寒冷: { 层: 2, 余: 2 } } });
+  assert.equal(非重击.战报[0].反应, undefined);
 });
 
 test('固定技能的破甲、吸血、自损、返还与单次治疗上限都由可信战斗结算', () => {
