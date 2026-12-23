@@ -101,7 +101,7 @@ export function 模拟对局(battle, 左系, 右系, 阶位, seed = 1, 回合上
   const 左 = battle.读取战斗单位('甲', 左人);
   const 右 = battle.读取战斗单位('乙', 右人);
   const 左技能 = 技能动作(battle, 左人, 左身份[0], 左身份[1]);
-  const 右技能 = 右系 === 普通敌人 ? 普通敌人技能(battle) : 技能动作(battle, 右人, 右身份[0], 右身份[1]);
+  const 右技能 = 右系 === 普通敌人 ? 普通敌人技能(battle) : 整理玩家技能(右, 技能动作(battle, 右人, 右身份[0], 右身份[1]));
   const 随机 = 固定种子(seed);
   const 使用 = { 技能: 0, 普通攻击: 0, 普通防御: 0, 恢复: 0 };
   const 技能次数 = {};
