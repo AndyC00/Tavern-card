@@ -36,6 +36,8 @@ test('正式构件的底栏保留战外练习选择、结果提示和执行入�
   assert.match(底栏, /界面\.选择 === '练习' \? 界面\.练习招式/);
   assert.match(底栏, /data-skill-action="legacy-choose"/);
   assert.match(底栏, /data-skill-action="legacy"/);
+  assert.match(底栏, /data-skill-action="actor-choose"/);
+  assert.match(底栏, /界面\.名\);/);
   assert.match(底栏, /项\.锁定原因/);
   assert.match(底栏, /重新启用对应功法后恢复/);
 });
@@ -1492,4 +1494,65 @@ test('失手或改换普攻会断连，错误前置不增伤', () => {
   const 无前置 = 连携打(api, 后招, { 主角: {}, 对手: {} });
   assert.equal(错前置.战报.find(步 => 步.行动者 === '主角').伤害, 无前置.战报.find(步 => 步.行动者 === '主角').伤害);
   assert.equal(错前置.战报.find(步 => 步.行动者 === '主角').连携, undefined);
+});
+
+test('战外技能可选择同场可行动的同行队友，个人池与随身药品不串用', async () => {
+  const s = 状态(), 人 = s.人物[主];
+  Object.assign(人.实力, { 阶位: 2, 主异能: { 名称: '烈焰', 品级: 'D', 系别: '元素', 小系: '火', 系别ID: 'fire' } });
+  Object.assign(人.能力池, { 生命: 70, 生命上限: 120, 灵气值: 40, 体力: 60 });
+  Object.assign(人.生存, { 饱食度: 100, 水分: 100, 理智: 100, 感染度: 35 });
+  人.位置 = '山河基地';
+  const 队友 = s.人物.同伴 = structuredClone(人);
+  Object.assign(队友, { 位置: '山河基地', 状态: '同行', 身体: '健全' });
+  Object.assign(队友.实力, { 阶位: 4, 主异能: { 名称: '生命', 品级: 'D', 系别: '治愈', 小系: '生命', 系别ID: 'heal' } });
+  Object.assign(队友.能力池, { ...开局阶位数值(4).池, 生命: 60, 灵气值: 50 });
+  Object.assign(队友.生存, { 理智: 100, 感染度: 35, 饱食度: 100, 水分: 100 });
+  s.物资.库存 = {
+    主药: { 名称: '主药', 分类: '药品', 位置: '随身', 归属: 主, 数量: 1 },
+    队药: { 名称: '队药', 分类: '药品', 位置: '随身', 归属: '同伴', 数量: 1 },
+  };
+  const env = 环境(s), 楼 = () => env.楼.length - 1, 首 = env.api.技能外勤查看(env.读(), 楼(), '同伴');
+  assert.equal([...首.行动者名单].join(','), [主, '同伴'].join(','));
+  assert.equal(首.名, '同伴');
+  assert.equal(首.系, '治愈');
+  assert.equal(首.可急救.map(项 => 项.键).join(','), '队药');
+  assert.ok(首.可练习.some(项 => 项.编号 === 'heal.close'));
+  assert.equal(首.可练习.some(项 => 项.编号 === 'fire.spark'), false);
+  队友.状态 = '在聚落';
+  const 分处查看 = env.api.技能外勤查看(env.读(), 楼());
+  assert.equal([...分处查看.行动者名单].join(','), 主);
+  assert.equal(env.api.技能外勤查看(env.读(), 楼(), '同伴').名, 主);
+  const 分处预 = env.api.技能外勤预览(env.读(), 分处查看.票据, '调息', '', '同伴');
+  assert.ok(分处预.原因.some(项 => 项.includes('只能选择本人或同场')));
+  队友.状态 = '同行';
+  队友.位置 = '城外营地';
+  assert.equal([...env.api.技能外勤查看(env.读(), 楼()).行动者名单].join(','), 主);
+  队友.位置 = '山河基地';
+  队友.能力池.生命 = 0;
+  assert.equal([...env.api.技能外勤查看(env.读(), 楼()).行动者名单].join(','), 主);
+  assert.ok(env.api.技能外勤预览(env.读(), 首.票据, '治疗', '', '同伴').原因.some(项 => 项.includes('无法行动')));
+  队友.能力池.生命 = 60;
+  const 预 = env.api.技能外勤预览(env.读(), 首.票据, '治疗', '', '同伴');
+  assert.equal(预.原因.length, 0, JSON.stringify(预.原因));
+  assert.equal(预.行动者, '同伴');
+  const 练预 = env.api.技能外勤预览(env.读(), 首.票据, '练习', 'heal.close', '同伴');
+  assert.equal(练预.原因.length, 0, JSON.stringify(练预.原因));
+  const 练后 = env.api.技能外勤计算(env.读(), '练习', 练预);
+  assert.equal(练后.人物.同伴.实力._技能进度['heal.close'].经验, 2);
+  assert.equal(练后.人物[主].实力._技能进度?.['heal.close'], undefined);
+  await env.api.技能外勤执行(首.票据, '治疗', env.api.技能外勤指纹(预), '', '同伴');
+  const 后 = env.读(), 队后 = 后.人物.同伴;
+  assert.equal(队后.能力池.生命, 60 + 预.治疗量);
+  assert.equal(队后.能力池.灵气值, 50 - 预.灵气成本);
+  assert.equal(队后.生存.感染度, 0);
+  assert.equal(后.人物[主].能力池.生命, 70, '队友治疗不借用主角的生命池');
+  assert.equal(后.人物[主].能力池.灵气值, 40, '队友治疗不扣除主角灵气');
+  assert.equal(后.人物[主].生存.感染度, 35);
+  assert.equal(后.记录.技能外勤.主角, '同伴');
+  assert.match(后.记录.技能外勤.事实, /清除了 35 点感染/);
+  const 主查 = env.api.技能外勤查看(后, 楼());
+  const 越权 = env.api.技能外勤预览(后, 主查.票据, '调息', '', '非队友');
+  assert.ok(越权.原因.some(项 => 项.includes('只能选择本人或同场')));
+  assert.throws(() => env.api.技能外勤执行(主查.票据, '调息', env.api.技能外勤指纹(越权), '', '非队友'), /只能选择/);
+  assert.equal(env.读().人物[主].能力池.灵气值, 40);
 });
