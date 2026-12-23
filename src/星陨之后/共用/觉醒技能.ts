@@ -261,7 +261,7 @@ export const 传承功法 = Object.freeze({ 编号: 'legacy.method.xuanxi', 名�
 
 // 本命觉醒后固定获得的天赋只负责其明确列出的非战斗用途；副系、拟态与传承不会复制。
 const 天赋目录: readonly 觉醒天赋定义[] = Object.freeze([
-  Object.freeze({ 编号: 'fire.control', 名称: '火焰掌控', 系: '火', 用途: '生活', 说明: '维持生火、供热，并减轻寒冷环境带来的影响。' }),
+  Object.freeze({ 编号: 'fire.control', 名称: '火焰掌控', 系: '火', 用途: '生活', 说明: '维持生火、供热；战斗中自身每层寒冷的命中惩罚由 6 减至 3，火系副异能不共享。' }),
   Object.freeze({ 编号: 'water.spring', 名称: '凝水净水', 系: '水', 用途: '生活', 说明: '凝出饮用水，或将已有污染水净化为饮用水。' }),
   Object.freeze({ 编号: 'ice.preserve', 名称: '低温保存', 系: '冰', 用途: '生活', 说明: '延缓符合条件的食物腐败。' }),
   Object.freeze({ 编号: 'thunder.convert', 名称: '雷电转化', 系: '雷', 用途: '生产', 说明: '为已有设备或基地提供应急电力。' }),
