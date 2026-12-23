@@ -607,9 +607,10 @@ const 战斗 = z.object({
   结果: z.enum(['交战中', '胜利', '败北', '撤退', '中断']),
   地点: z.string().optional(), 结束原因: z.string().optional(), 最后动作: z.string().optional(),
   状态: z.object({
-    主角: z.record(z.string(), z.object({ 层: z.number().int().positive(), 余: z.number().int().positive() })),
-    对手: z.record(z.string(), z.object({ 层: z.number().int().positive(), 余: z.number().int().positive() })),
-    已恢复: z.number().int().nonnegative().optional(),
+     主角: z.record(z.string(), z.object({ 层: z.number().int().positive(), 余: z.number().int().positive() })),
+     对手: z.record(z.string(), z.object({ 层: z.number().int().positive(), 余: z.number().int().positive() })),
+     上招: z.object({ 主角: z.string().optional(), 对手: z.string().optional() }).optional(),
+     已恢复: z.number().int().nonnegative().optional(),
   }).optional(),
   战报: list(z.object({
      反噬: z.number().int().nonnegative().optional(),
@@ -619,7 +620,8 @@ const 战斗 = z.object({
      再生: z.number().int().nonnegative().optional(), 灼烧: z.number().int().nonnegative().optional(),
      异常: list(z.string()).optional(),
     附带: 感染招式.optional(), 感染: z.number().int().nonnegative().optional(),
-    行动者: z.enum(['主角', '对手']), 行动: z.string(),
+     行动者: z.enum(['主角', '对手']), 行动: z.string(),
+     连携: z.string().optional(),
     骰点: list(number(1, 1, 100)), 修正: signed(0, -60, 60), 判定: z.string(),
     伤害: number(0), 体力: signed(0, -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER),
     灵气: signed(0, -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER),
