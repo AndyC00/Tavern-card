@@ -431,7 +431,7 @@ test('提示词剔除完整开局页，保留前后的正文和其他 HTML', () 
   const 前文 = '```html\n<!DOCTYPE html>\n<title>其他页面</title>\n</html>\n```\n开场前的正文';
   const 后文 = '开场后的正文';
   assert.equal(兼容开场, data.first_mes);
-  const 旧档开场 = readFileSync(new URL('../第一条消息/兼容版.txt', import.meta.url), 'utf8');
+  const 旧档开场 = readFileSync(new URL('./fixtures/兼容旧档开场.txt', import.meta.url), 'utf8');
   for (const 开场 of [data.first_mes, 旧档开场]) {
     for (const 换行 of ['\n', '\r\n']) {
       const 原消息 = `${前文}\n${开场.trimEnd()}\n${后文}`.replace(/\r?\n/g, 换行);

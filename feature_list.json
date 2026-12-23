@@ -165,7 +165,7 @@
       "name": "移除聚落固定居民名单",
       "description": "移除世界书 ID 58，改用泛称和开局占位名，保留临时居民与玩家自定义人物。",
       "status": "awaiting_manual",
-      "scope": ["src/星陨之后/世界书", "src/星陨之后/脚本/结算/世界动态资料.js", "src/星陨之后/界面/开局页/开局表单.js", "src/星陨之后/第一条消息/兼容版.txt", "PROGRESS.md", "DECISIONS.md", "feature_list.json", "session-handoff.md"],
+      "scope": ["src/星陨之后/世界书", "src/星陨之后/脚本/结算/世界动态资料.js", "src/星陨之后/界面/开局页/开局表单.js", "src/星陨之后/工具/fixtures/兼容旧档开场.txt", "PROGRESS.md", "DECISIONS.md", "feature_list.json", "session-handoff.md"],
       "dependencies": [],
       "acceptance": [
         "正式 PNG 无 ID 58、九名预设居民姓名、别名及配角池引用，其他 110 条世界书的编号、顺序和触发配置不变。",
@@ -517,7 +517,7 @@
     {
       "id": "CARD-SKILL-PREDEF-A",
       "name": "预定义觉醒技能：A 批新版基础玩法",
-      "description": "按已批准计划交付完整 A 批。当前已有固定13系目录、成长、可信战斗与恢复、身份觉醒、熟练训练/传承、阶位投影、来源分账、白名单连携及旧局写入门禁；本轮收口旧技能运行分支，战斗不再回退旧配置、阶位成长和 AI 提示不再生成或读取旧技能。完整天赋/进化/拟态、通用换系/完整升降阶投影、旧链物理退役、零残余扫描及完整平衡矩阵仍待补齐；用户明确不做B批。",
+      "description": "按已批准计划交付完整 A 批。当前已有固定13系目录、成长、可信战斗与恢复、身份觉醒、熟练训练/传承、阶位投影、来源分账、白名单连携及旧局写入门禁；旧技能运行分支、人物提示自由路线和旧开局自由表单已退出运行源码，旧样本仅作测试夹具。完整天赋/进化/拟态、通用换系/完整升降阶投影、旧字段物理退役及完整平衡矩阵仍待补齐；用户明确不做B批。",
       "status": "in_progress",
       "scope": ["src/星陨之后", "qa/星陨之后/觉醒技能.md"],
       "dependencies": [],
@@ -528,7 +528,7 @@
       ],
       "required_gates": ["local", "host"],
       "evidence": [
-        { "gate": "local", "command": "pnpm.cmd check（本版回归，日志 qa-local/skill-retire-tail-check.log）：Harness 27/27、逻辑598/598、QA自检30/30、基地素材91/91、git diff --check通过；正式PNG SHA-256 76D4815D5368032B5FDDF000F6AA0489B859CD040455D89AAD23DE3D11059C3E。完整A批仍有未实现项，不将局部全绿视为批准计划全部完成。", "result": "PASS", "record": "qa/星陨之后/觉醒技能.md" },
+        { "gate": "local", "command": "pnpm.cmd check（本版回归，日志 qa-local/skill-persona-check.log）：Harness 27/27、逻辑599/599、QA自检30/30、基地素材91/91、git diff --check通过；正式PNG SHA-256 5D60EB666BB55CA0504F080C355309A0CABC14C677E00962A99296D53E90FF04。完整A批仍有未实现项，不将局部全绿视为批准计划全部完成。", "result": "PASS", "record": "qa/星陨之后/觉醒技能.md" },
         { "gate": "host", "command": "qa/星陨之后/觉醒技能.md 的 TauriTavern 人工验收", "result": "NOT_RUN", "record": "qa/星陨之后/觉醒技能.md" }
       ],
       "next_step": "继续仅补A：旧技能链从产物物理退役与零残余扫描、全链标准选项/投影、天赋/进化/拟态及其他未实现项；统一整合回归并建立可复现平衡/性能矩阵。真人门禁仍缺同版专用TauriTavern资料；B批不做。"

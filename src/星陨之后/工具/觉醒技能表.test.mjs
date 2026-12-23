@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { 导出觉醒技能参数表, 技能表阶位 } from '../共用/觉醒技能表.ts';
 import { 计算觉醒技能, 读取觉醒技能目录, 觉醒技能战斗报价 } from '../共用/觉醒技能.ts';
 
@@ -51,5 +51,15 @@ test('参数表不借用锁定技能报价且攻击数值随阶位实际改变',
   for (const 项 of 导出觉醒技能参数表().条目) {
     if (项.系 === '欲') assert.ok(项.阶位[10].参数.灵气 > 项.阶位[9].参数.灵气);
     else assert.deepEqual(项.阶位[10].参数, 项.阶位[9].参数, '普通系十一阶投影封顶十阶');
+  }
+});
+
+test('人物世界书不再要求模型生成自由技能、旧成长路线或额外能力', () => {
+  const 目录 = new URL('../世界书/人物/', import.meta.url);
+  const 文件 = readdirSync(目录, { recursive: true }).filter(路径 => 路径.endsWith('.yaml'));
+  assert.ok(文件.length > 0);
+  for (const 路径 of 文件) {
+    const 文本 = readFileSync(new URL(路径.replaceAll('\\', '/'), 目录), 'utf8');
+    assert.doesNotMatch(文本, /技能成长路线|当前阶位、熟练度|以状态与剧情为准|每次突破都会领悟|自由领悟新技能|额外能力/, 路径);
   }
 });
