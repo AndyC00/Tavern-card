@@ -5,23 +5,25 @@ import test from 'node:test';
 import * as 编辑字段 from '../共用/数值编辑字段.ts';
 import { 异能系别ID, 规范异能, 拥有欲系资格 } from '../共用/异能目录.ts';
 import { 是聚落条目组 } from '../共用/聚落条目.ts';
+import { 投影阶位资源 } from '../共用/觉醒投影.ts';
+import { 开局阶位数值 } from '../共用/阶位成长.ts';
 
 const 原键 = '季伯常';
 const 默认异能 = () => ({ 系别ID: 'fire', 名称: '自由火名', 系别: '自由系', 小系: '自由小系', 品级: 'D', 品级进度: 25,
   熟练度: '圆满', 效果: '旧自由效果' });
 const 初值 = (异能 = 默认异能(), 版本 = 2, 欲系觉醒者 = []) => ({
   全局: { 结构版本: 版本, 欲系觉醒者 }, 开局: { 已完成: true }, 世界: { 天数: 5 },
-  人物: { [原键]: { 状态: '同行', 实力: { 主异能: 异能, 副异能: { 旧副槽: { ...异能 } } } } },
+  人物: { [原键]: { 状态: '同行', 实力: { 阶位: 0, 主异能: 异能, 副异能: { 旧副槽: { ...异能 } } } } },
 });
 const 输入 = 表单 => Object.fromEntries(表单.字段.map(f => [f.键, f.当前]));
 const 源码 = stripTypeScriptTypes(readFileSync(new URL('../脚本/结算/手动编辑.ts', import.meta.url), 'utf8')
   .replace(/^import .*;.*$/gm, ''));
 
-function 环境(initial) {
+function 环境(initial, 最高阶 = 10) {
   let current = structuredClone(initial), 读出, 写入次数 = 0, 原异能引用, 原副异能引用;
   const 派生 = [];
   const 票据 = { 聊天: '标准异能测试', 末楼: 0, 楼层: 0, 页: 0, 消息: '固定消息' };
-  const bindings = { ...编辑字段, 规范异能, 拥有欲系资格, 是聚落条目组,
+  const bindings = { ...编辑字段, 规范异能, 拥有欲系资格, 是聚落条目组, 投影阶位资源, 开局阶位数值, 阶位修炼上限: () => 最高阶,
     plain: x => !!x && typeof x === 'object' && !Array.isArray(x),
     window: { parent: { document: { body: { dataset: {} } } } }, Mvu: { isDuringExtraAnalysis: () => false },
     读状态楼层: () => ({ 选项: { message_id: 0 } }), 读状态编辑票据: () => ({ ...票据 }),
@@ -182,4 +184,31 @@ test('v1保留旧自由字段编辑与旧对象引用，v2技能及自定义能�
   assert.strictEqual(后, e.原异能引用());
   const 标准 = 环境(初值());
   for (const 组 of ['技能', '自定义能力']) assert.throws(() => 标准.打开(组), /不能录入/);
+});
+
+test('手动升降阶沿用标准投影，降阶裁掉溢出，回升不回填且不动熟练与上限外阶位', () => {
+  const 二阶 = 开局阶位数值(2), 一阶 = 开局阶位数值(1), 三阶 = 开局阶位数值(3);
+  const 起 = 初值(), 人 = 起.人物[原键];
+  Object.assign(人, { 能力池: { ...二阶.池 } });
+  Object.assign(人.实力, { 阶位: 2, 五维: { ...二阶.五维 }, _技能进度: { 'fire.spark': { 经验: 97 } } });
+  const e = 环境(起, 3);
+  e.保存(e.打开('实力'), { 阶位: '1' });
+  const 降 = e.读().人物[原键];
+  assert.deepEqual(降.能力池, 一阶.池);
+  assert.equal(降.实力.五维.体质, 一阶.五维.体质);
+  assert.deepEqual(降.实力._技能进度, { 'fire.spark': { 经验: 97 } });
+  e.保存(e.打开('实力'), { 阶位: '3' });
+  const 回 = e.读().人物[原键];
+  assert.equal(回.能力池.生命上限, 三阶.池.生命上限);
+  assert.ok(Object.keys(一阶.池).filter(键 => !键.endsWith('上限'))
+    .every(键 => 回.能力池[键] === 一阶.池[键]), '升阶只扩上限，不回填降阶时裁掉的存量');
+  assert.equal(回.实力.五维.体质, 三阶.五维.体质);
+  assert.deepEqual(回.实力._技能进度, { 'fire.spark': { 经验: 97 } });
+  const 次数 = e.写入次数();
+  assert.throws(() => e.保存(e.打开('实力'), { 阶位: '4' }), /最多允许 3 阶/);
+  assert.equal(e.写入次数(), 次数);
+  const 新手 = 环境(初值());
+  const 表 = 新手.打开('实力');
+  assert.throws(() => 新手.保存(表, { 阶位: '1' }), /首次觉醒须在灵气冲击现场/);
+  assert.equal(新手.写入次数(), 0);
 });

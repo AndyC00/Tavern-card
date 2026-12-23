@@ -1256,3 +1256,23 @@ test('传承只接受已完成且在场来源并签发一次固定奖励，旧�
   api.结算({ stat_data: 改记录 }, 后);
   assert.equal(改记录.记录.技能传承.奖励, 'legacy.bloodburn');
 });
+
+test('剧情升阶只扩标准容量，忽略模型填满的当前值和体质，保留进度与经验', () => {
+  const 前 = 状态();
+  前.全局.结构版本 = 2;
+  const 人 = 前.人物[主];
+  Object.assign(人, { 能力池: { ...开局阶位数值(1).池 } });
+  Object.assign(人.实力, { 阶位: 1, 五维: { ...开局阶位数值(1).五维 }, _技能进度: { 'fire.spark': { 经验: 97 } } });
+  const 改 = structuredClone(前), 三阶 = 开局阶位数值(3), 一阶 = 开局阶位数值(1);
+  Object.assign(改.人物[主], { 能力池: { ...三阶.池 } });
+  Object.assign(改.人物[主].实力, { 阶位: 3, 五维: { ...三阶.五维 } });
+  const { api } = 环境(改);
+  api.结算({ stat_data: 改 }, 前);
+  const 后 = 改.人物[主], 预期池 = { ...三阶.池 };
+  for (const 键 of ['生命', '体力', '精神力', '灵气值']) 预期池[键] = 一阶.池[键];
+  assert.equal(后.实力.阶位, 3);
+  assert.deepEqual(后.能力池, 预期池, '不能让模型同轮填满资源，也不改变标准上限增长');
+  assert.equal(后.实力.五维.体质, 三阶.五维.体质);
+  assert.equal(后.实力._技能进度['fire.spark'].经验, 97);
+  assert.equal(后.实力.技能, undefined);
+});

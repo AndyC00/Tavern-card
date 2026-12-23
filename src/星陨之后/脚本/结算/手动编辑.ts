@@ -4,6 +4,7 @@ import { 解析外貌, 取人物外貌 } from '../../共用/外貌资料.ts'; //
 import { 派工职业列表, 读取职业人口, 校验职业分工 } from '../../共用/职业.ts'; // @inline
 import { 预览职业迁移 } from '../../共用/职业迁移.ts'; // @inline
 import { 规范异能, 拥有欲系资格 } from '../../共用/异能目录.ts'; // @inline
+import { 投影阶位资源 } from '../../共用/觉醒投影.ts'; // @inline
 import type { 编辑字段, 编辑目标, 编辑会话, 编辑表单, 数值编辑服务, 状态编辑票据 } from '../../共用/数值编辑字段';
 
 type 快照记录 = Record<string, any>;
@@ -19,6 +20,7 @@ declare const 派生世界: (状态: 快照记录) => void;
 declare const 读取聚落人口: (当前: any, 待补全?: unknown) => { 总人口: number; 分项: unknown };
 declare const 聚落类型: (基地: 快照记录) => string;
 declare const 校验女性名分伴侣: typeof import('../../共用/名分伴侣').校验女性名分伴侣;
+declare const 阶位修炼上限: (状态: 快照记录, 名: string) => number;
 
 const 自有 = (对象: unknown, 键: string) =>
   对象 && typeof 对象 === 'object' && Object.hasOwn(对象, 键) ? (对象 as 快照记录)[键] : undefined;
@@ -295,12 +297,22 @@ function 保存手动编辑(会话: 编辑会话, 输入: Record<string, string>
   if (目标.组 === '分工') 校验编辑保留建筑派工(stat, 新值 as Record<string, number>);
   const 原身体 = 内容.路径[0] === '人物' ? stat.人物[目标.键[0]].身体 : undefined;
   const 原负重 = 背包负重(stat);
+  const 原人 = 目标.组 === '实力' ? JSON.parse(JSON.stringify(stat.人物[目标.键[0]])) : undefined;
+  if (原人) {
+    const 原阶 = Number(原人.实力.阶位), 新阶 = Number(新值.阶位);
+    if (原阶 === 0 && 新阶 > 0) throw Error('首次觉醒须在灵气冲击现场完成，不能手动跨入一阶。');
+    if (新阶 > 原阶) {
+      const 上限 = 阶位修炼上限(stat, 目标.键[0]);
+      if (新阶 > 上限) throw Error(`当前世界与主异能品级最多允许 ${上限} 阶。`);
+    }
+  }
   if (目标.组 === '校正时钟') {
     if (时间分钟(新值.时间 ?? stat.世界.时间) === null) throw Error('请输入有效的 24 小时时间，例如 08:00。');
     const 结算 = ensure(stat, ['记录', '结算']);
     结算.食水结算分钟 = Math.max(num(结算.食水结算分钟, 0), 世界绝对分钟(stat.世界) ?? 0);
   }
   写字段(stat, 内容.路径, 新值);
+  if (原人) 投影阶位资源(原人, stat.人物[目标.键[0]], 阶位修炼上限(stat, 目标.键[0]), 开局阶位数值);
   if (新异能) {
     const 异能 = 路径值(stat, 内容.路径);
     delete 异能.效果;
