@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { 模拟 } from './战斗夹具.mjs';
-import { 固定种子, 技能动作, 汇总矩阵, 标准路线, 模拟对局, 路线资料 } from './平衡模拟.mjs';
+import { 固定种子, 技能动作, 整理玩家技能, 汇总矩阵, 标准路线, 模拟对局, 路线资料 } from './平衡模拟.mjs';
 
 const { battle } = 模拟();
 
@@ -34,13 +34,29 @@ test('同一对局同一种子可复现并记录资源、伤害与减益', () =>
   assert.ok(Object.values(甲.反应).every(Number.isInteger));
 });
 
-test('真实结算中治愈系会选用回生棘，并记录逐技能次数与实际吸血治疗', () => {
+test('真实结算中治愈系会选用强效回春与回生棘，并记录逐技能次数与实际吸血治疗', () => {
   const 局 = 模拟对局(battle, 'heal', 'fire', 4, 20261224);
   assert.ok((局.技能次数['heal.drain'] ?? 0) > 0);
-  assert.ok((局.技能次数['heal.close'] ?? 0) > 0);
+  assert.ok((局.技能次数['heal.bloom'] ?? 0) > 0);
   assert.ok(局.伤害[0] > 0);
   assert.ok(局.治疗[0] > 0);
   assert.equal(Object.values(局.技能次数).reduce((总, 次) => 总 + 次, 0), 局.使用.技能);
+});
+
+test('玩家候选技能与正式对手一样先按应变类型和强度排序，且不改变目录', () => {
+  const 单位 = battle.读取战斗单位('甲', 路线资料(battle, 'fire', 4));
+  const 技能 = [
+    { 名称: '弱攻', 类型: '攻击', 指定伤害: 100 },
+    { 名称: '强攻', 类型: '攻击', 指定伤害: 200 },
+    { 名称: '弱疗', 类型: '恢复', 治疗: 300 },
+    { 名称: '强疗', 类型: '恢复', 治疗: 500 },
+  ];
+  const 原序 = 技能.map(招 => 招.名称);
+  const 排序 = 整理玩家技能(单位, 技能);
+  assert.deepEqual(排序.map(招 => 招.名称), ['强攻', '弱攻', '强疗', '弱疗']);
+  assert.deepEqual(技能.map(招 => 招.名称), 原序, '排序不能改动原目录');
+  单位.能力池.生命 = 单位.能力池.生命上限 * .4;
+  assert.deepEqual(整理玩家技能(单位, 技能).map(招 => 招.名称), ['强疗', '弱疗', '强攻', '弱攻']);
 });
 
 test('汇总矩阵用对局数加权计算胜率、回合与己方资源及产出', () => {
