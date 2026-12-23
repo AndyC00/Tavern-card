@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { 导出觉醒技能参数表, 技能表阶位 } from '../共用/觉醒技能表.ts';
 import { 计算觉醒技能, 比较觉醒技能变化, 觉醒技能变化摘要, 觉醒技能成长摘要, 觉醒技能战斗报价, 读取觉醒技能目录 } from '../共用/觉醒技能.ts';
 
@@ -112,6 +113,27 @@ test('治疗技能的体力回复成长进入投影、报价与突破差分', ()
   assert.match(觉醒技能变化摘要({ 新招: [], 进化: [], 数值: [] }), /^$/);
   const 三阶 = 计算觉醒技能(定义, 3);
   assert.match(觉醒技能成长摘要(三阶.下一阶), /体力回复\+0\.6%/);
+  assert.equal(三阶.成长摘要, `下一阶${觉醒技能成长摘要(三阶.下一阶)}`);
+  assert.equal(计算觉醒技能(定义, 10).成长摘要, undefined, '达到普通系成长上限后不再预告下一阶');
+});
+
+test('真实图鉴显示当前异常层数、下一阶成长，锁定或满阶技能不显示成长预告', () => {
+  const 上下文 = { esc: 值 => String(值) };
+  const 源码 = readFileSync(new URL('../界面/底部状态栏/修炼页.js', import.meta.url), 'utf8');
+  runInNewContext(`${源码}\nglobalThis.图鉴测试 = { 觉醒技能图鉴 };`, 上下文);
+  const 定义 = 读取觉醒技能目录().find(项 => 项.编号 === 'fire.spark');
+  const 满阶定义 = 读取觉醒技能目录().find(项 => 项.编号 === 'fire.ember');
+  const 六阶 = 计算觉醒技能(定义, 6), 锁定 = 计算觉醒技能(定义, 6, false), 满阶 = 计算觉醒技能(满阶定义, 10);
+  assert.equal(六阶.附加层, 2, '六阶火系攻击应有两层，而不是按八阶解锁规则显示');
+  const html = 上下文.图鉴测试.觉醒技能图鉴({ 系: '火', 图鉴: [六阶, 锁定, 满阶], 天赋: [] });
+  const 段 = 编号 => html.split(`data-skill-id="${编号}"`)[1].split('</div></div>')[0];
+  assert.match(段(定义.编号), /灼烧2层/);
+  assert.doesNotMatch(段(定义.编号), /灼烧一层/);
+  assert.ok(段(定义.编号).includes(`data-skill-growth>${六阶.成长摘要}<`));
+  assert.match(段(定义.编号), /下一阶8阶：/);
+  assert.doesNotMatch(段('fire.ember'), /data-skill-growth/);
+  assert.equal((html.match(/data-skill-growth/g) || []).length, 1, '锁定与满阶技能不得显示成长预告');
+  assert.match(html, /1 阶解锁 · 未解锁/);
 });
 
 test('人物世界书不再要求模型生成自由技能、旧成长路线或额外能力', () => {

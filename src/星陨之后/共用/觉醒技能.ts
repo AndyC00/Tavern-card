@@ -34,7 +34,7 @@ export type 觉醒技能连携 = { 前置: string; 名称: string; 说明: strin
 export type 觉醒技能连携效果 = { 前置: string; 名称: string; 说明: string; 伤害: number; 治疗: number; 额外层: number };
 export type 觉醒技能当前 = 觉醒技能定义 & { 已解锁: boolean; 成长阶: number; 附加层: number; 下一阶?: 觉醒技能增长; 经验: number; 熟练: 觉醒熟练投影;
   已进化: readonly 觉醒技能进化定义[]; 下次进化?: 觉醒技能进化定义;
-  来源: 觉醒技能来源; 进度键: string; 效果系数: number; 消耗系数: number; 经验系数: number; 锁定原因?: string; 连携?: 觉醒技能连携 };
+  来源: 觉醒技能来源; 进度键: string; 效果系数: number; 消耗系数: number; 经验系数: number; 锁定原因?: string; 连携?: 觉醒技能连携; 成长摘要?: string };
 export type 觉醒天赋定义 = { 编号: string; 名称: string; 系: 觉醒系名; 用途: string; 说明: string };
 export type 元素反应定义 = { 编号: string; 名称: string; 系: 觉醒系名; 前置: 技能附加; 伤害增幅: number; 每层伤害增幅?: number;
   限定技能?: readonly string[]; 触发系?: readonly 觉醒系名[]; 延长?: number; 余上限?: number; 消耗前置?: number; 清空前置?: boolean; 附加迟滞?: number; 附加寒冷?: number; 说明: string };
@@ -341,7 +341,7 @@ export function 计算觉醒技能(定义:觉醒技能定义, 阶位未知:unkno
   const 下一阶位 = 当前.已解锁 ? 觉醒技能阶位.find(阶 => 阶 > 当前.成长阶 + 定义.解锁 && 阶 <= (定义.系 === '欲' ? 11 : 10)) : undefined;
   if (下一阶位 === undefined) return 当前;
   const 下一阶 = 计算固定阶位(定义, 下一阶位, true);
-  return { ...当前, 下一阶: {
+  const 增长: 觉醒技能增长 = {
     阶位: 下一阶位,
     体力: 下一阶.体力 - 当前.体力, 灵气: 下一阶.灵气 - 当前.灵气,
     伤害: Number((下一阶.伤害 - 当前.伤害).toFixed(4)),
@@ -352,7 +352,8 @@ export function 计算觉醒技能(定义:觉醒技能定义, 阶位未知:unkno
    护盾: Number((下一阶.护盾 - 当前.护盾).toFixed(4)),
     反伤: Number((下一阶.反伤 - 当前.反伤).toFixed(4)),
     附加层: 下一阶.附加层 - 当前.附加层,
-  } };
+  };
+  return { ...当前, 下一阶: 增长, 成长摘要: `下一阶${觉醒技能成长摘要(增长)}` };
 }
 
 export type 觉醒技能动作 = {

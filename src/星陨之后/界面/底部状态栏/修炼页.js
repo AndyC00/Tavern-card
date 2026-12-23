@@ -54,22 +54,23 @@ let 技能服务, 当前技能界面, 当前技能行动者 = '', 当前技能�
     return { ...当前修炼界面, 技能: 技能界面 };
   };
 
+  const 觉醒强度文 = 项 => [
+      项.伤害 ? `伤害 ${Math.round(项.伤害 * 100)}%` : '', 项.防护 ? `防护 ${Math.round(项.防护 * 100)}%` : '',
+      项.治疗 ? `治疗 ${Math.round(项.治疗 * 100)}%` : '', 项.命中 ? `命中 ${项.命中 > 0 ? '+' : ''}${项.命中}` : '',
+      项.破甲 ? `破甲 ${Math.round(项.破甲 * 100)}%` : '', 项.附加 ? `${项.附加}${项.附加层}层` : '',
+    ].filter(Boolean).join(' · ');
+  const 觉醒熟练文 = 项 => !项.熟练 ? '' : `熟练 ${esc(项.熟练.名称)} · ${esc((项.经验 / 10).toFixed(1))}${项.熟练.下一档 === undefined ? ' 点 · 已圆满' : `/${esc(项.熟练.下一档 / 10)} 点`} · 命中 +${esc(项.熟练.命中)} · 消耗优惠 ${esc(项.熟练.优惠)}%`;
+  const 觉醒技能图鉴 = 资料 => !资料.图鉴?.length ? '' : `<details class="combat-skills" data-skill-book><summary>本命技能图鉴 · ${esc(资料.系)} ${esc(资料.图鉴.filter(项 => 项.已解锁).length)}/${esc(资料.图鉴.length)} 已解锁</summary>
+      <div class="sub">阶位提升同时改变消耗与数值；标为“未解锁”的招式不会进入战斗招表。</div>
+      ${资料.天赋?.length ? `<div class="sub" data-skill-talents>本命天赋（能力说明）：${资料.天赋.map(项 => `${esc(项.名称)}（${esc(项.用途)}）— ${esc(项.说明)}`).join('；')}</div>` : ''}
+<div class="list">${资料.图鉴.map(项 => `<div class="item" data-skill-id="${esc(项.编号)}"><span class="n">${esc(项.名称)} · ${esc(项.类型)}</span><span class="q">${项.已解锁 ? `${esc(项.解锁)} 阶解锁 · 体力 ${esc(项.当前报价?.体力 ?? 项.体力)} / 灵气 ${esc(项.当前报价?.灵气 ?? 项.灵气)}` : 项.锁定原因 ? `${esc(项.解锁)} 阶已研读 · ${esc(项.锁定原因)}` : `${esc(项.解锁)} 阶解锁 · 未解锁`}</span><div class="sub">${esc(项.说明)} ${esc(项.特性)}</div>${项.已解锁 ? `<div class="sub">${esc(觉醒强度文(项))}${项.成长阶 ? ` · 已成长 ${esc(项.成长阶)} 阶` : ''}</div>${项.成长摘要 ? `<div class="sub" data-skill-growth>${esc(项.成长摘要)}</div>` : ''}<div class="sub" data-skill-mastery>${觉醒熟练文(项)}</div>` : ''}</div>`).join('')}</div></details>`;
   const 觉性技能栏 = 界面 => {
     if (!界面?.技能) return '';
     const 资料 = 界面.技能;
     if (资料.提示) return `<div class="card"><b>觉醒技能 · 战外（离线预定义）</b><div class="sub">${esc(资料.提示)}</div></div>`;
     const 预览 = 资料.预览, 可用 = 资料.动作.filter(项 => 项.解锁);
     const 停 = !资料.票据 || Boolean(资料.锁定) || !可用.length;
-    const 强度文 = 项 => [
-      项.伤害 ? `伤害 ${Math.round(项.伤害 * 100)}%` : '', 项.防护 ? `防护 ${Math.round(项.防护 * 100)}%` : '',
-      项.治疗 ? `治疗 ${Math.round(项.治疗 * 100)}%` : '', 项.命中 ? `命中 ${项.命中 > 0 ? '+' : ''}${项.命中}` : '',
-      项.破甲 ? `破甲 ${Math.round(项.破甲 * 100)}%` : '', 项.附加 ? `${项.附加}${项.解锁 >= 8 ? '两层' : '一层'}` : '',
-    ].filter(Boolean).join(' · ');
-    const 熟练文 = 项 => !项.熟练 ? '' : `熟练 ${esc(项.熟练.名称)} · ${esc((项.经验 / 10).toFixed(1))}${项.熟练.下一档 === undefined ? ' 点 · 已圆满' : `/${esc(项.熟练.下一档 / 10)} 点`} · 命中 +${esc(项.熟练.命中)} · 消耗优惠 ${esc(项.熟练.优惠)}%`;
-    const 图鉴 = 资料.图鉴?.length ? `<details class="combat-skills" data-skill-book><summary>本命技能图鉴 · ${esc(资料.系)} ${esc(资料.图鉴.filter(项 => 项.已解锁).length)}/${esc(资料.图鉴.length)} 已解锁</summary>
-      <div class="sub">阶位提升同时改变消耗与数值；标为“未解锁”的招式不会进入战斗招表。</div>
-      ${资料.天赋?.length ? `<div class="sub" data-skill-talents>本命天赋（能力说明）：${资料.天赋.map(项 => `${esc(项.名称)}（${esc(项.用途)}）— ${esc(项.说明)}`).join('；')}</div>` : ''}
-<div class="list">${资料.图鉴.map(项 => `<div class="item" data-skill-id="${esc(项.编号)}"><span class="n">${esc(项.名称)} · ${esc(项.类型)}</span><span class="q">${项.已解锁 ? `${esc(项.解锁)} 阶解锁 · 体力 ${esc(项.当前报价?.体力 ?? 项.体力)} / 灵气 ${esc(项.当前报价?.灵气 ?? 项.灵气)}` : 项.锁定原因 ? `${esc(项.解锁)} 阶已研读 · ${esc(项.锁定原因)}` : `${esc(项.解锁)} 阶解锁 · 未解锁`}</span><div class="sub">${esc(项.说明)} ${esc(项.特性)}</div>${项.已解锁 ? `<div class="sub">${esc(强度文(项))}${项.成长阶 ? ` · 已成长 ${esc(项.成长阶)} 阶` : ''}</div><div class="sub" data-skill-mastery>${熟练文(项)}</div>` : ''}</div>`).join('')}</div></details>` : '';
+    const 图鉴 = 觉醒技能图鉴(资料);
     const 觉醒 = 资料.觉醒, 醒预 = 觉醒?.预览;
     const 正式觉醒 = 觉醒?.选项.length ? `<div class="card" data-skill-awaken><b>首次觉醒 · 选择本命系</b>
       <div class="sub">只能在灵气冲击现场觉醒一次；确认后按一阶标准初始化，旧的自定义技能不保留。</div>
