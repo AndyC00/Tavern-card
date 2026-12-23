@@ -322,6 +322,33 @@ test('对外战斗服务没有登记入口，新结构主角与对手各自使�
   assert.equal(模拟状态.请求.length, 0);
 });
 
+test('副异能战斗动作使用折后报价并写入独立来源的低速熟练', async () => {
+  const { battle, 聊天, 末层, 票据 } = 模拟();
+  battle.挂战斗服务();
+  const s = 末层();
+  s.全局.结构版本 = 2;
+  Object.assign(s.人物.陆知行.实力, { 主异能: { 系别ID: 'fire', 品级: 'D' }, 副异能: { 寒冰: { 系别ID: 'ice', 品级: 'D' } } });
+  delete s.人物.陆知行.实力.技能;
+  await battle.开始战斗(票据(), '人物:对练者');
+  const 界面 = battle.查看战斗(末层(), 聊天.length - 1);
+  const 冰招 = 界面.动作.find(项 => 项.键 === '觉醒技能:ice.shard');
+  assert.ok(冰招);
+  assert.equal(冰招.名称, '冰棱');
+  assert.equal(冰招.体力, 7);
+  assert.equal(冰招.灵气, 7);
+  assert.equal(冰招.指定伤害, 0.1608);
+  assert.equal(冰招.指定命中, 7);
+  assert.equal(冰招.技能经验系数, 0.8);
+  assert.equal(界面.动作.find(项 => 项.键 === '觉醒技能:fire.spark').指定伤害, 0.201);
+  await battle.执行战斗回合(票据(), '觉醒技能:ice.shard');
+  const 后 = 末层();
+  assert.equal(后.人物.陆知行.能力池.体力, 93);
+  assert.equal(后.人物.陆知行.能力池.灵气值, 13);
+  assert.equal(后.人物.陆知行.实力._技能进度['ice.shard']?.经验, 8);
+  assert.equal(后.人物.陆知行.实力._技能进度['fire.spark'], undefined);
+  assert.ok(后.战斗.战报.some(步 => 步.行动者 === '主角' && 步.行动 === '冰棱' && 步.技能效果 === true));
+});
+
 test('NPC按自身目录和当前生命选择，危重优先恢复、平时优先强招', async () => {
   const { battle, 末层, 票据 } = 模拟();
   const s = 末层();

@@ -38,15 +38,18 @@ export function 投影觉醒熟练(经验未知: unknown): 觉醒熟练投影 {
 }
 
 // 一次行动只结算一次。未命中但有实际攻击消耗得 0.2；空放与无效恢复、防御得 0。
-export function 结算觉醒经验(经验未知: unknown, 事实: 觉醒行动事实): number {
+export function 结算觉醒经验(经验未知: unknown, 事实: 觉醒行动事实, 来源系数未知: unknown = 1): number {
   const 经验 = 规范技能经验(经验未知);
   let 十分点 = 事实.有效 ? 10 + (事实.大成功 ? 10 : 0) + (事实.有效越阶 ? 10 : 0) : 事实.完成攻击 ? 2 : 0;
   if (事实.练习) 十分点 = Math.floor(十分点 * .2);
+  const 来源系数 = Number(来源系数未知);
+  十分点 = Math.floor(十分点 * Math.max(0, Math.min(1, Number.isFinite(来源系数) ? 来源系数 : 1)));
   return 规范技能经验(经验 + 十分点);
 }
 
-export function 折价觉醒消耗(消耗未知: unknown, 优惠未知: unknown): number {
+export function 折价觉醒消耗(消耗未知: unknown, 优惠未知: unknown, 来源系数未知: unknown = 1): number {
   const 消耗 = Math.max(0, Math.ceil(Number(消耗未知) || 0));
   const 优惠 = Math.max(0, Math.min(15, Number(优惠未知) || 0));
-  return Math.ceil(消耗 * (100 - 优惠) / 100);
+  const 来源系数 = Math.max(1, Number(来源系数未知) || 1);
+  return Math.ceil(消耗 * (100 - 优惠) / 100 * 来源系数);
 }

@@ -7,6 +7,7 @@ import { buildCard } from './打包.mjs';
 import { 初始化建筑系统 } from '../共用/建筑引擎.ts';
 import { 开局阶位数值 } from '../共用/阶位成长.ts';
 import { 觉醒熟练阈值, 觉醒熟练奖励, 规范技能经验, 投影觉醒熟练, 结算觉醒经验, 折价觉醒消耗 } from '../共用/觉醒熟练.ts';
+import { 计算觉醒技能 } from '../共用/觉醒技能.ts';
 import { readPackedBottom } from './读取打包界面.mjs';
 
 const { data } = buildCard();
@@ -607,6 +608,7 @@ test('结构化搜刮清单声明晶核时必须同时有合法阶位和来源',
 test('预定义觉醒技能按本命系与阶位解锁，成长改变数值而不改写定义', () => {
   const { api } = 环境();
   const 人 = 状态().人物[主];
+  人.实力.副异能 = {};
   人.实力.阶位 = 1;
   const 初 = api.读取觉醒技能(人, 主, []);
   assert.equal(初.length, 6);
@@ -632,6 +634,41 @@ test('预定义觉醒技能按本命系与阶位解锁，成长改变数值而�
   assert.equal(api.读取觉醒技能(人, 主, [主]).every(项 => 项.系 === '欲'), true);
   assert.equal(api.读取觉醒技能(人, 主, []).length, 0, '未获许可不能用欲系或神阶');
   assert.equal(api.读取觉醒技能({ 实力: { 阶位: 2 } }, 主, []).length, 0);
+});
+
+test('副异能分账折价并按独立来源列招，熟练经验使用来源系数', () => {
+  const { api } = 环境();
+  const 人 = 状态().人物[主];
+  人.实力.阶位 = 10;
+  人.实力.主异能 = { 系别ID: 'fire', 品级: 'D' };
+  人.实力.副异能 = { 甲: { 系别ID: 'ice', 品级: 'D' }, 乙: { 名称: '寒冰', 品级: 'D' }, 丙: { 系别ID: 'fire' } };
+  const 全 = api.读取觉醒技能(人, 主, []);
+  const 本命 = 全.filter(项 => 项.来源 === '本命'), 副 = 全.filter(项 => 项.来源 === '副异能');
+  assert.equal(本命.length, 6);
+  assert.equal(副.length, 6, '重复寒冰和主系火不重复列招');
+  assert.ok(本命.every(项 => 项.系 === '火' && 项.效果系数 === 1 && 项.消耗系数 === 1 && 项.经验系数 === 1));
+  assert.ok(副.every(项 => 项.系 === '冰' && 项.效果系数 === 0.8 && 项.消耗系数 === 1.1 && 项.经验系数 === 0.8));
+  const 冰刃 = 副.find(项 => 项.编号 === 'ice.shard'), 报价 = api.觉醒技能战斗报价(冰刃);
+  assert.equal(报价.指定伤害, Number((冰刃.伤害 * 0.8).toFixed(4)));
+  assert.equal(报价.指定防护, 0);
+  assert.equal(报价.治疗, 0);
+  assert.equal(报价.体力, Math.ceil(冰刃.体力 * 1.1));
+  assert.equal(报价.灵气, Math.ceil(冰刃.灵气 * 1.1));
+  assert.equal(报价.指定命中, 冰刃.命中 + 冰刃.熟练.命中, '命中随熟练成长，没有来源折价');
+  const 冰甲定义 = 副.find(项 => 项.编号 === 'ice.armor'), 冰甲 = api.觉醒技能战斗报价(冰甲定义);
+  assert.equal(冰甲.指定防护, Number((冰甲定义.防护 * 0.8).toFixed(4)));
+  assert.equal(结算觉醒经验(0, { 有效: true }, 冰刃.经验系数), 8);
+  assert.equal(结算觉醒经验(0, { 有效: true, 大成功: true, 有效越阶: true }, 冰刃.经验系数), 24);
+  assert.equal(结算觉醒经验(0, { 有效: true, 练习: true }, 冰刃.经验系数), 1);
+  assert.equal(折价觉醒消耗(10, 0, 1.1), 11);
+  assert.equal(折价觉醒消耗(10, 15, 1.1), 10, '先计熟练优惠再向上取整');
+  assert.equal(计算觉醒技能(api.读取觉醒技能目录()[0], 1).效果系数, 1, '导出参数表仍以本命为基准');
+  const 陆 = { 实力: { 阶位: 3, 主异能: { 系别ID: 'space' }, 副异能: { 元素: { 系别ID: 'all' }, 寒冰: { 系别ID: 'ice' } } } };
+  const 双主 = api.读取觉醒技能(陆, '陆知行', []);
+  assert.ok(双主.filter(项 => ['空间', '全元素'].includes(项.系)).every(项 => 项.来源 === '本命'));
+  assert.ok(双主.filter(项 => 项.系 === '冰').every(项 => 项.来源 === '副异能' && 项.效果系数 === 0.8));
+  const 禁欲 = { 实力: { 阶位: 3, 主异能: { 系别ID: 'fire' }, 副异能: { 禁: { 系别ID: 'desire', 品级: '神阶' } } } };
+  assert.equal(api.读取觉醒技能(禁欲, '陆知行', []).length, 6, '主系合法也不能借副系绕过欲系许可');
 });
 
 test('战斗动作只消费目录报价，锁定技能不可报价，攻击防护恢复与附带回血各取所需', () => {
@@ -752,6 +789,7 @@ test('战外练习只接受本命已解锁招式，低收益计经验，旧票�
   Object.assign(s.人物[主].能力池, { 灵气值: 20, 体力: 50, 灵气上限: 50 });
   s.人物[主].生存 = { 饱食度: 100, 水分: 100, 理智: 100 };
   Object.assign(s.人物[主].实力, { 阶位: 1, 主异能: { 名称: '烈焰', 系别ID: 'fire', 小系: '火系', 品级: 'D' } });
+  s.人物[主].实力.副异能 = {};
   s.聚落.建筑系统.最后结算日 = 500;
   s.世界.天数 = 97;
   const env = 环境(s), 查 = () => env.api.技能外勤查看(env.读(), env.楼.length - 1);
@@ -780,6 +818,29 @@ test('战外练习只接受本命已解锁招式，低收益计经验，旧票�
   篡改.stat_data.人物[主].实力._技能进度['fire.spark'].经验 = 3000;
   env.api.结算(篡改, 后);
   assert.equal(篡改.stat_data.人物[主].实力._技能进度['fire.spark'].经验, 2);
+});
+
+test('战外练习副异能招式按自己的低速系数累计，旧票据不可重放', async () => {
+  const s = Object.assign(状态(), { 全局: { 当前路线: 主, 结构版本: 2 } });
+  Object.assign(s.人物[主].能力池, { 灵气值: 20, 体力: 50, 灵气上限: 50 });
+  s.人物[主].生存 = { 饱食度: 100, 水分: 100, 理智: 100 };
+  Object.assign(s.人物[主].实力, { 阶位: 1, 主异能: { 系别ID: 'fire', 品级: 'D' }, 副异能: { 寒冰: { 系别ID: 'ice', 品级: 'D' } } });
+  s.聚落.建筑系统.最后结算日 = 500;
+  s.世界.天数 = 97;
+  const env = 环境(s), 初 = env.api.技能外勤查看(env.读(), env.楼.length - 1);
+  const 冰棱 = 初.可练习.find(项 => 项.编号 === 'ice.shard');
+  assert.ok(冰棱);
+  assert.equal(冰棱.熟练.名称, '入门');
+  const 预 = env.api.技能外勤预览(env.读(), 初.票据, '练习', 'ice.shard');
+  assert.equal(预.原因.length, 0);
+  assert.equal(预.经验系数, 0.8);
+  await env.api.技能外勤执行(初.票据, '练习', env.api.技能外勤指纹(预), 'ice.shard');
+  const 后 = env.读();
+  assert.equal(后.人物[主].实力._技能进度['ice.shard'].经验, 1);
+  assert.equal(后.人物[主].实力._技能进度['fire.spark'], undefined);
+  assert.ok(后.记录.技能外勤.事实.includes('+0.1 点'));
+  assert.throws(() => env.api.技能外勤执行(初.票据, '练习', env.api.技能外勤指纹(预), 'ice.shard'), /状态已变化/);
+  assert.equal(env.读().人物[主].实力._技能进度['ice.shard'].经验, 1);
 });
 
 test('治疗和凝水按固定价回血产水，凝水进入当前主角的随身库存', () => {

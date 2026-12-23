@@ -5,7 +5,7 @@ type 战斗单位 = { 人物键: string; 名称: string; 阶位: number; 品级:
   五维?: { 力量: number; 体质: number; 敏捷: number; 精神: number } };
 type 战斗动作 = { 名称: string; 类型: '攻击' | '防御' | '恢复' | '撤退'; 体力: number; 灵气: number; 技能: boolean;
   阶位?: number; 熟练?: number; 附带?: 感染招式; 技能编号?: string; 判定属性?: '精神';
-  技能熟练?: string; 技能经验?: number; 技能下一档?: number;
+  技能熟练?: string; 技能经验?: number; 技能下一档?: number; 技能经验系数?: number;
   指定伤害?: number; 指定防护?: number; 指定命中?: number; 治疗?: number; 回复体力?: number; 回复灵气?: number;
   破甲?: number; 吸血?: number; 自损?: number; 返还灵气?: number; 返还体力?: number; 附加?: 技能附加; 附加层?: number };
 type 战斗异常项 = { 层: number; 余: number };
