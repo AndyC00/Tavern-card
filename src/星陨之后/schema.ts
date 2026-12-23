@@ -446,7 +446,7 @@ const 修炼事件提案 = z.object({
 
 const 记录 = object({
   技能外勤: z.object({
-    编号: z.string(), 主角: z.string(), 动作: z.enum(['调息', '打坐', '安全休息', '睡眠', '治疗', '安神', '凝水', '练习']),
+    编号: z.string(), 主角: z.string(), 动作: z.enum(['调息', '打坐', '安全休息', '睡眠', '治疗', '安神', '凝水', '练习', '急救']),
     目标: z.string().optional(), 楼层: z.number().int().nonnegative(), 页: z.number().int().nonnegative(), 事实: z.string(),
   }).optional().catch(undefined),
   NPC删除记录: z.record(z.string(), z.object({
@@ -618,7 +618,7 @@ const 战斗 = z.object({
     骰点: list(number(1, 1, 100)), 修正: signed(0, -60, 60), 判定: z.string(),
     伤害: number(0), 体力: signed(0, -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER),
     灵气: signed(0, -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER),
-    技能效果: z.boolean().optional(), 有效防护: z.number().int().nonnegative().optional(),
+    技能效果: z.boolean().optional(), 有效防护: z.number().int().nonnegative().optional(), 格挡: z.number().int().min(0).max(8).optional(),
     装备: z.array(z.object({
       物品键: z.string(), 名称: z.string(), 槽位: z.enum(['武器', '防具', '饰品1', '饰品2']),
       加成: z.number().min(0).max(35), 耐久前: percent(), 耐久后: percent(),

@@ -528,10 +528,10 @@
       ],
       "required_gates": ["local", "host"],
       "evidence": [
-        { "gate": "local", "command": "pnpm.cmd check（2026-12-23，581项逻辑、30项QA自检、27项Harness及91项基地素材检查通过；定向修炼与战斗70项通过，新增战外练习固定两小时/0.2点、本命已解锁限制、目标指纹/旧票据/模型改写拦截、底栏持久化入口；正式PNG C82B7D53018B9C446F073BE6670F5F5DA19BAAB3FD3270AD544ADE07021A4C99）", "result": "PASS", "record": "qa/星陨之后/觉醒技能.md" },
+        { "gate": "local", "command": "pnpm.cmd check（2026-12-23，583项逻辑、30项QA自检、27项Harness及91项基地素材检查通过；固定训练两小时/1点、格挡每档减伤2%、急救归属与一次扣药、回血防重、指纹和持久化回归通过；正式PNG 36356E4EC69FBE918C1D92056055DB8F574DF1F9B4FC2B170E59D5C204573A7F）", "result": "PASS", "record": "qa/星陨之后/觉醒技能.md" },
         { "gate": "host", "command": "qa/星陨之后/觉醒技能.md 的 TauriTavern 人工验收", "result": "NOT_RUN", "record": "qa/星陨之后/觉醒技能.md" }
       ],
-      "next_step": "先补固定训练与可信学习、来源折扣，再接换系/升降阶共用投影、组合拟态、NPC策略与旧链退役；保留真机未验，不进入B批。"
+      "next_step": "先补来源折扣与可信学习/传承，再接换系/升降阶共用投影、组合拟态、NPC策略与旧链退役；保留真机未验，不进入B批。"
     },
     {
       "id": "CARD-SKILL-PREDEF-B",

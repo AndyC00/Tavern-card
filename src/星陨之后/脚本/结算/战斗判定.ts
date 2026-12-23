@@ -1,6 +1,7 @@
 import { 读取觉醒技能 } from '../../共用/觉醒技能.ts'; // @inline
+import { 固定训练格挡 } from '../../共用/固定训练.ts'; // @inline
 type 战斗池 = { 生命: number; 生命上限: number; 体力: number; 体力上限: number; 灵气值: number; 灵气上限: number };
-type 战斗单位 = { 人物键: string; 名称: string; 阶位: number; 品级: string; 能力池: 战斗池; 装备?: 战斗装备;
+type 战斗单位 = { 人物键: string; 名称: string; 阶位: number; 品级: string; 能力池: 战斗池; 装备?: 战斗装备; 格挡?: number;
   五维?: { 力量: number; 体质: number; 敏捷: number; 精神: number } };
 type 战斗动作 = { 名称: string; 类型: '攻击' | '防御' | '恢复' | '撤退'; 体力: number; 灵气: number; 技能: boolean;
   阶位?: number; 熟练?: number; 附带?: 感染招式; 技能编号?: string; 判定属性?: '精神';
@@ -20,6 +21,7 @@ type 战斗步骤 = {
   伤害: number;
   技能效果?: boolean;
   有效防护?: number;
+  格挡?: number;
   治疗?: number;
   自损?: number;
   吸血?: number;
@@ -69,7 +71,7 @@ function 读取战斗单位(人物键: string, 人物: Record<string, any>): 战
   const 品级 = 人物.实力?.主异能?.品级;
   const 五维 = 人物.派生?.有效五维 ?? 人物.实力?.五维;
   return {
-    人物键, 名称: 人物键,
+    人物键, 名称: 人物键, 格挡: 固定训练格挡(人物),
     阶位: 战斗数值(人物.实力?.阶位, 0, 11),
     品级: 战斗品级顺序.includes(品级) ? 品级 : 'F',
     五维: { 力量: num(五维?.力量, 10), 体质: num(五维?.体质, 10), 敏捷: num(五维?.敏捷, 10), 精神: num(五维?.精神, 10) },
@@ -209,9 +211,11 @@ function 结算单挑(主角: 战斗单位, 对手: 战斗单位, 动作: 战斗
         const 护甲 = 防具?.耐久 ? 防具.加成 * (1 - (选.破甲 ?? 0)) : 0;
         const 破绽层 = 状态[键(敌)].破绽?.层 ?? 0;
         const 原伤害 = 基伤 * (1 + 增伤 / 100) * 倍率 * (1 - 护甲 / 100) * (1 + 破绽层 * .12) * (1 - 迟滞层 * .10);
-        const 伤害 = 原伤害 * (1 - 减伤);
+        const 格挡 = 减伤 > 0 ? 敌.格挡 ?? 0 : 0;
+        const 伤害 = 原伤害 * (1 - Math.min(.9, 减伤 + 格挡));
         项.伤害 = Math.min(敌.能力池.生命, Math.max(1, Math.round(伤害)));
         if (减伤 > 0) 项.有效防护 = Math.max(0, Math.min(敌.能力池.生命, Math.max(1, Math.round(原伤害))) - 项.伤害);
+        if (格挡 > 0 && 项.伤害 < Math.min(敌.能力池.生命, Math.max(1, Math.round(原伤害)))) 项.格挡 = Math.round(格挡 * 100);
         if (项.伤害 > 0) 技能有效 = true;
         if (选.附带 && 项.伤害 > 0) 项.附带 = 选.附带;
         敌.能力池.生命 -= 项.伤害;

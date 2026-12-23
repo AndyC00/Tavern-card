@@ -31,6 +31,7 @@ const 成功药 = { 名称: '破境丹', 分类: '丹药', 阶位: 2, 归属: �
 test('正式构件的底栏保留战外练习选择、结果提示和执行入口', () => {
   const 底栏 = readPackedBottom(data);
   assert.match(底栏, /data-skill-action="practice-choose"/);
+  assert.match(底栏, /data-skill-action="aid-choose"/);
   assert.match(底栏, /界面\.选择 === '练习' \? 界面\.练习招式/);
 });
 
@@ -756,7 +757,7 @@ test('战外练习只接受本命已解锁招式，低收益计经验，旧票�
   const env = 环境(s), 查 = () => env.api.技能外勤查看(env.读(), env.楼.length - 1);
   const 初 = 查();
   assert.equal(初.动作.find(项 => 项.类型 === '练习').解锁, true);
-  assert.equal(初.可练习.map(项 => 项.编号).join(','), 'fire.spark');
+  assert.equal(初.可练习.map(项 => 项.编号).join(','), 'fire.spark,training.guard,training.firstaid');
   const 预 = env.api.技能外勤预览(env.读(), 初.票据, '练习', 'fire.spark');
   assert.equal(预.原因.length, 0);
   assert.equal(预.分钟, 120);
@@ -1029,4 +1030,64 @@ test('真实火球命中增加一次熟练并持久化，旧票据与AI改写都
   assert.equal(当前.stat_data.人物[主].实力._技能进度['fire.spark'].经验, 1510);
   const 重开 = Schema.parse(JSON.parse(JSON.stringify(后)));
   assert.equal(重开.人物[主].实力._技能进度['fire.spark'].经验, 1510);
+});
+
+test('固定训练可学格挡和急救；急救只收本人随身药品并一次扣除回血', async () => {
+  const s = 状态();
+  s.全局.结构版本 = 2;
+  Object.assign(s.人物[主].能力池, { 生命: 50, 生命上限: 100, 灵气值: 20, 体力: 50 });
+  Object.assign(s.人物[主].实力, { 阶位: 1, 主异能: { 名称: '烈焰', 系别ID: 'fire', 小系: '火系', 品级: 'D' }, _技能进度: {} });
+  s.聚落.建筑系统.最后结算日 = 500;
+  s.世界.天数 = 97;
+  const 药 = (变化 = {}) => ({ 名称: '净白绷带', 分类: '药品', 位置: '随身', 归属: 主, 数量: 2, ...变化 });
+  s.物资.库存 = { 绷带: 药(), 别人的药: 药({ 归属: '白露' }), 库房药: 药({ 位置: '山河基地' }), 干粮: 药({ 分类: '食物' }), 空药: 药({ 数量: 0 }) };
+  const env = 环境(s), { api } = env, 查 = () => api.技能外勤查看(env.读(), env.楼.length - 1);
+  const 初 = 查();
+  assert.equal(初.固定训练.map(项 => `${项.编号}:${项.经验}:${项.已熟练}`).join(','), 'training.guard:0:false,training.firstaid:0:false');
+  assert.equal(初.可急救.map(项 => 项.键).join(','), '绷带');
+  const 早 = api.技能外勤预览(env.读(), 初.票据, '急救', '绷带');
+  assert.ok(早.原因.some(项 => 项.includes('固定训练')));
+  assert.throws(() => api.技能外勤执行(初.票据, '急救', api.技能外勤指纹(早), '绷带'), /固定训练/);
+  assert.equal(env.读().人物[主].能力池.生命, 50);
+  const 练 = api.技能外勤预览(env.读(), 初.票据, '练习', 'training.guard');
+  assert.equal(练.原因.length, 0);
+  assert.equal(练.分钟, 120);
+  await api.技能外勤执行(初.票据, '练习', api.技能外勤指纹(练), 'training.guard');
+  let 后 = env.读();
+  assert.equal(后.人物[主].实力._技能进度['training.guard'].经验, 10, '固定训练一次给1.0点，不等同战斗练习0.2点');
+  assert.match(后.记录.技能外勤.事实, /完成固定训练.*\+1\.0 点/);
+  const 二 = 查(), 练二 = api.技能外勤预览(env.读(), 二.票据, '练习', 'training.firstaid');
+  await api.技能外勤执行(二.票据, '练习', api.技能外勤指纹(练二), 'training.firstaid');
+  后 = env.读();
+  assert.equal(后.人物[主].实力._技能进度['training.firstaid'].经验, 10);
+  assert.equal(后.人物[主].能力池.生命, 50);
+  assert.equal(后.物资.库存.绷带.数量, 2);
+
+  const 会 = 状态();
+  会.全局.结构版本 = 2;
+  Object.assign(会.人物[主].能力池, { 生命: 50, 生命上限: 100, 灵气值: 20, 体力: 50 });
+  Object.assign(会.人物[主].实力, { 阶位: 1, 主异能: { 名称: '烈焰', 系别ID: 'fire', 小系: '火系', 品级: 'D' }, _技能进度: { 'training.firstaid': { 经验: 200 } } });
+  会.聚落.建筑系统.最后结算日 = 500;
+  会.世界.天数 = 97;
+  会.物资.库存 = { 绷带: 药(), 别人的药: 药({ 归属: '白露' }), 库房药: 药({ 位置: '山河基地' }), 干粮: 药({ 分类: '食物' }), 空药: 药({ 数量: 0 }) };
+  const 医 = 环境(会), 看 = () => 医.api.技能外勤查看(医.读(), 医.楼.length - 1);
+  const 初医 = 看();
+  assert.equal(初医.固定训练.find(项 => 项.编号 === 'training.firstaid').已熟练, true);
+  assert.equal(初医.可急救.map(项 => 项.键).join(','), '绷带');
+  const 救 = 医.api.技能外勤预览(医.读(), 初医.票据, '急救', '绷带');
+  assert.equal(救.原因.length, 0);
+  assert.equal(救.分钟, 15);
+  assert.equal(救.急救量, 14);
+  assert.equal(救.灵气成本, 0);
+  assert.throws(() => 医.api.技能外勤执行(初医.票据, '急救', 医.api.技能外勤指纹(救), '别人的药'), /药品/);
+  await 医.api.技能外勤执行(初医.票据, '急救', 医.api.技能外勤指纹(救), '绷带');
+  const 救后 = 医.读();
+  assert.equal(救后.人物[主].能力池.生命, 64);
+  assert.equal(救后.物资.库存.绷带.数量, 1);
+  assert.equal(救后.物资.库存['别人的药'].数量, 2);
+  assert.equal(救后.记录.技能外勤.目标, '绷带');
+  assert.match(救后.记录.技能外勤.事实, /回复 14 点生命/);
+  assert.equal(Schema.parse(救后).记录.技能外勤.动作, '急救');
+  assert.throws(() => 医.api.技能外勤执行(初医.票据, '急救', 医.api.技能外勤指纹(救), '绷带'), /已变化/);
+  assert.equal(医.读().人物[主].能力池.生命, 64, '旧票据不能重复回血或扣药');
 });
