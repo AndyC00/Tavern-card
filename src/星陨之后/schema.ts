@@ -285,7 +285,7 @@ const 人物 = object({
   身体: pick(身体, '健全'),
   能力池,
   生存: object({
-    饱食度: percent(生存初值.饱食度), 水分: percent(生存初值.水分), 感染度: percent(生存初值.感染度), 理智: percent(生存初值.理智),
+    饱食度: percent(生存初值.饱食度), 水分: percent(生存初值.水分), 感染度: percent(生存初值.感染度), 理智: percent(生存初值.理智), 感染压制: z.boolean().optional(),
     食水余数: z.object({ 饱食度: z.number().int().min(0).max(1439), 水分: z.number().int().min(0).max(1439) }).optional().catch(undefined),
   }),
   实力: object({

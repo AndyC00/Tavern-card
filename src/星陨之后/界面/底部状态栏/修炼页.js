@@ -86,7 +86,7 @@
     return `<details class="combat-skills" data-skill-panel><summary>觉醒技能 · 战外（${esc(资料.系 || '未觉醒')} ${esc(资料.阶)} 阶）</summary>
       ${正式觉醒}
       ${正式传承}
-      <div class="card"><div class="sub">生命 ${esc(资料.生命)}/${esc(资料.生命上限)} · 体力 ${esc(资料.体力)}/${esc(资料.体力上限)} · 灵气 ${esc(资料.灵气)}/${esc(资料.灵气上限)} · 理智 ${esc(资料.理智)}</div>
+      <div class="card"><div class="sub">生命 ${esc(资料.生命)}/${esc(资料.生命上限)} · 体力 ${esc(资料.体力)}/${esc(资料.体力上限)} · 灵气 ${esc(资料.灵气)}/${esc(资料.灵气上限)} · 理智 ${esc(资料.理智)} · 感染 ${esc(资料.感染度)}</div>
       <div class="combat-form"><label>战外用途<select data-skill-action="choose">${可用.map(项 =>
         `<option value="${esc(项.类型)}"${资料.选择 === 项.类型 ? ' selected' : ''}>${esc(项.类型)}</option>`).join('')}</select></label>
       ${资料.选择 === '练习' ? `<label>练习招式<select data-skill-action="practice-choose">${资料.练技.map(项 =>
@@ -97,6 +97,8 @@
       <div class="sub">${esc(可用.find(项 => 项.类型 === 资料.选择)?.说明 || '当前觉醒系暂无可用的战外用途。')}</div>
       ${资料.选择 ? `<div class="sub">预计 ${esc(预览.分钟)} 分钟 · 灵气 ${esc(预览.灵气成本)} · 效果随 ${esc(资料.阶)} 阶成长（成长 ${esc(预览.等级)} 级）</div>
       ${资料.选择 === '急救' ? `<div class="sub">消耗一份随身药品，回复 ${esc(预览.急救量)} 点生命；熟练：${esc(资料.固定训练.find(项 => 项.编号 === 'training.firstaid').熟练.名称)}。</div>` : ''}
+      ${资料.选择 === '净化' && 预览.净化量 > 0 ? `<div class="sub">清除 ${esc(预览.净化量)} 点感染，预计剩余 ${esc(Math.max(0, 资料.感染度 - 预览.净化量))} 点。</div>` : ''}
+      ${资料.选择 === '净化' && 预览.压制感染 ? `<div class="sub">本次不降低感染，只压制下一次跨日恶化；结算消耗后不可叠加。</div>` : ''}
       ${预览.原因?.length ? `<div class="sub">${esc(预览.原因.join(' '))}</div>` : `<div class="sub">执行后会推进游戏时间并结算食水消耗。</div>`}
       <button type="button" data-skill-action="execute"${停 || 预览.原因?.length ? ' disabled' : ''}>确认${esc(资料.选择)}</button>` : ''}</div>
       ${资料.最近?.主角 === 资料.名 ? `<div class="sub">最近：${esc(资料.最近.动作)} · ${esc(资料.最近.事实)}</div>` : ''}
