@@ -55,6 +55,24 @@ function 状态() {
   });
 }
 
+test('新版结构不再生成退役技能栏，历史旧字段保留给只读兼容', () => {
+  const 新 = 状态();
+  const 新人 = 新.人物[主];
+  assert.equal(新人.实力.技能, undefined);
+  assert.equal(新人.自定义能力, undefined);
+  assert.equal(新人.实力.主异能.熟练度, undefined);
+  assert.equal(新人.实力.主异能.效果, undefined);
+  const 历史 = 状态();
+  Object.assign(历史.人物[主].实力, { 技能: { 旧招: { 类型: '异能招式', 体力: 1, 灵气: 1 } } });
+  Object.assign(历史.人物[主].实力.主异能, { 熟练度: '大成', 效果: '旧效果' });
+  历史.人物[主].自定义能力 = '旧定义';
+  const 读回 = Schema.parse(历史).人物[主];
+  assert.deepEqual(读回.实力.技能, { 旧招: { 类型: '异能招式', 体力: 1, 灵气: 1 } });
+  assert.equal(读回.实力.主异能.效果, '旧效果');
+  assert.equal(读回.实力.主异能.熟练度, '大成');
+  assert.equal(读回.自定义能力, '旧定义');
+});
+
 function 环境(s = 状态()) {
   const 楼 = [{ role: 'assistant', message: '开局页', data: { stat_data: s }, extra: {} },
     { role: 'assistant', message: '玩家见证了遗迹传承。', data: { stat_data: s }, extra: {} }];
@@ -185,7 +203,7 @@ test('普通突破使用同阶丹药，强行失败扣进度、受伤及冷却',
   assert.equal(人.能力池.生命上限, 110);
   assert.equal(人.能力池.生命, 84);
   assert.equal(人.能力池.灵气上限, 55);
-  assert.equal(Object.keys(人.实力.技能).length, 0);
+  assert.equal(人.实力.技能, undefined);
   assert.equal(达成.新.物资.库存.丹.数量, 1);
   const 失败 = api.计算修炼(s, 突破('强行'), () => 51).新;
   assert.equal(失败.人物[主].实力.修炼进度, 90);

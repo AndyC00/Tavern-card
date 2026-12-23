@@ -517,7 +517,7 @@
     {
       "id": "CARD-SKILL-PREDEF-A",
       "name": "预定义觉醒技能：A 批新版基础玩法",
-      "description": "按已批准计划交付完整 A 批。当前已有固定13系目录、成长、可信战斗与恢复、身份觉醒、熟练训练/传承、阶位投影、来源分账、白名单连携及旧局写入门禁；旧技能运行分支、人物提示自由路线和旧开局自由表单已退出运行源码，旧样本仅作测试夹具。完整天赋/进化/拟态、通用换系/完整升降阶投影、旧字段物理退役及完整平衡矩阵仍待补齐；用户明确不做B批。",
+      "description": "按已批准计划交付完整 A 批。当前已有固定13系目录、成长、可信战斗与恢复、身份觉醒、熟练训练/传承、阶位投影、来源分账、白名单连携及旧局写入门禁；旧技能运行分支、人物提示自由路线和旧开局自由表单已退出运行源码，退役字段退出运行 schema，旧样本仅作只读兼容/拒绝写入夹具。完整天赋/进化/拟态、通用换系/完整升降阶投影、统一临时状态/回执及完整平衡矩阵仍待补齐；用户明确不做B批。",
       "status": "in_progress",
       "scope": ["src/星陨之后", "qa/星陨之后/觉醒技能.md"],
       "dependencies": [],
@@ -528,10 +528,10 @@
       ],
       "required_gates": ["local", "host"],
       "evidence": [
-        { "gate": "local", "command": "pnpm.cmd check（本版回归，日志 qa-local/skill-persona-check.log）：Harness 27/27、逻辑599/599、QA自检30/30、基地素材91/91、git diff --check通过；正式PNG SHA-256 5D60EB666BB55CA0504F080C355309A0CABC14C677E00962A99296D53E90FF04。完整A批仍有未实现项，不将局部全绿视为批准计划全部完成。", "result": "PASS", "record": "qa/星陨之后/觉醒技能.md" },
+        { "gate": "local", "command": "pnpm.cmd check（本版回归，日志 qa-local/skill-retire-schema-final.log）：Harness 27/27、逻辑600/600、QA自检30/30、基地素材91/91、git diff --check通过；正式PNG SHA-256 BF95A1F233676369BC662CC8CF8FD6819CA5E388C6BC2B0AFF9F86CCC0D2472C。完整A批仍有未实现项，不将局部全绿视为批准计划全部完成。", "result": "PASS", "record": "qa/星陨之后/觉醒技能.md" },
         { "gate": "host", "command": "qa/星陨之后/觉醒技能.md 的 TauriTavern 人工验收", "result": "NOT_RUN", "record": "qa/星陨之后/觉醒技能.md" }
       ],
-      "next_step": "继续仅补A：旧技能链从产物物理退役与零残余扫描、全链标准选项/投影、天赋/进化/拟态及其他未实现项；统一整合回归并建立可复现平衡/性能矩阵。真人门禁仍缺同版专用TauriTavern资料；B批不做。"
+      "next_step": "继续仅补A：统一临时战斗状态/回执、全链标准选项/投影、天赋/进化/拟态、批准整数基点、NPC战术及可复现平衡/性能矩阵。真人门禁仍缺同版专用TauriTavern资料；B批不做。"
     },
     {
       "id": "CARD-SKILL-PREDEF-B",

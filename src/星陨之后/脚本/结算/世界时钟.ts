@@ -76,7 +76,7 @@ function 恢复灾前状态(s: 状态提示记录, 前: 状态提示记录) {
   for (const [名, 人] of Object.entries<状态提示记录>(s.人物 ?? {})) {
     if (!plain(人?.实力)) continue;
     const 原 = 前.人物?.[名]?.实力;
-    Object.assign(人.实力, { 阶位: 0, 主异能: clone(原?.主异能 ?? { 名称: '无', 品级: 'F' }), 副异能: {}, 技能: {} });
+    Object.assign(人.实力, { 阶位: 0, 主异能: clone(原?.主异能 ?? { 名称: '无', 品级: 'F' }), 副异能: {} });
   }
 }
 

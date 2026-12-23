@@ -240,16 +240,6 @@ const 异能 = object({
   系别ID: z.enum(['', ...异能系别ID]).optional().catch(''), // 【脚本】非法 ID 不退回名称猜系
   名称: text('无'), 系别: text(''), 小系: text(''),
   品级: pick(品级, 'F'), 品级进度: percent(0),
-  熟练度: pick(熟练度, '入门'), 效果: text(''),
-});
-const 技能 = object({
-  类型: pick(['异能招式', '秘法', '武技', '生活技能'], '异能招式'),
-  所属异能: text(''), 技能阶位: number(1, 1, 11), 熟练度: pick(熟练度, '入门'),
-  效果: text(''), 消耗: text(''),
-  施法时间: pick(['瞬发', '短', '中', '长', '很长', '一天'], '短'),
-  副作用: text(''), 来源: text('阶位自带'),
-  战斗配置: z.object({ 类型: z.enum(['攻击', '防御']), 体力: z.number().int().nonnegative(), 灵气: z.number().int().nonnegative() })
-    .refine(项 => 项.体力 + 项.灵气 > 0).optional().catch(undefined),
 });
 const 心上人 = object({
   爱意: percent(0), 历史最高: percent(0),
@@ -307,7 +297,6 @@ const 人物 = object({
     副异能: record(异能),
     功法: text('无'),
     规则感悟: record(object({ 系别: text(''), 档位: pick(['初窥', '入微', '小成', '大成', '圆满'], '初窥'), 主规则: flag(false) })),
-    技能: record(技能),
     _技能进度: z.record(z.string(), object({ 经验: number(0, 0, 3000) })).optional(), // 【脚本】战斗与学习的十分点经验，只按可信前态恢复
     _传承技能: z.record(z.string(), object({ 编号: z.string(), 来源: z.string(), 楼层: z.number().int().nonnegative(), 功法: z.string().optional() })).optional(), // 【脚本】仅由已核验来源的一次性研读回执写入
   }),
@@ -344,7 +333,6 @@ const 人物 = object({
   失散原因: text(''),                          // 【开局】玩家填写，空由 AI 编
   公开异能: text(''),
   开局相识: text(''),
-  自定义能力: text(''),                        // 【开局】玩家填写（主角用）
   死亡: object({ 天数: number(0), 原因: text('') }),
   派生: object({                               // 【脚本】全部由结算脚本计算
     感染抗性: percent(默认感染抗性),
