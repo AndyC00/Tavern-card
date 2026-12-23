@@ -34,7 +34,7 @@ export type 觉醒技能当前 = 觉醒技能定义 & { 已解锁: boolean; 成�
   来源: 觉醒技能来源; 进度键: string; 效果系数: number; 消耗系数: number; 经验系数: number; 锁定原因?: string; 连携?: 觉醒技能连携 };
 export type 觉醒天赋定义 = { 编号: string; 名称: string; 系: 觉醒系名; 用途: string; 说明: string };
 export type 元素反应定义 = { 编号: string; 名称: string; 系: 觉醒系名; 前置: 技能附加; 伤害增幅: number; 每层伤害增幅?: number;
-  限定技能?: readonly string[]; 延长?: number; 余上限?: number; 消耗前置?: number; 清空前置?: boolean; 附加迟滞?: number; 说明: string };
+  限定技能?: readonly string[]; 延长?: number; 余上限?: number; 消耗前置?: number; 清空前置?: boolean; 附加迟滞?: number; 附加寒冷?: number; 说明: string };
 
 export const 觉醒技能阶位 = [1, 2, 4, 6, 8, 10, 11] as const;
 // 每次命中只取一个已满足前置的主要反应；倍率固定，不交给 AI 或界面选择。
@@ -50,6 +50,8 @@ export const 元素反应目录: readonly 元素反应定义[] = Object.freeze([
   Object.freeze({ 编号: 'body.shatter', 名称: '碎冰', 系: '强化', 前置: '寒冷', 伤害增幅: 0, 每层伤害增幅: .1,
     限定技能: Object.freeze(['body.wall']), 清空前置: true,
     说明: '破城拳命中已有寒冷的目标时，每层寒冷使本次伤害提高 10%，并清除全部寒冷。' }),
+  Object.freeze({ 编号: 'ice.wet', 名称: '冻结', 系: '冰', 前置: '潮湿', 伤害增幅: 0, 清空前置: true, 附加寒冷: 1,
+    说明: '冰系攻击命中已有潮湿的目标时，清除全部潮湿并追加 1 层寒冷；本次伤害不提高，寒冷却会削弱其命中。' }),
 ]);
 export function 元素反应伤害增幅(反应: 元素反应定义, 前置层数: number) {
   return 反应.伤害增幅 + (反应.每层伤害增幅 ?? 0) * 前置层数;
