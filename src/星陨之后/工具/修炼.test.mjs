@@ -725,7 +725,7 @@ test('十三觉醒系各有独立目录，稳定编号唯一且固定阶位解�
   assert.deepEqual([...new Set(目录.map(项 => 项.系))].sort(), [...系].sort());
   assert.equal(new Set(目录.map(项 => 项.编号)).size, 目录.length);
   for (const 名 of 系) {
-    const 组 = 目录.filter(项 => 项.系 === 名);
+    const 组 = 目录.filter(项 => 项.系 === 名 && !项.双系);
     assert.ok(组.length >= 5, `${名}的技能不足`);
     assert.ok(组.every(项 => /^[a-z]+\.[a-z]+$/.test(项.编号)), 名);
     assert.ok(组.every(项 => [1, 2, 4, 6, 8, 10].includes(项.解锁)), 名);
@@ -736,6 +736,30 @@ test('十三觉醒系各有独立目录，稳定编号唯一且固定阶位解�
     assert.equal(api.读取觉醒技能({ ...人, 实力: { ...人.实力, 阶位: 0 } }, 人名, 名 === '欲' ? [人名] : []).filter(项 => 项.已解锁).length, 0);
   }
   assert.equal(api.读取觉醒技能目录().find(项 => 项.编号 === 'fire.spark').名称, '火星引燃');
+});
+
+test('空间与全元素双主按三、五、七、九阶解锁四招专属组合，其余来源与角色不可借用', () => {
+  const { api } = 环境();
+  const 陆 = { 实力: { 阶位: 2, 主异能: { 系别ID: 'space' }, 副异能: { 元素: { 系别ID: 'all' } } } };
+  assert.equal(api.读取觉醒技能(陆, '陆知行', []).filter(项 => 项.编号.startsWith('spaceall.') && 项.已解锁).length, 0);
+  陆.实力.阶位 = 3;
+  const 三阶 = api.读取觉醒技能(陆, '陆知行', []).filter(项 => 项.编号.startsWith('spaceall.'));
+  assert.equal(三阶.filter(项 => 项.已解锁).map(项 => 项.编号).join(), 'spaceall.riftfire');
+  assert.ok(三阶.every(项 => 项.来源 === '本命' && 项.消耗系数 === 1 && 项.效果系数 === 1));
+  assert.equal(api.觉醒技能战斗报价(三阶.find(项 => 项.编号 === 'spaceall.riftfire')).附加层, 2);
+  for (const [阶位, 编号] of [[5, 'spaceall.storm'], [7, 'spaceall.cage'], [9, 'spaceall.catastrophe']]) {
+    陆.实力.阶位 = 阶位;
+    const 招 = api.读取觉醒技能(陆, '陆知行', []).find(项 => 项.编号 === 编号);
+    assert.equal(招.已解锁, true);
+    assert.equal(招.双系.length, 2);
+    assert.equal([...招.双系].sort().join('+'), '全元素+空间');
+  }
+  陆.实力.阶位 = 10;
+  assert.equal(api.读取觉醒技能(陆, '陆知行', []).filter(项 => 项.编号.startsWith('spaceall.') && 项.已解锁).length, 4);
+  const 普通人 = { 实力: { 阶位: 10, 主异能: { 系别ID: 'space' }, 副异能: { 元素: { 系别ID: 'all' } } } };
+  assert.equal(api.读取觉醒技能(普通人, '测试者', []).filter(项 => 项.编号.startsWith('spaceall.')).length, 0);
+  陆.实力.副异能 = { 火: { 系别ID: 'fire' } };
+  assert.equal(api.读取觉醒技能(陆, '陆知行', []).filter(项 => 项.编号.startsWith('spaceall.')).length, 0);
 });
 
 test('新版结算规范主副异能身份，非法ID保持可信旧值，新NPC不能由模型伪造欲系或神阶', () => {

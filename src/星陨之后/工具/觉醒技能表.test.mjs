@@ -9,9 +9,9 @@ test('参数表从正式目录导出全部技能十一阶报价，锁定阶位�
   const 目录 = 读取觉醒技能目录();
   assert.equal(表.版本, 1);
   assert.equal(表.条目.length, 目录.length);
-  assert.equal(表.条目.length, 75);
+  assert.equal(表.条目.length, 79);
   assert.deepEqual(表.条目.map(项 => 项.编号), 目录.map(项 => 项.编号));
-  assert.equal(new Set(表.条目.map(项 => 项.编号)).size, 75);
+  assert.equal(new Set(表.条目.map(项 => 项.编号)).size, 79);
   assert.equal(new Set(表.条目.map(项 => 项.系)).size, 13);
   for (const 项 of 表.条目) {
     assert.deepEqual(项.阶位.map(档 => 档.阶位), [...技能表阶位]);
