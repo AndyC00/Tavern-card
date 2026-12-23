@@ -1,5 +1,6 @@
 import { 开局补全明细, 保存开局缺项 } from '../../共用/开局补全.ts'; // @inline
 import { 校验女性名分伴侣 } from '../../共用/名分伴侣.ts'; // @inline
+import { 读取异能目录, 规范异能 } from '../../共用/异能目录.ts'; // @inline
 (() => {
 // @include ../../共用/年龄.js
 // @include 时间地点与人物.js

@@ -176,11 +176,14 @@
     <section class="block">
       <h2>一、立约者 <small>季伯常，三十岁，流落到魔都的苏北人</small></h2>
       <div class="grid">
-        <label class="f wide"><span>异能（他有欲系时，这是他对外宣称的那张脸；没有欲系时，这就是他真正的异能）</span><input type="text" id="季伯-对外" placeholder="例：土系、风系，全是 B 级；空着由 AI 定"></label>
+        <label class="f"><span>真实主异能（没有欲系时）</span><select id="季伯-系别ID"></select></label>
+        <label class="f"><span>真实主异能品级（没有欲系时）</span><select id="季伯-品级"></select></label>
+        <label class="f wide"><span>对外宣称的异能（仅叙事伪装，不授予真实能力）</span><input type="text" id="季伯-对外" placeholder="例：自称土系、风系，全是 B 级；不改变真实异能"></label>
         <label class="f"><span>阶位</span><select id="季伯-阶位"></select></label>
         <label class="f"><span>对陆知行的真实忠心（陆知行开局时）</span><input type="number" min="0" max="100" id="季伯-忠心" placeholder="由 AI 定"></label>
         <label class="f wide"><span>开局状态</span><textarea id="季伯-开局状态" placeholder="他此刻的处境、心思、身体、手里握着什么、盯上了谁……"></textarea></label>
       </div>
+      <div class="note" id="季伯-异能说明"></div>
     </section>
 
     <section class="block">

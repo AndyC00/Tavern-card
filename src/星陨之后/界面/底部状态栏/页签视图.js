@@ -13,7 +13,7 @@ import { 读取觉醒技能 } from '../../共用/觉醒技能.ts'; // @inline
     const 实 = 人.实力 || {}, 池 = 人.能力池 || {}, 生 = 人.生存 || {}, 派 = 人.派生 || {}, 五 = 实.五维 || {}, 效 = 派.有效五维 || 五;
     const 主 = 实.主异能 || {};
     const 预定义技能 = s.全局?.结构版本 === 2;
-    const 可改异能 = 可编辑 && !(预定义技能 && s.开局?.已完成);
+    const 可改异能 = 可编辑;
     const { 岁数, 来自聊天 } = 人物年龄(名, 人, 登记表);
     let h = `<div class="row"><span class="name">${名}</span>
       <span class="tag ${名 === 主角 ? 'gold' : ''}"${改('人物资料')}>${名 === 主角 ? '主角' : esc(人.状态 || '')}</span>
@@ -48,7 +48,7 @@ import { 读取觉醒技能 } from '../../共用/觉醒技能.ts'; // @inline
     h += `<div class="sec"><details data-module="衣着" ${展开模块('衣着')}><summary class="sec-h outfit-heading">衣着${可编辑 ? '<small>双击编辑</small>' : ''}</summary>
       <dl class="outfit-list">${行}</dl>${旧 ? `<div class="sub outfit-note">旧衣着记录：${esc(旧)}</div>` : ''}</details></div>`;
     if (预定义技能) {
-      const 觉醒 = 读取觉醒技能(人, 名, s.全局?.欲系觉醒者);
+      const 觉醒 = 读取觉醒技能(人, 名, s.全局?.欲系觉醒者, s.记录?.NPC删除记录?.[名]?.身份版本 ?? 0);
       if (觉醒.length) h += `<div class="sec"><details data-module="技能" ${展开模块('技能')}><summary>觉醒技能 · ${esc(觉醒[0].系)}系（已解锁 ${觉醒.filter(x => x.已解锁).length}/${觉醒.length}）</summary><div class="list">${觉醒.map(x => `<div class="item${x.已解锁 ? '' : ' locked'}"><span class="n">${esc(x.名称)}</span><span class="q">${x.已解锁 ? esc(x.类型) : num(x.解锁) + '阶解锁'}</span><span class="d">${esc(x.说明)}${x.已解锁 ? `｜体力 ${x.体力} · 灵气 ${x.灵气}${x.伤害 ? ` · 伤害 +${(x.伤害 * 100).toFixed(1)}%` : ''}${x.防护 ? ` · 减伤 ${(x.防护 * 100).toFixed(1)}%` : ''}${x.治疗 ? ` · 恢复 ${(x.治疗 * 100).toFixed(1)}% 生命` : ''}${x.下一阶 ? `<br>下一阶：${esc(觉醒技能成长摘要(x.下一阶))}` : ''}` : '｜阶位越高，已解锁技能的效果越强。'}</span></div>`).join('')}</div></details></div>`;
     } else {
       const 技 = Object.entries(实.技能 || {});

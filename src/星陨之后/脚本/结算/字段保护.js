@@ -47,9 +47,31 @@
           人.能力池.灵气值 = 原池.灵气值;
           人.能力池.灵气上限 = 原池.灵气上限;
         }
-        for (const 异能 of [人.实力.主异能, ...Object.values(人.实力.副异能 ?? {})]) {
-          if (!plain(异能)) continue;
-          delete 异能.效果; delete 异能.熟练度;
+        const 原实力 = 前.人物?.[名]?.实力;
+        const 允许欲系 = 拥有欲系资格(名, 前.全局?.欲系觉醒者 ?? [], 前.记录?.NPC删除记录?.[名]?.身份版本 ?? 0);
+        const 写标准 = (对象, 标准) => {
+          Object.assign(对象, 标准);
+          delete 对象.效果; delete 对象.熟练度;
+        };
+        // 已建档人物的身份只能由标准选项更正；普通回复只投影可信前态，不拿来路不明的新 ID 换系。
+        const 已建档 = plain(前.人物?.[名]);
+        if (已建档) {
+          const 标准 = 规范异能(原实力?.主异能 ?? {}, 允许欲系) ?? 规范异能({ 系别ID: '' });
+          写标准(ensure(人.实力, ['主异能']), 标准);
+          const 原副 = 原实力?.副异能 ?? {};
+          for (const 键 of Object.keys(人.实力.副异能 ?? {})) if (!Object.hasOwn(原副, 键)) delete 人.实力.副异能[键];
+          for (const [键, 异能] of Object.entries(原副)) {
+            const 标准副 = 规范异能(异能, 允许欲系);
+            if (标准副) 写标准(ensure(ensure(人.实力, ['副异能']), [键]), 标准副);
+            else delete 人.实力.副异能?.[键];
+          }
+        } else {
+          写标准(ensure(人.实力, ['主异能']), 规范异能(人.实力.主异能 ?? {}, false) ?? 规范异能({ 系别ID: '' }));
+          for (const [键, 异能] of Object.entries(人.实力.副异能 ?? {})) {
+            const 标准 = 规范异能(异能, false);
+            if (标准) 写标准(异能, 标准);
+            else delete 人.实力.副异能[键];
+          }
         }
       }
     }

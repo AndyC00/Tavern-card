@@ -1,3 +1,4 @@
+import { 查找标准异能, 规范异能, 拥有欲系资格 } from './异能目录.ts'; // @inline
 // 预定义觉醒技能：战斗与人物图鉴共用同一份目录，阶位只决定解锁和当前数值。
 export type 觉醒系名 = '火' | '水' | '冰' | '雷' | '风' | '土' | '全元素' | '空间' | '时间' | '精神' | '治愈' | '强化' | '欲';
 export type 觉醒技能类型 = '攻击' | '防御' | '恢复';
@@ -102,39 +103,16 @@ const 目录: readonly 觉醒技能定义[] = Object.freeze([
 ]);
 
 export function 规范觉醒系(系未知:unknown):觉醒系名|'' {
-  const 值 = typeof 系未知 === 'string' ? 系未知.normalize('NFKC').trim().replace(/系$/, '').toLowerCase() : '';
-  const 已知: readonly 觉醒系名[] = ['火','水','冰','雷','风','土','全元素','空间','时间','精神','治愈','强化','欲'];
-  const 直 = 已知.find(名 => 名.toLowerCase() === 值);
-  if (直) return 直;
-  if (/全元|全系|元素全|复合元/.test(值)) return '全元素';
-  if (/冰|霜|雪/.test(值)) return '冰';
-  if (/火|炎|焰/.test(值)) return '火';
-  if (/水|潮|浪/.test(值)) return '水';
-  if (/雷|电/.test(值)) return '雷';
-  if (/风|气/.test(值)) return '风';
-  if (/土|岩|地|金属|木/.test(值)) return '土';
-  if (/空间|折跃|传送/.test(值)) return '空间';
-  if (/时间|时系/.test(值)) return '时间';
-  if (/精神|心念|心灵/.test(值)) return '精神';
-  if (/治愈|治疗/.test(值)) return '治愈';
-  if (/强化|肉身|骨骼/.test(值)) return '强化';
-  if (/欲|魅惑|梦寐/.test(值)) return '欲';
-  if (/元素/.test(值)) return '全元素';
-  return '';
+  return 查找标准异能(系未知)?.名称 ?? '';
 }
 
-export function 读取本命觉醒系(人:Record<string,any>|undefined, 名:string, 欲系名单:readonly string[] = []):觉醒系名|'' {
-  if (欲系名单.includes(名)) return '欲';
-  const 主 = 人?.实力?.主异能;
-  for (const 候选 of [主?.小系, 主?.名称, 主?.系别]) {
-    const 系 = 规范觉醒系(候选);
-    if (系) return 系;
-  }
-  return '';
+export function 读取本命觉醒系(人:Record<string,any>|undefined, 名:string, 欲系名单:readonly string[] = [], 身份版本 = 0):觉醒系名|'' {
+  const 主 = 规范异能(人?.实力?.主异能 ?? {}, 拥有欲系资格(名, 欲系名单, 身份版本));
+  return 主 ? 规范觉醒系(主.系别ID) : '';
 }
 
 function 计算固定阶位(定义:觉醒技能定义, 阶位未知:unknown, 已解锁:boolean) {
-  const 阶 = Number.isFinite(阶位未知) ? Math.max(0, Math.min(11, Math.trunc(Number(阶位未知)))) : 0;
+  const 阶 = Number.isFinite(阶位未知) ? Math.max(0, Math.min(定义.系 === '欲' ? 11 : 10, Math.trunc(Number(阶位未知)))) : 0;
   const 成长阶 = Math.max(0, 阶 - 定义.解锁);
   const 阶位系数 = 1.08 ** 成长阶;
   return {
@@ -154,7 +132,7 @@ function 计算固定阶位(定义:觉醒技能定义, 阶位未知:unknown, 已
 
 export function 计算觉醒技能(定义:觉醒技能定义, 阶位未知:unknown, 已解锁 = true):觉醒技能当前 {
   const 当前 = 计算固定阶位(定义, 阶位未知, 已解锁);
-  const 下一阶位 = 当前.已解锁 ? 觉醒技能阶位.find(阶 => 阶 > 当前.成长阶 + 定义.解锁) : undefined;
+  const 下一阶位 = 当前.已解锁 ? 觉醒技能阶位.find(阶 => 阶 > 当前.成长阶 + 定义.解锁 && 阶 <= (定义.系 === '欲' ? 11 : 10)) : undefined;
   if (下一阶位 === undefined) return 当前;
   const 下一阶 = 计算固定阶位(定义, 下一阶位, true);
   return { ...当前, 下一阶: {
@@ -200,8 +178,8 @@ export function 觉醒技能成长摘要(增长:觉醒技能增长):string {
   return `${增长.阶位}阶${项.length ? '：' + 项.join('、') : '：数值不变'}`;
 }
 
-export function 读取觉醒技能(人:Record<string,any>|undefined, 名:string, 欲系名单:readonly string[] = []):觉醒技能当前[] {
-  const 系 = 读取本命觉醒系(人, 名, 欲系名单);
+export function 读取觉醒技能(人:Record<string,any>|undefined, 名:string, 欲系名单:readonly string[] = [], 身份版本 = 0):觉醒技能当前[] {
+  const 系 = 读取本命觉醒系(人, 名, 欲系名单, 身份版本);
   if (!系) return [];
   return 目录.filter(定义 => 定义.系 === 系).map(定义 => 计算觉醒技能(定义, 人?.实力?.阶位));
 }

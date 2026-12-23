@@ -1,5 +1,9 @@
   // ---------------- 渲染：时间点与卡片 ----------------
   选('#times').innerHTML = 时间点表.map(t => `<button type="button" class="time" data-k="${t.键}"><b>${t.名}</b><span>第 ${t.天} 天｜${t.述}</span></button>`).join('');
+  const 异能选项 = () => '<option value="">待补（请选择标准系别）</option>' + 读取异能目录().filter(项 => 项.系别ID !== 'desire')
+    .map(项 => `<option value="${项.系别ID}">${esc(项.名称)} · ${esc(项.系别)}${项.小系 ? ' · ' + esc(项.小系) : ''}</option>`).join('');
+  选('#季伯-系别ID').innerHTML = 异能选项();
+  选('#季伯-品级').innerHTML = opt(品级, '由 AI 定');
 
   const 伴侣栏 = (名, 列 = [], 可多人 = true) => `<div class="f wide"><span style="display:block;margin-bottom:2px;font-family:var(--f-mono)">名分伴侣（${可多人 ? '公开的妻子或恋人，可填多人' : '公开的丈夫或恋人，最多一人'}，没有可留空）</span>
         <div class="partners" data-owner="${esc(名)}">${(列.length ? 列 : ['']).map(v => `<input type="text" class="partner" value="${esc(v)}" placeholder="姓名">`).join('')}</div>
@@ -74,7 +78,7 @@
         <label class="f"><span>此刻</span><select class="a-状态">${opt(['同行', '在聚落', '失散', '失踪', '被俘', '阵亡'])}</select></label>
         <label class="f wide"><span>身份（与主角、与家人的关系，来历）</span><input type="text" class="a-身份" placeholder="例：苏婉失散那几年里嫁的丈夫，铁港基地的猎人"></label>
         <label class="f"><span>阶位</span><select class="a-阶位 阶位选"></select></label>
-        <label class="f"><span>异能（名称·系别）</span><input type="text" class="a-异能" placeholder="例：风·元素系；空着由 AI 定"></label>
+        <label class="f"><span>主异能（标准系别）</span><select class="a-异能">${异能选项()}</select></label>
         <label class="f"><span>品级</span><select class="a-品级">${opt(品级, '由 AI 定')}</select></label>
         <label class="f wide"><span>开局状态</span><textarea class="a-开局状态" placeholder="外貌、性格、处境、和谁亲近……空着由 AI 补全"></textarea></label>
         <label class="f wide"><span>名分伴侣（女性最多一人，男性可用“、”分隔多人）</span><input type="text" class="a-名分伴侣" placeholder="姓名，没有可留空"></label>

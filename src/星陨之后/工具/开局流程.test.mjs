@@ -5,6 +5,7 @@ import { Script, runInNewContext } from 'node:vm';
 import _ from 'lodash';
 import { buildCard } from './打包.mjs';
 import { 开局阶位数值, 发开局技能, 品级上限 } from '../共用/阶位成长.ts';
+import { 规范异能 } from '../共用/异能目录.ts';
 
 const 源码 = name => readFileSync(new URL(`../界面/开局页/${name}.js`, import.meta.url), 'utf8');
 const 年龄源码 = readFileSync(new URL('../共用/年龄.js', import.meta.url), 'utf8');
@@ -265,7 +266,7 @@ test('发布包开局先解除未公开的名分伴侣，再同步仍公开的�
   const html = buildCard().data.first_mes;
   const 生成脚本 = 源码('路线预览') + html.slice(html.indexOf('  const 值 = id'), html.indexOf('  const 恢复开局消息 = '));
   const 固定人物 = [['陆知行', '男'], ['沈曼丽', '女'], ['赵德华', '男'], ['苏婉', '女']]
-    .map(([名, 性别]) => ({ 名, 性别, 亲: '同行者', 支线: [], 能: { 名称: '空间', 品级: 'A' } }));
+    .map(([名, 性别]) => ({ 名, 性别, 亲: '同行者', 支线: [], 能: { 系别ID: 'space', 品级: 'A' } }));
   const 生成 = (填写, 名分, 开局时间 = { 天: 0, 灾前: true }) => structuredClone(runInNewContext(生成脚本 + '\n生成("陆知行").stat;', {
     document: { getElementById: id => ({ value: 填写[id] ?? '' }) },
     读改名: () => ({ 陆知行: { 姓: '顾', 名: '明' }, 季伯常: {} }),
@@ -277,7 +278,7 @@ test('发布包开局先解除未公开的名分伴侣，再同步仍公开的�
       { 姓名: '陈默', 性别: '男', 状态: '同行', 异能: '', 名分伴侣: '林悦' },
     ],
     时: () => 开局时间, 当前时间: '灾变前一天', 人物表: 固定人物, 地图表: [],
-    规范外在: () => ({}), 标准年龄: () => 0, 开局阶位数值, 发开局技能, 品级上限, 生存初值: {}, 默认感染抗性: 40,
+    规范外在: () => ({}), 标准年龄: () => 0, 开局阶位数值, 规范异能, 品级: ['F', 'E', 'D', 'C', 'B', 'A', 'S', 'SS', 'SSS'], 品级上限, 生存初值: {}, 默认感染抗性: 40,
     校验女性名分伴侣: (_名, 值) => 值 || '无',
     开局补全明细: () => [], 保存开局缺项: () => {},
   }));

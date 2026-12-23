@@ -59,7 +59,7 @@ function 环境(s = 状态()) {
       if (!row) return [];
       const 页 = row.page ?? 0, message_id = id < 0 ? 楼.length + id : id;
       const 公共 = { message_id, role: row.role, is_hidden: false };
-      if (options?.include_swipes) return [{ ...公共, swipe_id: 页, swipes: { [页]: row.message },
+      if (options?.include_swipes) return [{ ...公共, message: row.message, extra: row.extra, swipe_id: 页, swipes: { [页]: row.message },
         swipes_data: { [页]: row.data }, swipes_info: { [页]: { extra: row.extra } } }];
       return [{ ...公共, message: row.message, data: row.data, extra: { extra: row.extra } }];
     },
@@ -618,7 +618,10 @@ test('预定义觉醒技能按本命系与阶位解锁，成长改变数值而�
   const 满 = 顶.find(项 => 项.编号 === 成长.编号);
   assert.ok(满.伤害 > 成长.伤害 && 满.灵气 > 成长.灵气 && 满.体力 > 成长.体力);
   assert.equal(满.下一阶, undefined, '十一阶已是末档');
+  assert.equal(api.读取觉醒技能(人, 主, [主]).every(项 => 项.系 === '火'), true, '欲系许可不覆盖实际主异能');
+  人.实力.主异能 = { 系别ID: 'desire', 品级: '神阶' };
   assert.equal(api.读取觉醒技能(人, 主, [主]).every(项 => 项.系 === '欲'), true);
+  assert.equal(api.读取觉醒技能(人, 主, []).length, 0, '未获许可不能用欲系或神阶');
   assert.equal(api.读取觉醒技能({ 实力: { 阶位: 2 } }, 主, []).length, 0);
 });
 
@@ -658,10 +661,58 @@ test('十三觉醒系各有独立目录，稳定编号唯一且固定阶位解�
     assert.ok(组.every(项 => [1, 2, 4, 6, 8, 10].includes(项.解锁)), 名);
     assert.ok(组.some(项 => 项.解锁 === 1) && 组.some(项 => 项.解锁 === 4) && 组.some(项 => 项.解锁 > 4), 名);
     const 人 = { 实力: { 阶位: 1, 主异能: { 名称: 名, 系别: 名 } } };
-    assert.ok(api.读取觉醒技能(人, '测试', 名 === '欲' ? ['测试'] : []).filter(项 => 项.已解锁).length === 1);
-    assert.equal(api.读取觉醒技能({ ...人, 实力: { ...人.实力, 阶位: 0 } }, '测试', 名 === '欲' ? ['测试'] : []).filter(项 => 项.已解锁).length, 0);
+    const 人名 = 名 === '欲' ? '季伯常' : '测试';
+    assert.ok(api.读取觉醒技能(人, 人名, 名 === '欲' ? [人名] : []).filter(项 => 项.已解锁).length === 1);
+    assert.equal(api.读取觉醒技能({ ...人, 实力: { ...人.实力, 阶位: 0 } }, 人名, 名 === '欲' ? [人名] : []).filter(项 => 项.已解锁).length, 0);
   }
   assert.equal(api.读取觉醒技能目录().find(项 => 项.编号 === 'fire.spark').名称, '火星引燃');
+});
+
+test('新版结算规范主副异能身份，非法ID保持可信旧值，新NPC不能由模型伪造欲系或神阶', () => {
+  const 前 = 状态();
+  前.全局.结构版本 = 2;
+  const { api } = 环境(前);
+  const 当前 = { stat_data: structuredClone(前) };
+  const 人 = 当前.stat_data.人物[主];
+  const 原引用 = 人.实力.主异能;
+  人.实力.主异能.插件扩展 = { 已登记: true };
+  Object.assign(人.实力.主异能, { 系别ID: 'unknown', 名称: '火', 小系: '火系', 效果: '凭空授招' });
+  人.实力.副异能.伪造 = { 系别ID: 'desire', 品级: '神阶' };
+  当前.stat_data.人物.新人物 = { 状态: '同行', 实力: { 阶位: 1, 主异能: { 系别ID: 'desire', 品级: '神阶' }, 副异能: {} } };
+  api.结算(当前, 前);
+  const 后 = 当前.stat_data;
+  assert.strictEqual(后.人物[主].实力.主异能, 原引用, '已有异能原位规范，不更换引用');
+  assert.deepEqual({ ...后.人物[主].实力.主异能 }, { 系别ID: 'fire', 名称: '火', 系别: '元素系', 小系: '火系', 品级: 'D', 品级进度: 0, 插件扩展: { 已登记: true } });
+  assert.equal(后.人物[主].实力.副异能.寒冰.系别ID, 'ice');
+  assert.equal(后.人物[主].实力.副异能.伪造, undefined);
+  assert.equal(后.人物.新人物.实力.主异能.系别ID, '');
+  assert.equal(api.读取觉醒技能(后.人物.新人物, '新人物', []).length, 0);
+  assert.equal(前.人物[主].实力.主异能.名称, '烈焰', '不改写可信前态');
+  assert.equal(后.人物[主].能力池.灵气值, 前.人物[主].能力池.灵气值, '规范身份不补满资源');
+  const 重开 = Schema.parse(JSON.parse(JSON.stringify(后)));
+  assert.equal(重开.人物[主].实力.主异能.系别ID, 'fire');
+  const 二次 = { stat_data: structuredClone(后) };
+  Object.assign(二次.stat_data.人物[主].实力.主异能, { 系别ID: 'water', 品级: 'SSS' });
+  二次.stat_data.人物[主].实力.副异能.模型增派 = { 系别ID: 'mind', 品级: 'A' };
+  api.结算(二次, 后);
+  assert.equal(二次.stat_data.人物[主].实力.主异能.系别ID, 'fire', '合法ID也不能借普通回复自行换系');
+  assert.equal(二次.stat_data.人物[主].实力.主异能.品级, 'D');
+  assert.equal(二次.stat_data.人物[主].实力.副异能.模型增派, undefined);
+});
+
+test('可信删除版本阻断同名欲系新人，前态名单和显示名不能恢复旧特权', () => {
+  const 前 = 状态();
+  前.全局.结构版本 = 2;
+  前.全局.欲系觉醒者 = ['季伯常'];
+  前.记录.NPC删除记录 = { 季伯常: { 删除楼层: 0, 删除备选: 0, 删除天数: 97, 身份版本: 1, 历史别称: ['新名字'], 旧事件: [] } };
+  前.人物.季伯常 = structuredClone(前.人物[主]);
+  前.人物.季伯常.实力.主异能 = { 系别ID: 'desire', 品级: '神阶' };
+  const { api } = 环境(前), 当前 = { stat_data: structuredClone(前) };
+  当前.stat_data.记录.NPC删除记录 = {};
+  api.结算(当前, 前);
+  assert.equal(当前.stat_data.人物.季伯常.实力.主异能.系别ID, '');
+  assert.equal(当前.stat_data.记录.NPC删除记录.季伯常.身份版本, 1);
+  assert.equal(api.读取觉醒技能(当前.stat_data.人物.季伯常, '季伯常', ['季伯常'], 1).length, 0);
 });
 
 test('战外调息扣时间、回灵气并留下可核回执，旧票据不能重复结算', async () => {

@@ -1,5 +1,6 @@
 import { 聚落条目分组, 是聚落条目组, 是聚落条目键, 聚落标题上限, 聚落正文上限 } from './聚落条目.ts'; // @inline
 import { 职业名称列表, 校验职业分工 } from './职业.ts'; // @inline
+import { 异能编辑选项 } from './异能目录.ts'; // @inline
 
 export type 编辑字段 = {
   名称: string;
@@ -54,6 +55,11 @@ const 异能字段 = {
   名称: 文本('名称', '无'), 系别: 文本('系别'), 小系: 文本('小系'),
   品级: 选项('品级', 'F', ...品级列表), 品级进度: 百分比('品级进度'), 熟练度: 熟练选项(), 效果: 文本('效果', '', true),
 };
+const 标准异能字段 = (允许欲系: boolean): 字段表 => ({
+  系别ID: 选项('觉醒系', '', ...异能编辑选项(允许欲系)),
+  品级: 选项('品级', 'F', ...品级列表.filter(值 => 允许欲系 || 值 !== '神阶')),
+  品级进度: 百分比('品级进度'),
+});
 export const 分工显示名 = Object.fromEntries([...职业名称列表, '空闲'].map(名 => [名, 名]));
 const 职业分工 = Object.fromEntries(职业名称列表.map(名 => [名, 整数(名)]));
 
@@ -158,7 +164,7 @@ const 成对能力: Record<string, [string, number, string]> = {
   精神力: ['精神力上限', 100, '精神力'], 灵气值: ['灵气上限', 0, '灵气'],
 };
 
-export function 数值编辑规格(组: string, 键: string[], 新建 = false): 规格 | null {
+export function 数值编辑规格(组: string, 键: string[], 新建 = false, 标准异能?: { 允许欲系: boolean }): 规格 | null {
   if (!Array.isArray(键) || 键.some(x => typeof x !== 'string' || !x || ['__proto__', 'prototype', 'constructor'].includes(x))) return null;
   if (是聚落条目组(组)) {
     if (键.length !== 1 || !是聚落条目键(键[0])) return null;
@@ -184,5 +190,6 @@ export function 数值编辑规格(组: string, 键: string[], 新建 = false): 
   const 动态 = 规格.路径.at(-1) === '*';
   if (键.length !== Number(是人物) + Number(动态)) return null;
   const 根 = 是人物 ? ['人物', 键[0]] : ['聚落'];
-  return { 路径: [...根, ...规格.路径.map(x => x === '*' ? 键.at(-1)! : x)], 字段: 规格.字段, 必有: 动态 };
+  const 字段 = 标准异能 && ['主异能', '副异能'].includes(组) ? 标准异能字段(标准异能.允许欲系) : 规格.字段;
+  return { 路径: [...根, ...规格.路径.map(x => x === '*' ? 键.at(-1)! : x)], 字段, 必有: 动态 };
 }

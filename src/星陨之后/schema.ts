@@ -8,6 +8,7 @@ import { 衣着部位, 规范外在 } from './共用/衣着.ts'; // @inline
 import { 库存分类, 是物品分类, 库存品质, 默认物品重量, 物品重量克 } from './共用/库存.ts'; // @inline
 import { 能力池初值, 能力池配对, 生存初值, 默认感染抗性 } from './共用/生存初值.ts'; // @inline
 import { 职业名称列表, 派工职业列表 } from './共用/职业.ts'; // @inline
+import { 异能系别ID } from './共用/异能目录.ts'; // @inline
 
 // ---------- 一、容错工具 ----------
 const MAX = 999999999;
@@ -236,6 +237,7 @@ const 聚落 = object({
 
 // ---------- 六、人物（玩家与所有有名角色共用） ----------
 const 异能 = object({
+  系别ID: z.enum(['', ...异能系别ID]).optional().catch(''), // 【脚本】非法 ID 不退回名称猜系
   名称: text('无'), 系别: text(''), 小系: text(''),
   品级: pick(品级, 'F'), 品级进度: percent(0),
   熟练度: pick(熟练度, '入门'), 效果: text(''),
@@ -429,7 +431,7 @@ const 战斗对手档 = z.object({
     生命: number(100), 生命上限: number(100, 1), 体力: number(100), 体力上限: number(100),
     灵气值: number(0), 灵气上限: number(0),
   }),
-  五维: z.object({ 力量: number(10), 体质: number(10), 敏捷: number(10) }).optional(),
+  五维: z.object({ 力量: number(10), 体质: number(10), 精神: number(10), 敏捷: number(10) }).optional(),
 });
 const 对手物种 = z.enum(['人类', '丧尸', '异兽', '其他']);
 const 感染招式 = z.enum(['抓击', '咬击']);
