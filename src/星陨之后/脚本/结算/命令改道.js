@@ -109,6 +109,6 @@
       const 命令 = commands[i];
       if (!Array.isArray(命令?.args)) continue;
       const 路径 = (命令.type === 'move' ? 命令.args.slice(0, 2) : 命令.args.slice(0, 1)).map(拆路径);
-      if (路径.some(命中技能禁区)) commands.splice(i, 1);
+      if (路径.some(键 => 命中技能禁区(键) && !(键[0] === '人物' && 键.length === 2 && !Object.hasOwn(stat?.人物 ?? {}, 键[1])))) commands.splice(i, 1);
     }
   };

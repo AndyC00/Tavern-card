@@ -28,7 +28,7 @@ function 模拟(路线 = '陆知行') {
     实力: { 阶位: 2, 主异能: { 品级: 'D' }, 技能: { 火矢: { 类型: '异能招式' }, 种植: { 类型: '生活技能' } } },
   };
   const 状态 = Schema.parse({
-    全局: { 当前路线: 路线 }, 开局: { 已完成: true, 改名: { 陆知行: { 名: '远山' }, 季伯常: { 名: '长川' } } },
+    全局: { 当前路线: 路线, 结构版本: 2 }, 开局: { 已完成: true, 改名: { 陆知行: { 名: '远山' }, 季伯常: { 名: '长川' } } },
     世界: { 天数: 30, 当前地点: '渡口', 当前世界最高阶: 3, 威胁对比: { 周边最强异兽: 4 } },
     人物: {
       陆知行: { ...人物资料, 位置: '未知' }, 季伯常: 人物资料,
@@ -491,6 +491,45 @@ test('恢复有每场上限，六阶和十一阶各增加一次且用尽后仍�
   assert.equal(十一阶.状态.已恢复, 5);
 });
 
+test('对手防御意图先于玩家攻击生效，占用一次行动且不会再反击', () => {
+  const { battle, 末层 } = 模拟();
+  const 单位 = () => [battle.读取战斗单位('陆知行', 末层().人物.陆知行), battle.读取战斗单位('对练者', 末层().人物.对练者)];
+  const [主角, 对手] = 单位();
+  const 原体力 = 对手.能力池.体力;
+  let 掷骰次数 = 0;
+  const 守 = battle.结算单挑(主角, 对手, battle.基础战斗动作.攻击, () => { 掷骰次数++; return 70; }, [battle.基础战斗动作.防御]);
+  const [另主, 另敌] = 单位();
+  const 攻 = battle.结算单挑(另主, 另敌, battle.基础战斗动作.攻击, () => 70);
+  assert.equal(守.战报.length, 2);
+  assert.equal(守.战报[0].伤害 * 2, 攻.战报[0].伤害);
+  assert.ok(守.战报[0].有效防护 > 0);
+  assert.equal(守.战报[1].行动, battle.基础战斗动作.防御.名称);
+  assert.equal(守.战报[1].伤害, 0);
+  assert.equal(对手.能力池.体力, 原体力);
+  assert.equal(掷骰次数, 1);
+});
+
+test('对手连续防守两回合后改出攻击，也不能靠恢复绕过每场上限', () => {
+  const { battle, 末层 } = 模拟();
+  const 主角 = battle.读取战斗单位('陆知行', 末层().人物.陆知行), 对手 = battle.读取战斗单位('对练者', 末层().人物.对练者);
+  const 攻 = { ...battle.基础战斗动作.攻击, 名称: '试攻' }, 守 = { ...battle.基础战斗动作.防御, 名称: '试守' };
+  let 结果;
+  const 敌招 = [];
+  for (let 次 = 0; 次 < 3; 次++) {
+    结果 = battle.结算单挑(主角, 对手, 守, () => 70, [守, 攻], 结果?.状态);
+    敌招.push(...结果.战报.filter(步 => 步.行动者 === '对手').map(步 => 步.行动));
+  }
+  assert.deepEqual(敌招, ['试守', '试守', '试攻']);
+  assert.equal(结果.状态.连续防御.对手, 0);
+
+  const 疗 = { 名称: '试疗', 类型: '恢复', 技能: true, 体力: 0, 灵气: 0, 治疗: .15 };
+  对手.能力池.生命 = 对手.能力池.生命上限 * .4;
+  let 恢复结果;
+  for (let 次 = 0; 次 < 4; 次++) 恢复结果 = battle.结算单挑(主角, 对手, 守, () => 70, [疗, 攻], 恢复结果?.状态);
+  assert.equal(恢复结果.状态.对手恢复, 3);
+  assert.equal(恢复结果.战报.at(-1).行动, '试攻');
+});
+
 test('通过服务开战、保存战果并复用一次短请求', async () => {
   const { battle, 末层, 票据, 最后, 模拟状态, 聊天 } = 模拟();
   // 旧聊天变量不能作为招式来源；兼容只读取快照内已经存在的配置。
@@ -500,31 +539,39 @@ test('通过服务开战、保存战果并复用一次短请求', async () => {
   assert.ok(初始界面.对手.some(item => item.键 === '人物:对练者'));
   assert.ok(!初始界面.对手.some(item => ['人物:远处', '人物:倒地者', '人物:陆知行'].includes(item.键)));
   assert.equal(初始界面.对手.find(item => item.键 === '预设:异兽').单位.阶位, 3);
-  末层().人物.陆知行.实力.技能.火矢.战斗配置 = { 类型: '攻击', 体力: 2, 灵气: 5 };
+  Object.assign(末层().人物.陆知行.实力, { 主异能: { 名称: '烈焰', 系别: '火', 品级: 'D' } });
   模拟状态.扰动写入 = true;
   await battle.开始战斗(票据(), '人物:对练者');
   assert.equal(末层().战斗.回合, 0);
   assert.equal(模拟状态.请求.length, 0);
+  const 界面 = battle.查看战斗(末层(), 聊天.length - 1);
+  const 火星 = 界面.动作.find(项 => 项.键 === '觉醒技能:fire.spark');
+  assert.ok(火星);
+  assert.equal(界面.动作.some(项 => 项.键 === '技能:火矢'), false);
   const 未提交 = 票据();
   模拟状态.回答 = async () => { throw Error('模型离线'); };
-  const 行动 = battle.执行战斗回合(未提交, '技能:火矢');
-  await assert.rejects(battle.执行战斗回合(未提交, '技能:火矢'), /请稍候/);
+  const 行动 = battle.执行战斗回合(未提交, '觉醒技能:fire.spark');
+  await assert.rejects(battle.执行战斗回合(未提交, '觉醒技能:fire.spark'), /请稍候/);
   await 行动;
   assert.equal(末层().战斗.回合, 1);
-  assert.equal(末层().人物.陆知行.能力池.灵气值, 15);
-  assert.equal(末层().人物.对练者.能力池.生命, 70);
+  const 伤害 = 末层().战斗.战报.find(步 => 步.行动者 === '主角').伤害;
+  const 余灵 = 20 - 火星.灵气;
+  assert.ok(伤害 > 0);
+  assert.equal(末层().人物.陆知行.能力池.灵气值, 余灵);
+  assert.ok(末层().人物.对练者.能力池.生命 < 100 - 伤害);
+  assert.ok(末层().战斗.状态.对手.灼烧.层 > 0);
   assert.equal(聊天.at(-2).data.stat_data.战斗.回合, 1);
   assert.equal(模拟状态.请求.length, 0);
   assert.equal(最后().extra.xingyun_combat.续写失败, false);
   await battle.重写战斗正文(票据());
   assert.equal(最后().extra.xingyun_combat.续写失败, true);
-  assert.match(最后().message, /生命-30/);
+  assert.match(最后().message, new RegExp(`生命-${伤害}`));
   assert.equal(模拟状态.随机次数, 2);
   assert.equal(模拟状态.请求.length, 1);
   const [请求] = 模拟状态.请求;
   assert.equal(请求.max_chat_history, 0);
   assert.equal(请求.ordered_prompts.length, 2);
-  assert.match(请求.user_input, /陆远山.*火矢/);
+  assert.match(请求.user_input, /陆远山.*火星引燃/);
   assert.doesNotMatch(请求.user_input, /骰点|修正|骰 70/);
   assert.notEqual(battle.查看战斗(末层(), 0).票据, 票据());
   await assert.rejects(battle.执行战斗回合(未提交, '攻击'), /已变化/);
@@ -534,13 +581,13 @@ test('通过服务开战、保存战果并复用一次短请求', async () => {
   assert.equal(最后().extra.xingyun_combat.续写失败, false);
   assert.equal(模拟状态.请求.length, 2);
   assert.equal(模拟状态.随机次数, 2);
-  assert.equal(末层().人物.陆知行.能力池.灵气值, 15);
+  assert.equal(末层().人物.陆知行.能力池.灵气值, 余灵);
   const 模型状态 = structuredClone(末层());
   模型状态.人物.陆知行.能力池.灵气值 = 99;
   delete 模型状态.战斗;
   battle.恢复脚本战斗(模型状态, 末层());
   assert.equal(模型状态.战斗.回合, 1);
-  assert.equal(模型状态.人物.陆知行.能力池.灵气值, 15);
+  assert.equal(模型状态.人物.陆知行.能力池.灵气值, 余灵);
 });
 
 test('自定义名称开战，临时对手沿用战斗流程', async () => {
@@ -884,7 +931,8 @@ test('保存重开保留技能战报明细、异常层数与整场治疗计数',
   await battle.开始战斗(票据(), '人物:对练者');
   await battle.执行战斗回合(票据(), '觉醒技能:fire.spark');
   const s = 末层();
-  s.战斗.状态 = { 主角: { 灼烧: { 层: 2, 余: 1 } }, 对手: { 再生: { 层: 1, 余: 2 } }, 已恢复: 5 };
+  s.战斗.状态 = { 主角: { 灼烧: { 层: 2, 余: 1 } }, 对手: { 再生: { 层: 1, 余: 2 } }, 已恢复: 5,
+    对手恢复: 3, 连续防御: { 主角: 1, 对手: 2 } };
   Object.assign(s.战斗.战报[0], {
     治疗: 12, 自损: 3, 吸血: 2, 返还灵气: 4, 返还体力: 1, 格挡: 4,
     再生: 4, 灼烧: 7, 异常: ['灼烧+1'],

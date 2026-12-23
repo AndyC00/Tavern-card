@@ -116,7 +116,7 @@ function 对手固定招式(s: 战斗资料, 敌: 战斗单位, 人: 战斗资�
 }
 
 function 战斗定位(楼层: number, s: 战斗资料): 战斗票据 | undefined {
-  if (楼层 < 0 || 楼层 !== getLastMessageId()) return;
+  if (!新版聊天可写() || 楼层 < 0 || 楼层 !== getLastMessageId()) return;
   const 消息 = 读当前消息页(楼层);
   if (消息?.role !== 'assistant' || 消息.is_hidden) return;
   return {
@@ -126,6 +126,7 @@ function 战斗定位(楼层: number, s: 战斗资料): 战斗票据 | undefined
 }
 
 function 查看战斗(s: 战斗资料, 楼层: number) {
+  if (!新版聊天可写()) return { 提示: 旧局停写提示 };
   const 名 = 当前主角(s);
   const 人 = s.人物?.[名];
   const 票据 = 战斗定位(楼层, s);
@@ -162,6 +163,7 @@ function 查看战斗(s: 战斗资料, 楼层: number) {
 }
 
 function 校验战斗楼层(票据: 战斗票据) {
+  校验新版聊天();
   const mv = 读快照变量({ type: 'message', message_id: 票据.楼层 });
   const s = mv?.stat_data;
   const 当前 = s && 战斗定位(票据.楼层, s);
@@ -195,11 +197,13 @@ function 脚本繁忙原因() {
 function 脚本操作锁定() { return Boolean(脚本繁忙原因()); }
 
 function 执行同步操作<T>(操作: () => T): T {
+  校验新版聊天();
   if (脚本操作锁定()) throw Error('当前正在生成或结算，请稍候。');
   return 操作();
 }
 
 async function 执行聊天楼层操作<T>(操作: (版本: number) => Promise<T>) {
+  校验新版聊天();
   if (脚本操作锁定()) throw Error('当前正在生成或结算，请稍候。');
   const 锁 = 聊天写入 = { 聊天: SillyTavern.getCurrentChatId(), 到期: Date.now() + 6000 };
   try {
@@ -213,6 +217,7 @@ async function 执行聊天楼层操作<T>(操作: (版本: number) => Promise<T
 }
 
 async function 执行结果续写<T>(票据: Pick<战斗票据, '聊天' | '楼层' | '页'>, 续写: (版本: number) => Promise<T>) {
+  校验新版聊天();
   if (脚本操作锁定()) throw Error('当前正在生成或结算，请稍候。');
   const 版本 = 战斗聊天版本;
   const 键 = JSON.stringify([版本, 票据.聊天, 票据.楼层, 票据.页]);
@@ -386,10 +391,11 @@ function 执行战斗回合(票据: 战斗票据, 动作键: string) {
     准备参战装备(新状态, 主角);
     准备参战装备(新状态, 对手);
     const 对手本命 = 对手人物 || (预定义技能 ? { 实力: { ...临时对手本命(对手.名称), 阶位: 对手.阶位 } } : undefined);
-    const 敌方招式 = !对手本命 ? [] : 预定义技能
-      ? 对手固定招式(s, 对手, 对手本命)
-      : 读取战斗动作(对手, 对手人物, false, s.全局?.欲系觉醒者).filter(项 => 项.动作.技能 && 项.动作.类型 === '攻击').map(项 => 项.动作);
+    const 敌方招式: 战斗动作[] = [];
     if (遭遇?.招式) 敌方招式.push({ ...基础战斗动作.攻击, 名称: 遭遇.招式, 附带: 遭遇.招式 });
+    if (对手本命) 敌方招式.push(...(预定义技能
+      ? 对手固定招式(s, 对手, 对手本命)
+      : 读取战斗动作(对手, 对手人物, false, s.全局?.欲系觉醒者).filter(项 => 项.动作.技能 && 项.动作.类型 === '攻击').map(项 => 项.动作)));
 const 判定 = 结算单挑(主角, 对手, 动作, undefined, 敌方招式, 原战斗.状态);
     const 玩家战报 = 判定.战报.find(步 => 步.行动者 === '主角');
     if (预定义技能 && 动作.技能编号 && 玩家战报) {

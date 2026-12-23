@@ -18,7 +18,7 @@ const 脚本 = `(() => { let 已开局 = false; ${年龄源码} ${源码('路线
 
 function 初始设定(路线 = '陆知行') {
   return {
-    全局: { 当前路线: 路线 }, 开局: { 已完成: true, 时间点: '三个月', 同行: [] },
+    全局: { 当前路线: 路线, 结构版本: 2 }, 开局: { 已完成: true, 时间点: '三个月', 同行: [] },
     世界: { 天数: 90, 当前地点: '总站' }, 人物: { [路线]: { 状态: '同行', 年龄: 27, 开局状态: '已经带好行李' } },
   };
 }
@@ -181,7 +181,7 @@ test('楼层已创建但变量写入中断时，从原消息恢复并复用已�
   await 重开.重试第一幕();
   assert.deepEqual(env.聊天.甲.消息[1].data.stat_data, 初始设定());
   assert.equal(env.聊天.甲.消息.filter(m => m.role === 'user').length, 1);
-  assert.equal(env.聊天.甲.变量['星陨之后·开局写入中'], undefined);
+  assert.equal(env.聊天.甲.变量['星陨之后·结构2·开局写入中'], undefined);
   assert.equal(重开.选('#重试第一幕').hidden, true);
 });
 
@@ -210,7 +210,7 @@ test('等待生成期间阻止重复点击，取消后可从重开的界面重�
   assert.equal(env.聊天.甲.消息.filter(m => m.role === 'user').length, 1);
 });
 
-test('旧档只有第 0 楼时可恢复设定，空助手楼从原回复位置重试', async () => {
+test('新版归档只有第 0 楼时可恢复设定，空助手楼从原回复位置重试', async () => {
   const env = 环境(), 页 = env.打开();
   env.聊天.甲.消息[0].data.stat_data = 初始设定('季伯常');
   await 页.初始化开局进度();
@@ -224,6 +224,57 @@ test('旧档只有第 0 楼时可恢复设定，空助手楼从原回复位置�
   await 页.重试第一幕();
   assert.deepEqual(env.指令, ['/trigger await=true', '/regenerate await=true']);
   assert.equal(env.聊天.甲.消息.length, 3);
+});
+
+test('结构1或缺版本的旧归档不重试、不覆盖，也不接受新版暂存替换版本依据', async () => {
+  for (const 版本 of [1, undefined]) {
+    const env = 环境(), 旧 = 初始设定();
+    if (版本 === undefined) delete 旧.全局.结构版本;
+    else 旧.全局.结构版本 = 版本;
+    env.聊天.甲.消息[0].data.stat_data = 旧;
+    env.聊天.甲.变量['星陨之后·结构2·开局写入中'] = { 编号: '伪新版', 数据: { stat_data: 初始设定() } };
+    env.加消息(env.聊天.甲, { role: 'user', message: '【开局】陆知行路线｜灾变后三个月',
+      extra: { xingyun_opening: '伪新版' }, data: { stat_data: 初始设定() } });
+    const 前 = JSON.stringify(env.聊天.甲), 页 = env.打开();
+    await 页.初始化开局进度();
+    assert.match(页.选('#提示').textContent, /旧版继续，或新建聊天/);
+    assert.equal(页.选('#重试第一幕').hidden, true);
+    assert.equal(页.选('#开局-王').disabled, true);
+    await 页.重试第一幕();
+    await 页.开局('季伯常');
+    assert.equal(JSON.stringify(env.聊天.甲), 前);
+    assert.deepEqual(env.指令, []);
+  }
+});
+
+test('等待框架时重读原归档版本，旧聊天拒写不影响新聊天另开', async () => {
+  const env = 环境();
+  let 放行;
+  const 页 = env.打开({ waitGlobalInitialized: () => new Promise(resolve => { 放行 = resolve; }) });
+  const 任务 = 页.开局('陆知行');
+  await new Promise(resolve => setImmediate(resolve));
+  const 旧 = 初始设定();
+  旧.全局.结构版本 = 1;
+  env.聊天.甲.消息[0].data.stat_data = 旧;
+  const 前 = JSON.stringify(env.聊天.甲);
+  放行(); await 任务;
+  assert.equal(JSON.stringify(env.聊天.甲), 前);
+  assert.deepEqual(env.指令, []);
+  env.切换('乙');
+  await env.打开().开局('陆知行');
+  assert.equal(env.聊天.乙.消息[1].data.stat_data.全局.结构版本, 2);
+  assert.deepEqual(env.指令, ['/trigger await=true']);
+});
+
+test('无新版开局归档的已有聊天不会被新版开局接管', async () => {
+  const env = 环境();
+  env.加消息(env.聊天.甲, { role: 'user', message: '继续旧冒险。', data: {} });
+  const 前 = JSON.stringify(env.聊天.甲), 页 = env.打开();
+  await 页.初始化开局进度();
+  await 页.重试第一幕();
+  assert.match(页.选('#提示').textContent, /旧版继续，或新建聊天/);
+  assert.equal(JSON.stringify(env.聊天.甲), 前);
+  assert.deepEqual(env.指令, []);
 });
 
 test('用酒馆原生入口完成第一幕后，界面收起重试按钮', async () => {
@@ -323,7 +374,7 @@ test('发布包开局先解除未公开的名分伴侣，再同步仍公开的�
   assert.match(自选.开局.待补全.join('\n'), /苏婉：[^\n]*阶位/);
 });
 
-test('只有仍待第一幕的旧档才会更新开局页模板，保留已有楼层变量', async () => {
+test('仅修复新版待首幕的旧模板，结构1或缺版本聊天绝不自动替换', async () => {
   const 卡 = buildCard().data;
   const 结算脚本 = 卡.extensions.tavern_helper.scripts.find(项 => 项.name.endsWith('_结算')).content;
   const 段 = 结算脚本.slice(结算脚本.indexOf('const 开局页标题'), 结算脚本.indexOf('  // ---------- 五、挂载'));
@@ -349,6 +400,16 @@ test('只有仍待第一幕的旧档才会更新开局页模板，保留已有�
   assert.deepEqual(写入, [{ message_id: 0, swipe_id: 0, message: 卡.first_mes }]);
   assert.deepEqual(变量.stat_data, 初始设定());
   楼[0].swipes[0] = 旧页;
+  for (const 版本 of [1, undefined]) {
+    if (版本 === undefined) delete 变量.stat_data.全局.结构版本;
+    else 变量.stat_data.全局.结构版本 = 版本;
+    const 前 = JSON.stringify(变量);
+    await 切换();
+    assert.equal(写入.length, 1);
+    assert.equal(楼[0].swipes[0], 旧页);
+    assert.equal(JSON.stringify(变量), 前);
+  }
+  变量.stat_data.全局.结构版本 = 2;
   楼.push({ role: 'assistant', message: '这里已有第一幕。' });
   await 切换();
   assert.equal(写入.length, 1);

@@ -3,7 +3,9 @@ const 首幕重试按钮 = 'id="重试第一幕"';
 
 function 读取待恢复开局页() {
   const 末楼 = getLastMessageId();
-  if (末楼 < 0 || 末楼 > 2 || !getVariables({ type: 'message', message_id: 0 }).stat_data?.开局?.已完成) return;
+  if (末楼 < 0 || 末楼 > 2) return;
+  const 原档 = getVariables({ type: 'message', message_id: 0 }).stat_data;
+  if (!原档?.开局?.已完成 || 原档.全局?.结构版本 !== 2) return;
   const 首楼 = getChatMessages(0, { include_swipes: true })[0];
   const 文 = 首楼?.swipes?.[首楼.swipe_id];
   if (首楼?.role !== 'assistant' || typeof 文 !== 'string' || !文.includes(开局页标题) || 文.includes(首幕重试按钮) ||

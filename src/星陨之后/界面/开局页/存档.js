@@ -1,4 +1,4 @@
-  const 存档键 = '星陨之后开局存档';
+  const 存档键 = '星陨之后开局存档·结构2';
   const 存档选项 = { type: 'global' };
   const 存档映射 = 值 => 值 && typeof 值 === 'object' && !Array.isArray(值) ? 值 : {};
   const 存档版本 = 项 => Number.isSafeInteger(项?.版本) && 项.版本 >= 0 ? 项.版本 : Date.parse(项?.时间) || 0;
@@ -96,7 +96,7 @@
   };
   选('#存档-导出').onclick = async () => {
     const 全 = 存档.取(); if (!Object.keys(全).length) return 存档提示('还没有存档可以导出。', 'err');
-    const 文 = JSON.stringify({ 类型: '星陨之后开局存档', 版本: 1, 存档: 全 }, null, 1);
+    const 文 = JSON.stringify({ 类型: '星陨之后开局存档', 版本: 2, 存档: 全 }, null, 1);
     try {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([文], { type: 'application/json' }));
       a.download = '星陨之后_开局存档.json'; document.body.appendChild(a); a.click(); a.remove();
@@ -113,7 +113,7 @@
     r.onload = async () => {
       try {
         const j = JSON.parse(r.result);
-        const 入 = j?.类型 === '星陨之后开局存档' ? Object.entries(存档映射(j.存档)) : [];
+        const 入 = j?.类型 === '星陨之后开局存档' && j?.版本 === 2 ? Object.entries(存档映射(j.存档)) : [];
         if (!入.length || !入.every(([, 项]) => 有效存档(项) && !项.已删除)) throw new Error('不是有效的开局存档文件');
         const 结果 = await 存档.写(Object.fromEntries(入.map(([名, 项]) => [名, { 数据: 项.数据 }])));
         刷新存档(入[0][0]);
@@ -129,4 +129,3 @@
       (!有效存档(远端[名]) || 存档版本(项) > 存档版本(远端[名])));
     if (待同步) void 存档.写({}).then(() => 刷新存档(选('#存档-列表').value));
   }
-

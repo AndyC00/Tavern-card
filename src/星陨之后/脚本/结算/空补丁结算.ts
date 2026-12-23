@@ -88,7 +88,7 @@ function 标记空补丁结算(变量: Record<string, unknown>, 原文: string) 
 function 挂空补丁结算() {
   if (!tavern_events.MESSAGE_RECEIVED) return;
   eventOn(tavern_events.GENERATION_AFTER_COMMANDS, (类型, _选项, 预览) => {
-    if (预览) return;
+    if (预览 || !新版聊天可写()) return;
     MVU诊断 = !_选项?.automatic_trigger && !_选项?.quiet_prompt && 正式回复类型.includes(类型)
       ? { 聊天: SillyTavern.getCurrentChatId(), 轮次: ++MVU请求轮次, 组合: new Set(), 已提示: new Set() } : undefined;
     继续基准 = undefined;
@@ -103,7 +103,7 @@ function 挂空补丁结算() {
   });
 
   eventMakeLast(tavern_events.MESSAGE_RECEIVED, async (楼层, 类型) => {
-    if (!正式回复类型.includes(类型) || Mvu.isDuringExtraAnalysis()) return;
+    if (!新版聊天可写() || !正式回复类型.includes(类型) || Mvu.isDuringExtraAnalysis()) return;
     const 落点 = 空补丁落点(楼层);
     if (!落点) return;
     const 选项 = { type: 'message', message_id: 楼层 } as const;

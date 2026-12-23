@@ -83,6 +83,8 @@ import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终
   let 开局写入 = [];
   let 库存顺序 = [];
   let 变量原文 = '';
+  let 更新聊天;
+  let 可结算 = false;
   const 挂载 = async () => {
     await waitGlobalInitialized('Mvu');
     initializeGlobal(数值编辑服务名, 手动编辑服务);
@@ -104,6 +106,11 @@ import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终
     挂空补丁结算();
     挂旧开局页恢复();
     eventOn(Mvu.events.VARIABLE_UPDATE_STARTED, variables => {
+      更新聊天 = SillyTavern.getCurrentChatId();
+      可结算 = 新版聊天可写();
+      快照 = clone(variables?.stat_data);
+      人物补丁 = []; 开局写入 = []; 库存顺序 = []; 变量原文 = '';
+      if (!可结算) return;
       const 旧回复 = 读取续写基准();
       const 操作基准 = 旧回复?.变量 ?? 玩家操作回执()?.数据;
       if (操作基准?.stat_data) variables.stat_data = clone(操作基准.stat_data);
@@ -118,6 +125,10 @@ import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终
       变量原文 = '';
     });
     eventOn(Mvu.events.COMMAND_PARSED, (variables, commands, 正文) => {
+      if (!可结算 || 更新聊天 !== SillyTavern.getCurrentChatId() || !新版聊天可写()) {
+        commands.splice(0);
+        return;
+      }
       try {
         变量原文 = typeof 正文 === 'string' ? 正文 : '';
         检查MVU更新(变量原文, commands.length);
@@ -144,6 +155,12 @@ import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终
     });
     eventOn(Mvu.events.VARIABLE_UPDATE_ENDED, (variables, 第二参) => {
       try {
+        if (!可结算 || 更新聊天 !== SillyTavern.getCurrentChatId()) return;
+        if (!新版聊天可写()) {
+          if (快照 === undefined) delete variables.stat_data;
+          else variables.stat_data = clone(快照);
+          return;
+        }
         const 前 = 读取续写基准()?.变量?.stat_data ?? 玩家操作回执()?.数据?.stat_data
           ?? 快照 ?? 第二参?.stat_data;
         结算(variables, 前, 人物补丁, 开局写入, 库存顺序, 变量原文);
@@ -153,6 +170,7 @@ import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终
       finally { 快照 = null; 人物补丁 = []; 开局写入 = []; 库存顺序 = []; 变量原文 = ''; MVU诊断 = undefined; }
     });
     if (Mvu.events.BEFORE_MESSAGE_UPDATE) eventOn(Mvu.events.BEFORE_MESSAGE_UPDATE, 上下文 => {
+      if (!可结算 || 更新聊天 !== SillyTavern.getCurrentChatId() || !新版聊天可写()) return;
       const 楼 = getLastMessageId(), 消息 = 读当前消息页(楼);
       if (消息?.role !== 'assistant' || 消息.extra?.[战斗记录键] || 消息.extra?.[修炼楼层键]) return;
       delete 上下文.variables[确定操作键];

@@ -23,7 +23,10 @@ function 环境(initial, 最高阶 = 10) {
   let current = structuredClone(initial), 读出, 写入次数 = 0, 原异能引用, 原副异能引用;
   const 派生 = [];
   const 票据 = { 聊天: '标准异能测试', 末楼: 0, 楼层: 0, 页: 0, 消息: '固定消息' };
-  const bindings = { ...编辑字段, 规范异能, 拥有欲系资格, 是聚落条目组, 投影阶位资源, 开局阶位数值, 阶位修炼上限: () => 最高阶,
+  const 旧局停写提示 = '请使用旧版继续，或新建聊天；新版不会写入此旧版聊天。';
+  const bindings = { ...编辑字段, 规范异能, 拥有欲系资格, 是聚落条目组, 投影阶位资源, 开局阶位数值, 阶位修炼上限: () => 最高阶, 旧局停写提示,
+    新版聊天可写: () => current.全局?.结构版本 === 2 && current.开局?.已完成 === true,
+    校验新版聊天: () => { if (!bindings.新版聊天可写()) throw Error(旧局停写提示); },
     plain: x => !!x && typeof x === 'object' && !Array.isArray(x),
     window: { parent: { document: { body: { dataset: {} } } } }, Mvu: { isDuringExtraAnalysis: () => false },
     读状态楼层: () => ({ 选项: { message_id: 0 } }), 读状态编辑票据: () => ({ ...票据 }),
@@ -164,24 +167,25 @@ test('v2票据包含完整原记录与欲系权限，保存时重新读取拒绝
   for (const 改 of [s => { s.人物[原键].实力.主异能.效果 = '另一效果'; },
     s => { s.人物[原键].实力.主异能.名称 = '另一名称'; },
     s => { s.全局.欲系觉醒者.push(原键); },
-    s => { s.记录 = { NPC删除记录: { [原键]: { 身份版本: 1 } } }; },
-    s => { s.全局.结构版本 = 1; }]) {
+    s => { s.记录 = { NPC删除记录: { [原键]: { 身份版本: 1 } } }; }]) {
     const e = 环境(初值()), f = e.打开(); e.改(改);
     assert.throws(() => e.保存(f, { 品级: 'A' }), /字段已变化/);
     assert.equal(e.写入次数(), 0);
   }
+  const 旧局 = 环境(初值()), 旧表单 = 旧局.打开();
+  旧局.改(s => { s.全局.结构版本 = 1; });
+  assert.throws(() => 旧局.保存(旧表单, { 品级: 'A' }), /旧版继续.*新建聊天/);
+  assert.equal(旧局.写入次数(), 0);
   const e = 环境(初值(规范异能({ 系别ID: 'desire', 品级: '神阶' }, true), 2, [原键])), f = e.打开();
   e.改(s => { s.全局.欲系觉醒者 = []; });
   assert.throws(() => e.保存(f), /字段已变化/); assert.equal(e.写入次数(), 0);
 });
 
-test('v1保留旧自由字段编辑与旧对象引用，v2技能及自定义能力仍不开放', () => {
-  const e = 环境(初值(默认异能(), 1)), f = e.打开();
-  assert.ok(!Object.hasOwn(输入(f), '系别ID'));
-  e.保存(f, { 名称: '旧自定义异能', 效果: '旧链仍保留', 熟练度: '熟练' });
-  const 后 = e.读().人物[原键].实力.主异能;
-  assert.equal(后.名称, '旧自定义异能'); assert.equal(后.效果, '旧链仍保留'); assert.equal(后.熟练度, '熟练');
-  assert.strictEqual(后, e.原异能引用());
+test('v1旧局只读且不写入自由字段，v2技能及自定义能力仍不开放', () => {
+  const s = 初值(默认异能(), 1), e = 环境(s);
+  assert.throws(() => e.打开(), /旧版继续.*新建聊天/);
+  assert.equal(e.写入次数(), 0);
+  assert.deepEqual(e.读(), s);
   const 标准 = 环境(初值());
   for (const 组 of ['技能', '自定义能力']) assert.throws(() => 标准.打开(组), /不能录入/);
 });

@@ -1,5 +1,5 @@
   // ---------------- 草稿 ----------------
-  const 草稿键 = '星陨之后·开局草稿·v3';
+  const 草稿键 = '星陨之后·开局草稿·结构2';
   const 收集表单 = () => {
     const o = { 时间点: 当前时间, 字段: {}, 勾选: {}, 知情: [], 契约: [], 同行者: 读同行者(), 支持年龄预填: true };
     选全('#root input[id], #root select[id], #root textarea[id]').forEach(el => {
@@ -42,4 +42,3 @@
     try { o = JSON.parse(localStorage.getItem(草稿键) || 'null'); } catch (e) { o = null; }
     应用表单(o);
   };
-

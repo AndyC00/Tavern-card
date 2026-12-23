@@ -611,6 +611,8 @@ const 战斗 = z.object({
      对手: z.record(z.string(), z.object({ 层: z.number().int().positive(), 余: z.number().int().positive() })),
      上招: z.object({ 主角: z.string().optional(), 对手: z.string().optional() }).optional(),
      已恢复: z.number().int().nonnegative().optional(),
+      对手恢复: z.number().int().nonnegative().optional(),
+      连续防御: z.object({ 主角: z.number().int().nonnegative(), 对手: z.number().int().nonnegative() }).optional(),
   }).optional(),
   战报: list(z.object({
      反噬: z.number().int().nonnegative().optional(),

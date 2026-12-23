@@ -9,6 +9,19 @@ type 档案键 = { 楼层: number; 页: number; 键: string };
 type 档案引用 = { 纪要?: 档案键[]; 归档事件?: 档案键[]; 物资回执?: Record<string, 档案键> };
 type 操作快照引用 = { 楼层: number; 指令: string; 编号: string; 类型: '战斗' | '修炼'; 回合?: number; 结果页?: number };
 
+export const 旧局停写提示 = '请使用旧版继续，或新建聊天；新版不会写入此旧版聊天。';
+
+// 只读原始开局归档，不扫描历史，也不接受调用者或当轮模型提交的版本。
+export function 新版聊天可写() {
+  if (末楼() < 0) return false;
+  const 原档 = getVariables({ type: 'message', message_id: 0 }).stat_data;
+  return 原档?.开局?.已完成 === true && 原档.全局?.结构版本 === 2;
+}
+
+export function 校验新版聊天() {
+  if (!新版聊天可写()) throw Error(旧局停写提示);
+}
+
 function 快照指纹(文: string) {
   let 值 = 2166136261;
   for (const 字 of 文) 值 = Math.imul(值 ^ 字.codePointAt(0)!, 16777619);
@@ -165,6 +178,7 @@ export function 压缩快照档案(数据: Record<string, any>, 楼层: number) 
 }
 
 export function 写快照变量(数据: Record<string, any>, 选项: 楼层变量选项) {
+  校验新版聊天();
   replaceVariables(压缩快照档案(数据, 选项.message_id), 选项);
 }
 

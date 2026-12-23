@@ -8,8 +8,9 @@ import { 预览职业迁移, 确认职业迁移 } from '../共用/职业迁移.t
 import { 读取聚落人口 } from '../共用/聚落人数.ts';
 import * as 编辑字段 from '../共用/数值编辑字段.ts';
 import { 是聚落条目组 } from '../共用/聚落条目.ts';
+import { 读开局缺项 } from '../共用/开局补全.ts';
 
-const state = (分工 = {}, 人口 = {}) => ({ 世界: { 天数: 1 }, 人物: {}, 开局: { 已完成: false }, 聚落: {
+const state = (分工 = {}, 人口 = {}) => ({ 全局: { 结构版本: 2 }, 世界: { 天数: 1 }, 人物: {}, 开局: { 已完成: true }, 聚落: {
   名称: '测试聚落', 总人口: 20, 男性人数: 10, 女性人数: 10, 觉醒者人数: 0, 普通人人数: 20, 分工, ...人口,
 } });
 const sum = 分工 => 职业名称列表.reduce((n, 名) => n + 分工[名], 0);
@@ -142,7 +143,10 @@ test('Schema解析后旧键不会被新键零值掩盖，确认仍能迁移', ()
 function 编辑环境(initial) {
   let current = structuredClone(initial);
   const 票据 = { 聊天: '职业测试', 末楼: 0, 楼层: 0, 页: 0, 消息: '固定消息' };
-  const bindings = { ...编辑字段, 派工职业列表, 读取职业人口, 校验职业分工, 预览职业迁移, 读取聚落人口, 是聚落条目组,
+  const 旧局停写提示 = '请使用旧版继续，或新建聊天；新版不会写入此旧版聊天。';
+  const bindings = { ...编辑字段, 派工职业列表, 读取职业人口, 校验职业分工, 预览职业迁移, 读取聚落人口, 是聚落条目组, 读开局缺项, 旧局停写提示,
+    新版聊天可写: () => current.全局?.结构版本 === 2 && current.开局?.已完成 === true,
+    校验新版聊天: () => { if (!bindings.新版聊天可写()) throw Error(旧局停写提示); },
     plain: x => !!x && typeof x === 'object' && !Array.isArray(x),
     window: { parent: { document: { body: { dataset: {} } } } }, Mvu: { isDuringExtraAnalysis: () => false },
     读状态楼层: () => ({ 选项: { message_id: 0 } }), 读状态编辑票据: () => ({ ...票据 }),

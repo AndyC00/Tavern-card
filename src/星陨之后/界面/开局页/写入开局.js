@@ -1,7 +1,8 @@
   // ---------------- 开局 ----------------
   const 提示 = 文本 => { 选('#提示').textContent = 文本; };
   const 开局消息键 = 'xingyun_opening';
-  const 开局暂存键 = '星陨之后·开局写入中';
+  const 开局暂存键 = '星陨之后·结构2·开局写入中';
+  const 旧局提示 = '这是旧版聊天。请使用旧版继续，或新建聊天；新版不会恢复、覆盖或重试此开局。';
   const 聊天选项 = { type: 'chat' };
   const 楼层选项 = message_id => ({ type: 'message', message_id });
   const 助手提示 = '酒馆助手尚未就绪。你可以继续填写；请确认卡内脚本已启用，再点开局或重试。';
@@ -59,21 +60,36 @@
     const 已有旧档 = 旧档.stat_data?.开局?.已完成 === true;
     const 开局楼 = 玩家楼?.role === 'user' && !玩家楼.is_hidden &&
       (编号 || 已有旧档 && /^【开局】(?:陆知行|季伯常)路线｜/.test(玩家楼.message)) ? 玩家楼 : undefined;
+    // 只读原始归档与同一开局消息的在途副本，不按当前表单或新生成的状态判断版本。
+    const 开局档 = 开局楼 && getVariables(楼层选项(1));
+    const 基准 = 已有旧档 ? 旧档.stat_data : 开局档?.stat_data?.开局?.已完成 ? 开局档.stat_data
+      : 编号 && 暂存?.编号 === 编号 ? 暂存.数据?.stat_data : undefined;
+    const 旧局 = 基准 ? 基准.全局?.结构版本 !== 2 : 末楼 > 0;
     const 后续楼 = 开局楼 && 末楼 >= 2 ? getChatMessages(2)[0] : undefined;
     const 可重试 = 开局楼 ? 末楼 === 1 || 末楼 === 2 && 后续楼?.role === 'assistant' && !后续楼.is_hidden && !有首幕正文(后续楼)
       : 已有旧档 && 末楼 === 0;
-    return { 旧档, 暂存, 末楼, 开局楼, 已保存: 已有旧档 || Boolean(开局楼), 可重试,
+    return { 旧档, 暂存, 末楼, 开局楼, 旧局, 已保存: 已有旧档 || Boolean(开局楼), 可重试: !旧局 && 可重试,
       首幕已写入: Boolean(有首幕正文(后续楼)), 旧档缺开局楼: 已有旧档 && 末楼 === 0 };
   };
 
+  const 检查新版开局 = () => {
+    检查开局页();
+    const 进度 = 读开局进度();
+    if (进度.旧局) throw Error(旧局提示);
+    return 进度;
+  };
+
   const 显示开局进度 = (进度, 说明 = '') => {
-    if (进度.已保存 && !已开局) {
+    if ((进度.已保存 || 进度.旧局) && !已开局) {
       已开局 = true;
       选('#root').classList.add('locked');
       选全('#root :is(.names, .page) :is(input, textarea, select, button)').forEach(控件 => { 控件.disabled = true; });
     }
     选('#重试第一幕').hidden = !进度.可重试;
-    if (进度.已保存) {
+    if (进度.旧局) {
+      提示(旧局提示);
+      选('#开局进度').textContent = '旧版聊天只读，新版开局与首幕重试已停用。';
+    } else if (进度.已保存) {
       提示('');
       选('#开局进度').textContent = 进度.首幕已写入 ? '设定已保存，第一幕已写入。'
         : 说明 || (进度.旧档缺开局楼 ? '已找到保存的开局设定，原开局消息缺失。重试时将从已保存的设定恢复。'
@@ -83,7 +99,7 @@
   };
 
   const 写入开局楼 = async (数据, 消息) => {
-    检查开局页();
+    检查新版开局();
     if (getLastMessageId() !== 0) throw Error('聊天已出现其他消息，请检查当前开局进度。');
     const 编号 = crypto.randomUUID();
     // 在建楼前留存副本。若收到了消息但变量写入被中断，刷新后仍可修复同一楼。
@@ -102,13 +118,13 @@
   };
 
   const 复核开局楼 = 原楼 => {
-    检查开局页();
-    const 进度 = 读开局进度(), 楼 = 进度.开局楼;
+    const 进度 = 检查新版开局(), 楼 = 进度.开局楼;
     if (!楼 || 楼.message !== 原楼.message || 楼.extra?.[开局消息键] !== 原楼.extra?.[开局消息键]) throw Error('开局消息已变化。');
     return 进度;
   };
 
   const 生成第一幕 = async 进度 => {
+    检查新版开局();
     const 楼 = 进度.开局楼, 选项 = 楼层选项(楼.message_id);
     const 编号 = 楼.extra?.[开局消息键];
     const 楼变量 = getVariables(选项);
@@ -170,9 +186,10 @@
     if (开局任务.has(开局聊天)) return;
     提示('正在连接开局脚本……');
     const 任务 = Promise.resolve().then(async () => {
+      检查新版开局();
       await 等待开局框架();
       if (window.parent.document.body.dataset.generating || Mvu.isDuringExtraAnalysis()) throw Error('请等当前回复和变量更新完成后再试。');
-      await 操作(读开局进度());
+      await 操作(检查新版开局());
     });
     开局任务.set(开局聊天, 任务);
     刷新开局按钮();
@@ -278,4 +295,3 @@
       await 生成第一幕(await 写入开局楼(数据, 消息));
     });
   };
-

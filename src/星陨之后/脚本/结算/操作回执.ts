@@ -63,6 +63,7 @@ function 将确认操作入账(s: 状态提示记录, 指令: string, 玩家楼:
 }
 
 function 保存玩家操作(楼层: number, 指令: string) {
+  if (!新版聊天可写()) return;
   const 已有 = 读取操作回执(楼层);
   if (已有) return 已有.回执;
   const 玩家 = getChatMessages(楼层)[0], 上档 = 读状态楼层(楼层 - 1), 来源 = 上档 && 读当前消息页(上档.选项.message_id);
@@ -74,6 +75,7 @@ function 保存玩家操作(楼层: number, 指令: string) {
   派生全部(s);
   const 回执: 确定操作回执 = { ...结果, 指令, 来源: 上档.选项.message_id, 来源页: 来源.swipe_id ?? 0, 来源正文: 报价正文摘要(来源.message) };
   const 选项 = { type: 'message', message_id: 楼层 } as const;
+  if (!新版聊天可写()) return;
   写快照变量({ ...getVariables(选项), stat_data: s, [确定操作键]: 回执 }, 选项);
   return 回执;
 }
@@ -200,6 +202,7 @@ async function 等待读回写入(写: () => Promise<void>, 已写全: () => boo
 }
 
 function 恢复末尾操作楼() {
+  if (!新版聊天可写()) return;
   const 楼层 = getLastMessageId(), 引用 = 读操作楼引用(楼层);
   if (!引用 || 脚本操作锁定()) return;
   void 执行聊天楼层操作(async 版本 => {

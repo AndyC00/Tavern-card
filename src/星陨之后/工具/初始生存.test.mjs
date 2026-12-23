@@ -19,14 +19,16 @@ async function 模拟更新() {
     _, window: {}, $: fn => typeof fn === 'function' ? fn() : { one() {} },
     console: { info() {}, warn() {}, error: (...args) => { throw Error(String(args)); } },
     tavern_events: {}, eventOn, eventMakeFirst: eventOn, eventMakeLast: eventOn, Mvu: { events },
-    waitGlobalInitialized: async () => {}, initializeGlobal() {}, getVariables: () => ({}),
-    getLastMessageId: () => -1, getChatMessages: () => [],
+    waitGlobalInitialized: async () => {}, initializeGlobal() {},
+    SillyTavern: { getCurrentChatId: () => '测试聊天' },
+    getVariables: () => ({ stat_data: { 全局: { 结构版本: 2 }, 开局: { 已完成: true } } }),
+    getLastMessageId: () => 0, getChatMessages: () => [],
   };
   runInNewContext(scripts.find(s => s.name.endsWith('_结算')).content, ctx);
   await new Promise(resolve => setImmediate(resolve));
 
   return (上轮, 变更) => {
-    const 前 = { stat_data: 上轮 }, 当前 = structuredClone(前);
+    const 前 = { stat_data: { 全局: { 结构版本: 2 }, 开局: { 已完成: true }, ...上轮 } }, 当前 = structuredClone(前);
     const 命令 = Object.entries(变更).map(([路径, 值]) => ({ type: 'set', args: [路径, JSON.stringify(值)] }));
     监听.get('开始')(当前);
     监听.get('命令')(当前, 命令);

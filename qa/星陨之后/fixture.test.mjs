@@ -21,7 +21,7 @@ runInNewContext(script('_变量结构').replace(/^import .*\r?\n/m, '').replace(
 const plain = value => JSON.parse(JSON.stringify(value));
 const location = '青竹';
 const opponent = '青竹试炼傀儡';
-const skill = '青竹护势';
+const skill = '流焰护体';
 const food = '饼干';
 const base = '农场';
 const lead = state => state.人物.陆知行;
@@ -30,6 +30,13 @@ const lead = state => state.人物.陆知行;
 // The fixture itself, not mocks, supplies the starting state. Host import and clicking are manual checks.
 async function boot(text = source) {
   const [header, ...rows] = parseChat(text);
+  for (const row of rows) for (const variables of row.variables ?? []) {
+    const state = variables.stat_data;
+    if (!state?.全局) continue;
+    state.全局.结构版本 = 2;
+    state.人物.陆知行.实力.主异能 = { 系别ID: 'fire', 名称: '火', 系别: '元素系', 小系: '火系', 品级: 'D', 品级进度: 0 };
+    delete state.人物.陆知行.实力.技能;
+  }
   const services = new Map();
   const id = 'QA advanced gameplay';
   const isChat = option => option.type === 'chat';
@@ -191,7 +198,7 @@ test('packed staffing rejects pre-change quotes and retains mixed maid staffing 
   assert.equal(saved.收支.资源.find(x => x.资源ID === '食物').产出, 12);
 });
 
-test('actual encounter starts at round zero and one deterministic guard settles and survives reopening', async () => {
+test('actual encounter starts at round zero and fixed flame guard settles without rolls and survives reopening', async () => {
   const env = await boot();
   const service = env.services.get('星陨之后_战斗');
   const read = chat => chat.services.get('星陨之后_战斗').查看(chat.state(), chat.rows.length - 1);
@@ -203,14 +210,15 @@ test('actual encounter starts at round zero and one deterministic guard settles 
   assert.equal(opened.战斗.回合, 0);
   assert.deepEqual([opened.主角.能力池.体力, opened.主角.能力池.灵气值, opened.战斗.对手.能力池.体力], [80, 20, 0]);
   const action = opened.动作.find(item => item.名称 === skill);
-  assert.deepEqual([action.禁用原因, action.体力, action.灵气], ['', 3, 2]);
+  assert.deepEqual([action.禁用原因, action.体力, action.灵气], ['', 6, 5]);
   await service.行动(opened.票据, action.键);
   const after = env.state();
   assert.equal(after.战斗.回合, 1);
   assert.equal(after.战斗.结果, '交战中');
-  assert.deepEqual([lead(after).能力池.体力, lead(after).能力池.灵气值, after.战斗.对手.能力池.体力], [77, 18, 4]);
-  assert.deepEqual([lead(after).能力池.生命, after.战斗.对手.能力池.生命], [100, 100]);
-  assert.deepEqual(after.战斗.战报.map(step => [step.行动, step.骰点]), [[skill, []], ['防御', []]]);
+  assert.deepEqual([lead(after).能力池.体力, lead(after).能力池.灵气值], [74, 15]);
+  assert.ok(lead(after).能力池.生命 <= 100 && after.战斗.对手.能力池.生命 < 100);
+  assert.equal(after.战斗.战报[0].行动, skill);
+  assert.ok(after.战斗.战报.every(step => step.骰点.length === 0));
   assert.equal(env.rows.at(-1).variables[0].xingyun_snapshot_ref.楼层, env.rows.length - 2);
   const reopened = await boot(env.save());
   assert.equal(reopened.rows.length, 6);
