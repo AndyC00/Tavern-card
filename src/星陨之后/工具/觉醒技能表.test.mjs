@@ -99,6 +99,35 @@ test('水系三招使用显式整数伤害基点与标准池费用，保留解�
   }
 });
 
+test('水系三支援招使用整数防护和治疗基点，保留迟滞、再生与返还进化', () => {
+  const 目录 = 读取觉醒技能目录();
+  const 报价 = (编号, 阶位) => {
+    const 技能 = 计算觉醒技能(目录.find(项 => 项.编号 === 编号), 阶位);
+    return 技能.已解锁 ? 觉醒技能战斗报价(技能) : undefined;
+  };
+  assert.equal(报价('water.ripple', 1), undefined);
+  for (const [阶位, 体力, 灵气, 基点, 防护] of [[2, 5, 5, 3000, .30], [4, 6, 7, 3340, .334], [10, 11, 12, 4360, .436]]) {
+    const 招 = 报价('water.ripple', 阶位);
+    assert.deepEqual([招.体力, 招.灵气, 招.指定防护, 招.附加], [体力, 灵气, 防护, '迟滞']);
+    assert.equal(计算觉醒技能(目录.find(项 => 项.编号 === 'water.ripple'), 阶位).防护基点, 基点);
+  }
+  assert.equal(报价('water.bubble', 5), undefined);
+  for (const [阶位, 体力, 灵气, 基点, 防护] of [[6, 9, 13, 4200, .42], [8, 11, 16, 4540, .454], [10, 14, 19, 4880, .488]]) {
+    const 招 = 报价('water.bubble', 阶位);
+    assert.deepEqual([招.体力, 招.灵气, 招.指定防护, 招.治疗], [体力, 灵气, 防护, .05]);
+    const 技能 = 计算觉醒技能(目录.find(项 => 项.编号 === 'water.bubble'), 阶位);
+    assert.deepEqual([技能.防护基点, 技能.治疗基点], [基点, 500]);
+  }
+  assert.equal(报价('water.bubble', 6).返还灵气, 0);
+  assert.equal(报价('water.bubble', 8).返还灵气, .2);
+  assert.equal(报价('water.dew', 9), undefined);
+  for (const [阶位, 体力, 灵气, 基点] of [[10, 10, 19, 1900], [11, 10, 19, 1900]]) {
+    const 招 = 报价('water.dew', 阶位);
+    assert.deepEqual([招.体力, 招.灵气, 招.治疗, 招.附加], [体力, 灵气, .19, '再生']);
+    assert.equal(计算觉醒技能(目录.find(项 => 项.编号 === 'water.dew'), 阶位).治疗基点, 基点);
+  }
+});
+
 test('回生棘从一阶开放攻击与吸血，升阶只成长伤害而不叠加吸血比例', () => {
   const 目录 = 读取觉醒技能目录();
   const 定义 = 目录.find(项 => 项.编号 === 'heal.drain');
