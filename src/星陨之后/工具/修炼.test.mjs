@@ -36,6 +36,8 @@ test('正式构件的底栏保留战外练习选择、结果提示和执行入�
   assert.match(底栏, /界面\.选择 === '练习' \? 界面\.练习招式/);
   assert.match(底栏, /data-skill-action="legacy-choose"/);
   assert.match(底栏, /data-skill-action="legacy"/);
+  assert.match(底栏, /项\.锁定原因/);
+  assert.match(底栏, /重新启用对应功法后恢复/);
 });
 
 function 状态() {
@@ -769,6 +771,8 @@ test('战外调息扣时间、回灵气并留下可核回执，旧票据不能�
   s.人物[主].生存 = { 饱食度: 100, 水分: 100, 理智: 100 };
   s.聚落.建筑系统.最后结算日 = 500;
   s.世界.天数 = 97;
+  s.世界.地图 = { 古塔: { 类型: '遗迹', 状态: '已探索', 灵气浓度: '普通', 发现天数: 1, 最后到访天数: 2 } };
+  s.记录.搜刮点 = { 现场: { 名称: '残破碑室', 地点: '山河基地', 风险: '低', 已打开: true, 物品: [] } };
   const env = 环境(s);
   const 查 = () => env.api.技能外勤查看(env.读(), env.楼.length - 1);
   const 初 = 查();
@@ -780,6 +784,8 @@ test('战外调息扣时间、回灵气并留下可核回执，旧票据不能�
   const 后 = env.读();
   assert.equal(后.人物[主].能力池.灵气值, 26);
   assert.equal(后.世界.时间, '10:45');
+  assert.equal(后.世界.地图.古塔.状态, '已探索', '调息只推进世界时钟，不丢弃其他世界字段');
+  assert.equal(后.记录.搜刮点.现场.已打开, true);
   assert.equal(后.记录.技能外勤.动作, '调息');
   assert.equal(后.记录.技能外勤.主角, 主);
   assert.throws(() => env.api.技能外勤执行(初.票据, '调息', env.api.技能外勤指纹(预)), /状态已变化/);
@@ -1159,25 +1165,25 @@ test('传承只接受已完成且在场来源并签发一次固定奖励，旧�
   const s = 状态();
   s.全局.结构版本 = 2;
   Object.assign(s.人物[主].实力, { 阶位: 2, 主异能: { 名称: '烈焰', 系别ID: 'fire', 小系: '火系', 品级: 'D' }, _技能进度: {} });
-  s.世界.搜刮点 = {
+  s.记录.搜刮点 = {
     现场: { 名称: '残破碑室', 地点: '山河基地', 风险: '低', 已打开: true, 物品: [] },
     未开: { 名称: '上锁石室', 地点: '山河基地', 风险: '低', 已打开: false, 物品: [] },
     远处: { 名称: '渡口旧柜', 地点: '旧渡口', 风险: '低', 已打开: true, 物品: [] },
   };
   s.世界.地图 = {
-    古塔: { 类型: '遗迹', 状态: '已探索' },
-    未勘: { 类型: '遗迹', 状态: '已知' },
-    林地: { 类型: '资源区', 状态: '已探索' },
+    古塔: { 类型: '遗迹', 状态: '已探索', 灵气浓度: '普通', 发现天数: 1, 最后到访天数: 2 },
+    未勘: { 类型: '遗迹', 状态: '已知', 灵气浓度: '普通', 发现天数: 1, 最后到访天数: 2 },
+    林地: { 类型: '资源区', 状态: '已探索', 灵气浓度: '普通', 发现天数: 1, 最后到访天数: 2 },
   };
   const 目录 = 读取传承技能目录();
-  assert.equal(目录.length, 1);
-  assert.equal(目录[0].编号, 'legacy.bloodburn');
+  assert.equal(目录.length, 2);
+  assert.deepEqual(目录.map(项 => 项.编号), ['legacy.bloodburn', 'legacy.breath']);
   assert.equal(计算觉醒技能(目录[0], 8, true).伤害 > 计算觉醒技能(目录[0], 2, true).伤害, true);
   assert.equal(计算觉醒技能(目录[0], 8, true).体力 > 计算觉醒技能(目录[0], 2, true).体力, true);
   assert.equal(读取觉醒技能(structuredClone(s.人物[主]), 主).some(项 => 项.系 === '传承'), false);
   const env = 环境(s), { api } = env, 查 = () => api.技能传承查看(env.读(), env.楼.length - 1);
   const 初 = 查();
-  assert.equal(初.可研读.map(项 => 项.键).sort().join(','), '搜刮点:现场,遗迹:古塔');
+  assert.equal(初.可研读.map(项 => 项.键).sort().join(','), 'legacy.bloodburn|搜刮点:现场,legacy.bloodburn|遗迹:古塔,legacy.breath|搜刮点:现场,legacy.breath|遗迹:古塔');
   const 早 = api.技能传承预览(env.读(), 初.票据, '搜刮点:未开');
   assert.ok(早.原因.some(项 => /来源/.test(项)));
   assert.throws(() => api.技能传承执行(初.票据, '搜刮点:未开', api.技能传承指纹(早)), /来源/);
@@ -1186,32 +1192,63 @@ test('传承只接受已完成且在场来源并签发一次固定奖励，旧�
   assert.ok(远.原因.some(项 => /来源/.test(项)));
   const 缺图 = api.技能传承预览(env.读(), 初.票据, '遗迹:未勘');
   assert.ok(缺图.原因.some(项 => /来源/.test(项)));
-  const 预 = api.技能传承预览(env.读(), 初.票据, '搜刮点:现场');
+  const 预 = api.技能传承预览(env.读(), 初.票据, 'legacy.bloodburn|搜刮点:现场');
   assert.equal(预.原因.length, 0);
   assert.equal(预.分钟, 120);
   assert.equal(预.时钟.时间, '12:15');
-  assert.throws(() => api.技能传承执行(初.票据, '搜刮点:现场', api.技能传承指纹(缺图)), /预览已变化/);
-  await api.技能传承执行(初.票据, '搜刮点:现场', api.技能传承指纹(预));
+  assert.throws(() => api.技能传承执行(初.票据, 'legacy.bloodburn|搜刮点:现场', api.技能传承指纹(缺图)), /预览已变化/);
+  await api.技能传承执行(初.票据, 'legacy.bloodburn|搜刮点:现场', api.技能传承指纹(预));
   const 后 = env.读();
   assert.deepEqual(后.人物[主].实力._传承技能['legacy.bloodburn'], { 编号: 'legacy.bloodburn', 来源: '搜刮点:现场', 楼层: 1 });
   assert.equal(后.世界.时间, '12:15');
   assert.match(后.记录.技能传承.事实, /固定技能燃血术/);
   assert.equal(后.人物[主].能力池.灵气值, 20, '研读不消耗灵气');
+  assert.equal(后.世界.地图.古塔.状态, '已探索', '研读只推进时钟，不覆盖地图');
+  assert.equal(Object.keys(后.记录.搜刮点).length, 3, '研读只推进时钟，不覆盖搜刮点');
   const 学 = 读取觉醒技能(后.人物[主], 主).find(项 => 项.编号 === 'legacy.bloodburn');
   assert.equal(学.来源, '传承');
   assert.equal(学.已解锁, true);
   assert.ok(api.觉醒技能战斗报价(学), '学会的固定传承须自动进入正式战斗报价');
   assert.equal(Schema.parse(后).人物[主].实力._传承技能['legacy.bloodburn'].编号, 'legacy.bloodburn');
   const 二 = 查();
-  assert.equal(二.可研读.length, 0);
+  assert.equal(二.原因.length, 0);
+  assert.equal(二.可研读.length, 2, JSON.stringify({ 二, 地图: Object.keys(后.世界.地图 ?? {}), 搜刮点: Object.keys(后.世界.搜刮点 ?? {}) }));
   assert.equal(二.已学传承[0].名称, '燃血术');
-  assert.throws(() => api.技能传承执行(初.票据, '搜刮点:现场', api.技能传承指纹(预)), /已变化/);
+  assert.throws(() => api.技能传承执行(初.票据, 'legacy.bloodburn|搜刮点:现场', api.技能传承指纹(预)), /已变化/);
   assert.equal(Object.keys(env.读().人物[主].实力._传承技能).length, 1);
+  const 功预 = api.技能传承预览(env.读(), 二.票据, 'legacy.breath|遗迹:古塔');
+  assert.equal(功预.原因.length, 0);
+  assert.equal(功预.类型, '功法附技');
+  assert.equal(功预.技能, '敛息诀');
+  await api.技能传承执行(二.票据, 'legacy.breath|遗迹:古塔', api.技能传承指纹(功预));
+  const 功后 = env.读();
+  assert.deepEqual(功后.人物[主].实力._传承技能['legacy.breath'],
+    { 编号: 'legacy.breath', 来源: '遗迹:古塔', 楼层: 1, 功法: '玄息归元功' });
+  assert.equal(功后.世界.时间, '14:15');
+  assert.equal(功后.世界.地图.古塔.状态, '已探索');
+  assert.equal(Object.keys(功后.记录.搜刮点).length, 3);
+  assert.equal(功后.人物[主].实力.功法, '玄息归元功');
+  assert.deepEqual(功后.修炼.已学功法.玄息归元功, { 品级: 'C', 来源: '研读固定传承' });
+  assert.equal(功后.修炼.功法品级, 'C');
+  assert.equal(Schema.parse(功后).人物[主].实力._传承技能['legacy.breath'].功法, '玄息归元功');
+  assert.equal(查().可研读.length, 0);
+  const 附技 = 读取觉醒技能(功后.人物[主], 主).find(项 => 项.编号 === 'legacy.breath');
+  assert.equal(附技.已解锁, true);
+  assert.equal(附技.来源, '传承');
+  assert.equal(附技.类型, '防御');
+  assert.ok(api.觉醒技能战斗报价(附技));
+  const 换功 = structuredClone(功后);
+  换功.人物[主].实力.功法 = '其他功法';
+  const 锁定 = 读取觉醒技能(换功.人物[主], 主).find(项 => 项.编号 === 'legacy.breath');
+  assert.equal(锁定.已解锁, false);
+  assert.match(锁定.锁定原因, /玄息归元功/);
+  assert.equal(api.觉醒技能战斗报价(锁定), undefined);
   const 空 = 状态();
   空.全局.结构版本 = 2;
   Object.assign(空.人物[主].实力, { 阶位: 2, 主异能: { 名称: '烈焰', 系别ID: 'fire', 小系: '火系', 品级: 'D' } });
   const 改 = structuredClone(空);
-  改.人物[主].实力._传承技能 = { 'legacy.bloodburn': { 编号: 'legacy.bloodburn', 来源: '伪造', 楼层: 1 } };
+  改.人物[主].实力._传承技能 = { 'legacy.bloodburn': { 编号: 'legacy.bloodburn', 来源: '伪造', 楼层: 1 },
+    'legacy.breath': { 编号: 'legacy.breath', 来源: '伪造', 楼层: 1, 功法: '玄息归元功' } };
   api.结算({ stat_data: 改 }, 空);
   assert.equal(改.人物[主].实力._传承技能, undefined, 'AI 模型输出不能凭空授传承技能');
   const 改记录 = structuredClone(后);
