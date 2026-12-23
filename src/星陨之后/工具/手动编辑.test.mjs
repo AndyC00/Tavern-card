@@ -195,20 +195,20 @@ test('手动升降阶沿用标准投影，降阶裁掉溢出，回升不回填�
   const 二阶 = 开局阶位数值(2), 一阶 = 开局阶位数值(1), 三阶 = 开局阶位数值(3);
   const 起 = 初值(), 人 = 起.人物[原键];
   Object.assign(人, { 能力池: { ...二阶.池 } });
-  Object.assign(人.实力, { 阶位: 2, 五维: { ...二阶.五维 }, _技能进度: { 'fire.spark': { 经验: 97 } } });
+  Object.assign(人.实力, { 阶位: 2, 五维: { ...二阶.五维 }, _技能进度: { 'fire.ball': { 经验: 97 } } });
   const e = 环境(起, 3);
   e.保存(e.打开('实力'), { 阶位: '1' });
   const 降 = e.读().人物[原键];
   assert.deepEqual(降.能力池, 一阶.池);
   assert.equal(降.实力.五维.体质, 一阶.五维.体质);
-  assert.deepEqual(降.实力._技能进度, { 'fire.spark': { 经验: 97 } });
+  assert.deepEqual(降.实力._技能进度, { 'fire.ball': { 经验: 97 } });
   e.保存(e.打开('实力'), { 阶位: '3' });
   const 回 = e.读().人物[原键];
   assert.equal(回.能力池.生命上限, 三阶.池.生命上限);
   assert.ok(Object.keys(一阶.池).filter(键 => !键.endsWith('上限'))
     .every(键 => 回.能力池[键] === 一阶.池[键]), '升阶只扩上限，不回填降阶时裁掉的存量');
   assert.equal(回.实力.五维.体质, 三阶.五维.体质);
-  assert.deepEqual(回.实力._技能进度, { 'fire.spark': { 经验: 97 } });
+  assert.deepEqual(回.实力._技能进度, { 'fire.ball': { 经验: 97 } });
   const 次数 = e.写入次数();
   assert.throws(() => e.保存(e.打开('实力'), { 阶位: '4' }), /最多允许 3 阶/);
   assert.equal(e.写入次数(), 次数);

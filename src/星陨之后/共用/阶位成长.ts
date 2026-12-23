@@ -1,3 +1,4 @@
+// @inline-module
 import { 能力池初值, 能力池配对 } from './生存初值.ts'; // @inline
 
 export const 一阶灵气上限 = 50;

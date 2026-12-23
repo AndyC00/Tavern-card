@@ -141,10 +141,10 @@ test('循环依赖和缺失导出明确失败，不输出半成品工厂', () =>
 test('白名单真实模块展开后均闭合；引擎数值、职业迁移与输入引用保持原语义', () => {
   const root = resolve(import.meta.dirname, '..');
   const imports = auditedInlineModules.map((path, i) => {
-    const name = ['读取职业人口', '预览职业迁移', '建筑等级配置', '建筑派工合计', '初始化建筑系统', '预览建筑开局', '建筑威胁预警', '基地设施列表'][i];
+    const name = ['读取职业人口', '预览职业迁移', '建筑等级配置', '建筑派工合计', '初始化建筑系统', '预览建筑开局', '建筑威胁预警', '基地设施列表', '开局阶位数值'][i];
     return `import { ${name} } from './${path}'; // @inline\n`;
   }).join('');
-  const source = imports + "globalThis.api = { 读取职业人口, 预览职业迁移, 建筑等级配置, 建筑派工合计, 初始化建筑系统, 预览建筑开局, 建筑威胁预警, 基地设施列表 };\n";
+  const source = imports + "globalThis.api = { 读取职业人口, 预览职业迁移, 建筑等级配置, 建筑派工合计, 初始化建筑系统, 预览建筑开局, 建筑威胁预警, 基地设施列表, 开局阶位数值 };\n";
   const entryPath = resolve(root, '__inline_graph_test__.js');
   const compile = compiler(root, path => path === entryPath ? source : readFileSync(path, 'utf8'));
   const shared = compile(entryPath), legacy = compile(entryPath, false);
@@ -156,6 +156,7 @@ test('白名单真实模块展开后均闭合；引擎数值、职业迁移与�
   }
   assert.equal(JSON.stringify(actual.建筑等级配置('rain', 2)), JSON.stringify(before.建筑等级配置('rain', 2)));
   assert.equal(actual.建筑派工合计({ 女仆: 2, 空闲: 3 }), 5);
+  assert.equal(JSON.stringify(actual.开局阶位数值(8)), JSON.stringify(before.开局阶位数值(8)));
   const facility = { ID: '建筑-12', 蓝图ID: 'rain', 名称: '集雨器', 等级: 1, 状态: '完好', 职业派工: {} };
   const view = { 系统: { 实例: { [facility.ID]: facility }, 工程: {} } };
   assert.equal(JSON.stringify(actual.基地设施列表(stat, view)), JSON.stringify(before.基地设施列表(stat, view)));

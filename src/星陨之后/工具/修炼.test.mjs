@@ -238,14 +238,15 @@ test('突破预览与成功结果分别列出新招、进化、费用和威力�
   const 升二 = 比较觉醒技能变化(一阶, 二阶);
   assert.deepEqual(升二.新招.map(项 => 项.名称), ['流焰护体']);
   assert.equal(升二.进化.length, 0);
-  const 火星 = 升二.数值.find(项 => 项.名称 === '火星引燃');
-  assert.ok(火星.费用.体力 > 0 && 火星.费用.灵气 > 0 && 火星.效果.伤害 > 0 && 火星.效果.命中 > 0);
-  assert.match(觉醒技能变化摘要(升二), /^新招：流焰护体（2阶）；火星引燃：体力 \+/);
+  const 火球 = 升二.数值.find(项 => 项.名称 === '火球');
+  assert.equal(火球.费用.体力, undefined);
+  assert.ok(火球.费用.灵气 > 0 && 火球.效果.伤害 > 0 && 火球.效果.命中 > 0);
+  assert.match(觉醒技能变化摘要(升二), /^新招：流焰护体（2阶）；火球：灵气 \+1、伤害 \+0\.3%、命中 \+1$/);
   const 升三 = 比较觉醒技能变化(二阶, 三阶);
-  assert.deepEqual(升三.进化.map(项 => `${项.技能名称}·${项.名称}`), ['火星引燃·余烬入骨']);
-  assert.ok(升三.数值.find(项 =>项.名称 === '火星引燃').效果.吸血 > 0);
-  assert.match(觉醒技能变化摘要(升三), /进化：火星引燃·余烬入骨/);
-  assert.equal(一阶[0].体力, 4, '差分不改写突破前投影');
+  assert.deepEqual(升三.进化.map(项 => `${项.技能名称}·${项.名称}`), ['火球·余烬入骨']);
+  assert.ok(升三.数值.find(项 =>项.名称 === '火球').效果.吸血 > 0);
+  assert.match(觉醒技能变化摘要(升三), /进化：火球·余烬入骨/);
+  assert.equal(一阶[0].体力, 5, '差分不改写突破前投影');
 
   const s = 状态();
   s.人物[主].实力.阶位 = 1;
@@ -256,7 +257,7 @@ test('突破预览与成功结果分别列出新招、进化、费用和威力�
   assert.deepEqual([...预览.技能变化.新招.map(项 => 项.名称)], ['流焰护体']);
   env.执行({ 类型: '突破', 模式: '强行' });
   const 事实 = env.读().修炼.最近结算.事实;
-  assert.match(事实, /技能变化：新招：流焰护体（2阶）；火星引燃：体力 \+/);
+  assert.match(事实, /技能变化：新招：流焰护体（2阶）；火球：灵气 \+/);
   assert.match(事实, /伤害 \+/);
 });
 
@@ -668,14 +669,14 @@ test('预定义觉醒技能按本命系与阶位解锁，成长改变数值而�
   const 初 = api.读取觉醒技能(人, 主, []);
   assert.equal(初.length, 6);
   assert.equal(初.filter(项 => 项.已解锁).length, 1);
-  assert.equal(初.find(项 => 项.名称 === '火星引燃').体力, 4);
-  assert.deepEqual({ ...初[0].下一阶 }, { 阶位: 2, 体力: 2, 灵气: 2, 伤害: 0.011, 防护: 0, 护盾: 0, 反伤: 0, 命中: 1, 治疗: 0, 回复体力: 0, 回复灵气: 0, 附加层: 0 });
-  assert.match(api.觉醒技能成长摘要(初[0].下一阶), /^2阶：体力\+2、灵气\+2、伤害\+1\.1%、命中\+1$/);
+  assert.equal(初.find(项 => 项.名称 === '火球').体力, 5);
+  assert.deepEqual({ ...初[0].下一阶 }, { 阶位: 2, 体力: 0, 灵气: 1, 伤害: 0.003, 防护: 0, 护盾: 0, 反伤: 0, 命中: 1, 治疗: 0, 回复体力: 0, 回复灵气: 0, 附加层: 0 });
+  assert.match(api.觉醒技能成长摘要(初[0].下一阶), /^2阶：灵气\+1、伤害\+0\.3%、命中\+1$/);
   assert.equal(初[1].下一阶, undefined, '未解锁技能只提示解锁阶位');
   人.实力.阶位 = 7;
   const 高 = api.读取觉醒技能(人, 主, []);
   assert.equal(高.filter(项 => 项.已解锁).length, 4);
-  const 成长 = 高.find(项 => 项.名称 === '火星引燃');
+  const 成长 = 高.find(项 => 项.名称 === '火球');
   assert.equal(成长.编号, 初[0].编号);
   assert.ok(成长.伤害 > 初[0].伤害 && 成长.灵气 > 初[0].灵气 && 成长.体力 > 初[0].体力);
   人.实力.阶位 = 11;
@@ -732,7 +733,7 @@ test('副异能分账折价并按独立来源列招，熟练经验使用来源�
 test('固定目录声明进化节点，到达阶位才改变同一技能的报价', () => {
   const { api } = 环境();
   const 目录 = api.读取觉醒技能目录();
-  const 火球 = 目录.find(项 => 项.编号 === 'fire.spark');
+  const 火球 = 目录.find(项 => 项.编号 === 'fire.ball');
   const 流焰 = 目录.find(项 => 项.编号 === 'fire.flameguard');
   const 切割 = 目录.find(项 => 项.编号 === 'space.cut');
   const 雷场 = 目录.find(项 => 项.编号 === 'thunder.field');
@@ -744,9 +745,9 @@ test('固定目录声明进化节点，到达阶位才改变同一技能的报�
 
   const 火球二阶 = 计算觉醒技能(火球, 2), 火球三阶 = 计算觉醒技能(火球, 3);
   assert.equal(火球二阶.已进化.length, 0);
-  assert.equal(火球二阶.下次进化.编号, 'fire.spark.inferno');
+  assert.equal(火球二阶.下次进化.编号, 'fire.ball.inferno');
   assert.equal(火球二阶.吸血, 0);
-  assert.equal(火球三阶.已进化[0].编号, 'fire.spark.inferno');
+  assert.equal(火球三阶.已进化[0].编号, 'fire.ball.inferno');
   assert.equal(火球三阶.下次进化, undefined);
   assert.equal(火球三阶.吸血, .06);
   assert.equal(api.觉醒技能战斗报价(火球三阶).吸血, .06);
@@ -799,7 +800,7 @@ test('固定目录声明进化节点，到达阶位才改变同一技能的报�
   assert.equal(api.觉醒技能战斗报价(织障八阶).附加, '再生');
   assert.equal(api.觉醒技能战斗报价(织障八阶).附加层, 2);
   火球.进化[0].加成.吸血 = 1;
-  assert.equal(api.读取觉醒技能目录().find(项 => 项.编号 === 'fire.spark').进化[0].加成.吸血, .06,
+  assert.equal(api.读取觉醒技能目录().find(项 => 项.编号 === 'fire.ball').进化[0].加成.吸血, .06,
     '目录返回的进化加成不得改写共享定义');
 });
 
@@ -808,10 +809,10 @@ test('战斗动作只消费目录报价，锁定技能不可报价，攻击防�
   const 人 = 状态().人物[主];
   人.实力.阶位 = 1;
   const 初 = api.读取觉醒技能(人, 主, []);
-  const 火球 = 初.find(项 => 项.编号 === 'fire.spark');
+  const 火球 = 初.find(项 => 项.编号 === 'fire.ball');
   assert.deepEqual({ ...api.觉醒技能战斗报价(火球) }, {
-    类型: '攻击', 阶位: 1, 体力: 4, 灵气: 3, 指定伤害: 0.19, 指定防护: 0, 护盾: 0, 反伤: 0, 指定命中: 5,
-    治疗: 0, 回复体力: 0, 回复灵气: 0, 破甲: 0, 吸血: 0, 自损: 0.015,
+    类型: '攻击', 阶位: 1, 体力: 5, 灵气: 8, 伤害基点: 3000, 指定伤害: 0.3, 指定防护: 0, 护盾: 0, 反伤: 0, 指定命中: 0,
+    治疗: 0, 回复体力: 0, 回复灵气: 0, 破甲: 0, 吸血: 0, 自损: 0,
     返还灵气: 0, 返还体力: 0, 附加: '灼烧', 附加层: 1,
   });
   assert.equal(api.觉醒技能战斗报价(初.find(项 => 项.编号 === 'fire.flameguard')), undefined);
@@ -844,7 +845,7 @@ test('十三觉醒系各有独立目录，稳定编号唯一且固定阶位解�
       名 === '治愈' ? 2 : 1, `${名}的一阶起手招数`);
     assert.equal(api.读取觉醒技能({ ...人, 实力: { ...人.实力, 阶位: 0 } }, 人名, 名 === '欲' ? [人名] : []).filter(项 => 项.已解锁).length, 0);
   }
-  assert.equal(api.读取觉醒技能目录().find(项 => 项.编号 === 'fire.spark').名称, '火星引燃');
+  assert.equal(api.读取觉醒技能目录().find(项 => 项.编号 === 'fire.ball').名称, '火球');
 });
 
 test('空间与全元素双主按三、五、七、九阶解锁四招专属组合，其余来源与角色不可借用', () => {
@@ -956,29 +957,29 @@ test('战外练习只接受本命已解锁招式，低收益计经验，旧票�
   const env = 环境(s), 查 = () => env.api.技能外勤查看(env.读(), env.楼.length - 1);
   const 初 = 查();
   assert.equal(初.动作.find(项 => 项.类型 === '练习').解锁, true);
-  assert.equal(初.可练习.map(项 => 项.编号).join(','), 'fire.spark,training.guard,training.firstaid');
-  const 预 = env.api.技能外勤预览(env.读(), 初.票据, '练习', 'fire.spark');
+  assert.equal(初.可练习.map(项 => 项.编号).join(','), 'fire.ball,training.guard,training.firstaid');
+  const 预 = env.api.技能外勤预览(env.读(), 初.票据, '练习', 'fire.ball');
   assert.equal(预.原因.length, 0);
   assert.equal(预.分钟, 120);
   assert.equal(预.灵气成本, 0);
-  assert.equal(预.目标, 'fire.spark');
+  assert.equal(预.目标, 'fire.ball');
   assert.notEqual(env.api.技能外勤指纹(预), env.api.技能外勤指纹({ ...预, 目标: 'water.step' }));
   const 未解锁 = env.api.技能外勤预览(env.读(), 初.票据, '练习', 'fire.flameguard');
   assert.ok(未解锁.原因.some(原因 => 原因.includes('已解锁')));
   assert.throws(() => env.api.技能外勤执行(初.票据, '练习', env.api.技能外勤指纹(预), 'water.step'), /请选择/);
   const 楼数 = env.楼.length;
-  await env.api.技能外勤执行(初.票据, '练习', env.api.技能外勤指纹(预), 'fire.spark');
+  await env.api.技能外勤执行(初.票据, '练习', env.api.技能外勤指纹(预), 'fire.ball');
   const 后 = env.读();
-  assert.equal(后.人物[主].实力._技能进度['fire.spark'].经验, 2);
-  assert.equal(后.记录.技能外勤.目标, 'fire.spark');
+  assert.equal(后.人物[主].实力._技能进度['fire.ball'].经验, 2);
+  assert.equal(后.记录.技能外勤.目标, 'fire.ball');
   assert.ok(后.记录.技能外勤.事实.includes('+0.2 点'));
   assert.equal(后.人物[主].能力池.灵气值, 20);
   assert.equal(env.楼.length, 楼数, '练习不创建额外楼层');
-  assert.throws(() => env.api.技能外勤执行(初.票据, '练习', env.api.技能外勤指纹(预), 'fire.spark'), /状态已变化/);
+  assert.throws(() => env.api.技能外勤执行(初.票据, '练习', env.api.技能外勤指纹(预), 'fire.ball'), /状态已变化/);
   const 篡改 = { stat_data: structuredClone(后) };
-  篡改.stat_data.人物[主].实力._技能进度['fire.spark'].经验 = 3000;
+  篡改.stat_data.人物[主].实力._技能进度['fire.ball'].经验 = 3000;
   env.api.结算(篡改, 后);
-  assert.equal(篡改.stat_data.人物[主].实力._技能进度['fire.spark'].经验, 2);
+  assert.equal(篡改.stat_data.人物[主].实力._技能进度['fire.ball'].经验, 2);
 });
 
 test('战外练习副异能招式按自己的低速系数累计，旧票据不可重放', async () => {
@@ -998,7 +999,7 @@ test('战外练习副异能招式按自己的低速系数累计，旧票据不�
   await env.api.技能外勤执行(初.票据, '练习', env.api.技能外勤指纹(预), 'ice.shard');
   const 后 = env.读();
   assert.equal(后.人物[主].实力._技能进度['ice.shard'].经验, 1);
-  assert.equal(后.人物[主].实力._技能进度['fire.spark'], undefined);
+  assert.equal(后.人物[主].实力._技能进度['fire.ball'], undefined);
   assert.ok(后.记录.技能外勤.事实.includes('+0.1 点'));
   assert.throws(() => env.api.技能外勤执行(初.票据, '练习', env.api.技能外勤指纹(预), 'ice.shard'), /状态已变化/);
   assert.equal(env.读().人物[主].实力._技能进度['ice.shard'].经验, 1);
@@ -1009,28 +1010,28 @@ test('欲系战外练习拟态只写独立进度，票据绑定来源与进度�
   Object.assign(s.人物[主].能力池, { 灵气值: 20, 体力: 50, 灵气上限: 50 });
   s.人物[主].生存 = { 饱食度: 100, 水分: 100, 理智: 100 };
   Object.assign(s.人物[主].实力, { 阶位: 1, 主异能: { 系别ID: 'desire', 品级: 'D' }, 副异能: {},
-    _技能进度: { 'fire.spark': { 经验: 600 }, '拟态:fire.spark': { 经验: 100 } } });
+    _技能进度: { 'fire.ball': { 经验: 600 }, '拟态:fire.ball': { 经验: 100 } } });
   s.聚落.建筑系统.最后结算日 = 500;
   s.世界.天数 = 97;
   const env = 环境(s), 初 = env.api.技能外勤查看(env.读(), env.楼.length - 1);
-  const 火球 = 初.可练习.find(项 => 项.编号 === 'fire.spark');
+  const 火球 = 初.可练习.find(项 => 项.编号 === 'fire.ball');
   assert.ok(火球);
   assert.equal(火球.来源, '拟态');
-  assert.equal(火球.进度键, '拟态:fire.spark');
-  assert.equal(初.可练习.filter(项 => 项.编号 === 'fire.spark').length, 1);
-  const 预 = env.api.技能外勤预览(env.读(), 初.票据, '练习', 'fire.spark');
+  assert.equal(火球.进度键, '拟态:fire.ball');
+  assert.equal(初.可练习.filter(项 => 项.编号 === 'fire.ball').length, 1);
+  const 预 = env.api.技能外勤预览(env.读(), 初.票据, '练习', 'fire.ball');
   assert.equal(预.原因.length, 0);
   assert.equal(预.目标来源, '拟态');
-  assert.equal(预.进度键, '拟态:fire.spark');
+  assert.equal(预.进度键, '拟态:fire.ball');
   assert.equal(预.经验系数, 1);
-  assert.notEqual(env.api.技能外勤指纹(预), env.api.技能外勤指纹({ ...预, 进度键: 'fire.spark' }));
-  await env.api.技能外勤执行(初.票据, '练习', env.api.技能外勤指纹(预), 'fire.spark');
+  assert.notEqual(env.api.技能外勤指纹(预), env.api.技能外勤指纹({ ...预, 进度键: 'fire.ball' }));
+  await env.api.技能外勤执行(初.票据, '练习', env.api.技能外勤指纹(预), 'fire.ball');
   const 后 = env.读();
-  assert.equal(后.人物[主].实力._技能进度['拟态:fire.spark'].经验, 102);
-  assert.equal(后.人物[主].实力._技能进度['fire.spark'].经验, 600);
-  assert.equal(后.记录.技能外勤.目标, 'fire.spark');
+  assert.equal(后.人物[主].实力._技能进度['拟态:fire.ball'].经验, 102);
+  assert.equal(后.人物[主].实力._技能进度['fire.ball'].经验, 600);
+  assert.equal(后.记录.技能外勤.目标, 'fire.ball');
   assert.ok(后.记录.技能外勤.事实.includes('+0.2 点'));
-  assert.throws(() => env.api.技能外勤执行(初.票据, '练习', env.api.技能外勤指纹(预), 'fire.spark'), /状态已变化/);
+  assert.throws(() => env.api.技能外勤执行(初.票据, '练习', env.api.技能外勤指纹(预), 'fire.ball'), /状态已变化/);
 });
 
 test('治疗和凝水按固定价回血产水，凝水进入当前主角的随身库存', () => {
@@ -1195,9 +1196,9 @@ test('安全休息、睡眠、演练与传承研读不被眼前的未应遭遇�
     assert.equal(现场.读().人物[主].能力池.灵气值, 0);
     assert.equal(现场.读().世界.时间, 有敌.世界.时间);
   }
-  const 演练 = 现场.api.技能外勤预览(现场.读(), 初.票据, '练习', 'fire.spark');
+  const 演练 = 现场.api.技能外勤预览(现场.读(), 初.票据, '练习', 'fire.ball');
   assert.ok(演练.原因.some(原因 => 原因.includes('尚未应对的遭遇')));
-  assert.throws(() => 现场.api.技能外勤执行(初.票据, '练习', 现场.api.技能外勤指纹(演练), 'fire.spark'), /尚未应对的遭遇/);
+  assert.throws(() => 现场.api.技能外勤执行(初.票据, '练习', 现场.api.技能外勤指纹(演练), 'fire.ball'), /尚未应对的遭遇/);
   assert.equal(现场.读().人物[主].实力._技能进度, undefined);
   const 传票 = 现场.api.技能传承查看(现场.读(), 现场.楼.length - 1).票据;
   const 研读 = 现场.api.技能传承预览(现场.读(), 传票, 'legacy.bloodburn|遗迹:古塔');
@@ -1226,7 +1227,7 @@ test('聚落外的危险场景不能演练招式或刷取固定训练，凝水�
   外.聚落.建筑系统.最后结算日 = 500;
   外.世界.天数 = 97;
   const 野 = 环境(外), 初 = 野.api.技能外勤查看(野.读(), 野.楼.length - 1);
-  for (const 目标 of ['fire.spark', 'training.guard']) {
+  for (const 目标 of ['fire.ball', 'training.guard']) {
     const 预 = 野.api.技能外勤预览(野.读(), 初.票据, '练习', 目标);
     assert.ok(预.原因.some(原因 => 原因.includes('安全聚落')), `${目标}在聚落外不能演练`);
     assert.throws(() => 野.api.技能外勤执行(初.票据, '练习', 野.api.技能外勤指纹(预), 目标), /安全聚落/);
@@ -1487,9 +1488,9 @@ test('技能熟练按固定阈值投影，攻击事实只累计十分点且练�
 test('技能进度是独立整数数据，命中与优惠进入真实报价并随保存重开保留', () => {
   const s = 状态(), 人 = s.人物[主], { api } = 环境();
   s.全局.结构版本 = 2;
-  Object.assign(人.实力, { 阶位: 11, 主异能: { 名称: '烈焰', 系别ID: 'fire', 小系: '火系', 品级: 'D' }, _技能进度: { 'fire.spark': { 经验: 600 } } });
+  Object.assign(人.实力, { 阶位: 11, 主异能: { 名称: '烈焰', 系别ID: 'fire', 小系: '火系', 品级: 'D' }, _技能进度: { 'fire.ball': { 经验: 600 } } });
   const 技能 = api.读取觉醒技能(人, 主, []);
-  const 火球 = 技能.find(项 => 项.编号 === 'fire.spark');
+  const 火球 = 技能.find(项 => 项.编号 === 'fire.ball');
   assert.equal(火球.熟练.名称, '精通');
   assert.equal(火球.熟练.命中, 4);
   assert.equal(火球.熟练.优惠, 6);
@@ -1503,19 +1504,19 @@ test('技能进度是独立整数数据，命中与优惠进入真实报价并�
   });
   assert.ok(降幅.some(值 => 值 > 0), '圆满折扣须在真实报价中降低至少一项消耗');
   const 前 = Schema.parse(JSON.parse(JSON.stringify(s)));
-  assert.equal(前.人物[主].实力._技能进度['fire.spark'].经验, 600);
+  assert.equal(前.人物[主].实力._技能进度['fire.ball'].经验, 600);
   const 当前 = { stat_data: structuredClone(前) };
-  Object.assign(当前.stat_data.人物[主].实力._技能进度['fire.spark'], { 经验: 3000 });
+  Object.assign(当前.stat_data.人物[主].实力._技能进度['fire.ball'], { 经验: 3000 });
   当前.stat_data.人物[主].实力._技能进度['fire.flameguard'] = { 经验: 3000 };
   api.结算(当前, 前);
-  assert.equal(当前.stat_data.人物[主].实力._技能进度['fire.spark'].经验, 600, '模型不能重写已有熟练进度');
+  assert.equal(当前.stat_data.人物[主].实力._技能进度['fire.ball'].经验, 600, '模型不能重写已有熟练进度');
   assert.equal(当前.stat_data.人物[主].实力._技能进度['fire.flameguard'], undefined, '模型不能凭空授经验');
 });
 
 test('真实火球命中增加一次熟练并持久化，旧票据与AI改写都不能重复刷取', async () => {
   const s = 状态(), 人 = s.人物[主];
   s.全局.结构版本 = 2;
-  Object.assign(人.实力, { 阶位: 1, 主异能: { 名称: '烈焰', 系别ID: 'fire', 小系: '火系', 品级: 'D' }, _技能进度: { 'fire.spark': { 经验: 1500 } } });
+  Object.assign(人.实力, { 阶位: 1, 主异能: { 名称: '烈焰', 系别ID: 'fire', 小系: '火系', 品级: 'D' }, _技能进度: { 'fire.ball': { 经验: 1500 } } });
   const env = 环境(s);
   const 末 = () => env.读();
   const 查 = env.api.查看战斗(末(), env.楼.length - 1);
@@ -1524,24 +1525,24 @@ test('真实火球命中增加一次熟练并持久化，旧票据与AI改写都
   assert.ok(查.对手.length);
   await env.api.开始战斗(查.票据, 查.对手[0].键);
   let 页 = env.api.查看战斗(末(), env.楼.length - 1);
-  const 招 = 页.动作.find(项 => 项.键 === '觉醒技能:fire.spark');
+  const 招 = 页.动作.find(项 => 项.键 === '觉醒技能:fire.ball');
   assert.ok(招);
   assert.equal(招.技能熟练, '大成');
   assert.equal(招.技能经验, 1500);
   assert.equal(招.技能下一档, 3000);
   await env.api.执行战斗回合(页.票据, 招.键);
   const 后 = 末();
-  assert.equal(后.人物[主].实力._技能进度['fire.spark'].经验, 1510);
+  assert.equal(后.人物[主].实力._技能进度['fire.ball'].经验, 1510);
   assert.equal(后.战斗.战报[0].技能效果, true);
   const 旧票据 = 页.票据;
   await assert.rejects(() => env.api.执行战斗回合(旧票据, 招.键), /聊天或战斗回合已变化/);
-  assert.equal(末().人物[主].实力._技能进度['fire.spark'].经验, 1510, '旧票据不得再结算');
+  assert.equal(末().人物[主].实力._技能进度['fire.ball'].经验, 1510, '旧票据不得再结算');
   const 当前 = { stat_data: structuredClone(后) };
-  Object.assign(当前.stat_data.人物[主].实力._技能进度['fire.spark'], { 经验: 3000 });
+  Object.assign(当前.stat_data.人物[主].实力._技能进度['fire.ball'], { 经验: 3000 });
   env.api.结算(当前, 后);
-  assert.equal(当前.stat_data.人物[主].实力._技能进度['fire.spark'].经验, 1510);
+  assert.equal(当前.stat_data.人物[主].实力._技能进度['fire.ball'].经验, 1510);
   const 重开 = Schema.parse(JSON.parse(JSON.stringify(后)));
-  assert.equal(重开.人物[主].实力._技能进度['fire.spark'].经验, 1510);
+  assert.equal(重开.人物[主].实力._技能进度['fire.ball'].经验, 1510);
 });
 
 test('固定训练可学格挡和急救；急救只收本人随身药品并一次扣除回血', async () => {
@@ -1705,7 +1706,7 @@ test('剧情升阶只扩标准容量，忽略模型填满的当前值和体质�
   前.全局.结构版本 = 2;
   const 人 = 前.人物[主];
   Object.assign(人, { 能力池: { ...开局阶位数值(1).池 } });
-  Object.assign(人.实力, { 阶位: 1, 五维: { ...开局阶位数值(1).五维 }, _技能进度: { 'fire.spark': { 经验: 97 } } });
+  Object.assign(人.实力, { 阶位: 1, 五维: { ...开局阶位数值(1).五维 }, _技能进度: { 'fire.ball': { 经验: 97 } } });
   const 改 = structuredClone(前), 三阶 = 开局阶位数值(3), 一阶 = 开局阶位数值(1);
   Object.assign(改.人物[主], { 能力池: { ...三阶.池 } });
   Object.assign(改.人物[主].实力, { 阶位: 3, 五维: { ...三阶.五维 } });
@@ -1716,7 +1717,7 @@ test('剧情升阶只扩标准容量，忽略模型填满的当前值和体质�
   assert.equal(后.实力.阶位, 3);
   assert.deepEqual(后.能力池, 预期池, '不能让模型同轮填满资源，也不改变标准上限增长');
   assert.equal(后.实力.五维.体质, 三阶.五维.体质);
-  assert.equal(后.实力._技能进度['fire.spark'].经验, 97);
+  assert.equal(后.实力._技能进度['fire.ball'].经验, 97);
   assert.equal(后.实力.技能, undefined);
 });
 
@@ -1737,10 +1738,10 @@ const 连携打 = (api, 动作, 状态, 骰 = 70) => api.结算单挑(连携修�
 test('生效的元素连携提高下一招伤害与异常层数，后续可接续新招', () => {
   const { api } = 环境();
   const 招表 = api.读取觉醒技能(连携人('fire'), '试招者', []);
-  const 前置 = 连携招(api, 招表.find(技能 => 技能.编号 === 'fire.spark'));
+  const 前置 = 连携招(api, 招表.find(技能 => 技能.编号 === 'fire.ball'));
   const 后招 = 连携招(api, 招表.find(技能 => 技能.编号 === 'fire.blade'));
   const 起势 = 连携打(api, 前置);
-  assert.equal(起势.状态.上招.主角, 'fire.spark');
+  assert.equal(起势.状态.上招.主角, 'fire.ball');
   assert.equal(起势.状态.对手.灼烧.层, 1);
   const 无势 = structuredClone(起势.状态);
   delete 无势.上招.主角;
@@ -1782,7 +1783,7 @@ test('失手或改换普攻会断连，错误前置不增伤', () => {
   const { api } = 环境();
   const 招表 = api.读取觉醒技能(连携人('fire'), '试招者', []);
   const 后招 = 连携招(api, 招表.find(技能 => 技能.编号 === 'fire.blade'));
-  const 已有势 = { 主角: {}, 对手: {}, 上招: { 主角: 'fire.spark' } };
+  const 已有势 = { 主角: {}, 对手: {}, 上招: { 主角: 'fire.ball' } };
   const 普攻 = { 名称: '攻击', 类型: '攻击', 体力: 6, 灵气: 0, 技能: false };
   const 失手 = 连携打(api, 后招, structuredClone(已有势), 1);
   assert.equal(失手.战报.find(步 => 步.行动者 === '主角').连携, undefined);
@@ -1791,7 +1792,7 @@ test('失手或改换普攻会断连，错误前置不增伤', () => {
   const 普攻后 = 连携打(api, 普攻, structuredClone(已有势));
   assert.equal(普攻后.状态.上招.主角, undefined);
   const 防后 = 连携打(api, 连携防守, structuredClone(已有势));
-  assert.equal(防后.状态.上招.主角, 'fire.spark');
+  assert.equal(防后.状态.上招.主角, 'fire.ball');
   const 错前置 = 连携打(api, 后招, { 主角: {}, 对手: {}, 上招: { 主角: 'water.arrow' } });
   const 无前置 = 连携打(api, 后招, { 主角: {}, 对手: {} });
   assert.equal(错前置.战报.find(步 => 步.行动者 === '主角').伤害, 无前置.战报.find(步 => 步.行动者 === '主角').伤害);
@@ -1819,7 +1820,7 @@ test('战外技能可选择同场可行动的同行队友，个人池与随身�
   assert.equal(首.系, '治愈');
   assert.equal(首.可急救.map(项 => 项.键).join(','), '队药');
   assert.ok(首.可练习.some(项 => 项.编号 === 'heal.close'));
-  assert.equal(首.可练习.some(项 => 项.编号 === 'fire.spark'), false);
+  assert.equal(首.可练习.some(项 => 项.编号 === 'fire.ball'), false);
   队友.状态 = '在聚落';
   const 分处查看 = env.api.技能外勤查看(env.读(), 楼());
   assert.equal([...分处查看.行动者名单].join(','), 主);

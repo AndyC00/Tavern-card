@@ -14,6 +14,7 @@ export const auditedInlineModules = [
   '共用/建筑开局.ts',
   '共用/建筑能力.ts',
   '共用/基地列表.ts',
+  '共用/阶位成长.ts',
 ];
 
 const builtins = new Set([

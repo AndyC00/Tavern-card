@@ -3,6 +3,7 @@ import test from 'node:test';
 import { Script, runInNewContext } from 'node:vm';
 import { packedBottomPrelude, readPackedBottom } from './读取打包界面.mjs';
 import { card, Schema, 模拟, 结算脚本 } from './战斗夹具.mjs';
+import { 读取觉醒技能, 觉醒技能战斗报价 } from '../共用/觉醒技能.ts';
 
 test('固定骰序验证普通攻击、反击、防御与资源限制', () => {
   const { battle, 末层 } = 模拟();
@@ -91,6 +92,31 @@ test('技能伤害取打出者当前阶位的标准生命，提高目标生命�
   const 四阶 = 打(4, 100);
   assert.ok(四阶 > 低阶, '相同招式在更高阶打出的基础伤害更高');
   assert.equal(打(4, 500), 四阶, '目标生命上限改变不改技能伤害');
+});
+
+test('四阶火球按标准生命与3090基点直接命中46并扣除整数费用', () => {
+  const { battle, 末层 } = 模拟();
+  const 出招 = () => {
+    const 资料 = structuredClone(末层().人物.陆知行);
+    资料.实力.阶位 = 4;
+    资料.实力.主异能 = { 系别ID: 'fire', 品级: 'D' };
+    const 招 = 觉醒技能战斗报价(读取觉醒技能(资料, '陆知行').find(项 => 项.编号 === 'fire.ball'));
+    const 主角 = battle.读取战斗单位('陆知行', 资料);
+    const 对手资料 = structuredClone(末层().人物.对练者);
+    对手资料.实力.阶位 = 4;
+    const 对手 = battle.读取战斗单位('对练者', 对手资料);
+    主角.五维 = 对手.五维 = { 力量: 10, 智力: 10, 体质: 10, 精神: 10, 敏捷: 10 };
+    主角.装备 = 对手.装备 = {};
+    对手.能力池.生命上限 = 对手.能力池.生命 = 500;
+    const 前 = { 体力: 主角.能力池.体力, 灵气: 主角.能力池.灵气值 };
+    const 结果 = battle.结算单挑(主角, 对手, 招, () => 70);
+    return { 步: 结果.战报[0], 消耗: { 体力: 前.体力 - 主角.能力池.体力, 灵气: 前.灵气 - 主角.能力池.灵气值 }, 招 };
+  };
+  const { 步, 消耗, 招 } = 出招();
+  assert.equal(招.伤害基点, 3090);
+  assert.equal(步.判定, '成功');
+  assert.equal(步.伤害, 46);
+  assert.deepEqual(消耗, { 体力: 6, 灵气: 11 });
 });
 
 test('精神变化不改普通攻击力量对体质与逃脱敏捷规则', () => {
@@ -237,22 +263,22 @@ test('对外战斗服务没有登记入口，新结构主角与对手各自使�
   delete s.人物.对练者.实力.技能;
   await battle.开始战斗(票据(), '人物:对练者');
   const 界面 = battle.查看战斗(末层(), 聊天.length - 1);
-  const 技能 = 界面.动作.find(项 => 项.键 === '觉醒技能:fire.spark');
+  const 技能 = 界面.动作.find(项 => 项.键 === '觉醒技能:fire.ball');
   assert.ok(技能);
-  assert.equal(技能.名称, '火星引燃');
-  assert.equal(技能.体力, 6);
-  assert.equal(技能.灵气, 5);
+  assert.equal(技能.名称, '火球');
+  assert.equal(技能.体力, 5);
+  assert.equal(技能.灵气, 9);
   assert.equal(界面.动作.some(项 => 项.键 === '觉醒技能:fire.blade'), false);
   assert.equal(界面.登记, undefined);
-  await battle.执行战斗回合(票据(), '觉醒技能:fire.spark');
+  await battle.执行战斗回合(票据(), '觉醒技能:fire.ball');
   const 后 = 末层();
-  assert.equal(后.人物.陆知行.能力池.体力, 94);
-  assert.equal(后.人物.陆知行.能力池.灵气值, 15);
+  assert.equal(后.人物.陆知行.能力池.体力, 95);
+  assert.equal(后.人物.陆知行.能力池.灵气值, 11);
   assert.ok(后.人物.对练者.能力池.生命 < 100);
   assert.equal(后.人物.陆知行.实力.技能, undefined);
   assert.equal(后.战斗.回合, 1);
-  assert.match(最后().message, /火星引燃/);
-  assert.ok(后.战斗.战报.some(步 => 步.行动者 === '对手' && 步.行动 === '火星引燃'));
+  assert.match(最后().message, /火球/);
+  assert.ok(后.战斗.战报.some(步 => 步.行动者 === '对手' && 步.行动 === '火球'));
   assert.equal(后.战斗.战报.some(步 => 步.行动 === '火矢'), false);
   assert.equal(模拟状态.请求.length, 0);
 });
@@ -274,13 +300,13 @@ test('副异能战斗动作使用折后报价并写入独立来源的低速熟�
   assert.equal(冰招.指定伤害, 0.1608);
   assert.equal(冰招.指定命中, 7);
   assert.equal(冰招.技能经验系数, 0.8);
-  assert.equal(界面.动作.find(项 => 项.键 === '觉醒技能:fire.spark').指定伤害, 0.201);
+  assert.equal(界面.动作.find(项 => 项.键 === '觉醒技能:fire.ball').指定伤害, 0.303);
   await battle.执行战斗回合(票据(), '觉醒技能:ice.shard');
   const 后 = 末层();
   assert.equal(后.人物.陆知行.能力池.体力, 93);
   assert.equal(后.人物.陆知行.能力池.灵气值, 13);
   assert.equal(后.人物.陆知行.实力._技能进度['ice.shard']?.经验, 8);
-  assert.equal(后.人物.陆知行.实力._技能进度['fire.spark'], undefined);
+  assert.equal(后.人物.陆知行.实力._技能进度['fire.ball'], undefined);
   assert.ok(后.战斗.战报.some(步 => 步.行动者 === '主角' && 步.行动 === '冰棱' && 步.技能效果 === true));
 });
 
@@ -291,19 +317,19 @@ test('欲系拟态按固定A级单骰结算，保留季伯常原生双骰并把�
   s.全局.结构版本 = 2;
   s.全局.欲系觉醒者 = ['季伯常'];
   Object.assign(s.人物.季伯常.实力, { 阶位: 1, 主异能: { 系别ID: 'desire', 品级: 'D' }, 副异能: {},
-    _技能进度: { 'fire.spark': { 经验: 600 }, '拟态:fire.spark': { 经验: 100 } } });
+    _技能进度: { 'fire.ball': { 经验: 600 }, '拟态:fire.ball': { 经验: 100 } } });
   Object.assign(s.人物.对练者.实力, { 阶位: 1, 主异能: { 系别ID: 'earth', 品级: 'D' } });
   delete s.人物.季伯常.实力.技能;
   delete s.人物.对练者.实力.技能;
   await battle.开始战斗(票据(), '人物:对练者');
   const 界面 = battle.查看战斗(末层(), 聊天.length - 1);
-  const 拟态 = 界面.动作.find(项 => 项.键 === '觉醒技能:fire.spark');
+  const 拟态 = 界面.动作.find(项 => 项.键 === '觉醒技能:fire.ball');
   assert.ok(拟态);
   assert.equal(拟态.拟态, true);
-  assert.equal(拟态.进度键, '拟态:fire.spark');
-  assert.equal(拟态.体力, 5);
-  assert.equal(拟态.灵气, 4);
-  assert.equal(拟态.指定伤害, .19);
+  assert.equal(拟态.进度键, '拟态:fire.ball');
+  assert.equal(拟态.体力, 7);
+  assert.equal(拟态.灵气, 10);
+  assert.equal(拟态.指定伤害, .3);
   assert.equal(拟态.技能经验系数, 1);
   assert.equal(拟态.连携, undefined);
   const 原生欲招 = 界面.动作.find(项 => 项.键 === '觉醒技能:desire.pull');
@@ -336,11 +362,11 @@ test('欲系拟态按固定A级单骰结算，保留季伯常原生双骰并把�
   assert.equal(拟态.预览.正常命中, 拟步.修正);
   assert.equal(原生欲招.预览.正常命中, 欲步.修正);
 
-  await battle.执行战斗回合(票据(), '觉醒技能:fire.spark');
+  await battle.执行战斗回合(票据(), '觉醒技能:fire.ball');
   const 后 = 末层();
-  assert.equal(后.人物.季伯常.实力._技能进度['拟态:fire.spark'].经验, 110);
-  assert.equal(后.人物.季伯常.实力._技能进度['fire.spark'].经验, 600, '拟态熟练不写入同编号的本命进度');
-  assert.ok(后.战斗.战报.some(步 => 步.行动者 === '主角' && 步.行动 === '火星引燃' && 步.技能效果 === true));
+  assert.equal(后.人物.季伯常.实力._技能进度['拟态:fire.ball'].经验, 110);
+  assert.equal(后.人物.季伯常.实力._技能进度['fire.ball'].经验, 600, '拟态熟练不写入同编号的本命进度');
+  assert.ok(后.战斗.战报.some(步 => 步.行动者 === '主角' && 步.行动 === '火球' && 步.技能效果 === true));
 });
 
 test('NPC按自身目录和当前生命选择，危重优先恢复、平时优先强招', async () => {
@@ -352,9 +378,9 @@ test('NPC按自身目录和当前生命选择，危重优先恢复、平时优�
   const 人 = s.人物.对练者;
   const 敌 = battle.读取战斗单位('对练者', 人);
   const 平时 = battle.对手固定招式(s, 敌, 人).map(招 => 招.名称);
-  assert.equal(平时[0], '赤流焚刃');
+  assert.equal(平时[0], '火球');
   assert.ok(平时.includes('薪尽火传'));
-  assert.ok(平时.indexOf('赤流焚刃') < 平时.indexOf('流焰护体'));
+  assert.ok(平时.indexOf('火球') < 平时.indexOf('流焰护体'));
   敌.能力池.生命 = 39;
   assert.equal(battle.对手固定招式(s, 敌, 人)[0].名称, '薪尽火传');
   敌.能力池.灵气值 = 0;
@@ -365,7 +391,7 @@ test('NPC按自身目录和当前生命选择，危重优先恢复、平时优�
   Object.assign(s.人物.陆知行.实力, { 主异能: { 名称: '烈焰', 系别: '元素系', 品级: 'D' } });
   delete s.人物.陆知行.实力.技能;
   await battle.开始战斗(票据(), '人物:对练者');
-  await battle.执行战斗回合(票据(), '觉醒技能:fire.spark');
+  await battle.执行战斗回合(票据(), '觉醒技能:fire.ball');
   assert.ok(末层().战斗.战报.some(步 => 步.行动者 === '对手' && 步.行动 === '薪尽火传'));
 });
 
@@ -498,11 +524,11 @@ test('无人物键的敌人不借人类觉醒目录，也不采信自定招式',
   s.全局.结构版本 = 2;
   Object.assign(s.人物.陆知行.实力, { 主异能: { 名称: '烈焰', 系别: '元素系', 品级: 'D' }, 技能: { 自定杀招: { 类型: '攻击' } } });
   await battle.开始战斗(票据(), '自定义', '焰尾异兽');
-  await battle.执行战斗回合(票据(), '觉醒技能:fire.spark');
+  await battle.执行战斗回合(票据(), '觉醒技能:fire.ball');
   const 后 = 末层();
   const 对手行动 = 后.战斗.战报.find(步 => 步.行动者 === '对手');
   assert.equal(对手行动.行动, '乱击');
-  assert.equal(后.战斗.战报.some(步 => 步.行动者 === '对手' && 步.行动 === '火星引燃'), false);
+  assert.equal(后.战斗.战报.some(步 => 步.行动者 === '对手' && 步.行动 === '火球'), false);
   assert.equal(后.战斗.战报.some(步 => 步.行动 === '自定杀招'), false);
   assert.match(最后().message, /乱击/);
 });
@@ -570,7 +596,7 @@ test('固定技能随阶位提高消耗、威力与附加层数，未解锁招�
   delete s.人物.陆知行.实力.技能;
   const 招 = 阶 => {
     s.人物.陆知行.实力.阶位 = 阶;
-    return battle.查看战斗(s, 聊天.length - 1).动作.find(项 => 项.键 === '觉醒技能:fire.spark');
+    return battle.查看战斗(s, 聊天.length - 1).动作.find(项 => 项.键 === '觉醒技能:fire.ball');
   };
   const 二阶 = 招(2), 九阶 = 招(9);
   assert.equal(二阶.附加, '灼烧');
@@ -651,8 +677,8 @@ test('元素反应规则随正式招式进入战斗预览', async () => {
 
   s.人物.陆知行.实力.主异能 = { 名称: '烬', 系别: '火', 品级: 'D' };
   const 火动作 = battle.查看战斗(s, 聊天.length - 1).动作;
-  assert.equal(火动作.find(项 => 项.键 === '觉醒技能:fire.spark').反应提示.includes('蒸发'), true);
-  assert.equal(火动作.find(项 => 项.键 === '觉醒技能:fire.spark').反应提示.includes('裂界'), true);
+  assert.equal(火动作.find(项 => 项.键 === '觉醒技能:fire.ball').反应提示.includes('蒸发'), true);
+  assert.equal(火动作.find(项 => 项.键 === '觉醒技能:fire.ball').反应提示.includes('裂界'), true);
   assert.equal(火动作.find(项 => 项.键 === '觉醒技能:fire.flameguard').反应提示, '');
 
   s.人物.陆知行.实力.阶位 = 4;
@@ -888,13 +914,13 @@ test('通过服务开战、保存战果并复用一次短请求', async () => {
   assert.equal(末层().战斗.回合, 0);
   assert.equal(模拟状态.请求.length, 0);
   const 界面 = battle.查看战斗(末层(), 聊天.length - 1);
-  const 火星 = 界面.动作.find(项 => 项.键 === '觉醒技能:fire.spark');
+  const 火星 = 界面.动作.find(项 => 项.键 === '觉醒技能:fire.ball');
   assert.ok(火星);
   assert.equal(界面.动作.some(项 => 项.键 === '技能:火矢'), false);
   const 未提交 = 票据();
   模拟状态.回答 = async () => { throw Error('模型离线'); };
-  const 行动 = battle.执行战斗回合(未提交, '觉醒技能:fire.spark');
-  await assert.rejects(battle.执行战斗回合(未提交, '觉醒技能:fire.spark'), /请稍候/);
+  const 行动 = battle.执行战斗回合(未提交, '觉醒技能:fire.ball');
+  await assert.rejects(battle.执行战斗回合(未提交, '觉醒技能:fire.ball'), /请稍候/);
   await 行动;
   assert.equal(末层().战斗.回合, 1);
   const 伤害 = 末层().战斗.战报.find(步 => 步.行动者 === '主角').伤害;
@@ -914,7 +940,7 @@ test('通过服务开战、保存战果并复用一次短请求', async () => {
   const [请求] = 模拟状态.请求;
   assert.equal(请求.max_chat_history, 0);
   assert.equal(请求.ordered_prompts.length, 2);
-  assert.match(请求.user_input, /陆远山.*火星引燃/);
+  assert.match(请求.user_input, /陆远山.*火球/);
   assert.doesNotMatch(请求.user_input, /骰点|修正|骰 70/);
   assert.notEqual(battle.查看战斗(末层(), 0).票据, 票据());
   await assert.rejects(battle.执行战斗回合(未提交, '攻击'), /已变化/);
@@ -1272,7 +1298,7 @@ test('保存重开保留技能战报明细、异常层数与整场治疗计数',
   初.人物.对练者.实力.主异能 = { 小系: '火' };
   delete 初.人物.对练者.实力.技能;
   await battle.开始战斗(票据(), '人物:对练者');
-  await battle.执行战斗回合(票据(), '觉醒技能:fire.spark');
+  await battle.执行战斗回合(票据(), '觉醒技能:fire.ball');
   const s = 末层();
   s.战斗.状态 = { 主角: { 灼烧: { 层: 2, 余: 1 } }, 对手: { 再生: { 层: 1, 余: 2 } }, 已恢复: 5,
     对手恢复: 3, 连续防御: { 主角: 1, 对手: 2 } };
@@ -1481,7 +1507,7 @@ test('战斗结束清除临时异常与连携势，保留实际资源损耗和�
   await battle.开始战斗(env.票据(), '人物:对练者');
   末层().战斗.状态.主角.灼烧 = { 层: 1, 余: 2 };
   末层().战斗.状态.对手.再生 = { 层: 1, 余: 2 };
-  末层().战斗.状态.上招 = { 主角: 'fire.spark' };
+  末层().战斗.状态.上招 = { 主角: 'fire.ball' };
   末层().战斗.状态.已恢复 = 1;
   await battle.执行战斗回合(env.票据(), '攻击');
   const 战 = 末层().战斗, 人 = 末层().人物.陆知行;
