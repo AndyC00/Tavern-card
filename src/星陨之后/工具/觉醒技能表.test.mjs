@@ -9,9 +9,9 @@ test('参数表从正式目录导出全部技能十一阶报价，锁定阶位�
   const 目录 = 读取觉醒技能目录();
   assert.equal(表.版本, 1);
   assert.equal(表.条目.length, 目录.length);
-  assert.equal(表.条目.length, 79);
+  assert.equal(表.条目.length, 80);
   assert.deepEqual(表.条目.map(项 => 项.编号), 目录.map(项 => 项.编号));
-  assert.equal(new Set(表.条目.map(项 => 项.编号)).size, 79);
+  assert.equal(new Set(表.条目.map(项 => 项.编号)).size, 80);
   assert.equal(new Set(表.条目.map(项 => 项.系)).size, 13);
   assert.deepEqual(表.敌种.map(组 => 组.物种), ['人类', '丧尸', '异兽', '其他']);
   assert.equal(new Set(表.敌种.flatMap(组 => 组.技能.map(招式 => 招式.编号))).size, 11);
@@ -61,6 +61,26 @@ test('参数表不借用锁定技能报价且攻击数值随阶位实际改变',
     if (项.系 === '欲') assert.ok(项.阶位[10].参数.灵气 > 项.阶位[9].参数.灵气);
     else assert.deepEqual(项.阶位[10].参数, 项.阶位[9].参数, '普通系十一阶投影封顶十阶');
   }
+});
+
+test('回生棘从一阶开放攻击与吸血，升阶只成长伤害而不叠加吸血比例', () => {
+  const 目录 = 读取觉醒技能目录();
+  const 定义 = 目录.find(项 => 项.编号 === 'heal.drain');
+  const 止血 = 目录.find(项 => 项.编号 === 'heal.close');
+  assert.equal(定义.解锁, 1);
+  assert.equal(定义.类型, '攻击');
+  assert.equal(觉醒技能战斗报价(计算觉醒技能(止血, 1)).指定伤害, 0);
+  const 一阶 = 觉醒技能战斗报价(计算觉醒技能(定义, 1));
+  const 四阶 = 觉醒技能战斗报价(计算觉醒技能(定义, 4));
+  assert.equal(一阶.指定伤害, .20);
+  assert.equal(一阶.指定命中, 8);
+  assert.equal(一阶.吸血, .10);
+  assert.ok(一阶.灵气 > 觉醒技能战斗报价(计算觉醒技能(止血, 1)).灵气, '主动伤害比止血付出更多灵气');
+  assert.equal(四阶.指定伤害, .233);
+  assert.equal(四阶.体力, 9);
+  assert.equal(四阶.灵气, 12);
+  assert.equal(四阶.指定命中, 11);
+  assert.equal(四阶.吸血, .10);
 });
 
 test('治疗技能的体力回复成长进入投影、报价与突破差分', () => {

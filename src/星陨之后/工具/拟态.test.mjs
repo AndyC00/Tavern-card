@@ -11,8 +11,8 @@ const 按来源 = 技能 => Object.fromEntries(['本命', '副异能', '拟态']
 test('欲系拟态其余普通系并保留原生优先、独立熟练与无连携边界', () => {
   const 季伯常 = 欲系人物('desire');
   const 技能 = 读取觉醒技能(季伯常, '季伯常', ['季伯常']);
-  assert.deepEqual(按来源(技能), { 本命: 6, 副异能: 0, 拟态: 69 });
-  assert.equal(new Set(技能.map(项 => 项.编号)).size, 75, '主副系与拟态不重复列出同一技能');
+  assert.deepEqual(按来源(技能), { 本命: 6, 副异能: 0, 拟态: 70 });
+  assert.equal(new Set(技能.map(项 => 项.编号)).size, 76, '主副系与拟态不重复列出同一技能');
   assert.equal(技能.some(项 => 项.来源 === '拟态' && (项.系 === '欲' || 项.编号.startsWith('spaceall.'))), false,
     '不拟态欲系、专属组合或其他未授权的拟态');
   const 火球 = 技能.find(项 => 项.编号 === 'fire.spark');
@@ -38,21 +38,21 @@ test('欲系拟态其余普通系并保留原生优先、独立熟练与无连�
 
 test('拟态不覆盖已有副系，陆知行已有本命仍按本命计熟练与费用', () => {
   const 有副火 = 读取觉醒技能(欲系人物('desire', { 火: { 系别ID: 'fire', 品级: 'D' } }), '季伯常', ['季伯常']);
-  assert.deepEqual(按来源(有副火), { 本命: 6, 副异能: 6, 拟态: 63 });
+  assert.deepEqual(按来源(有副火), { 本命: 6, 副异能: 6, 拟态: 64 });
   const 副火 = 有副火.find(项 => 项.编号 === 'fire.spark');
   assert.equal(副火.来源, '副异能');
   assert.equal(副火.进度键, 'fire.spark');
   assert.equal(副火.经验, 600);
   assert.equal(有副火.filter(项 => 项.编号 === 'fire.spark').length, 1);
-  assert.equal(new Set(有副火.map(项 => 项.编号)).size, 75);
+  assert.equal(new Set(有副火.map(项 => 项.编号)).size, 76);
 
   const 陆知行 = 读取觉醒技能(欲系人物('space', { 欲: { 系别ID: 'desire', 品级: 'D' } }), '陆知行', ['陆知行']);
-  assert.deepEqual(按来源(陆知行), { 本命: 5, 副异能: 6, 拟态: 64 });
+  assert.deepEqual(按来源(陆知行), { 本命: 5, 副异能: 6, 拟态: 65 });
   const 空间本命 = 陆知行.find(项 => 项.编号 === 'space.step');
   assert.equal(空间本命.来源, '本命');
   assert.equal(空间本命.进度键, 'space.step');
   assert.equal(空间本命.经验, 600);
   assert.equal(觉醒技能战斗报价(空间本命).拟态, undefined);
   assert.equal(陆知行.filter(项 => 项.编号 === 'space.step').length, 1);
-  assert.equal(new Set(陆知行.map(项 => 项.编号)).size, 75);
+  assert.equal(new Set(陆知行.map(项 => 项.编号)).size, 76);
 });
