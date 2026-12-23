@@ -349,6 +349,53 @@ test('副异能战斗动作使用折后报价并写入独立来源的低速熟�
   assert.ok(后.战斗.战报.some(步 => 步.行动者 === '主角' && 步.行动 === '冰棱' && 步.技能效果 === true));
 });
 
+test('欲系拟态按固定A级单骰结算，保留季伯常原生双骰并把熟练写入独立键', async () => {
+  const { battle, 聊天, 末层, 票据 } = 模拟('季伯常');
+  battle.挂战斗服务();
+  const s = 末层();
+  s.全局.结构版本 = 2;
+  s.全局.欲系觉醒者 = ['季伯常'];
+  Object.assign(s.人物.季伯常.实力, { 阶位: 1, 主异能: { 系别ID: 'desire', 品级: 'D' }, 副异能: {},
+    _技能进度: { 'fire.spark': { 经验: 600 }, '拟态:fire.spark': { 经验: 100 } } });
+  Object.assign(s.人物.对练者.实力, { 阶位: 1, 主异能: { 系别ID: 'earth', 品级: 'D' } });
+  delete s.人物.季伯常.实力.技能;
+  delete s.人物.对练者.实力.技能;
+  await battle.开始战斗(票据(), '人物:对练者');
+  const 界面 = battle.查看战斗(末层(), 聊天.length - 1);
+  const 拟态 = 界面.动作.find(项 => 项.键 === '觉醒技能:fire.spark');
+  assert.ok(拟态);
+  assert.equal(拟态.拟态, true);
+  assert.equal(拟态.进度键, '拟态:fire.spark');
+  assert.equal(拟态.体力, 5);
+  assert.equal(拟态.灵气, 4);
+  assert.equal(拟态.指定伤害, .19);
+  assert.equal(拟态.技能经验系数, 1);
+  assert.equal(拟态.连携, undefined);
+  const 原生欲招 = 界面.动作.find(项 => 项.键 === '觉醒技能:desire.pull');
+  assert.ok(原生欲招);
+  assert.equal(原生欲招.拟态, undefined);
+
+  const 新单位 = () => ({ 主角: battle.读取战斗单位('季伯常', 末层().人物.季伯常),
+    对手: battle.读取战斗单位('对练者', 末层().人物.对练者) });
+  const 拟战 = 新单位();
+  const 拟步 = battle.结算单挑(拟战.主角, 拟战.对手, 拟态, () => 70).战报.find(步 => 步.行动者 === '主角');
+  assert.equal(拟步.骰点.length, 1);
+  const { 拟态: _拟态, ...无拟态 } = 拟态;
+  const 普战 = 新单位();
+  const 普步 = battle.结算单挑(普战.主角, 普战.对手, 无拟态, () => 70).战报.find(步 => 步.行动者 === '主角');
+  assert.equal(普步.骰点.length, 2);
+  assert.equal(拟步.修正 - 普步.修正, 9, '拟态固定按 A 级计算品级修正，不随人物原品级变化');
+  const 欲战 = 新单位();
+  const 欲步 = battle.结算单挑(欲战.主角, 欲战.对手, 原生欲招, () => 70).战报.find(步 => 步.行动者 === '主角');
+  assert.equal(欲步.骰点.length, 2, '欲系原生招式仍保留季伯常双骰');
+
+  await battle.执行战斗回合(票据(), '觉醒技能:fire.spark');
+  const 后 = 末层();
+  assert.equal(后.人物.季伯常.实力._技能进度['拟态:fire.spark'].经验, 110);
+  assert.equal(后.人物.季伯常.实力._技能进度['fire.spark'].经验, 600, '拟态熟练不写入同编号的本命进度');
+  assert.ok(后.战斗.战报.some(步 => 步.行动者 === '主角' && 步.行动 === '火星引燃' && 步.技能效果 === true));
+});
+
 test('NPC按自身目录和当前生命选择，危重优先恢复、平时优先强招', async () => {
   const { battle, 末层, 票据 } = 模拟();
   const s = 末层();

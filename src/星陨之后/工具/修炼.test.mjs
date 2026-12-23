@@ -40,6 +40,7 @@ test('正式构件的底栏保留战外练习选择、结果提示和执行入�
   assert.match(底栏, /界面\.名\);/);
   assert.match(底栏, /项\.锁定原因/);
   assert.match(底栏, /重新启用对应功法后恢复/);
+  assert.match(底栏, /项\.来源 === '拟态' \? '（拟态）'/);
 });
 
 function 状态() {
@@ -655,7 +656,10 @@ test('预定义觉醒技能按本命系与阶位解锁，成长改变数值而�
   assert.equal(满.下一阶, undefined, '十一阶已是末档');
   assert.equal(api.读取觉醒技能(人, 主, [主]).every(项 => 项.系 === '火'), true, '欲系许可不覆盖实际主异能');
   人.实力.主异能 = { 系别ID: 'desire', 品级: '神阶' };
-  assert.equal(api.读取觉醒技能(人, 主, [主]).every(项 => 项.系 === '欲'), true);
+  const 欲系全 = api.读取觉醒技能(人, 主, [主]);
+  assert.equal(欲系全.filter(项 => 项.来源 === '本命').length, 6);
+  assert.equal(欲系全.filter(项 => 项.来源 === '本命').every(项 => 项.系 === '欲'), true);
+  assert.equal(欲系全.filter(项 => 项.来源 === '拟态').every(项 => 项.系 !== '欲'), true);
   assert.equal(api.读取觉醒技能(人, 主, []).length, 0, '未获许可不能用欲系或神阶');
   assert.equal(api.读取觉醒技能({ 实力: { 阶位: 2 } }, 主, []).length, 0);
 });
@@ -732,7 +736,7 @@ test('十三觉醒系各有独立目录，稳定编号唯一且固定阶位解�
     assert.ok(组.some(项 => 项.解锁 === 1) && 组.some(项 => 项.解锁 === 4) && 组.some(项 => 项.解锁 > 4), 名);
     const 人 = { 实力: { 阶位: 1, 主异能: { 名称: 名, 系别: 名 } } };
     const 人名 = 名 === '欲' ? '季伯常' : '测试';
-    assert.ok(api.读取觉醒技能(人, 人名, 名 === '欲' ? [人名] : []).filter(项 => 项.已解锁).length === 1);
+    assert.ok(api.读取觉醒技能(人, 人名, 名 === '欲' ? [人名] : []).filter(项 => 项.已解锁 && 项.系 === 名).length === 1);
     assert.equal(api.读取觉醒技能({ ...人, 实力: { ...人.实力, 阶位: 0 } }, 人名, 名 === '欲' ? [人名] : []).filter(项 => 项.已解锁).length, 0);
   }
   assert.equal(api.读取觉醒技能目录().find(项 => 项.编号 === 'fire.spark').名称, '火星引燃');
@@ -893,6 +897,35 @@ test('战外练习副异能招式按自己的低速系数累计，旧票据不�
   assert.ok(后.记录.技能外勤.事实.includes('+0.1 点'));
   assert.throws(() => env.api.技能外勤执行(初.票据, '练习', env.api.技能外勤指纹(预), 'ice.shard'), /状态已变化/);
   assert.equal(env.读().人物[主].实力._技能进度['ice.shard'].经验, 1);
+});
+
+test('欲系战外练习拟态只写独立进度，票据绑定来源与进度键', async () => {
+  const s = Object.assign(状态(), { 全局: { 当前路线: 主, 结构版本: 2, 欲系觉醒者: [主] } });
+  Object.assign(s.人物[主].能力池, { 灵气值: 20, 体力: 50, 灵气上限: 50 });
+  s.人物[主].生存 = { 饱食度: 100, 水分: 100, 理智: 100 };
+  Object.assign(s.人物[主].实力, { 阶位: 1, 主异能: { 系别ID: 'desire', 品级: 'D' }, 副异能: {},
+    _技能进度: { 'fire.spark': { 经验: 600 }, '拟态:fire.spark': { 经验: 100 } } });
+  s.聚落.建筑系统.最后结算日 = 500;
+  s.世界.天数 = 97;
+  const env = 环境(s), 初 = env.api.技能外勤查看(env.读(), env.楼.length - 1);
+  const 火球 = 初.可练习.find(项 => 项.编号 === 'fire.spark');
+  assert.ok(火球);
+  assert.equal(火球.来源, '拟态');
+  assert.equal(火球.进度键, '拟态:fire.spark');
+  assert.equal(初.可练习.filter(项 => 项.编号 === 'fire.spark').length, 1);
+  const 预 = env.api.技能外勤预览(env.读(), 初.票据, '练习', 'fire.spark');
+  assert.equal(预.原因.length, 0);
+  assert.equal(预.目标来源, '拟态');
+  assert.equal(预.进度键, '拟态:fire.spark');
+  assert.equal(预.经验系数, 1);
+  assert.notEqual(env.api.技能外勤指纹(预), env.api.技能外勤指纹({ ...预, 进度键: 'fire.spark' }));
+  await env.api.技能外勤执行(初.票据, '练习', env.api.技能外勤指纹(预), 'fire.spark');
+  const 后 = env.读();
+  assert.equal(后.人物[主].实力._技能进度['拟态:fire.spark'].经验, 102);
+  assert.equal(后.人物[主].实力._技能进度['fire.spark'].经验, 600);
+  assert.equal(后.记录.技能外勤.目标, 'fire.spark');
+  assert.ok(后.记录.技能外勤.事实.includes('+0.2 点'));
+  assert.throws(() => env.api.技能外勤执行(初.票据, '练习', env.api.技能外勤指纹(预), 'fire.spark'), /状态已变化/);
 });
 
 test('治疗和凝水按固定价回血产水，凝水进入当前主角的随身库存', () => {

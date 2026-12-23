@@ -95,7 +95,7 @@
       <label>战外用途<select data-skill-action="choose">${可用.map(项 =>
         `<option value="${esc(项.类型)}"${资料.选择 === 项.类型 ? ' selected' : ''}>${esc(项.类型)}</option>`).join('')}</select></label>
       ${资料.选择 === '练习' ? `<label>练习招式<select data-skill-action="practice-choose">${资料.练技.map(项 =>
-        `<option value="${esc(项.编号)}"${资料.练习招式 === 项.编号 ? ' selected' : ''}>${esc(项.名称)} · ${esc(项.熟练.名称)} ${esc((项.熟练.经验 / 10).toFixed(1))} 点</option>`).join('')}</select></label>` : ''}
+        `<option value="${esc(项.编号)}"${资料.练习招式 === 项.编号 ? ' selected' : ''}>${esc(项.名称)}${项.来源 === '拟态' ? '（拟态）' : ''} · ${esc(项.熟练.名称)} ${esc((项.熟练.经验 / 10).toFixed(1))} 点</option>`).join('')}</select></label>` : ''}
       ${资料.选择 === '练习' && 资料.固定训练.some(项 => 项.编号 === 资料.练习招式) ? `<div class="sub">${esc(资料.固定训练.find(项 => 项.编号 === 资料.练习招式).说明)} ${esc(资料.固定训练.find(项 => 项.编号 === 资料.练习招式).用途)}</div>` : ''}
       ${资料.选择 === '急救' ? `<label>随身药品<select data-skill-action="aid-choose">${资料.药品.map(项 =>
         `<option value="${esc(项.键)}"${资料.急救药品 === 项.键 ? ' selected' : ''}>${esc(项.名称)} · 余 ${esc(项.数量)}</option>`).join('')}</select></label>` : ''}
