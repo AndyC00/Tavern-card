@@ -5,6 +5,7 @@ import _ from 'lodash';
 import { z } from 'zod';
 import { buildCard } from './打包.mjs';
 import { 初始化建筑系统 } from '../共用/建筑引擎.ts';
+import { 开局阶位数值 } from '../共用/阶位成长.ts';
 
 const { data } = buildCard();
 const 脚本 = data.extensions.tavern_helper.scripts;
@@ -648,18 +649,18 @@ test('战外调息扣时间、回灵气并留下可核回执，旧票据不能�
   const 预 = env.api.技能外勤预览(env.读(), 初.票据, '调息');
   assert.equal(预.原因.length, 0);
   assert.equal(预.灵气成本, 0);
-  assert.equal(预.分钟, 10);
+  assert.equal(预.分钟, 30);
   await env.api.技能外勤执行(初.票据, '调息', env.api.技能外勤指纹(预));
   const 后 = env.读();
-  assert.ok(后.人物[主].能力池.灵气值 > 20, JSON.stringify({ 池: 后.人物[主].能力池, 记: 后.记录?.技能外勤, 时: 后.世界.时间 }));
-  assert.equal(后.世界.时间, '10:25');
+  assert.equal(后.人物[主].能力池.灵气值, 26);
+  assert.equal(后.世界.时间, '10:45');
   assert.equal(后.记录.技能外勤.动作, '调息');
   assert.equal(后.记录.技能外勤.主角, 主);
   assert.throws(() => env.api.技能外勤执行(初.票据, '调息', env.api.技能外勤指纹(预)), /状态已变化/);
   assert.equal(env.读().人物[主].能力池.灵气值, 后.人物[主].能力池.灵气值);
 });
 
-test('治疗花双倍灵气回血，凝水进入不同主角的随身库存并可回滚载重失败', () => {
+test('治疗和凝水按固定价回血产水，凝水进入当前主角的随身库存', () => {
   const { api, 读 } = 环境();
   const s = 状态();
   s.全局.结构版本 = 2;
@@ -682,6 +683,45 @@ test('治疗花双倍灵气回血，凝水进入不同主角的随身库存并�
   const 新水 = Object.values(水.物资.库存).find(项 => 项.名称 === '凝水');
   assert.ok(新水);
   assert.equal(新水.归属, 主);
-  assert.ok(新水.数量 >= 2);
+  assert.equal(新水.数量, 9);
   assert.equal(Object.values(s.物资.库存).some(项 => 项.名称 === '凝水'), false);
+});
+
+test('恢复时长、标准灵气比例、理智与凝水产水表按批准数值增长', () => {
+  const s = 状态(), 人 = s.人物[主];
+  const { api } = 环境(s);
+  s.全局.结构版本 = 2;
+  Object.assign(人.生存, { 理智: 50, 饱食度: 100, 水分: 100 });
+  Object.assign(人.能力池, { 生命: 84, 灵气值: 0, 灵气上限: 68 });
+  Object.assign(人.实力, { 阶位: 4, 主异能: { 名称: '清溪水', 品级: 'D', 系别: '水', 小系: '水' } });
+  const 算 = (动作, 额 = {}) => {
+    const 预 = { ...api.技能外勤预览(s, undefined, 动作), ...额 };
+    return { 预, 后: api.技能外勤计算(s, 动作, { ...预, 原因: [] }) };
+  };
+  for (const [动作, 分钟, 灵气] of [['调息', 30, 7], ['打坐', 120, 17], ['安全休息', 240, 34], ['睡眠', 480, 68]]) {
+    const { 预, 后 } = 算(动作);
+    assert.equal(预.分钟, 分钟);
+    assert.equal(后.人物[主].能力池.灵气值, 灵气);
+    assert.equal(后.人物[主].能力池.生命, 84, '恢复灵气不附赠治疗');
+  }
+  assert.equal(算('治疗').后.人物[主].能力池.生命, 98);
+  assert.equal(算('治疗').后.人物[主].能力池.灵气值, 0);
+  for (const [阶, 理智] of [[2, 60], [6, 68], [10, 70]]) {
+    Object.assign(人.实力, { 阶位: 阶, 主异能: { 名称: '澄心', 品级: 'D', 系别: '精神', 小系: '精神' } });
+    assert.equal(算('安神').预.安神量, 理智 - 50);
+  }
+  const 预期 = [6, 9, 13, 18, 25, 35, 42, 49, 56, 63];
+  Object.assign(人.实力, { 主异能: { 名称: '清溪水', 品级: 'D', 系别: '水', 小系: '水' } });
+  for (const [索引, 数量] of 预期.entries()) {
+    Object.assign(人.能力池, { 灵气值: 99 });
+    Object.assign(人.实力, { 阶位: 索引 + 1 });
+    const { 预, 后 } = 算('凝水');
+    assert.equal(预.分钟, 60);
+    assert.equal(预.灵气成本, Math.ceil(开局阶位数值(索引 + 1).池.灵气上限 * 0.25));
+    assert.equal(预.产物数量, 数量);
+    const 水 = Object.values(后.物资.库存).find(项 => 项.名称 === '凝水');
+    assert.equal(水.数量, 数量);
+    assert.equal(水.归属, 主);
+    assert.equal(水.位置, '随身');
+  }
 });

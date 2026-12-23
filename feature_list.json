@@ -516,9 +516,9 @@
     },
     {
       "id": "CARD-SKILL-PREDEF-A",
-      "name": "预定义觉醒技能：A 批增量原型（非完整批准计划）",
-      "description": "已落地批准计划的一小块可运行增量：固定目录、阶位成长、新结构字段拦截、战斗与通用战外恢复。标准身份、熟练度、组合拟态、可信学习、NPC技能与新开局隔离等完整 A 批要求仍未实现。",
-      "status": "awaiting_manual",
+      "name": "预定义觉醒技能：A 批新版基础玩法",
+      "description": "按已批准计划交付完整 A 批。当前已有固定13系目录、阶位数值成长、新结构技能字段保护、战斗与战外入口；标准身份、熟练度、组合拟态、可信学习、完整战外恢复、NPC策略与旧链审计仍在补齐，尚未进入 B 批。",
+      "status": "in_progress",
       "scope": ["src/星陨之后", "qa/星陨之后/觉醒技能.md"],
       "dependencies": [],
       "acceptance": [
@@ -528,10 +528,10 @@
       ],
       "required_gates": ["local", "host"],
       "evidence": [
-        { "gate": "local", "command": "pnpm.cmd check（2026-12-23，539项逻辑、30项QA自检、27项Harness一致；移除登记入口与旧聊天变量招式来源后战斗23项通过；800场/系/阶模拟）", "result": "PASS", "record": "qa/星陨之后/觉醒技能.md" },
+        { "gate": "local", "command": "pnpm.cmd check（2026-12-23，543项逻辑、30项QA自检、27项Harness一致；恢复/凝水批准数值、NPC自身资源启发式、战斗状态保存重开定向回归；正式PNG 2C80EB119C479D04F469757211DA2275F63E3274363131B04D35CBA1ABF01DDD）", "result": "PASS", "record": "qa/星陨之后/觉醒技能.md" },
         { "gate": "host", "command": "qa/星陨之后/觉醒技能.md 的 TauriTavern 人工验收", "result": "NOT_RUN", "record": "qa/星陨之后/觉醒技能.md" }
       ],
-      "next_step": "等用户指定可消耗的专用 TauriTavern 资料，用同版 PNG 验证开局、阶位解锁、战斗反馈、战外操作与持久化。"
+      "next_step": "先实现统一技能报价/稳定身份与逐招参数表，再补熟练度、可信学习、组合拟态、NPC策略与旧链退役；保留真机未验，不进入B批。"
     },
     {
       "id": "CARD-SKILL-PREDEF-B",

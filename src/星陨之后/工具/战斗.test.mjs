@@ -18,7 +18,7 @@ runInNewContext(结构脚本.replace(/^import .*\r?\n/m, '').replace(/^export /g
 const testCode = 结算脚本.replace(
   /  if \(typeof \$ === 'function'\) \$\(\(\) => \{ 挂载\(\); \}\); else 挂载\(\);/,
   `  globalThis.battle = { 基础战斗动作, 读取战斗单位, 结算单挑, 战斗判定, 查看战斗, 开始战斗,
-    执行战斗回合, 重写战斗正文, 强制终止战斗, 补录实际遭遇, 恢复脚本战斗, 挂战斗服务, 挂装备服务, 战斗装备加成, 保护装备状态, 恢复受保护, 读快照变量 };`,
+    执行战斗回合, 重写战斗正文, 强制终止战斗, 补录实际遭遇, 恢复脚本战斗, 挂战斗服务, 挂装备服务, 战斗装备加成, 保护装备状态, 恢复受保护, 读快照变量, 对手固定招式, 临时对手本命 };`,
 );
 
 function 模拟(路线 = '陆知行') {
@@ -204,6 +204,46 @@ test('对外战斗服务没有登记入口，新结构主角与对手各自使�
   assert.equal(模拟状态.请求.length, 0);
 });
 
+test('NPC按自身目录和当前生命选择，危重优先恢复、平时优先强招', async () => {
+  const { battle, 末层, 票据 } = 模拟();
+  const s = 末层();
+  s.全局.结构版本 = 2;
+  Object.assign(s.人物.对练者.实力, { 阶位: 10, 主异能: { 小系: '火' } });
+  delete s.人物.对练者.实力.技能;
+  const 人 = s.人物.对练者;
+  const 敌 = battle.读取战斗单位('对练者', 人);
+  const 平时 = battle.对手固定招式(s, 敌, 人).map(招 => 招.名称);
+  assert.equal(平时[0], '赤流焚刃');
+  assert.ok(平时.includes('薪尽火传'));
+  assert.ok(平时.indexOf('赤流焚刃') < 平时.indexOf('流焰护体'));
+  敌.能力池.生命 = 39;
+  assert.equal(battle.对手固定招式(s, 敌, 人)[0].名称, '薪尽火传');
+  敌.能力池.灵气值 = 0;
+  敌.能力池.体力 = 0;
+  assert.equal(battle.对手固定招式(s, 敌, 人)[0].名称, '薪尽火传');
+  battle.挂战斗服务();
+  人.能力池.生命 = 39;
+  Object.assign(s.人物.陆知行.实力, { 主异能: { 名称: '烈焰', 系别: '元素系', 品级: 'D' } });
+  delete s.人物.陆知行.实力.技能;
+  await battle.开始战斗(票据(), '人物:对练者');
+  await battle.执行战斗回合(票据(), '觉醒技能:fire.spark');
+  assert.ok(末层().战斗.战报.some(步 => 步.行动者 === '对手' && 步.行动 === '薪尽火传'));
+});
+
+test('临时遭遇按名称匹配固定流派，不采信自定招式也能实际出招', async () => {
+  const { battle, 末层, 票据, 最后 } = 模拟();
+  battle.挂战斗服务();
+  const s = 末层();
+  s.全局.结构版本 = 2;
+  Object.assign(s.人物.陆知行.实力, { 主异能: { 名称: '烈焰', 系别: '元素系', 品级: 'D' }, 技能: { 自定杀招: { 类型: '攻击' } } });
+  await battle.开始战斗(票据(), '自定义', '焰尾异兽');
+  await battle.执行战斗回合(票据(), '觉醒技能:fire.spark');
+  const 后 = 末层();
+  assert.ok(后.战斗.战报.some(步 => 步.行动者 === '对手' && 步.行动 === '火星引燃'));
+  assert.equal(后.战斗.战报.some(步 => 步.行动 === '自定杀招'), false);
+  assert.match(最后().message, /火星引燃/);
+});
+
 test('结构版本2不采信模型新增的技能、自定义能力或灵气改写', () => {
   const { battle, 末层 } = 模拟();
   const 前 = structuredClone(末层());
@@ -371,9 +411,10 @@ test('自定义名称开战，临时对手沿用战斗流程', async () => {
   assert.equal(末层().战斗.对手.阶位, 末层().人物.陆知行.实力.阶位);
   assert.match(最后().message, /陆知行的幻影 &lt;假面&gt;/);
 
+  const 对手生命 = 末层().战斗.对手.能力池.生命;
   await battle.执行战斗回合(票据(), '攻击');
   assert.equal(末层().战斗.回合, 1);
-  assert.ok(末层().战斗.对手.能力池.生命 < 100);
+  assert.ok(末层().战斗.对手.能力池.生命 < 对手生命);
   assert.deepEqual(Object.keys(末层().人物), 人物名单);
   assert.equal(模拟状态.请求.length, 0);
   await battle.重写战斗正文(票据());
@@ -685,6 +726,28 @@ test('双方装备影响战果，耐久保存在操作楼且重写正文不会�
   await battle.执行战斗回合(票据(), '攻击');
   assert.equal(末层().战斗.战报[0].伤害, 20);
   assert.equal(末层().战斗.战报[0].装备, undefined);
+});
+
+test('保存重开保留技能战报明细、异常层数与整场治疗计数', async () => {
+  const { battle, 末层, 票据 } = 模拟();
+  const 初 = 末层();
+  初.全局.结构版本 = 2;
+  Object.assign(初.人物.陆知行.实力, { 主异能: { 名称: '烈焰', 系别: '元素系', 品级: 'D' } });
+  delete 初.人物.陆知行.实力.技能;
+  初.人物.对练者.实力.主异能 = { 小系: '火' };
+  delete 初.人物.对练者.实力.技能;
+  await battle.开始战斗(票据(), '人物:对练者');
+  await battle.执行战斗回合(票据(), '觉醒技能:fire.spark');
+  const s = 末层();
+  s.战斗.状态 = { 主角: { 灼烧: { 层: 2, 余: 1 } }, 对手: { 再生: { 层: 1, 余: 2 } }, 已恢复: 5 };
+  Object.assign(s.战斗.战报[0], {
+    治疗: 12, 自损: 3, 吸血: 2, 返还灵气: 4, 返还体力: 1,
+    再生: 4, 灼烧: 7, 异常: ['灼烧+1'],
+  });
+  const 重开 = Schema.parse(JSON.parse(JSON.stringify(s)));
+  assert.deepEqual(重开.战斗.状态, s.战斗.状态);
+  assert.deepEqual(重开.战斗.战报, s.战斗.战报);
+  assert.deepEqual(Schema.parse(重开), 重开);
 });
 
 test('跨阶折扣、防御叠加与饰品判定上限按固定骰序结算', () => {
