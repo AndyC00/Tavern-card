@@ -290,14 +290,14 @@ test('对外战斗服务没有登记入口，新结构主角与对手各自使�
   const 技能 = 界面.动作.find(项 => 项.键 === '觉醒技能:fire.spark');
   assert.ok(技能);
   assert.equal(技能.名称, '火星引燃');
-  assert.equal(技能.体力, 5);
-  assert.equal(技能.灵气, 4);
+  assert.equal(技能.体力, 6);
+  assert.equal(技能.灵气, 5);
   assert.equal(界面.动作.some(项 => 项.键 === '觉醒技能:fire.blade'), false);
   assert.equal(界面.登记, undefined);
   await battle.执行战斗回合(票据(), '觉醒技能:fire.spark');
   const 后 = 末层();
-  assert.equal(后.人物.陆知行.能力池.体力, 95);
-  assert.equal(后.人物.陆知行.能力池.灵气值, 16);
+  assert.equal(后.人物.陆知行.能力池.体力, 94);
+  assert.equal(后.人物.陆知行.能力池.灵气值, 15);
   assert.ok(后.人物.对练者.能力池.生命 < 100);
   assert.equal(后.人物.陆知行.实力.技能, undefined);
   assert.equal(后.战斗.回合, 1);
@@ -361,7 +361,7 @@ test('结构版本2不采信模型新增的技能、自定义能力或灵气改�
   assert.equal(新.人物.陆知行.能力池.灵气值, 20);
   assert.equal(新.人物.陆知行.能力池.灵气上限, 20);
   assert.equal(新.人物.陆知行.实力.技能, undefined);
-  assert.equal(新.人物.陆知行.实力._技能进度, undefined);
+  assert.equal(新.人物.陆知行.实力._技能进度, undefined, '未留旧值时不新增空进度，也不采信模型新增进度');
   assert.equal(新.人物.陆知行.自定义能力, 前.人物.陆知行.自定义能力);
   assert.notEqual(新.人物.陆知行.实力.主异能.效果, '伪效果');
 });

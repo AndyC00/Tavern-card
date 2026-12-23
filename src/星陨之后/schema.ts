@@ -308,6 +308,7 @@ const 人物 = object({
     功法: text('无'),
     规则感悟: record(object({ 系别: text(''), 档位: pick(['初窥', '入微', '小成', '大成', '圆满'], '初窥'), 主规则: flag(false) })),
     技能: record(技能),
+    _技能进度: z.record(z.string(), object({ 经验: number(0, 0, 3000) })).optional(), // 【脚本】战斗与学习的十分点经验，只按可信前态恢复
   }),
   装备: object({ 武器: text('无'), 防具: text('无'), 饰品1: text('无'), 饰品2: text('无') }),  // 填库存物品的键
   伤势: record(object({ 部位: pick(部位, '全身'), 等级: pick(伤势等级, '轻伤'), 描述: text(''), 受伤天数: number(0) })),
@@ -617,6 +618,7 @@ const 战斗 = z.object({
     骰点: list(number(1, 1, 100)), 修正: signed(0, -60, 60), 判定: z.string(),
     伤害: number(0), 体力: signed(0, -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER),
     灵气: signed(0, -Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER),
+    技能效果: z.boolean().optional(), 有效防护: z.number().int().nonnegative().optional(),
     装备: z.array(z.object({
       物品键: z.string(), 名称: z.string(), 槽位: z.enum(['武器', '防具', '饰品1', '饰品2']),
       加成: z.number().min(0).max(35), 耐久前: percent(), 耐久后: percent(),

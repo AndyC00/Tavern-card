@@ -41,7 +41,10 @@
     if (前.全局?.结构版本 === 2) {
       for (const [名, 人] of Object.entries(stat.人物 ?? {})) {
         if (!plain(人) || !plain(人.实力)) continue;
-        delete 人.实力.技能; delete 人.实力._技能进度; delete 人.自定义能力;
+        delete 人.实力.技能; delete 人.自定义能力;
+        const 原进度 = 前.人物?.[名]?.实力?._技能进度;
+        if (plain(原进度)) 人.实力._技能进度 = clone(原进度);
+        else delete 人.实力._技能进度;
         const 原池 = 前.人物?.[名]?.能力池;
         if (plain(人.能力池) && plain(原池)) {
           人.能力池.灵气值 = 原池.灵气值;

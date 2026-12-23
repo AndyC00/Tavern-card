@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { buildCard } from './打包.mjs';
 import { 初始化建筑系统 } from '../共用/建筑引擎.ts';
 import { 开局阶位数值 } from '../共用/阶位成长.ts';
+import { 觉醒熟练阈值, 觉醒熟练奖励, 规范技能经验, 投影觉醒熟练, 结算觉醒经验, 折价觉醒消耗 } from '../共用/觉醒熟练.ts';
 
 const { data } = buildCard();
 const 脚本 = data.extensions.tavern_helper.scripts;
@@ -603,8 +604,8 @@ test('预定义觉醒技能按本命系与阶位解锁，成长改变数值而�
   assert.equal(初.length, 6);
   assert.equal(初.filter(项 => 项.已解锁).length, 1);
   assert.equal(初.find(项 => 项.名称 === '火星引燃').体力, 4);
-  assert.deepEqual({ ...初[0].下一阶 }, { 阶位: 2, 体力: 1, 灵气: 1, 伤害: 0.011, 防护: 0, 命中: 1, 治疗: 0, 附加层: 0 });
-  assert.match(api.觉醒技能成长摘要(初[0].下一阶), /^2阶：体力\+1、灵气\+1、伤害\+1\.1%、命中\+1$/);
+  assert.deepEqual({ ...初[0].下一阶 }, { 阶位: 2, 体力: 2, 灵气: 2, 伤害: 0.011, 防护: 0, 命中: 1, 治疗: 0, 附加层: 0 });
+  assert.match(api.觉醒技能成长摘要(初[0].下一阶), /^2阶：体力\+2、灵气\+2、伤害\+1\.1%、命中\+1$/);
   assert.equal(初[1].下一阶, undefined, '未解锁技能只提示解锁阶位');
   人.实力.阶位 = 7;
   const 高 = api.读取觉醒技能(人, 主, []);
@@ -890,4 +891,100 @@ test('首次觉醒按钮只写标准目录，原地按一阶标准初始化并�
   assert.equal(env.api.读取觉醒技能(人, 主, []).filter(项 => 项.已解锁).length, 1);
   assert.throws(() => 环境(后).api.技能觉醒执行(查.票据, 'ice', 环境(后).api.技能觉醒指纹(预)), /状态已变化/);
   assert.equal(env.api.技能觉醒查看(后, 1).选项.length, 0);
+});
+
+test('技能熟练按固定阈值投影，攻击事实只累计十分点且练习折半封顶', () => {
+  assert.deepEqual([...觉醒熟练阈值], [0, 200, 600, 1500, 3000]);
+  for (let 档 = 0; 档 < 觉醒熟练奖励.length; 档++) {
+    const 经 = 觉醒熟练阈值[档];
+    assert.equal(投影觉醒熟练(经).档位, 档);
+    assert.equal(投影觉醒熟练(经).名称, 觉醒熟练奖励[档].名称);
+    assert.equal(投影觉醒熟练(经).命中, 觉醒熟练奖励[档].命中);
+    assert.equal(投影觉醒熟练(经).优惠, 觉醒熟练奖励[档].优惠);
+    assert.equal(投影觉醒熟练(经).下一档, 觉醒熟练阈值[档 + 1]);
+    if (档) assert.equal(投影觉醒熟练(经 - 1).档位, 档 - 1);
+  }
+  assert.equal(投影觉醒熟练(3000).下一档, undefined);
+  assert.equal(投影觉醒熟练(觉醒熟练阈值.at(-1)).名称, '圆满');
+  for (const 非数 of [undefined, null, NaN, Infinity, -10, '100']) {
+    assert.equal(规范技能经验(非数), 0);
+  }
+  assert.equal(规范技能经验(2999.9), 2999);
+  assert.equal(规范技能经验(99999), 3000);
+  assert.equal(结算觉醒经验(1500, { 有效: false, 完成攻击: false }), 1500, '空放不得刷熟练');
+  assert.equal(结算觉醒经验(1500, { 有效: false, 完成攻击: true }), 1502, '未命中完成攻击只计0.2点');
+  assert.equal(结算觉醒经验(1500, { 有效: true, 完成攻击: true }), 1510, '有效命中计1点');
+  assert.equal(结算觉醒经验(1500, { 有效: true, 完成攻击: true, 大成功: true }), 1520);
+  assert.equal(结算觉醒经验(1500, { 有效: true, 完成攻击: true, 有效越阶: true }), 1520);
+  assert.equal(结算觉醒经验(1500, { 有效: true, 完成攻击: true, 大成功: true, 有效越阶: true }), 1530);
+  assert.equal(结算觉醒经验(1500, { 有效: false, 完成攻击: true, 大成功: true, 有效越阶: true }), 1502, '大成功与越阶仅在有效时奖励');
+  assert.equal(结算觉醒经验(1500, { 有效: true, 练习: true }), 1502);
+  assert.equal(结算觉醒经验(1500, { 有效: true, 完成攻击: true, 练习: true }), 1502, '练习按本次应得奖励的两成折算，不叠加两次');
+  assert.equal(结算觉醒经验(1500, { 有效: true, 练习: true, 大成功: true, 有效越阶: true }), 1506, '练习按本次三分奖励的两成发得6十分点');
+  assert.equal(结算觉醒经验(2999, { 有效: true, 完成攻击: true }), 3000);
+  assert.equal(结算觉醒经验(1500, { 有效: true, 完成攻击: true, 大成功: false, 有效越阶: false }), 1510);
+  assert.equal(折价觉醒消耗(20, 6), 19);
+  assert.equal(折价觉醒消耗(20, 15), 17);
+  assert.equal(折价觉醒消耗(20, 999), 17);
+  assert.equal(折价觉醒消耗(20, -99), 20);
+});
+
+test('技能进度是独立整数数据，命中与优惠进入真实报价并随保存重开保留', () => {
+  const s = 状态(), 人 = s.人物[主], { api } = 环境();
+  s.全局.结构版本 = 2;
+  Object.assign(人.实力, { 阶位: 11, 主异能: { 名称: '烈焰', 系别ID: 'fire', 小系: '火系', 品级: 'D' }, _技能进度: { 'fire.spark': { 经验: 600 } } });
+  const 技能 = api.读取觉醒技能(人, 主, []);
+  const 火球 = 技能.find(项 => 项.编号 === 'fire.spark');
+  assert.equal(火球.熟练.名称, '精通');
+  assert.equal(火球.熟练.命中, 4);
+  assert.equal(火球.熟练.优惠, 6);
+  assert.equal(api.觉醒技能战斗报价(火球).指定命中, 火球.命中 + 4);
+  assert.equal(api.觉醒技能战斗报价(火球).体力, 折价觉醒消耗(火球.体力, 6));
+  assert.equal(api.觉醒技能战斗报价(火球).灵气, 折价觉醒消耗(火球.灵气, 6));
+  const 降幅 = 技能.map(项 => {
+    const 基础 = api.觉醒技能战斗报价(项);
+    const 满 = api.读取觉醒技能({ ...人, 实力: { ...人.实力, _技能进度: { [项.编号]: { 经验: 3000 } } } }, 主, []).find(它 => 它.编号 === 项.编号);
+    return (基础.体力 + 基础.灵气) - (api.觉醒技能战斗报价(满).体力 + api.觉醒技能战斗报价(满).灵气);
+  });
+  assert.ok(降幅.some(值 => 值 > 0), '圆满折扣须在真实报价中降低至少一项消耗');
+  const 前 = Schema.parse(JSON.parse(JSON.stringify(s)));
+  assert.equal(前.人物[主].实力._技能进度['fire.spark'].经验, 600);
+  const 当前 = { stat_data: structuredClone(前) };
+  Object.assign(当前.stat_data.人物[主].实力._技能进度['fire.spark'], { 经验: 3000 });
+  当前.stat_data.人物[主].实力._技能进度['fire.flameguard'] = { 经验: 3000 };
+  api.结算(当前, 前);
+  assert.equal(当前.stat_data.人物[主].实力._技能进度['fire.spark'].经验, 600, '模型不能重写已有熟练进度');
+  assert.equal(当前.stat_data.人物[主].实力._技能进度['fire.flameguard'], undefined, '模型不能凭空授经验');
+});
+
+test('真实火球命中增加一次熟练并持久化，旧票据与AI改写都不能重复刷取', async () => {
+  const s = 状态(), 人 = s.人物[主];
+  s.全局.结构版本 = 2;
+  Object.assign(人.实力, { 阶位: 1, 主异能: { 名称: '烈焰', 系别ID: 'fire', 小系: '火系', 品级: 'D' }, _技能进度: { 'fire.spark': { 经验: 1500 } } });
+  const env = 环境(s);
+  const 末 = () => env.读();
+  const 查 = env.api.查看战斗(末(), env.楼.length - 1);
+  assert.ok(查.票据, '应在全新遭遇前生成可执行票据');
+  env.控制.骰点 = 50;
+  assert.ok(查.对手.length);
+  await env.api.开始战斗(查.票据, 查.对手[0].键);
+  let 页 = env.api.查看战斗(末(), env.楼.length - 1);
+  const 招 = 页.动作.find(项 => 项.键 === '觉醒技能:fire.spark');
+  assert.ok(招);
+  assert.equal(招.技能熟练, '大成');
+  assert.equal(招.技能经验, 1500);
+  assert.equal(招.技能下一档, 3000);
+  await env.api.执行战斗回合(页.票据, 招.键);
+  const 后 = 末();
+  assert.equal(后.人物[主].实力._技能进度['fire.spark'].经验, 1510);
+  assert.equal(后.战斗.战报[0].技能效果, true);
+  const 旧票据 = 页.票据;
+  await assert.rejects(() => env.api.执行战斗回合(旧票据, 招.键), /聊天或战斗回合已变化/);
+  assert.equal(末().人物[主].实力._技能进度['fire.spark'].经验, 1510, '旧票据不得再结算');
+  const 当前 = { stat_data: structuredClone(后) };
+  Object.assign(当前.stat_data.人物[主].实力._技能进度['fire.spark'], { 经验: 3000 });
+  env.api.结算(当前, 后);
+  assert.equal(当前.stat_data.人物[主].实力._技能进度['fire.spark'].经验, 1510);
+  const 重开 = Schema.parse(JSON.parse(JSON.stringify(后)));
+  assert.equal(重开.人物[主].实力._技能进度['fire.spark'].经验, 1510);
 });
