@@ -128,6 +128,34 @@ test('水系三支援招使用整数防护和治疗基点，保留迟滞、再�
   }
 });
 
+test('火系三支援招使用整数防护和治疗基点，保留灼烧成长与再生', () => {
+  const 目录 = 读取觉醒技能目录();
+  const 报价 = (编号, 阶位) => {
+    const 技能 = 计算觉醒技能(目录.find(项 => 项.编号 === 编号), 阶位);
+    return 技能.已解锁 ? 觉醒技能战斗报价(技能) : undefined;
+  };
+  assert.equal(报价('fire.flameguard', 1), undefined);
+  for (const [阶位, 体力, 灵气, 基点, 防护] of [[2, 6, 5, 3000, .30], [4, 7, 7, 3340, .334], [5, 8, 7, 3510, .351], [10, 12, 12, 4360, .436]]) {
+    const 招 = 报价('fire.flameguard', 阶位);
+    assert.deepEqual([招.体力, 招.灵气, 招.指定防护, 招.附加], [体力, 灵气, 防护, '灼烧']);
+    assert.equal(计算觉醒技能(目录.find(项 => 项.编号 === 'fire.flameguard'), 阶位).防护基点, 基点);
+  }
+  assert.equal(报价('fire.flameguard', 4).附加层, 1);
+  assert.equal(报价('fire.flameguard', 5).附加层, 2);
+  assert.equal(报价('fire.wall', 5), undefined);
+  for (const [阶位, 体力, 灵气, 基点, 防护, 层] of [[6, 10, 14, 4200, .42, 1], [8, 12, 17, 4540, .454, 1], [10, 15, 20, 4880, .488, 2]]) {
+    const 招 = 报价('fire.wall', 阶位);
+    assert.deepEqual([招.体力, 招.灵气, 招.指定防护, 招.附加, 招.附加层], [体力, 灵气, 防护, '灼烧', 层]);
+    assert.equal(计算觉醒技能(目录.find(项 => 项.编号 === 'fire.wall'), 阶位).防护基点, 基点);
+  }
+  assert.equal(报价('fire.ember', 9), undefined);
+  for (const [阶位, 体力, 灵气, 基点, 治疗] of [[10, 10, 20, 1800, .18], [11, 10, 20, 1800, .18]]) {
+    const 招 = 报价('fire.ember', 阶位);
+    assert.deepEqual([招.体力, 招.灵气, 招.治疗, 招.附加], [体力, 灵气, 治疗, '再生']);
+    assert.equal(计算觉醒技能(目录.find(项 => 项.编号 === 'fire.ember'), 阶位).治疗基点, 基点);
+  }
+});
+
 test('回生棘从一阶开放攻击与吸血，升阶只成长伤害而不叠加吸血比例', () => {
   const 目录 = 读取觉醒技能目录();
   const 定义 = 目录.find(项 => 项.编号 === 'heal.drain');
