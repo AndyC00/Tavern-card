@@ -528,7 +528,7 @@
       ],
       "required_gates": ["local", "host"],
       "evidence": [
-        { "gate": "local", "command": "pnpm.cmd check（2026-12-23，544项逻辑、30项QA自检、27项Harness一致；战斗报价锁定与攻击/防御/恢复/回血边界、成长预告、恢复/凝水、NPC与战斗持久化回归；正式PNG 3BD3F44EAE5495D89D233B62C8983598A6CDCCF3ED3D53B8A3E1A185225859E2）", "result": "PASS", "record": "qa/星陨之后/觉醒技能.md" },
+        { "gate": "local", "command": "pnpm.cmd check（2026-12-23，546项逻辑、30项QA自检、27项Harness一致；75条逐招十一阶参数自动导出且与落盘一致，战斗报价、成长预告、恢复/凝水、NPC与持久化回归；正式PNG 3BD3F44EAE5495D89D233B62C8983598A6CDCCF3ED3D53B8A3E1A185225859E2）", "result": "PASS", "record": "qa/星陨之后/觉醒技能.md" },
         { "gate": "host", "command": "qa/星陨之后/觉醒技能.md 的 TauriTavern 人工验收", "result": "NOT_RUN", "record": "qa/星陨之后/觉醒技能.md" }
       ],
       "next_step": "先实现统一技能报价/稳定身份与逐招参数表，再补熟练度、可信学习、组合拟态、NPC策略与旧链退役；保留真机未验，不进入B批。"

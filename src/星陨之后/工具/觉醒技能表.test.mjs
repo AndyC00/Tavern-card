@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { 导出觉醒技能参数表, 技能表阶位 } from '../共用/觉醒技能表.ts';
+import { 计算觉醒技能, 读取觉醒技能目录, 觉醒技能战斗报价 } from '../共用/觉醒技能.ts';
+
+test('参数表从正式目录导出全部技能十一阶报价，锁定阶位为空且与构件预览同步', () => {
+  const 表 = 导出觉醒技能参数表();
+  const 目录 = 读取觉醒技能目录();
+  assert.equal(表.版本, 1);
+  assert.equal(表.条目.length, 目录.length);
+  assert.equal(表.条目.length, 75);
+  assert.deepEqual(表.条目.map(项 => 项.编号), 目录.map(项 => 项.编号));
+  assert.equal(new Set(表.条目.map(项 => 项.编号)).size, 75);
+  assert.equal(new Set(表.条目.map(项 => 项.系)).size, 13);
+  for (const 项 of 表.条目) {
+    assert.deepEqual(项.阶位.map(档 => 档.阶位), [...技能表阶位]);
+    const 定义 = 目录.find(原 => 原.编号 === 项.编号);
+    assert.equal(项.名称, 定义.名称);
+    assert.equal(项.说明, 定义.说明);
+    assert.equal(项.特性, 定义.特性);
+    const 可用 = 项.阶位.filter(档 => 档.已解锁);
+    assert.equal(可用.length, 11 - 定义.解锁 + 1);
+    assert.equal(可用[0].阶位, 定义.解锁);
+    assert.equal(可用[0].参数.体力, 计算觉醒技能(定义, 定义.解锁).体力);
+    assert.equal(可用.at(-1).参数.灵气, 计算觉醒技能(定义, 11).灵气);
+    for (const 档 of 项.阶位.filter(档 => !档.已解锁)) assert.equal(档.参数, null);
+  }
+  const 火球 = 表.条目.find(项 => 项.编号 === 'fire.spark').阶位[0].参数;
+  assert.deepEqual(火球, {
+    体力: 4, 灵气: 3, 指定伤害: 0.19, 指定防护: 0, 指定命中: 5, 治疗: 0, 破甲: 0,
+    吸血: 0, 自损: 0.015, 返还灵气: 0, 返还体力: 0, 附加: '灼烧', 附加层: 1, 回复体力: 0, 回复灵气: 0,
+  });
+  const 回澜 = 表.条目.find(项 => 项.编号 === 'water.bubble').阶位[7];
+  assert.equal(回澜.阶位, 8);
+  assert.ok(回澜.参数.指定防护 > 0 && 回澜.参数.治疗 > 0 && 回澜.参数.指定伤害 === 0);
+  const 止血 = 表.条目.find(项 => 项.编号 === 'heal.close').阶位[0].参数;
+  assert.ok(止血.治疗 > 0 && 止血.回复体力 > 0 && 止血.回复灵气 > 0 && 止血.指定伤害 === 0);
+  const 落盘 = JSON.parse(readFileSync(new URL('../../../qa/星陨之后/觉醒技能参数表.json', import.meta.url), 'utf8'));
+  assert.deepEqual(落盘, JSON.parse(JSON.stringify(表)), '修改目录或报价后须重跑导出脚本，不能提交陈旧参数表');
+});
+
+test('参数表不借用锁定技能报价且攻击数值随阶位实际改变', () => {
+  const 目录 = 读取觉醒技能目录();
+  const 火球 = 目录.find(项 => 项.编号 === 'fire.spark');
+  assert.equal(觉醒技能战斗报价({ ...计算觉醒技能(火球, 1), 已解锁: false }), undefined);
+  const 一阶 = 导出觉醒技能参数表().条目.find(项 => 项.编号 === 火球.编号).阶位[0].参数;
+  const 十一阶 = 导出觉醒技能参数表().条目.find(项 => 项.编号 === 火球.编号).阶位[10].参数;
+  assert.ok(十一阶.指定伤害 > 一阶.指定伤害 && 十一阶.体力 > 一阶.体力 && 十一阶.灵气 > 一阶.灵气);
+  assert.ok(十一阶.附加层 > 一阶.附加层);
+});
