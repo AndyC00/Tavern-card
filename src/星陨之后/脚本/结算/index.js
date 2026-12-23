@@ -12,6 +12,7 @@ import { 补全变动人口分项, 读取聚落人口 } from '../../共用/聚�
 import { 读开局缺项, 开局字段待补, 开局待补操作, 保存开局缺项, 校验补全值, 开局补全是否适用 } from '../../共用/开局补全.ts'; // @inline
 import { 单一名分伴侣, 校验女性名分伴侣 } from '../../共用/名分伴侣.ts'; // @inline
 import { 突破后上限, 开局阶位数值, 发突破技能, 发开局技能, 修炼技能来源, 品级上限 } from '../../共用/阶位成长.ts'; // @inline
+import { 读取觉醒技能, 读取本命觉醒系, 规范觉醒系 } from '../../共用/觉醒技能.ts'; // @inline
 import 剧情推进系统提示 from '../../插件/剧情推进/提示词/主系统提示词.txt?raw';
 import 剧情推进用户提示 from '../../插件/剧情推进/提示词/拦截任务详细指令.txt?raw';
 import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终注入指令.txt?raw';
@@ -46,6 +47,7 @@ import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终
 // @include 装备服务.ts
 // @include 修炼判定.ts
 // @include 修炼服务.ts
+// @include 技能服务.ts
 // @include 修炼事件.ts
 // @include 命令改道.js
 // @include 玩家声明.ts
@@ -94,6 +96,7 @@ import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终
     挂纪要服务();
     挂剧情推进();
     挂修炼服务();
+    挂技能服务();
     挂MVU状态提示();
     挂空补丁结算();
     挂旧开局页恢复();
@@ -123,6 +126,7 @@ import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终
         }
         整理人物衣着(variables?.stat_data);
         改道命令(variables, commands);
+        过滤预定义技能命令(variables?.stat_data, commands);
         过滤身体记录命令(commands, 快照 ?? variables.stat_data);
         过滤建筑命令(commands, variables?.stat_data);
         库存顺序 = 读取库存顺序(commands);

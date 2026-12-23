@@ -318,6 +318,7 @@ function 恢复脚本实力(s: 状态提示记录, 前: 状态提示记录 | nul
         if (旧人?.能力池?.[键] !== undefined && !开局字段待补(前, '人物', 名, '能力池', 键)) 池[键] = 旧人.能力池[键];
       }
     }
+    if (s.全局?.结构版本 === 2) { delete 人.实力.技能; continue; }
     const 技能 = ensure(人.实力, ['技能']);
     for (const [键, 技] of Object.entries(技能)) {
       if (plain(技) && 技.来源 === 修炼技能来源 && 旧人?.实力?.技能?.[键]?.来源 !== 修炼技能来源) delete 技能[键];
@@ -344,6 +345,7 @@ function 应用剧情阶位变化(s: 状态提示记录, 前: 状态提示记录
     }
     const 五 = ensure(人.实力, ['五维']);
     五.体质 = Math.max(0, num(原.实力.五维?.体质, 10 + 原阶) + 阶 - 原阶);
+    if (s.全局?.结构版本 === 2) { delete 人.实力.技能; continue; }
     const 技能 = ensure(人.实力, ['技能']);
     for (const [键, 技] of Object.entries(技能)) {
       if (plain(技) && 技.来源 === 修炼技能来源 && num(技.技能阶位) > 阶) delete 技能[键];

@@ -110,6 +110,7 @@ function 打开手动编辑(目标: 编辑目标, 楼层: number): 编辑表单 
     ? { 组: 目标.组, 键: [`m-${crypto.randomUUID()}`], 新建: true }
     : { 组: 目标.组, 键: 目标.键 };
   const stat = 读快照变量({ type: 'message', message_id: 楼层 }).stat_data;
+  校验预定义技能编辑(stat, 目标);
   const 内容 = 读编辑内容(stat, 目标);
   const 标识 = 条目 ? [] : 目标.键.filter((_, i) => 目标.组 !== '能力池' || i === 0);
   return {
@@ -138,6 +139,14 @@ function 校验组合(目标: 编辑目标, 值: Record<string, 编辑值>) {
   }
   if (组 === '基地资料' && (!值.名称 || 值.名称 === '无')) throw Error('请输入基地名称。');
   if (组 === '建造' && Number(值.已进行天数) > Number(值.工期天数)) throw Error('已进行天数不能超过工期。');
+}
+
+function 校验预定义技能编辑(stat: 快照记录, 目标: 编辑目标) {
+  if (stat.全局?.结构版本 !== 2) return;
+  if (['技能', '自定义能力'].includes(目标.组)
+    || stat.开局?.已完成 && ['主异能', '副异能'].includes(目标.组)) {
+    throw Error('预定义觉醒版本由觉醒系、阶位和目录管理技能，不能录入、改写或删除。');
+  }
 }
 
 function 校验编辑保留建筑派工(stat: 快照记录, 分工: Record<string, number>) {
@@ -226,6 +235,7 @@ function 保存手动编辑(会话: 编辑会话, 输入: Record<string, string>
   const 选项 = { type: 'message', message_id: 楼层 } as const;
   const 变量 = 读快照变量(选项);
   const stat = 变量.stat_data;
+  校验预定义技能编辑(stat, 目标);
   const 内容 = 读编辑内容(stat, 目标);
   if (内容.原值 !== 会话.原值) throw Error('字段已变化，请重新打开后编辑。');
   const 条目 = 是聚落条目组(目标.组);

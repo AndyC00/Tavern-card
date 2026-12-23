@@ -50,7 +50,6 @@
       <div class="grid">
         <label class="f"><span>阶位</span><select id="${id('阶位')}" class="阶位选"></select></label>
         <label class="f"><span>主异能品级（${p.能.名称}）</span><select id="${id('品级')}">${opt(品级, `默认 ${p.能.品级}`)}</select></label>
-        ${是王 ? `<label class="f wide"><span>额外能力（玩家自定义）</span><textarea id="${id('自定义能力')}" placeholder="可空"></textarea></label>` : ''}
         <label class="f wide"><span>伤势 / 异常</span><input type="text" id="${id('伤势')}" placeholder="例：左腿旧伤未愈，走路微跛；轻度感染……"></label>
         ${p.名 === '沈峥' ? `<label class="f"><span>身体</span><select id="${id('身体')}">${opt(['健全', '植物人'], '由 AI 定')}</select></label>` : ''}
       </div>`;
@@ -124,4 +123,3 @@
     div.querySelector('.c-删').onclick = () => { div.remove(); 存草稿(); };
   };
   选('#加契约').onclick = () => { 加契约(); 存草稿(); };
-

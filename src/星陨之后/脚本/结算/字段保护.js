@@ -38,6 +38,21 @@
       } else if (plain(stat.聚落)) delete stat.聚落[字段];
     }
     if (!plain(前)) return;
+    if (前.全局?.结构版本 === 2) {
+      for (const [名, 人] of Object.entries(stat.人物 ?? {})) {
+        if (!plain(人) || !plain(人.实力)) continue;
+        delete 人.实力.技能; delete 人.实力._技能进度; delete 人.自定义能力;
+        const 原池 = 前.人物?.[名]?.能力池;
+        if (plain(人.能力池) && plain(原池)) {
+          人.能力池.灵气值 = 原池.灵气值;
+          人.能力池.灵气上限 = 原池.灵气上限;
+        }
+        for (const 异能 of [人.实力.主异能, ...Object.values(人.实力.副异能 ?? {})]) {
+          if (!plain(异能)) continue;
+          delete 异能.效果; delete 异能.熟练度;
+        }
+      }
+    }
     if (Object.hasOwn(前.记录 ?? {}, 'NPC删除记录')) ensure(stat, ['记录']).NPC删除记录 = clone(前.记录.NPC删除记录);
     else if (plain(stat.记录)) delete stat.记录.NPC删除记录;
     for (const ks of 受保护) { const v = get(前, ks); if (v !== undefined) set(stat, ks, clone(v)); }

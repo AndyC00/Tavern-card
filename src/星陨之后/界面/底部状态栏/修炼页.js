@@ -1,4 +1,5 @@
   let 修炼服务, 当前修炼界面;
+  let 技能服务, 当前技能界面, 当前技能动作 = '调息', 当前技能提示 = '';
   let 修炼连接提示 = '正在连接修炼脚本…';
   let 修炼界面提示 = '', 修炼续写中 = false, 展开修炼登记 = false, 展开修档 = false;
   let 修炼晶核编辑;
@@ -18,7 +19,49 @@
       console.warn('[星陨之后·修炼] 读取状态失败', error);
       当前修炼界面 = { 提示: '无法读取修炼状态。' };
     }
-    return 当前修炼界面;
+    let 技能界面 = null;
+    try {
+      技能服务 = globalThis.星陨之后_技能 ?? 技能服务;
+      if (技能服务 && !当前修炼界面?.提示) {
+        const 资料 = 技能服务.查看(s, 本楼());
+        const 可选 = 资料.动作.filter(项 => 项.解锁).map(项 => 项.类型);
+        if (!可选.includes(当前技能动作)) 当前技能动作 = 可选[0] || '调息';
+        当前技能界面 = { ...资料, 选择: 当前技能动作, 预览: 技能服务.预览(s, 资料.票据, 当前技能动作) };
+        技能界面 = 当前技能界面;
+      }
+    } catch (error) {
+      console.warn('[星陨之后·技能] 读取状态失败', error);
+      技能界面 = { 提示: '无法读取技能状态。' };
+    }
+    return { ...当前修炼界面, 技能: 技能界面 };
+  };
+
+  const 觉性技能栏 = 界面 => {
+    if (!界面?.技能) return '';
+    const 资料 = 界面.技能;
+    if (资料.提示) return `<div class="card"><b>觉醒技能 · 战外（离线预定义）</b><div class="sub">${esc(资料.提示)}</div></div>`;
+    const 预览 = 资料.预览, 可用 = 资料.动作.filter(项 => 项.解锁);
+    const 停 = !资料.票据 || Boolean(资料.锁定) || !可用.length;
+    const 强度文 = 项 => [
+      项.伤害 ? `伤害 ${Math.round(项.伤害 * 100)}%` : '', 项.防护 ? `防护 ${Math.round(项.防护 * 100)}%` : '',
+      项.治疗 ? `治疗 ${Math.round(项.治疗 * 100)}%` : '', 项.命中 ? `命中 ${项.命中 > 0 ? '+' : ''}${项.命中}` : '',
+      项.破甲 ? `破甲 ${Math.round(项.破甲 * 100)}%` : '', 项.附加 ? `${项.附加}${项.解锁 >= 8 ? '两层' : '一层'}` : '',
+    ].filter(Boolean).join(' · ');
+    const 图鉴 = 资料.图鉴?.length ? `<details class="combat-skills" data-skill-book><summary>本命技能图鉴 · ${esc(资料.系)} ${esc(资料.图鉴.filter(项 => 项.已解锁).length)}/${esc(资料.图鉴.length)} 已解锁</summary>
+      <div class="sub">阶位提升同时改变消耗与数值；标为“未解锁”的招式不会进入战斗招表。</div>
+      <div class="list">${资料.图鉴.map(项 => `<div class="item" data-skill-id="${esc(项.编号)}"><span class="n">${esc(项.名称)} · ${esc(项.类型)}</span><span class="q">${项.已解锁 ? `${esc(项.解锁)} 阶解锁 · 体力 ${esc(项.体力)} / 灵气 ${esc(项.灵气)}` : `${esc(项.解锁)} 阶解锁 · 未解锁`}</span><div class="sub">${esc(项.说明)} ${esc(项.特性)}</div>${项.已解锁 ? `<div class="sub">${esc(强度文(项))}${项.成长阶 ? ` · 已成长 ${esc(项.成长阶)} 阶` : ''}</div>` : ''}</div>`).join('')}</div></details>` : '';
+    return `<details class="combat-skills" data-skill-panel><summary>觉醒技能 · 战外（${esc(资料.系 || '未觉醒')} ${esc(资料.阶)} 阶）</summary>
+      <div class="card"><div class="sub">生命 ${esc(资料.生命)}/${esc(资料.生命上限)} · 体力 ${esc(资料.体力)}/${esc(资料.体力上限)} · 灵气 ${esc(资料.灵气)}/${esc(资料.灵气上限)} · 理智 ${esc(资料.理智)}</div>
+      <div class="combat-form"><label>战外用途<select data-skill-action="choose">${可用.map(项 =>
+        `<option value="${esc(项.类型)}"${资料.选择 === 项.类型 ? ' selected' : ''}>${esc(项.类型)}</option>`).join('')}</select></label>
+      <div class="sub">${esc(可用.find(项 => 项.类型 === 资料.选择)?.说明 || '当前觉醒系暂无可用的战外用途。')}</div>
+      ${资料.选择 ? `<div class="sub">预计 ${esc(预览.分钟)} 分钟 · 灵气 ${esc(预览.灵气成本)} · 效果随 ${esc(资料.阶)} 阶成长（成长 ${esc(预览.等级)} 级）</div>
+      ${预览.原因?.length ? `<div class="sub">${esc(预览.原因.join(' '))}</div>` : `<div class="sub">执行后会推进游戏时间并结算食水消耗。</div>`}
+      <button type="button" data-skill-action="execute"${停 || 预览.原因?.length ? ' disabled' : ''}>确认${esc(资料.选择)}</button>` : ''}</div>
+      ${资料.最近?.主角 === 资料.名 ? `<div class="sub">最近：${esc(资料.最近.动作)} · ${esc(资料.最近.事实)}</div>` : ''}
+      ${图鉴}
+      <div class="sub">战外用途只读取当前阶位已解锁的预定义觉醒动作，不接收 AI 生成或玩家自填技能。</div>
+      <div class="sub" role="status">${esc(当前技能提示 || 资料.锁定 || (资料.票据 ? '' : '请在最新助手楼层使用。'))}</div></div></details>`;
   };
 
   const 修炼项 = (值, 文 = 值, 禁用 = false) => ({ 值, 文, 禁用 });
@@ -143,6 +186,7 @@
       ${票据 && 修炼草稿.动作 === '晶核' ? 修炼晶核栏(界面, 锁定) : ''}
       ${修炼晶核编辑 ? 修炼晶核编辑栏(界面) : ''}
       ${票据 ? 修档栏(锁定) : ''}
+      ${觉性技能栏(界面)}
       <div class="sub combat-status" role="status">${esc(修炼界面提示 || 界面.繁忙 || '')}</div></section>`;
   };
 
@@ -188,6 +232,22 @@
       渲染();
     });
     页.addEventListener('click', async e => {
+      const 技能按钮 = e.target.closest('[data-skill-action]');
+      if (技能按钮) {
+        if (技能按钮.dataset.skillAction === 'execute') {
+          const 界面 = 当前技能界面;
+          if (!界面?.票据 || !技能服务 || 技能按钮.matches(':disabled')) return;
+          当前技能提示 = '';
+          try {
+            技能服务.执行(界面.票据, 界面.选择, 技能服务.确认(界面.预览));
+            当前技能提示 = `${界面.选择}完成。`;
+          } catch (error) {
+            当前技能提示 = error?.message || '技能操作失败。';
+          }
+          渲染();
+        }
+        return;
+      }
       const 按钮 = e.target.closest('[data-cultivation-action]');
       const 界面 = 当前修炼界面;
       if (!按钮 || 按钮.matches(':disabled') || !界面?.票据) return;
@@ -241,5 +301,12 @@
         if (续写) 修炼续写中 = false;
         渲染();
       }
+    });
+    页.addEventListener('change', e => {
+      const 域 = e.target.closest('select[data-skill-action="choose"]');
+      if (!域) return;
+      当前技能动作 = 域.value;
+      当前技能提示 = '';
+      渲染();
     });
   };

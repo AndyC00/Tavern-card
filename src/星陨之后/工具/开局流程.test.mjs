@@ -316,7 +316,8 @@ test('发布包开局先解除未公开的名分伴侣，再同步仍公开的�
   assert.equal(自选.人物.陆知行.能力池.生命上限, 121);
   assert.equal(自选.人物.陆知行.能力池.灵气值, 55);
   assert.equal(自选.人物.陆知行.实力.五维.体质, 12);
-  assert.deepEqual(Object.keys(自选.人物.陆知行.实力.技能), ['空间·1阶技', '空间·2阶技']);
+  assert.equal(自选.人物.陆知行.实力.技能, undefined);
+  assert.equal(自选.全局.结构版本, 2);
   assert.doesNotMatch(自选.开局.待补全.join('\n'), /能力池上限|陆知行：[^\n]*阶位/);
   assert.match(自选.开局.待补全.join('\n'), /苏婉：[^\n]*阶位/);
 });

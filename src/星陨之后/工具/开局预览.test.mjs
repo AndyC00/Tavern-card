@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { buildCard } from './打包.mjs';
-import { 开局阶位数值, 发开局技能, 品级上限 } from '../共用/阶位成长.ts';
+import { 开局阶位数值, 品级上限 } from '../共用/阶位成长.ts';
+import { 规范觉醒系 } from '../共用/觉醒技能.ts';
 import { 开局补全明细, 保存开局缺项 } from '../共用/开局补全.ts';
 
 const 源码 = 名 => readFileSync(new URL(`../界面/开局页/${名}`, import.meta.url), 'utf8');
@@ -40,7 +41,7 @@ function 表单环境(时间, 勾选 = {}, 自定义 = [], 填写 = {}) {
     opt: (列, first) => (first === undefined ? '' : `<option value="">${first}</option>`) + 列.map(v => `<option>${v}</option>`).join(''),
     esc: v => String(v), 女性名单: () => [], 刷新开局按钮() {}, 存草稿() {},
     关系: ['无', '恋人', '夫妻'], 读伴侣: () => [], 地图表: [],
-    规范外在: () => ({}), 标准年龄: () => 0, 开局阶位数值, 发开局技能, 品级上限,
+    规范外在: () => ({}), 标准年龄: () => 0, 开局阶位数值, 规范觉醒系, 品级上限,
     生存初值: {}, 默认感染抗性: 40, 校验女性名分伴侣: (_名, 值) => 值 || '无', 开局补全明细, 保存开局缺项,
   };
   const api = runInNewContext(`${纯源码}\n${源码('条件联动.js')}\n${生成源码}\n({ 生成, 刷新, 刷新名字, 刷新路线预览, 读路线同行 });`, 环境);

@@ -6,7 +6,6 @@
   let 所选对手 = '';
   const 空遭遇草稿 = { 名称: '', 类型: '异兽', 阶位: '', 品级: '', 当前生命: '', 招式: '' };
   let 遭遇草稿 = { ...空遭遇草稿 };
-  let 技能草稿 = { 名称: '', 类型: '攻击', 体力: '0', 灵气: '0' };
 
   const 读战斗界面 = s => {
     战斗服务 = globalThis.星陨之后_战斗 ?? 战斗服务;
@@ -18,11 +17,12 @@
     return 当前战斗界面;
   };
 
-  const 战斗单位卡 = 单位 => {
+  const 战斗单位卡 = (单位, 异常 = {}) => {
     if (!单位) return '';
     const 池 = 单位.能力池;
+    const 状态 = Object.entries(异常).map(([名, 项]) => `${名} ${项.层}×${项.余}`).join(' · ');
     return `<div class="combat-unit"><div class="row"><b>${esc(单位.名称)}</b><span class="sub">${num(单位.阶位)} 阶 · ${esc(单位.品级)}</span></div>
-      <div class="meters">${条('生命', 池.生命, 池.生命上限, 'var(--c-hp)')}${条('体力', 池.体力, 池.体力上限, 'var(--c-sta)')}${条('灵气', 池.灵气值, 池.灵气上限, 'var(--c-qi)')}</div></div>`;
+      ${状态 ? `<div class="sub">${esc(状态)}</div>` : ''}<div class="meters">${条('生命', 池.生命, 池.生命上限, 'var(--c-hp)')}${条('体力', 池.体力, 池.体力上限, 'var(--c-sta)')}${条('灵气', 池.灵气值, 池.灵气上限, 'var(--c-qi)')}</div></div>`;
   };
   const 战斗消耗 = (体力, 灵气) => [体力 && `体力 ${体力}`, 灵气 && `灵气 ${灵气}`].filter(Boolean).join(' · ') || '免费';
   const 有符号 = n => n > 0 ? '+' + n : String(n);
@@ -34,8 +34,8 @@
       return `${项.名称} ${效果}，耐久 ${项.耐久前} → ${项.耐久后}${项.耐久后 === 0 ? '（损坏）' : ''}`;
     });
     return `<li><b>${esc(步.行动者)} · ${esc(步.行动)}</b> ${esc(步.判定)}
-      <span class="sub">${[骰, 步.伤害 && `伤害 ${步.伤害}`, 步.感染 && `感染 +${步.感染}`, 步.反噬 && `反噬 ${步.反噬}`, 步.体力 && `体力 ${有符号(步.体力)}`, 步.灵气 && `灵气 ${有符号(步.灵气)}`].filter(Boolean).map(esc).join(' · ')}</span>
-      ${装备.map(内容 => `<div class="sub">${esc(内容)}</div>`).join('')}</li>`;
+      <span class="sub">${[骰, 步.伤害 && `伤害 ${步.伤害}`, 步.治疗 && `治疗 +${步.治疗}`, 步.再生 && `再生 +${步.再生}`, 步.灼烧 && `灼烧 ${步.灼烧}`, 步.吸血 && `吸血 +${步.吸血}`, 步.自损 && `自损 ${步.自损}`, 步.返还体力 && `返还体力 +${步.返还体力}`, 步.返还灵气 && `返还灵气 +${步.返还灵气}`, 步.感染 && `感染 +${步.感染}`, 步.反噬 && `反噬 ${步.反噬}`, 步.体力 && `体力 ${有符号(步.体力)}`, 步.灵气 && `灵气 ${有符号(步.灵气)}`].filter(Boolean).map(esc).join(' · ')}</span>
+      ${(步.异常 ?? []).map(内容 => `<div class="sub">${esc(内容)}</div>`).join('')}${装备.map(内容 => `<div class="sub">${esc(内容)}</div>`).join('')}</li>`;
   };
 
   const 对手表单 = ({ 对手, 开战禁用 }, 禁用) => {
@@ -63,27 +63,9 @@
     </div>`;
   };
 
-  const 读技能草稿 = (名称, 登记) => {
-    const 已登记 = Object.hasOwn(登记, 名称) ? 登记[名称] : null;
-    return { 名称, 类型: 已登记?.类型 ?? '攻击', 体力: String(已登记?.体力 ?? 0), 灵气: String(已登记?.灵气 ?? 0) };
-  };
-
-  const 技能表单 = ({ 技能, 登记 }, 禁用) => {
-    if (!技能.length) return '';
-    if (!技能.includes(技能草稿.名称)) 技能草稿 = 读技能草稿(技能[0], 登记);
-    const { 名称, 类型, 体力, 灵气 } = 技能草稿;
-    return `<details class="combat-skills"><summary>登记战斗技能</summary><div class="combat-form">
-      <label>已学技能 <select data-combat-field="名称" ${禁用}>${技能.map(名 => `<option value="${esc(名)}" ${名 === 名称 ? 'selected' : ''}>${esc(名)}${Object.hasOwn(登记, 名) ? '（已登记）' : ''}</option>`).join('')}</select></label>
-      <label>效果 <select data-combat-field="类型" ${禁用}><option value="攻击" ${类型 === '攻击' ? 'selected' : ''}>攻击</option><option value="防御" ${类型 === '防御' ? 'selected' : ''}>防护</option></select></label>
-      <label>体力 <input type="number" min="0" step="1" data-combat-field="体力" value="${esc(体力)}" ${禁用}></label>
-      <label>灵气 <input type="number" min="0" step="1" data-combat-field="灵气" value="${esc(灵气)}" ${禁用}></label>
-      <button type="button" data-combat-action="登记" ${禁用}>保存技能</button>
-    </div></details>`;
-  };
-
   const 战斗页 = 界面 => {
     if (!界面) return '';
-    const { 战斗: 存档战斗, 主角, 票据, 锁定, 动作, 可重写, 提示 } = 界面;
+    const { 战斗: 存档战斗, 主角, 票据, 锁定, 动作, 可重写, 提示, 预定义, 恢复次数 = { 已用: 0, 上限: 0 } } = 界面;
     const 强制终止 = 存档战斗?.结果 === '中断' && 存档战斗.最后动作 === '强制终止';
     const 战斗 = 强制终止 ? undefined : 存档战斗;
     const 续写失败 = 战斗 && 界面.续写失败;
@@ -93,22 +75,22 @@
         ${esc(标签)}<small>${esc(原因 || 消耗)}</small></button>`;
     const 技能组 = 动作?.filter(项 => 项.技能) ?? [];
     const 技能预览 = 项 => {
-      const 比例 = 项.类型 === '防御' ? '防护 ' + Math.round(项.预览.防护 * 100) + '%' : '基础伤害 ' + Math.round(项.预览.伤害比例 * 100) + '%';
-      return [战斗消耗(项.体力, 项.灵气), 比例, 项.预览.越阶 ? '越阶 ' + 项.预览.越阶 + ' · 可能反噬' : ''].filter(Boolean).join(' · ');
+      const 比例 = 项.类型 === '恢复' ? '治疗 ' + Math.round((项.治疗 ?? 0) * 100) + '% 生命'
+        : 项.类型 === '防御' ? '防护 ' + Math.round(项.预览.防护 * 100) + '%' : '基础伤害 ' + Math.round(项.预览.伤害比例 * 100) + '%';
+      return [战斗消耗(项.体力, 项.灵气), 比例, 项.类型 === '恢复' ? `回复 ${Math.round((项.回复体力 ?? 0) * 100)}% 体力、${Math.round((项.回复灵气 ?? 0) * 100)}% 灵气` : '', 项.附加 ? `附加${项.附加} ${项.附加层} 层` : '', 项.预览.越阶 ? '越阶 ' + 项.预览.越阶 + ' · 可能反噬' : ''].filter(Boolean).join(' · ');
     };
     return `<div class="combat">
       ${提示 ? `<div class="empty">${esc(提示)}</div>` : ''}
-      ${战斗 ? `<div class="row"><b>${esc(战斗.结果)}</b><span class="sub">第 ${num(战斗.回合)} 回合</span></div>
-        <div class="combat-units">${战斗单位卡(主角)}${战斗单位卡(战斗.对手)}</div>${战斗.结束原因 ? `<div class="sub">${esc(战斗.结束原因)}</div>` : ''}${战报}` : ''}
+      ${战斗 ? `<div class="row"><b>${esc(战斗.结果)}</b><span class="sub">第 ${num(战斗.回合)} 回合${预定义 && 战斗.结果 === '交战中' ? ` · 恢复 ${num(恢复次数.已用)}/${num(恢复次数.上限)}` : ''}</span></div>
+        <div class="combat-units">${战斗单位卡(主角, 战斗.状态?.主角)}${战斗单位卡(战斗.对手, 战斗.状态?.对手)}</div>${战斗.结束原因 ? `<div class="sub">${esc(战斗.结束原因)}</div>` : ''}${战报}` : ''}
       ${票据 && 战斗?.结果 === '交战中' ? `<div class="combat-actions">
         ${动作.filter(项 => !项.技能).map(项 => 按钮(项.键, 项.名称, 战斗消耗(项.体力, 项.灵气), 项.禁用原因)).join('')}
-        <details class="combat-skill-menu"><summary>技能 <small>${技能组.length ? `已登记 ${技能组.length} 项` : '未登记'} </small></summary>${技能组.map(项 =>
+        <details class="combat-skill-menu"><summary>${预定义 ? '觉醒技能' : '技能'} <small>${技能组.length ? `${预定义 ? '本阶可用' : '已登记'} ${技能组.length} 项` : '无可用技能'} </small></summary>${技能组.map(项 =>
           按钮(项.键, 项.名称, 技能预览(项), 项.禁用原因)).join('')}</details>
         <button type="button" data-combat-action="终止" ${禁用}>强制终止战斗</button>
       </div>` : ''}
       ${票据 && 主角 && 战斗?.结果 !== '交战中' ? 对手表单(界面, 禁用) : ''}
       ${!票据 && !战斗 && !提示 ? '<div class="empty">请在最新回复的战斗页选择对手。</div>' : ''}
-      ${票据 && 主角 ? 技能表单(界面, 禁用) : ''}
       ${战斗 && 可重写 ? `<button type="button" data-combat-action="重写" ${战斗续写中 ? 'disabled' : 禁用}>${战斗续写中 ? '正在续写…' : 续写失败 ? '重试正文' : '续写战况'}</button>` : ''}
       <div class="sub combat-status" role="status">${esc(战斗界面提示 || (战斗提交中 || 锁定 ? '正在处理，请稍候。' : 续写失败 ? '正文生成失败，战果已保存。' : ''))}</div>
     </div>`;
@@ -134,8 +116,6 @@
     };
     容器.addEventListener('input', e => {
       if (e.target.dataset?.encounterField) 遭遇草稿[e.target.dataset.encounterField] = e.target.value;
-      const 字段 = e.target.dataset?.combatField;
-      if (['体力', '灵气'].includes(字段)) 技能草稿[字段] = e.target.value;
     });
     容器.addEventListener('change', e => {
       if (e.target.dataset?.encounterField) 遭遇草稿[e.target.dataset.encounterField] = e.target.value;
@@ -144,8 +124,6 @@
         所选对手 = e.target.value;
         刷新();
       }
-      if (字段 === '名称') { 技能草稿 = 读技能草稿(e.target.value, 当前战斗界面.登记); 刷新(); }
-      if (字段 === '类型') 技能草稿.类型 = e.target.value;
     });
     容器.addEventListener('click', async e => {
       const 按钮 = e.target.closest('button[data-combat-action]');
@@ -181,11 +159,6 @@
           遭遇草稿 = { ...空遭遇草稿 };
         }
         if (combatAction === '重写') await 战斗服务.重写(票据);
-        if (combatAction === '登记') {
-          const { 名称, 类型, 体力, 灵气 } = 技能草稿;
-          await 战斗服务.登记(票据, 名称, { 类型, 体力: 体力.trim() === '' ? NaN : Number(体力), 灵气: 灵气.trim() === '' ? NaN : Number(灵气) });
-          战斗界面提示 = '技能已保存。';
-        }
       } catch (error) {
         战斗界面提示 = typeof error?.message === 'string' ? error.message : '战斗操作失败。';
       } finally {

@@ -2,6 +2,7 @@ import { 挂衣着编辑, 衣着显示 } from '../../共用/衣着编辑.ts'; //
 import { 挂数值编辑, 数值编辑属性, 数值编辑显示 } from '../../共用/数值编辑界面.ts'; // @inline
 import { 地图路段清单, 读取世界场景, 物资所在场景, 同场同行队友 } from '../../共用/地点地图.ts'; // @inline
 import { 建筑威胁预警 } from '../../共用/建筑能力.ts'; // @inline
+import { 读取觉醒技能 } from '../../共用/觉醒技能.ts'; // @inline
 
   // ---------- 人物页 ----------
   const 人物页 = (s, 名, 可编辑, 登记表) => {
@@ -11,6 +12,8 @@ import { 建筑威胁预警 } from '../../共用/建筑能力.ts'; // @inline
     if (!人 || 人.状态 === '未出现') return `<div class="empty">${名}尚未登场。</div>`;
     const 实 = 人.实力 || {}, 池 = 人.能力池 || {}, 生 = 人.生存 || {}, 派 = 人.派生 || {}, 五 = 实.五维 || {}, 效 = 派.有效五维 || 五;
     const 主 = 实.主异能 || {};
+    const 预定义技能 = s.全局?.结构版本 === 2;
+    const 可改异能 = 可编辑 && !(预定义技能 && s.开局?.已完成);
     const { 岁数, 来自聊天 } = 人物年龄(名, 人, 登记表);
     let h = `<div class="row"><span class="name">${名}</span>
       <span class="tag ${名 === 主角 ? 'gold' : ''}"${改('人物资料')}>${名 === 主角 ? '主角' : esc(人.状态 || '')}</span>
@@ -31,8 +34,8 @@ import { 建筑威胁预警 } from '../../共用/建筑能力.ts'; // @inline
       <span class="sub"${改('实力')}>修炼 ${num(实.修炼进度)}%</span><span class="sub"${改('实力')}>突破感应：${esc(实.突破感应 || '未到')}</span>
       ${派.品级上限阶 ? `<span class="sub">品级上限 ${派.品级上限阶} 阶</span>` : ''}${实.功法 && 实.功法 !== '无' ? `<span class="sub"${改('实力')}>功法：${esc(实.功法)}</span>` : ''}</div>`;
     const 异能卡 = (a, 标, 属性) => a && a.名称 && a.名称 !== '无' ? `<div class="ability"${属性}><span class="t">${标}·${esc(a.名称)}</span> <span class="tag">${esc(a.系别 || '')}${a.小系 ? '·' + esc(a.小系) : ''}</span><span class="tag red">${esc(a.品级 || '')}</span><span class="tag">${esc(a.熟练度 || '')}</span><span class="sub">品级进度 ${num(a.品级进度)}%</span>${a.效果 ? `<div class="sub">${esc(a.效果)}</div>` : ''}</div>` : '';
-    h += 异能卡(主, '主', 改('主异能')) + Object.entries(实.副异能 || {}).map(([k, a]) => 异能卡(a, '副', 改('副异能', k))).join('');
-    if (人.自定义能力) h += `<div class="ability"${改('自定义能力')}><span class="t">自定义能力</span><div class="sub">${esc(人.自定义能力)}</div></div>`;
+    h += 异能卡(主, '主', 可改异能 ? 改('主异能') : '') + Object.entries(实.副异能 || {}).map(([k, a]) => 异能卡(a, '副', 可改异能 ? 改('副异能', k) : '')).join('');
+    if (!预定义技能 && 人.自定义能力) h += `<div class="ability"${改('自定义能力')}><span class="t">自定义能力</span><div class="sub">${esc(人.自定义能力)}</div></div>`;
     h += '</details></div>';
     h += `<div class="sec"><details data-module="五维" ${展开模块('五维')}><summary class="sec-h">五维（实际 / 原值）</summary><div class="grid5">${['力量', '智力', '体质', '精神', '敏捷'].map(k => `<div><b class="${num(效[k]) < num(五[k]) ? 'down' : ''}">${num(效[k], 10)}</b><small>${k} · ${num(五[k], 10)}</small></div>`).join('')}</div></details></div>`;
     const 伤 = Object.entries(人.伤势 || {}), 异 = Object.entries(人.异常状态 || {}), 惩 = 派.生存惩罚 || [];
@@ -44,8 +47,13 @@ import { 建筑威胁预警 } from '../../共用/建筑能力.ts'; // @inline
     const { 行, 旧 } = 衣着显示(人.外在, 名, esc, 可编辑);
     h += `<div class="sec"><details data-module="衣着" ${展开模块('衣着')}><summary class="sec-h outfit-heading">衣着${可编辑 ? '<small>双击编辑</small>' : ''}</summary>
       <dl class="outfit-list">${行}</dl>${旧 ? `<div class="sub outfit-note">旧衣着记录：${esc(旧)}</div>` : ''}</details></div>`;
-    const 技 = Object.entries(实.技能 || {});
-    if (技.length) h += `<div class="sec"><details data-module="技能" ${展开模块('技能')}><summary>技能（${技.length}）</summary><div class="list">${技.map(([k, x]) => `<div class="item"${改('技能', k)}><span class="n">${esc(k)}</span><span class="q">${esc(x.类型)}·${num(x.技能阶位)}阶·${esc(x.熟练度)}</span><span class="d">${esc(x.效果)}${x.消耗 ? '｜消耗：' + esc(x.消耗) : ''}${x.施法时间 ? '｜' + esc(x.施法时间) : ''}</span></div>`).join('')}</div></details></div>`;
+    if (预定义技能) {
+      const 觉醒 = 读取觉醒技能(人, 名, s.全局?.欲系觉醒者);
+      if (觉醒.length) h += `<div class="sec"><details data-module="技能" ${展开模块('技能')}><summary>觉醒技能 · ${esc(觉醒[0].系)}系（已解锁 ${觉醒.filter(x => x.已解锁).length}/${觉醒.length}）</summary><div class="list">${觉醒.map(x => `<div class="item${x.已解锁 ? '' : ' locked'}"><span class="n">${esc(x.名称)}</span><span class="q">${x.已解锁 ? esc(x.类型) : num(x.解锁) + '阶解锁'}</span><span class="d">${esc(x.说明)}${x.已解锁 ? `｜体力 ${x.体力} · 灵气 ${x.灵气}${x.伤害 ? ` · 伤害 +${(x.伤害 * 100).toFixed(1)}%` : ''}${x.防护 ? ` · 减伤 ${(x.防护 * 100).toFixed(1)}%` : ''}${x.治疗 ? ` · 恢复 ${(x.治疗 * 100).toFixed(1)}% 生命` : ''}${x.类型 === '恢复' ? ` · 回复 ${(x.回复体力 * 100).toFixed(0)}% 体力、${(x.回复灵气 * 100).toFixed(0)}% 灵气` : ''}` : '｜阶位越高，已解锁技能的效果越强。'}</span></div>`).join('')}</div></details></div>`;
+    } else {
+      const 技 = Object.entries(实.技能 || {});
+      if (技.length) h += `<div class="sec"><details data-module="技能" ${展开模块('技能')}><summary>技能（${技.length}）</summary><div class="list">${技.map(([k, x]) => `<div class="item"${改('技能', k)}><span class="n">${esc(k)}</span><span class="q">${esc(x.类型)}·${num(x.技能阶位)}阶·${esc(x.熟练度)}</span><span class="d">${esc(x.效果)}${x.消耗 ? '｜消耗：' + esc(x.消耗) : ''}${x.施法时间 ? '｜' + esc(x.施法时间) : ''}</span></div>`).join('')}</div></details></div>`;
+    }
     if (名 !== 主角 && 人.忠诚) h += `<div class="sec"><div class="sec-h">忠诚</div>${条('忠心', 人.忠诚.忠心, 100, 'var(--c-loyal)', '', 改('忠心'))}<div class="sub"${改('忠心')}>效忠对象：${esc(人.忠诚.效忠对象 || 主角 || '主角')}</div>${人.名分伴侣 && 人.名分伴侣 !== '无' ? `<div class="sub"${改('伴侣')}>名分伴侣：${esc(人.名分伴侣)}</div>` : ''}</div>`;
     if (人.内心话) h += `<div class="sec"><div class="quote"${改('内心话')}>“${esc(人.内心话)}”</div></div>`;
     if (人.状态 === '失散' || 人.状态 === '失踪' || 人.状态 === '被俘') {

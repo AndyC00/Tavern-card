@@ -85,3 +85,30 @@
       }
     }
   };
+
+  // 旧自由技能表、觉醒配置、进度和灵气都只允许目录投影或可信服务处理。
+  const 技能禁区 = [
+    ['全局', '结构版本'], ['战斗'], ['记录', '_技能回执'],
+    ['人物', '*', '实力', '技能'], ['人物', '*', '实力', '_技能进度'],
+    ['人物', '*', '实力', '主异能'], ['人物', '*', '实力', '副异能'],
+    ['人物', '*', '自定义能力'],
+    ['人物', '*', '能力池', '灵气值'], ['人物', '*', '能力池', '灵气上限'],
+  ];
+  const 命中技能禁区 = 键 => {
+    if (!键.length) return true;
+    if (['技能', '_技能进度', '主异能', '副异能', '自定义能力', '灵气值', '灵气上限', '结构版本'].includes(键[0])) return true;
+    return 技能禁区.some(禁区 => {
+      const 同源 = 禁区.every((项, i) => 项 === '*' ? i < 键.length : 键[i] === 项);
+      if (同源) return true;
+      return 键.every((项, i) => 禁区[i] === '*' || 禁区[i] === 项) && 键.length < 禁区.length;
+    });
+  };
+  const 过滤预定义技能命令 = (stat, commands) => {
+    if (stat?.全局?.结构版本 !== 2 || !Array.isArray(commands)) return;
+    for (let i = commands.length - 1; i >= 0; i--) {
+      const 命令 = commands[i];
+      if (!Array.isArray(命令?.args)) continue;
+      const 路径 = (命令.type === 'move' ? 命令.args.slice(0, 2) : 命令.args.slice(0, 1)).map(拆路径);
+      if (路径.some(命中技能禁区)) commands.splice(i, 1);
+    }
+  };
