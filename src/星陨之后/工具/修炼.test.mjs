@@ -1737,12 +1737,12 @@ const 连携打 = (api, 动作, 状态, 骰 = 70) => api.结算单挑(连携修�
 
 test('生效的元素连携提高下一招伤害与异常层数，后续可接续新招', () => {
   const { api } = 环境();
-  const 招表 = api.读取觉醒技能(连携人('fire'), '试招者', []);
-  const 前置 = 连携招(api, 招表.find(技能 => 技能.编号 === 'fire.ball'));
-  const 后招 = 连携招(api, 招表.find(技能 => 技能.编号 === 'fire.blade'));
+  const 招表 = api.读取觉醒技能(连携人('water'), '试招者', []);
+  const 前置 = 连携招(api, 招表.find(技能 => 技能.编号 === 'water.arrow'));
+  const 后招 = 连携招(api, 招表.find(技能 => 技能.编号 === 'water.pierce'));
   const 起势 = 连携打(api, 前置);
-  assert.equal(起势.状态.上招.主角, 'fire.ball');
-  assert.equal(起势.状态.对手.灼烧.层, 1);
+  assert.equal(起势.状态.上招.主角, 'water.arrow');
+  assert.equal(起势.状态.对手.潮湿.层, 1);
   const 无势 = structuredClone(起势.状态);
   delete 无势.上招.主角;
   const 普通 = 连携打(api, 后招, 无势);
@@ -1750,12 +1750,12 @@ test('生效的元素连携提高下一招伤害与异常层数，后续可接�
   const 普通步 = 普通.战报.find(步 => 步.行动者 === '主角');
   const 连携步 = 连携.战报.find(步 => 步.行动者 === '主角');
   assert.equal(普通步.连携, undefined);
-  assert.equal(连携步.连携, '引火成刃');
+  assert.equal(连携步.连携, '叠浪追流');
   assert.ok(普通步.伤害 > 0);
   assert.ok(连携步.伤害 > 普通步.伤害);
-  assert.equal(普通.状态.对手.灼烧.层, 2);
-  assert.equal(连携.状态.对手.灼烧.层, 3);
-  assert.equal(连携.状态.上招.主角, 'fire.blade');
+  assert.equal(普通.状态.对手.潮湿.层, 2);
+  assert.equal(连携.状态.对手.潮湿.层, 2);
+  assert.equal(连携.状态.上招.主角, 'water.pierce');
 });
 
 test('治愈连携只提高本次额度，仍需先产生前置效果并受治疗上限约束', () => {
@@ -1781,19 +1781,19 @@ test('治愈连携只提高本次额度，仍需先产生前置效果并受治�
 
 test('失手或改换普攻会断连，错误前置不增伤', () => {
   const { api } = 环境();
-  const 招表 = api.读取觉醒技能(连携人('fire'), '试招者', []);
-  const 后招 = 连携招(api, 招表.find(技能 => 技能.编号 === 'fire.blade'));
-  const 已有势 = { 主角: {}, 对手: {}, 上招: { 主角: 'fire.ball' } };
+  const 招表 = api.读取觉醒技能(连携人('water'), '试招者', []);
+  const 后招 = 连携招(api, 招表.find(技能 => 技能.编号 === 'water.pierce'));
+  const 已有势 = { 主角: {}, 对手: {}, 上招: { 主角: 'water.arrow' } };
   const 普攻 = { 名称: '攻击', 类型: '攻击', 体力: 6, 灵气: 0, 技能: false };
   const 失手 = 连携打(api, 后招, structuredClone(已有势), 1);
   assert.equal(失手.战报.find(步 => 步.行动者 === '主角').连携, undefined);
   assert.equal(失手.状态.上招.主角, undefined);
-  assert.equal(失手.状态.对手.灼烧, undefined);
+  assert.equal(失手.状态.对手.潮湿, undefined);
   const 普攻后 = 连携打(api, 普攻, structuredClone(已有势));
   assert.equal(普攻后.状态.上招.主角, undefined);
   const 防后 = 连携打(api, 连携防守, structuredClone(已有势));
-  assert.equal(防后.状态.上招.主角, 'fire.ball');
-  const 错前置 = 连携打(api, 后招, { 主角: {}, 对手: {}, 上招: { 主角: 'water.arrow' } });
+  assert.equal(防后.状态.上招.主角, 'water.arrow');
+  const 错前置 = 连携打(api, 后招, { 主角: {}, 对手: {}, 上招: { 主角: 'fire.ball' } });
   const 无前置 = 连携打(api, 后招, { 主角: {}, 对手: {} });
   assert.equal(错前置.战报.find(步 => 步.行动者 === '主角').伤害, 无前置.战报.find(步 => 步.行动者 === '主角').伤害);
   assert.equal(错前置.战报.find(步 => 步.行动者 === '主角').连携, undefined);

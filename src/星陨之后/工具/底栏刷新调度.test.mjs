@@ -217,11 +217,11 @@ test('战斗页技能按来源系分组并保留首次出现顺序', () => {
   runInNewContext(`${页面源码('战斗页.js')}\nglobalThis.分组 = 技能菜单分组;`, ctx);
   const 技能 = [
     { 系: '火', 键: 'fire.ball' }, { 系: '水', 键: 'water.arrow' },
-    { 系: '火', 键: 'fire.blade' }, { 系: '传承', 键: 'legacy.breath' }, { 键: '旧数据' },
+{ 系: '火', 键: 'fire.burst' }, { 系: '传承', 键: 'legacy.breath' }, { 键: '旧数据' },
   ];
   const 分组结果 = JSON.parse(JSON.stringify(ctx.分组(技能).map(({ 系, 技能: 组 }) => [系, 组.map(项 => 项.键)])));
   assert.deepEqual(分组结果, [
-    ['火', ['fire.ball', 'fire.blade']], ['水', ['water.arrow']],
+['火', ['fire.ball', 'fire.burst']], ['水', ['water.arrow']],
     ['传承', ['legacy.breath']], ['其他', ['旧数据']],
   ]);
   assert.equal(ctx.分组([]).length, 0);

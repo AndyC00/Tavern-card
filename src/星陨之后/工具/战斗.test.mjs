@@ -3,7 +3,7 @@ import test from 'node:test';
 import { Script, runInNewContext } from 'node:vm';
 import { packedBottomPrelude, readPackedBottom } from './读取打包界面.mjs';
 import { card, Schema, 模拟, 结算脚本 } from './战斗夹具.mjs';
-import { 读取觉醒技能, 觉醒技能战斗报价 } from '../共用/觉醒技能.ts';
+import { 读取觉醒技能, 觉醒技能战斗报价, 觉醒技能引爆伤害 } from '../共用/觉醒技能.ts';
 
 test('固定骰序验证普通攻击、反击、防御与资源限制', () => {
   const { battle, 末层 } = 模拟();
@@ -117,6 +117,73 @@ test('四阶火球按标准生命与3090基点直接命中46并扣除整数费�
   assert.equal(步.判定, '成功');
   assert.equal(步.伤害, 46);
   assert.deepEqual(消耗, { 体力: 6, 灵气: 11 });
+});
+
+test('四阶爆炎命中灼烧后追加伤害并只消耗一层，未命中不消耗', () => {
+  const { battle, 末层 } = 模拟();
+  const 人 = structuredClone(末层().人物.陆知行);
+  Object.assign(人.实力, { 阶位: 4, 主异能: { 系别ID: 'fire', 品级: 'D' }, 副异能: {} });
+  const 招表 = 读取觉醒技能(人, '陆知行');
+  const 招 = 觉醒技能战斗报价(招表.find(项 => 项.编号 === 'fire.burst'));
+  assert.ok(招, '四阶应解锁爆炎');
+  const 打 = (状态, 骰 = () => 60) => {
+    const 主角 = battle.读取战斗单位('陆知行', structuredClone(人));
+    const 对手资料 = structuredClone(末层().人物.对练者);
+    对手资料.实力.阶位 = 4;
+    const 敌 = battle.读取战斗单位('对练者', 对手资料);
+    主角.五维 = 敌.五维 = { 力量: 10, 智力: 10, 体质: 10, 精神: 10, 敏捷: 10 };
+    主角.装备 = 敌.装备 = {};
+    主角.能力池.灵气值 = 主角.能力池.灵气上限 = 100;
+    敌.能力池.生命上限 = 敌.能力池.生命 = 500;
+    return battle.结算单挑(主角, 敌, 招, 骰, [], 状态);
+  };
+  const 直击 = 打({ 主角: {}, 对手: {} });
+  assert.equal(招.伤害基点, 3800);
+  assert.equal(招.灵气, 21);
+  assert.equal(直击.战报.find(步 => 步.行动者 === '主角').伤害, 56);
+  const 多层 = 打({ 主角: {}, 对手: { 灼烧: { 层: 2, 余: 2 } } });
+  const 命中 = 多层.战报.find(步 => 步.行动者 === '主角');
+  assert.equal(命中.伤害, 74);
+  assert.equal(命中.引爆, '灼烧');
+  assert.equal(多层.状态.对手.灼烧.层, 1);
+  const 未中 = 打({ 主角: {}, 对手: { 灼烧: { 层: 2, 余: 2 } } }, () => 1);
+  assert.notEqual(未中.战报.find(步 => 步.行动者 === '主角').判定, '成功');
+  assert.equal(未中.状态.对手.灼烧.层, 2);
+});
+
+test('副系爆炎保留折后舍入，引爆总基点不越过上限', () => {
+  const 人 = { 实力: { 阶位: 11, 主异能: { 系别ID: 'water', 品级: 'D' }, 副异能: { 火: { 系别ID: 'fire', 品级: 'D' } } } };
+  const 技能 = 读取觉醒技能(人, '陆知行').find(项 => 项.编号 === 'fire.burst');
+  const 招 = 觉醒技能战斗报价(技能);
+  assert.equal(技能.成长阶, 6, '普通系技能成长在十阶封顶');
+  assert.equal(招.伤害基点, 3184);
+  assert.equal(招.引爆.伤害基点, 960);
+  assert.equal(招.伤害基点 + 招.引爆.伤害基点, 4144);
+  assert.equal(觉醒技能引爆伤害({ ...技能, 效果系数: 1, 伤害基点: 4100 }), 1100, '4100+1200 应截到 5200');
+});
+
+test('爆炎预览与NPC评分只在目标已有灼烧时计入引爆增益', async () => {
+  const { battle, 聊天, 票据, 末层 } = 模拟();
+  await battle.开始战斗(票据(), '人物:对练者');
+  const s = 末层();
+  s.全局.结构版本 = 2;
+  Object.assign(s.人物.陆知行.实力, { 阶位: 4, 主异能: { 名称: '烈焰', 系别: '火', 系别ID: 'fire', 品级: 'D' }, 副异能: {} });
+  delete s.人物.陆知行.实力.技能;
+  const 查 = () => battle.查看战斗(s, 聊天.length - 1).动作.find(项 => 项.键 === '觉醒技能:fire.burst');
+  assert.equal(查().引爆就绪, false);
+  assert.equal(查().预览.伤害比例, .38);
+  s.战斗.状态.对手.灼烧 = { 层: 1, 余: 2 };
+  assert.equal(查().引爆就绪, true);
+  assert.equal(查().预览.伤害比例, .5);
+
+  const 敌 = battle.读取战斗单位('对练者', s.人物.对练者);
+  const 主 = battle.读取战斗单位('陆知行', s.人物.陆知行);
+  Object.assign(敌.能力池, { 生命: 100, 生命上限: 100, 体力: 20, 体力上限: 20, 灵气值: 100, 灵气上限: 100 });
+  const 普通火 = { 名称: '试火', 类型: '攻击', 技能: true, 体力: 1, 灵气: 1, 指定伤害: .3 };
+  const 爆 = { ...普通火, 名称: '试爆', 引爆: { 异常: '灼烧', 伤害基点: 1200 } };
+  const 无灼烧 = { 主角: {}, 对手: {} };
+  assert.equal(battle.选择对手应对(敌, 主, [普通火, 爆], 无灼烧).名称, '试火');
+  assert.equal(battle.选择对手应对(敌, 主, [普通火, 爆], { 主角: { 灼烧: { 层: 1, 余: 2 } }, 对手: {} }).名称, '试爆');
 });
 
 test('精神变化不改普通攻击力量对体质与逃脱敏捷规则', () => {
@@ -268,7 +335,7 @@ test('对外战斗服务没有登记入口，新结构主角与对手各自使�
   assert.equal(技能.名称, '火球');
   assert.equal(技能.体力, 5);
   assert.equal(技能.灵气, 9);
-  assert.equal(界面.动作.some(项 => 项.键 === '觉醒技能:fire.blade'), false);
+assert.equal(界面.动作.some(项 => 项.键 === '觉醒技能:fire.burst'), false);
   assert.equal(界面.登记, undefined);
   await battle.执行战斗回合(票据(), '觉醒技能:fire.ball');
   const 后 = 末层();
@@ -378,9 +445,9 @@ test('NPC按自身目录和当前生命选择，危重优先恢复、平时优�
   const 人 = s.人物.对练者;
   const 敌 = battle.读取战斗单位('对练者', 人);
   const 平时 = battle.对手固定招式(s, 敌, 人).map(招 => 招.名称);
-  assert.equal(平时[0], '火球');
+  assert.equal(平时[0], '爆炎');
   assert.ok(平时.includes('薪尽火传'));
-  assert.ok(平时.indexOf('火球') < 平时.indexOf('流焰护体'));
+  assert.ok(平时.indexOf('爆炎') < 平时.indexOf('流焰护体'));
   敌.能力池.生命 = 39;
   assert.equal(battle.对手固定招式(s, 敌, 人)[0].名称, '薪尽火传');
   敌.能力池.灵气值 = 0;

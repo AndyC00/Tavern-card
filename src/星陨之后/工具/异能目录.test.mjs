@@ -63,13 +63,13 @@ test('普通技能最多十阶成长，欲系才有十一阶差异；跌阶锁�
       assert.equal(十.下一阶, undefined);
     }
   }
-  const 人 = { 实力: { 阶位: 8, 主异能: { 系别ID: 'fire', 品级: 'A' }, _技能进度: { 'fire.blade': { 经验: 900 } } } };
+const 人 = { 实力: { 阶位: 8, 主异能: { 系别ID: 'fire', 品级: 'A' }, _技能进度: { 'fire.burst': { 经验: 900 } } } };
   const 高 = 读取觉醒技能(人, '普通NPC');
   人.实力.阶位 = 1;
   const 前 = structuredClone(人);
   const 低 = 读取觉醒技能(人, '普通NPC');
-  assert.ok(高.find(项 => 项.编号 === 'fire.blade').已解锁);
-  assert.equal(低.find(项 => 项.编号 === 'fire.blade').已解锁, false);
+assert.ok(高.find(项 => 项.编号 === 'fire.burst').已解锁);
+assert.equal(低.find(项 => 项.编号 === 'fire.burst').已解锁, false);
   assert.deepEqual(人, 前);
 });
 
