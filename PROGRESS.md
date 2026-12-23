@@ -19,12 +19,15 @@
 
 战斗技能的基础伤害现以出招者当前阶位的标准生命乘招式伤害比例，不再乘目标的生命上限；提高目标生命上限不再放大同一个招式造成的伤害。普通、技能、反伤等继续沿用各自既有比例及修正，本轮只统一批准方案要求的伤害基数；逐招整数基点、加法和取舍细节与部分历史公式的差异仍待后续校准。
 
+NPC 掷骰前的斩杀与威胁评分也改为使用出招者当前阶位的标准生命计算预期伤害，与真实结算共用同一基数，不再因目标生命上限较高而误判某招必杀；目标生命与上限同时变动但未真正落入斩杀线时，优先建立印记等既有顺序保持不变。专项用例还校准了原战术测试的目标生命，使其仍能区分普攻、反应增幅与斩杀优先级。
+
 ## 阻塞事项 / Blockers
 
 未指定可消耗的同版专用 TauriTavern 资料，真实页面入口、原生时序、跨日持久化与旧档副本实测为 `NOT_RUN`。本地夹具、规则与离线打包不能代替人工签发。完整 A 批对照批准计划的剩余功能仍待实现；本轮未代签发布。
 
 ## 验证证据 / Verification Evidence
 
+- 最新 `pnpm.cmd check` 通过（`qa-local/skill-npc-damage-check.log`）：Harness 14/14、逻辑 640/640、QA 自检 30/30、基地素材 91/91、`git diff --check` 通过；正式 PNG SHA-256 `a4e3af929e4f45143d7eba1f9902d6548b01337a1a6e96b60148d4b617c6a1e9`。定向 NPC 战术 2/2（`qa-local/skill-npc-damage-target.log`），覆盖 1000/500 与 200/100 两组目标生命同变仍不误判必杀；原战术用例的目标生命校准到 123，继续区分无反应、导电、蒸发、裂界、碎冰和斩杀优先级。
 - 最新 `pnpm.cmd check` 通过（`qa-local/skill-base-damage-check.log`）：Harness 14/14、逻辑 639/639、QA 自检 30/30、基地素材 91/91、`git diff --check` 通过；正式 PNG SHA-256 `122854792fc28e7cfaa564ae8bfd382093857134e96c38a558a010ab065cfee6`。定向逻辑新增标准生命基数用例，验证目标生命上限从 100 提至 500 不改变相同招式的伤害、同一目标下高阶出招伤害更高；既有断言按新口径更新，回潮实际损失恢复与护盾吸收也按新伤害基线重新核对。
 - 最新 `pnpm.cmd check` 通过（`qa-local/skill-foe-check.log`）：Harness 14/14、逻辑 638/638、QA 自检 30/30、基地素材 91/91、`git diff --check` 通过；正式 PNG SHA-256 `7e446b23671b78be7bdd48ddfa643433d4ecf7340ed022a38857e32740d34ac6`。敌种测试覆盖四套攻防、编号唯一、零灵气与人类目录隔离、类型优先、未知种类回退、预设异兽行动、感染攻招置顶与保留真实感染战报；参数表同步包含 11 条敌种招式。
 - 最新 `pnpm.cmd check` 通过（`qa-local/skill-recovery-diff-check.log`）：Harness 14/14、逻辑 636/636、QA 自检 30/30、基地素材 91/91、`git diff --check` 通过；正式 PNG SHA-256 `a6a0fec11fba699ae5f932e427ded61abeed8d57f188de72997abfffe4a80f1a`。定向觉醒技能表 4/4（`qa-local/skill-recovery-diff-target.log`）、完整逻辑 636/636（`qa-local/skill-recovery-diff-logic.log`）覆盖回复成长投影、统一报价、来源折价、突破差分和十一阶参数表。此前遭遇阻断与净水证据仍见[觉醒技能](qa/星陨之后/觉醒技能.md)。
