@@ -1290,6 +1290,37 @@ test('四阶净化压制只由下一次跨日结算消耗一次', async () => {
   assert.ok(再后.人物[主].生存.理智 < 80);
 });
 
+test('战外行动与研读不得跨过灵气冲击，恰好到达冲击时刻也给完整收益', () => {
+  const s = 状态();
+  Object.assign(s.开局, { 时间点: '陨石当天', 灵气冲击已发生: false });
+  Object.assign(s.世界, { 天数: 1, 时间: '11:20' });
+  const env = 环境(s), 初 = env.api.技能外勤查看(env.读(), env.楼.length - 1);
+  const 预 = env.api.技能外勤预览(env.读(), 初.票据, '调息');
+  assert.equal(预.时钟.时间, '11:50');
+  assert.ok(预.原因.some(项 => 项.includes('灵气冲击')));
+  assert.throws(() => env.api.技能外勤执行(初.票据, '调息', env.api.技能外勤指纹(预)), /灵气冲击/);
+  assert.equal(env.读().世界.时间, '11:20');
+  assert.equal(env.读().人物[主].能力池.灵气值, 20);
+
+  const 传承状态 = 状态();
+  Object.assign(传承状态.开局, { 时间点: '陨石当天', 灵气冲击已发生: false });
+  Object.assign(传承状态.世界, { 天数: 1, 时间: '10:15' });
+  传承状态.记录.搜刮点 = { 现场: { 名称: '残破碑室', 地点: '山河基地', 风险: '低', 已打开: true, 物品: [] } };
+  const 传承环境 = 环境(传承状态), 查 = 传承环境.api.技能传承查看(传承环境.读(), 传承环境.楼.length - 1);
+  const 研读 = 传承环境.api.技能传承预览(传承环境.读(), 查.票据, 'legacy.bloodburn|搜刮点:现场');
+  assert.equal(研读.时钟.时间, '12:15');
+  assert.ok(研读.原因.some(项 => 项.includes('灵气冲击')));
+  assert.throws(() => 传承环境.api.技能传承执行(查.票据, 'legacy.bloodburn|搜刮点:现场', 传承环境.api.技能传承指纹(研读)), /灵气冲击/);
+  assert.equal(传承环境.读().人物[主].实力._传承技能, undefined);
+  assert.equal(传承环境.读().世界.时间, '10:15');
+
+  const 冲击后 = structuredClone(s);
+  Object.assign(冲击后.开局, { 时间点: '陨石当天', 灵气冲击已发生: true });
+  Object.assign(冲击后.世界, { 天数: 1, 时间: '11:50' });
+  const 后环境 = 环境(冲击后), 后查看 = 后环境.api.技能外勤查看(后环境.读(), 后环境.楼.length - 1);
+  assert.equal(后环境.api.技能外勤预览(后环境.读(), 后查看.票据, '调息').原因.length, 0);
+});
+
 function 觉醒前() {
   const s = 状态();
   s.全局.结构版本 = 2;
