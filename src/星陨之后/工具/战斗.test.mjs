@@ -517,6 +517,44 @@ test('固定技能随阶位提高消耗、威力与附加层数，未解锁招�
     .动作.some(项 => 项.键 === '觉醒技能:fire.flameguard'), false);
 });
 
+test('风系攻击命中已有灼烧时只触发固定元素反应并延长灼烧', () => {
+  const { battle, 末层 } = 模拟();
+  const 人 = () => battle.读取战斗单位('陆知行', 末层().人物.陆知行);
+  const 敌 = () => battle.读取战斗单位('对练者', 末层().人物.对练者);
+  const 招 = 系 => ({ 名称: '试式', 类型: '攻击', 技能: true, 体力: 1, 灵气: 1, 指定伤害: .2, 系 });
+  const 状态 = 余 => ({ 主角: {}, 对手: { 灼烧: { 层: 1, 余 } } });
+  const 普通 = battle.结算单挑(人(), 敌(), 招('火'), () => 70, [], 状态(1));
+  const 风助火 = battle.结算单挑(人(), 敌(), 招('风'), () => 70, [], 状态(1));
+  assert.equal(普通.战报[0].反应, undefined);
+  assert.equal(风助火.战报[0].反应, '风助火势');
+  assert.equal(风助火.战报[0].伤害, Math.round(普通.战报[0].伤害 * 1.08));
+  assert.equal(风助火.战报[0].异常.some(话 => 话.includes('本次伤害提高 8%') && 话.includes('灼烧延长至 2 回合')), true);
+  assert.equal(风助火.状态.对手.灼烧.余, 1, '对手行动后消耗一回合，延长的灼烧仍剩一回合');
+  assert.equal(普通.状态.对手.灼烧, undefined);
+
+  const 无火 = battle.结算单挑(人(), 敌(), 招('风'), () => 70, [], { 主角: {}, 对手: {} });
+  assert.equal(无火.战报[0].反应, undefined);
+  assert.equal(无火.战报[0].伤害, 普通.战报[0].伤害);
+  const 已满 = battle.结算单挑(人(), 敌(), 招('风'), () => 70, [], 状态(3));
+  assert.equal(已满.战报[0].反应, '风助火势');
+  assert.equal(已满.战报[0].异常.some(话 => 话.includes('延长至 3 回合')), true);
+  assert.equal(已满.状态.对手.灼烧.余, 2);
+});
+
+test('风系反应规则随正式招式进入战斗预览', async () => {
+  const { battle, 聊天, 票据, 末层 } = 模拟();
+  await battle.开始战斗(票据(), '人物:对练者');
+  const s = 末层();
+  s.全局.结构版本 = 2;
+  Object.assign(s.人物.陆知行.实力, { 阶位: 2, 主异能: { 名称: '岚', 系别: '风', 品级: 'D' } });
+  delete s.人物.陆知行.实力.技能;
+  const 动作 = battle.查看战斗(s, 聊天.length - 1).动作;
+  assert.equal(动作.find(项 => 项.键 === '觉醒技能:wind.blade').反应提示.includes('风助火势'), true);
+  assert.equal(动作.find(项 => 项.键 === '觉醒技能:wind.guard').反应提示, '');
+  s.人物.陆知行.实力.阶位 = 10;
+  assert.equal(battle.查看战斗(s, 聊天.length - 1).动作.find(项 => 项.键 === '觉醒技能:wind.eye').反应提示, '');
+});
+
 test('固定技能的破甲、吸血、自损、返还与单次治疗上限都由可信战斗结算', () => {
   const { battle, 末层 } = 模拟();
   const 人 = () => battle.读取战斗单位('陆知行', 末层().人物.陆知行);

@@ -26,8 +26,18 @@ export type 觉醒技能连携效果 = { 前置: string; 名称: string; 说明:
 export type 觉醒技能当前 = 觉醒技能定义 & { 已解锁: boolean; 成长阶: number; 附加层: number; 下一阶?: 觉醒技能增长; 经验: number; 熟练: 觉醒熟练投影;
   来源: 觉醒技能来源; 进度键: string; 效果系数: number; 消耗系数: number; 经验系数: number; 锁定原因?: string; 连携?: 觉醒技能连携 };
 export type 觉醒天赋定义 = { 编号: string; 名称: string; 系: 觉醒系名; 用途: string; 说明: string };
+export type 元素反应定义 = { 编号: string; 名称: string; 系: 觉醒系名; 前置: 技能附加; 伤害增幅: number; 延长: number; 余上限: number; 说明: string };
 
 export const 觉醒技能阶位 = [1, 2, 4, 6, 8, 10, 11] as const;
+// 每次命中只取一个已满足前置的主要反应；倍率固定，不交给 AI 或界面选择。
+export const 元素反应目录: readonly 元素反应定义[] = Object.freeze([
+  Object.freeze({ 编号: 'gale.burn', 名称: '风助火势', 系: '风', 前置: '灼烧', 伤害增幅: .08, 延长: 1, 余上限: 3,
+    说明: '风系攻击命中已有灼烧的目标时，本次伤害提高 8%，灼烧延长 1 回合（上限 3 回合）。' }),
+]);
+export function 元素反应提示(技能: Pick<觉醒技能当前, '系' | '类型'>) {
+  if (技能.类型 !== '攻击') return '';
+  return 元素反应目录.filter(项 => 项.系 === 技能.系).map(项 => `元素反应「${项.名称}」：${项.说明}`).join(' ');
+}
 const 空成长: 技能成长 = { 体力: 0, 灵气: 0, 成长体力: 0, 成长灵气: 0, 伤害: 0, 成长伤害: 0, 防护: 0, 成长防护: 0, 命中: 0, 成长命中: 0, 治疗: 0, 成长治疗: 0,
   破甲: 0, 吸血: 0, 自损: 0, 返还灵气: 0, 返还体力: 0, 额外灵气: 0 };
 const 技能 = (系:觉醒系名, 编号:string, 名称:string, 类型:觉醒技能类型, 说明:string, 特性:string, 数值:Partial<技能成长>):觉醒技能定义 =>
