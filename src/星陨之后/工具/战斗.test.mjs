@@ -569,6 +569,7 @@ test('元素反应规则随正式招式进入战斗预览', async () => {
   s.人物.陆知行.实力.主异能 = { 名称: '澜', 系别: '水', 品级: 'D' };
   const 水动作 = battle.查看战斗(s, 聊天.length - 1).动作;
   assert.equal(水动作.find(项 => 项.键 === '觉醒技能:water.arrow').附加, '潮湿');
+  assert.equal(水动作.find(项 => 项.键 === '觉醒技能:water.arrow').反应提示.includes('浇熄'), true);
   assert.equal(水动作.find(项 => 项.键 === '觉醒技能:water.ripple').附加, '迟滞');
 
   s.人物.陆知行.实力.主异能 = { 名称: '烬', 系别: '火', 品级: 'D' };
@@ -610,6 +611,23 @@ test('火系命中潮湿触发蒸发并消耗一层潮湿', () => {
   assert.equal(蒸发.战报[0].伤害, Math.round(普通.战报[0].伤害 * 1.12));
   assert.equal(蒸发.战报[0].异常.some(话 => 话.includes('本次伤害提高 12%，消耗 1 层潮湿')), true);
   assert.deepEqual(JSON.parse(JSON.stringify(蒸发.状态.对手.潮湿)), { 层: 1, 余: 1 }, '只消耗一层，余下一层经对手行动后仍在');
+});
+
+test('水系命中灼烧触发浇熄，清除灼烧并施加一层迟滞而不增伤', () => {
+  const { battle, 末层 } = 模拟();
+  const 人 = () => battle.读取战斗单位('陆知行', 末层().人物.陆知行);
+  const 敌 = () => battle.读取战斗单位('对练者', 末层().人物.对练者);
+  const 水招 = { 名称: '凝流箭', 类型: '攻击', 技能: true, 体力: 1, 灵气: 1, 指定伤害: .18, 系: '水', 附加: '潮湿', 附加层: 1 };
+  const 普通 = battle.结算单挑(人(), 敌(), 水招, () => 70);
+  const 浇熄 = battle.结算单挑(人(), 敌(), 水招, () => 70, [], { 主角: {}, 对手: { 灼烧: { 层: 2, 余: 2 } } });
+  assert.equal(普通.战报[0].反应, undefined);
+  assert.equal(浇熄.战报[0].反应, '浇熄');
+  assert.equal(浇熄.战报[0].伤害, 普通.战报[0].伤害, '浇熄固定不提高本次伤害');
+  assert.equal(浇熄.战报[0].异常.some(话 => 话.includes('浇熄：清除全部灼烧')), true);
+  assert.equal(浇熄.战报[0].异常.some(话 => 话.includes('目标迟滞 1 层（2 回合）')), true);
+  assert.equal(浇熄.状态.对手.灼烧, undefined);
+  assert.deepEqual(JSON.parse(JSON.stringify(浇熄.状态.对手.迟滞)), { 层: 1, 余: 1 }, '迟滞在对手行动后仍余一回合');
+  assert.deepEqual(JSON.parse(JSON.stringify(浇熄.状态.对手.潮湿)), { 层: 1, 余: 1 }, '水系命中仍施加潮湿');
 });
 
 test('固定技能的破甲、吸血、自损、返还与单次治疗上限都由可信战斗结算', () => {

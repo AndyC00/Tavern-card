@@ -33,7 +33,7 @@ export type 觉醒技能当前 = 觉醒技能定义 & { 已解锁: boolean; 成�
   已进化: readonly 觉醒技能进化定义[]; 下次进化?: 觉醒技能进化定义;
   来源: 觉醒技能来源; 进度键: string; 效果系数: number; 消耗系数: number; 经验系数: number; 锁定原因?: string; 连携?: 觉醒技能连携 };
 export type 觉醒天赋定义 = { 编号: string; 名称: string; 系: 觉醒系名; 用途: string; 说明: string };
-export type 元素反应定义 = { 编号: string; 名称: string; 系: 觉醒系名; 前置: 技能附加; 伤害增幅: number; 延长?: number; 余上限?: number; 消耗前置?: number; 说明: string };
+export type 元素反应定义 = { 编号: string; 名称: string; 系: 觉醒系名; 前置: 技能附加; 伤害增幅: number; 延长?: number; 余上限?: number; 消耗前置?: number; 清空前置?: boolean; 附加迟滞?: number; 说明: string };
 
 export const 觉醒技能阶位 = [1, 2, 4, 6, 8, 10, 11] as const;
 // 每次命中只取一个已满足前置的主要反应；倍率固定，不交给 AI 或界面选择。
@@ -44,6 +44,8 @@ export const 元素反应目录: readonly 元素反应定义[] = Object.freeze([
     说明: '雷系攻击命中已有潮湿的目标时，本次伤害提高 15%。' }),
   Object.freeze({ 编号: 'fire.wet', 名称: '蒸发', 系: '火', 前置: '潮湿', 伤害增幅: .12, 消耗前置: 1,
     说明: '火系攻击命中已有潮湿的目标时，本次伤害提高 12%，并消耗 1 层潮湿。' }),
+  Object.freeze({ 编号: 'water.burn', 名称: '浇熄', 系: '水', 前置: '灼烧', 伤害增幅: 0, 清空前置: true, 附加迟滞: 1,
+    说明: '水系攻击命中已有灼烧的目标时，清除全部灼烧并施加 1 层迟滞；本次伤害不提高。' }),
 ]);
 export function 元素反应提示(技能: Pick<觉醒技能当前, '系' | '类型'>) {
   if (技能.类型 !== '攻击') return '';
