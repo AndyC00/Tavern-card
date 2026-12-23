@@ -2,6 +2,8 @@ import { 创建服务恢复 } from '../../共用/服务恢复.ts'; // @inline
 import { 挂显示偏好 } from '../../共用/显示偏好.ts'; // @inline
 import { 创建建筑界面 } from '../../共用/建筑界面.ts'; // @inline
 import { 创建人物图片资源 } from './GitHub人物图片.ts'; // @inline
+import { NPC删除阻塞, 清理NPC变量, 登记NPC删除, NPC身份版本, NPC图片存储键 } from '../../共用/NPC清理.ts'; // @inline
+import { 查NPC数据库行, 删除NPC数据库行 } from '../../共用/NPC数据库.ts'; // @inline
 
 // ===================== 《星陨之后》状态栏脚本 v1 =====================
 // 放在「星陨之后·结算」之后。两件事：

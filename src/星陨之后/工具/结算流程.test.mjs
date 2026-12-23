@@ -10,6 +10,7 @@ import { packedBottomPrelude, readPackedBottom } from './读取打包界面.mjs'
 import { 库存分类 } from '../共用/库存.ts';
 import { 读取设施派工, 设施人手比例 } from '../共用/设施派工.ts';
 import { BUILDING_ATTACKS } from '../../../qa/星陨之后/model.mjs';
+import { 登记NPC删除, 清理NPC变量 } from '../共用/NPC清理.ts';
 
 test('测试模型十三种越权补丁经过正式打包脚本后保持建筑与公共库存，天气更新仍有效', async () => {
   for (const [编号, 攻击] of Object.entries(BUILDING_ATTACKS)) {
@@ -3072,6 +3073,23 @@ const 身体初值 = ({ 世界 = {}, 人物 = {}, ...其他 } = {}) => 初值(�
   ...人物,
 } });
 const 身体总值 = (s, 人物 = '苏婉') => 身体项目.map(项目 => s.人物[人物].身体记录[项目]);
+
+test('NPC删除记录经过正式结算保持只读，跨日不复活，同名新人独立初始化', async () => {
+  const 初 = 身体初值({ 人物: { 新客: { 性别: '女', 年龄: 26, 状态: '同行', 位置: '甲地', 身体记录: { 口腔: 99 } } } });
+  登记NPC删除(初, '新客', 0, 0, []);
+  清理NPC变量({ stat_data: 初 }, '新客', '星陨之后·已确认年龄');
+  const 环 = 环境(初);
+  const 跨日 = await 环.更新('休息到明天。', { '/世界/天数': 初.世界.天数 + 1, '/记录/NPC删除记录': {} });
+  assert.equal(跨日.人物.新客, undefined);
+  assert.equal(跨日.记录.NPC删除记录.新客.身份版本, 1);
+  const 后 = await 环.更新('遇到一名同名新人。', { '/人物/新客': { 性别: '女', 年龄: 21, 状态: '同行', 位置: '甲地', 身份: '大学生' } });
+  assert.equal(后.人物.新客.年龄, 21);
+  assert.equal(后.人物.新客.身份, '大学生');
+  assert.equal(后.人物.新客.身体记录.口腔, 0);
+  assert.equal(后.记录.NPC删除记录.新客.身份版本, 1);
+  const 再改 = await 环.更新('继续。', { '/人物/新客/年龄': 88 });
+  assert.equal(再改.人物.新客.年龄, 21, '重建后恢复年龄保护');
+});
 
 test('身体事件无需次数或关键词，固定加一并自动记录时间对象地点', async () => {
   const 环 = 环境(身体初值({ 世界: { 天数: 8, 时间: '22:30' } }));

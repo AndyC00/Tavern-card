@@ -177,7 +177,7 @@ function 生成状态提示(s: 状态提示记录, 输入: string, 有世界动�
   for (const { 键, 物 } of 相关物品.filter(项 => 项.分 === 1).slice(0, 8)) 添加物品(键, 物);
   for (const [名, 人] of 远处人物) 加(人物路径(名), 选状态字段(人,
     选中人物 && 失散状态.includes(人.状态) ? ['状态'] : ['状态', '位置']));
-  if (Array.isArray(s.记录?.最近事件)) 加('记录.最近事件', s.记录.最近事件.slice(-3));
+  if (Array.isArray(s.记录?.最近事件)) 加('记录.最近事件', s.记录.最近事件.filter(文 => !是已删除NPC旧资料(s, 文)).slice(-3));
   return 行.join('\n') + 落款;
 }
 

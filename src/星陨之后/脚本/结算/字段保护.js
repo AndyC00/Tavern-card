@@ -15,7 +15,8 @@
     const 已登记 = 已确认年龄();
     for (const [名, 人] of Object.entries(stat.人物 ?? {})) {
       if (!plain(人)) continue;
-      人.年龄 = 标准年龄(已登记[名]) || 标准年龄(前?.人物?.[名]?.年龄);
+      const 同名新建 = 前?.记录?.NPC删除记录?.[名] && !Object.hasOwn(前.人物, 名);
+      人.年龄 = 标准年龄(已登记[名]) || 标准年龄(同名新建 ? 人.年龄 : 前?.人物?.[名]?.年龄);
     }
   };
 
@@ -37,6 +38,8 @@
       } else if (plain(stat.聚落)) delete stat.聚落[字段];
     }
     if (!plain(前)) return;
+    if (Object.hasOwn(前.记录 ?? {}, 'NPC删除记录')) ensure(stat, ['记录']).NPC删除记录 = clone(前.记录.NPC删除记录);
+    else if (plain(stat.记录)) delete stat.记录.NPC删除记录;
     for (const ks of 受保护) { const v = get(前, ks); if (v !== undefined) set(stat, ks, clone(v)); }
     // 开局完成后锁定
     if (get(前, ['开局', '已完成']) === true) {

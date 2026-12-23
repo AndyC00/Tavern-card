@@ -72,6 +72,30 @@ function 环境(楼层) {
 
 const 正文快照 = 文本 => 文本.match(/<星陨之后·当前变量>[\s\S]+?<\/星陨之后·当前变量>/)?.[0];
 
+test('NPC删除隔离旧纪要和最近事件，同名新人新纪要正常注入，历史正文保留', () => {
+  const s = 测试状态(), 旧文 = '林晓雨在青竹车站救了队长。', 新文 = '林晓雨在青竹车站加入搜救队。';
+  s.记录.最近事件 = [旧文];
+  s.记录.纪要 = [{ 编号: 'XY-OLD-NPC', 楼层: 0, 页: 0, 摘要: 旧文, 地点: '青竹车站' }];
+  const 楼 = [{ role: 'assistant', message: 旧文, swipe_id: 0, 变量: s }, { role: 'user', message: '在青竹车站生成一个新人物。' }];
+  const 环 = 环境(楼);
+  assert.match(环.发()[0].content, /XY-OLD-NPC/);
+  s.记录.NPC删除记录 = { 林晓雨: { 删除楼层: 0, 删除备选: 0, 删除天数: 8, 身份版本: 1, 历史别称: [], 旧事件: [旧文] } };
+  const messages = 环.发([{ role: 'system', content: 标记 + '\n' + 变量示例 }, { role: 'assistant', content: 旧文 }]);
+  assert.doesNotMatch(messages[0].content, /XY-OLD-NPC|林晓雨在青竹车站救了队长/);
+  assert.equal(messages.find(项 => 项.role === 'assistant').content, 旧文);
+  s.记录.NPC删除记录.林晓雨.旧纪要 = ['XY-OLD-NPC'];
+  楼[0].message += 新文;
+  s.记录.纪要.push({ 编号: 'XY-SAME-FLOOR-NPC', 楼层: 0, 页: 0, 摘要: 新文, 地点: '青竹车站' });
+  assert.match(环.发()[0].content, /XY-SAME-FLOOR-NPC/);
+  s.人物.林晓雨 = { 性别: '女', 状态: '同行', 位置: '青竹车站', 身份: '新人' };
+  const 后文 = 新文 + '随后在青竹车站找到伤员。';
+  s.记录.纪要.push({ 编号: 'XY-NEW-NPC', 楼层: 2, 页: 0, 摘要: 后文, 地点: '青竹车站' });
+  楼.push({ role: 'assistant', message: 后文, swipe_id: 0, 变量: s }, { role: 'user', message: '问林晓雨青竹车站的事。' });
+  const 新提示 = 环.发()[0].content;
+  assert.match(新提示, /XY-NEW-NPC/);
+  assert.doesNotMatch(新提示, /XY-OLD-NPC/);
+});
+
 const 世界书规则编号 = [3, 59, 60, 63, 65, 87, 101, 118, 119];
 
 function 预览世界书(测试, 更改 = () => {}) {

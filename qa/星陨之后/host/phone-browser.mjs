@@ -9,6 +9,7 @@ import { defaultPngPath, readCardPng } from '../artifact.mjs';
 import { 建筑蓝图表 } from '../../../src/星陨之后/共用/建筑目录.ts';
 import { 安装图片夹具, 验证人物图片 } from './phone-images-cases.mjs';
 import { 验证身体计数同步 } from './phone-state-cases.mjs';
+import { 验证NPC删除 } from './phone-npc-cases.mjs';
 
 const card = readCardPng(await readFile(process.argv[2] ?? defaultPngPath)).card.data;
 const scripts = card.extensions.tavern_helper.scripts;
@@ -34,8 +35,15 @@ function installBridge() {
     },
     getVariables: ({ type, message_id }) => {
       parent.__phoneReads++;
-      return type === 'message' ? structuredClone(parent.rows.at(message_id)?.variables?.[0] ?? {}) : {};
+      return type === 'message' ? structuredClone(parent.rows.at(message_id)?.variables?.[0] ?? {}) : structuredClone(parent.__chatVariables ?? {});
     },
+    replaceVariables: (数据, { type, message_id }) => {
+      if (parent.__rejectNPCWrite) throw Error('fixture write rejected');
+      if (type === 'message' && parent.__rejectNPCMessageWrite) throw Error('fixture message write rejected');
+      if (type === 'message') parent.rows.at(message_id).variables[0] = structuredClone(数据);
+      else parent.__chatVariables = structuredClone(数据);
+    },
+    eventEmit: async (event, ...args) => { for (const f of parent.__phoneEvents[event] ?? []) await f(...args); },
     getChatMessages: id => {
       const r = parent.rows.at(id);
       return r
@@ -268,6 +276,7 @@ try {
       1,
       'Phone base management reuses the single persisted resource read',
     );
+    await 验证NPC删除(page, activate, close, ball);
     await 验证身体计数同步(page, activate, close, ball);
     assert.deepEqual(errors, []);
     console.log(

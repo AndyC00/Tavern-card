@@ -27,8 +27,12 @@
   };
 
   // 人物头像和基地图标在 IndexedDB 中按类别与名称存储。
-  const 头像键 = (名, 类别 = '头像') => JSON.stringify([类别, 名]);
+  const 图片版本 = 名 => NPC身份版本(读() || {}, 名);
+  const 头像键 = (名, 类别 = '头像') => JSON.stringify(类别 === '头像' ? NPC图片存储键(读() || {}, SillyTavern.getCurrentChatId(), 名, 类别) : [类别, 名]);
+  const 相册库键 = 名 => 图片版本(名) ? NPC图片存储键(读(), SillyTavern.getCurrentChatId(), 名, '相册') : 名;
+  const 可用远程图片 = 名 => 图片版本(名) ? [] : 人物图片.获取人物图片(名);
   const 旧头像键 = 键 => {
+    if (JSON.parse(键).length > 2) return '';
     const [类别, 名] = JSON.parse(键);
     return 类别 === '头像' ? '星陨头像:' + 名 : '';
   };
@@ -56,6 +60,8 @@
         let 文件;
         try { 文件 = await 图库操作('readonly', 表 => 表.get(JSON.parse(键))); }
         catch (error) { console.warn('[星陨之后·手机] 头像读取失败', error); }
+        const [类别, 名] = JSON.parse(键);
+        if (类别 === '头像' && 头像键(名) !== 键) return false;
         if (头像缓存.get(键) !== undefined || !宿主.isConnected) return false;
         更新头像缓存(键, 文件);
         return Boolean(文件);
@@ -76,9 +82,9 @@
         if (!项.isIntersecting) continue;
         头像观察.unobserve(项.target);
         const 键 = 项.target.dataset.avatar, [类别, 名] = JSON.parse(键);
-        if (类别 !== '头像' || 自定义头像(键) || 远程头像.has(名)) continue;
+        if (类别 !== '头像' || 图片版本(名) || 自定义头像(键) || 远程头像.has(名)) continue;
         人物图片.获取默认头像(名).then(链接 => {
-          if (!链接 || !宿主.isConnected) return;
+          if (!链接 || !宿主.isConnected || 图片版本(名)) return;
           远程头像.set(名, 链接);
           if (!自定义头像(键) && 手机交互状态.有效(时票) && !项.target.classList.contains('img')) 渲染(true);
         });
@@ -88,21 +94,33 @@
   };
 
   const 相册 = { 图: new Map(), 展示: new Map(), 序: new Map(), 选: new Map(), 操作: new Set(), 画序: new Map(), 忙: new Set(), 删: '', 删图: undefined };
-  const 相册列表 = 名 => [
-    ...人物图片.获取人物图片(名),
+  const 相册身份 = new Map();
+  const 核对相册身份 = 名 => {
+    const 键 = JSON.stringify(相册库键(名));
+    if (相册身份.has(名) && 相册身份.get(名) !== 键) {
+      for (const 表 of [相册.图, 相册.展示, 相册.序, 相册.选, 相册.操作, 相册.画序]) 表.delete(名);
+    }
+    相册身份.set(名, 键);
+    return 键;
+  };
+  const 相册列表 = 名 => { 核对相册身份(名); return [
+    ...可用远程图片(名),
     ...(相册.图.get(名) || []).map((图片, 本地序号) => ({ 来源: 'local', 图片, 本地序号 })),
-  ];
+  ]; };
   const 图片身份 = 图 => 图.来源 === 'github' ? 图.链接 : 图.图片;
   // 点击目标以实际已绘制的列表为准，目录刚返回时不能让旧页码指向另一张图。
   const 当前相册图 = 名 => (相册.展示.get(名) || [])[相册.序.get(名) || 0];
   const 读相册 = async 名 => {
+    const 身份 = 核对相册身份(名);
     if (!相册.图.has(名)) {
-      const 列 = await 图库操作('readonly', 表 => 表.get(名));
+      const 列 = await 图库操作('readonly', 表 => 表.get(相册库键(名)));
+      if (JSON.stringify(相册库键(名)) !== 身份) return [];
       if (!相册.图.has(名)) 相册.图.set(名, Array.isArray(列) ? 列 : []);
     }
     return 相册.图.get(名);
   };
   const 编辑相册 = async (名, 修改, 时票 = 手机交互状态.票()) => {
+    const 库键 = 相册库键(名), 身份 = JSON.stringify(库键);
     if (相册.忙.has(名)) return;
     相册.操作.add(名);
     相册.忙.add(名);
@@ -110,11 +128,13 @@
       const 列 = [...await 读相册(名)];
       const 序 = await 修改(列);
       if (序 === undefined) return;
-      await 图库操作('readwrite', 表 => 表.put(列, 名));
+      if (JSON.stringify(相册库键(名)) !== 身份) return;
+      await 图库操作('readwrite', 表 => 表.put(列, 库键));
+      if (JSON.stringify(相册库键(名)) !== 身份) return;
       相册.图.set(名, 列);
       if (列.length) 相册.选.set(名, 列[序]);
       else 相册.选.delete(名);
-      相册.序.set(名, 人物图片.获取人物图片(名).length + 序);
+      相册.序.set(名, 可用远程图片(名).length + 序);
       相册.删 = '';
       相册.删图 = undefined;
       画相册(名, 时票);
@@ -185,7 +205,7 @@
       });
     });
     人物图片.读取图片目录().then(async () => {
-      const 首图 = 人物图片.获取人物图片(名)[0];
+      const 首图 = 可用远程图片(名)[0];
       if (!首图) return;
       await 本地;
       if (!手机交互状态.有效(时票)) return;
@@ -211,8 +231,19 @@
     设置相册预览();
     for (const 图 of 头像缓存.values()) if (图) 释放图片链接(图.文件, 图.链接);
     头像缓存.clear();
+    相册身份.clear();
     for (const 项 of [相册.图, 相册.展示, 相册.序, 相册.选, 相册.操作, 相册.画序]) 项.clear();
     图库?.then(db => db.close(), () => {});
+  };
+  const 解除NPC图片 = 名 => {
+    头像订阅序++;
+    for (const [键, 图] of 头像缓存) if (JSON.parse(键)[1] === 名) {
+      if (图) 释放图片链接(图.文件, 图.链接);
+      头像缓存.delete(键);
+    }
+    远程头像.delete(名);
+    for (const 表 of [相册.图, 相册.展示, 相册.序, 相册.选, 相册.操作, 相册.画序]) 表.delete(名);
+    设置相册预览();
   };
   const 进度 = (值, 色) => `<div class="meter"><i style="width:${Math.max(0, Math.min(100, num(值)))}%;background:${色}"></i></div>`;
 

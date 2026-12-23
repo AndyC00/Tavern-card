@@ -442,6 +442,12 @@ const 修炼事件提案 = z.object({
 });
 
 const 记录 = object({
+  NPC删除记录: z.record(z.string(), z.object({
+    删除楼层: z.number().int().nonnegative(), 删除备选: z.number().int().nonnegative(),
+    删除天数: z.number().int().nonnegative(), 身份版本: z.number().int().positive(),
+    历史别称: z.array(z.string()), 旧事件: z.array(z.string()),
+    旧纪要: z.array(z.string()).optional(),
+  })).optional().catch(undefined), // 【脚本】仅玩家删除维护，历史存档缺省为空
   纪要提案: z.object({
     类型: z.enum(['转折', '约定', '发现', '状态变化']), 证据: z.string().trim().min(6).max(160),
     玩家证据: z.string().trim().min(2).max(160).optional(),

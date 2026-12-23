@@ -4,6 +4,9 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { runInNewContext } from 'node:vm';
+import { NPC身份版本, NPC图片存储键 } from '../共用/NPC清理.ts';
+
+const 图片身份依赖 = { NPC身份版本, NPC图片存储键, 读: () => ({}), SillyTavern: { getCurrentChatId: () => 'fixture' } };
 
 const 目录 = new URL('../脚本/状态栏/', import.meta.url);
 const 源码 = 名 => readFileSync(new URL(名, 目录), 'utf8');
@@ -231,7 +234,7 @@ test('真实相册/头像回调接线：迟到读写不重绘旧导航，当前�
     : selector.startsWith('.gal[data-gal=') ? query('.gal')?.querySelector('.g-body') : query(selector);
   // 只替换 IndexedDB 传输层；执行原始相册/头像加载、编辑、渲染代码。
   const source = 源码('相册与存储.js').replace(/ {2}const 图库操作 = async [\s\S]*?(?= {2}const 图片链接)/, '  const 图库操作 = __io;\n');
-  const sandbox = { 根: ui.根, 宿主: ui.宿主, 手机交互状态: ui.状态, console, CSS: { escape: s => s },
+  const sandbox = { ...图片身份依赖, 根: ui.根, 宿主: ui.宿主, 手机交互状态: ui.状态, console, CSS: { escape: s => s },
     存: { 取: () => '' }, 宿窗: { toastr: {}, URL: {} }, esc: s => s, 人物图片: 本地图资源,
     渲染: () => { avatarDraws++; }, __io: () => new Promise(resolve => pending.push(resolve)) };
   runInNewContext(source + '\nglobalThis.api = { 挂相册, 挂头像, 编辑相册, 相册 };', sandbox);
@@ -258,7 +261,7 @@ test('跨页共享未完成头像读取：只让最新当前页订阅更新可�
     const ui = 界面(), pending = [], key = '["头像","共享家人"]'; let draws = 0, next;
     const avatar = () => ui.el('span', { data: { avatar: key } });
     const source = 源码('相册与存储.js').replace(/ {2}const 图库操作 = async [\s\S]*?(?= {2}const 图片链接)/, '  const 图库操作 = __io;\n');
-    const sandbox = { 根: ui.根, 宿主: ui.宿主, 手机交互状态: ui.状态, console,
+    const sandbox = { ...图片身份依赖, 根: ui.根, 宿主: ui.宿主, 手机交互状态: ui.状态, console,
       存: { 取: () => '' }, 宿窗: { URL: {} }, __io: () => new Promise(resolve => pending.push(resolve)),
       渲染: () => {
         assert.equal(ui.状态.票().页面, '乙', '不得用旧页面的导航/位置重绘');
@@ -286,7 +289,7 @@ test('目录刚返回但尚未重画时，本地编辑目标不受远程列表�
   const content = { set innerHTML(value) { html = value; } };
   ui.根.querySelector = selector => selector.includes('.g-body') ? content : null;
   const source = 源码('相册与存储.js').replace(/ {2}const 图库操作 = async [\s\S]*?(?= {2}const 图片链接)/, '  const 图库操作 = __io;\n');
-  const sandbox = { 根: ui.根, 宿主: ui.宿主, 手机交互状态: { 票: () => 1, 有效: () => true, 局部重绘: fn => fn() },
+  const sandbox = { ...图片身份依赖, 根: ui.根, 宿主: ui.宿主, 手机交互状态: { 票: () => 1, 有效: () => true, 局部重绘: fn => fn() },
     console, CSS: { escape: s => s }, esc: s => s, 宿窗: { URL: {}, toastr: {} },
     人物图片: { 获取人物图片: () => 远程, 已加载: () => true },
     __io: async (_, fn) => fn({ get: () => ['local-a', 'local-b'], put: 列 => { 保存 = 列; } }) };

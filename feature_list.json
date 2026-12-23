@@ -3,6 +3,65 @@
   "project": "星陨之后",
   "features": [
     {
+      "id": "CARD-NPC-CLEANUP",
+      "name": "NPC完整删除与同名身份隔离",
+      "description": "删除当前人物、关系、数据库档案及图片关联，保留历史并支持同名新人。",
+      "status": "awaiting_manual",
+      "scope": [
+        "src/星陨之后",
+        "qa/星陨之后",
+        "DECISIONS.md",
+        "PROGRESS.md",
+        "session-handoff.md",
+        "feature_list.json"
+      ],
+      "dependencies": [],
+      "acceptance": [
+        "玩家删除清理当前MVU人物、年龄、联系人和精确关系引用，存在战斗、未结委托、有效契约或个人库存时阻止。",
+        "数据库两张人物表精确删行并刷新索引，异常提示且不回滚本地删除，不自动重试。",
+        "保留历史正文和纪要，过滤已删除身份的旧召回，同名新人不继承旧年龄、数值或图片。",
+        "本地与正式PNG浏览器验证通过，真实宿主缺测保持awaiting_manual。"
+      ],
+      "required_gates": [
+        "local",
+        "browser",
+        "host"
+      ],
+      "evidence": [
+        {
+          "gate": "local",
+          "command": "Node26 pnpm.cmd check及NPC清理专项",
+          "result": "NOT_RUN",
+          "record": "qa/星陨之后/NPC清理.md"
+        },
+        {
+          "gate": "browser",
+          "command": "同版PNG phone/status/resource浏览器回归",
+          "result": "NOT_RUN",
+          "record": "qa/星陨之后/NPC清理.md"
+        },
+        {
+          "gate": "host",
+          "command": "专用TauriTavern数据库删除、索引及同名重建验收",
+          "result": "NOT_RUN",
+          "record": "qa/星陨之后/NPC清理.md"
+        },
+        {
+          "gate": "local",
+          "command": "2026-12-23 Node26 pnpm.cmd check（506项逻辑、30项QA）；NPC清理8项、结算及提示词专项",
+          "result": "PASS",
+          "record": "qa/星陨之后/NPC清理.md"
+        },
+        {
+          "gate": "browser",
+          "command": "2026-12-23 CHROME_BIN=本机Chrome node qa/星陨之后/host/phone-browser.mjs、status-browser.mjs、resource-browser.mjs",
+          "result": "PASS",
+          "record": "qa/星陨之后/NPC清理.md"
+        }
+      ],
+      "next_step": "指定本轮专用TauriTavern资料，用同版PNG验证真实数据库、索引、同名建档、图片及保存重开。"
+    },
+    {
       "id": "CARD-LOOT-CLASSIFY",
       "name": "搜刮独立函数枚举分类",
       "description": "主剧情新物品批量调用分类函数，待选不得领取，支持手选和主动重试。",

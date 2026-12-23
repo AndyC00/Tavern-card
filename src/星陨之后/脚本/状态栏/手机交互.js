@@ -61,7 +61,9 @@
         } catch { return; }
       } else await 验证图片(文件);
       if (!宿主.isConnected) return;
+      if (类别 === '头像' && 头像键(库键[1]) !== 键) return;
       await 图库操作('readwrite', 表 => 表.put(文件, 库键));
+      if (类别 === '头像' && 头像键(库键[1]) !== 键) return;
       更新头像缓存(键, 文件);
       if (手机交互状态.有效(时票)) {
         渲染(true);

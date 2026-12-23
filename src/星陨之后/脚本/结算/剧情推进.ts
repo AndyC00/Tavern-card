@@ -155,6 +155,7 @@ function 挂剧情推进() {
     取消剧情补充?.();
   };
   const 监听 = [
+    eventOn('xingyun_npc_deleted', 清除),
     eventMakeLast(tavern_events.GENERATION_AFTER_COMMANDS, async (类型, 选项, 预览) => {
       if (类型 !== 'normal' || 预览 || 选项?.automatic_trigger || 选项?.quiet_prompt || 选项?.signal?.aborted
           || Mvu.isDuringExtraAnalysis() || 取消剧情补充) return;
