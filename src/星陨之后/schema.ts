@@ -355,6 +355,7 @@ const 物资 = object({
     阶位: number(0, 0, 11), 品质: pick(品质, '无'),
     数量: number(1), 单位: text('个'), 重量: 单件重量.prefault(默认物品重量),
     归属: text('聚落'), 位置: text('仓库'),
+    污染: z.boolean().optional(),                 // 【AI】仅被污染的饮水写 true；净化后清除
     耐久: percent(100), 说明: text(''),
     晶核来源: pick(['非人', '人类已处理', '人类未处理', '特殊', '未知'], '未知').optional(),
     功法品级: z.enum(['F', 'E', 'D', 'C', 'B', 'A', 'S', 'SS', 'SSS']).optional().catch(undefined),
