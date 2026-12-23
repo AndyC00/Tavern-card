@@ -14,7 +14,8 @@ export type 觉醒技能定义 = 技能成长 & {
   编号: string; 名称: string; 系: 觉醒系名; 解锁: number; 类型: 觉醒技能类型; 说明: string; 特性: string;
   附加?: 技能附加; 基础层?: number;
 };
-export type 觉醒技能当前 = 觉醒技能定义 & { 已解锁: boolean; 成长阶: number; 附加层: number };
+export type 觉醒技能增长 = { 阶位: number; 体力: number; 灵气: number; 伤害: number; 防护: number; 命中: number; 治疗: number; 附加层: number };
+export type 觉醒技能当前 = 觉醒技能定义 & { 已解锁: boolean; 成长阶: number; 附加层: number; 下一阶?: 觉醒技能增长 };
 
 export const 觉醒技能阶位 = [1, 2, 4, 6, 8, 10, 11] as const;
 const 空成长: 技能成长 = { 体力: 0, 灵气: 0, 成长体力: 0, 成长灵气: 0, 伤害: 0, 成长伤害: 0, 防护: 0, 成长防护: 0, 命中: 0, 成长命中: 0, 治疗: 0, 成长治疗: 0,
@@ -132,7 +133,7 @@ export function 读取本命觉醒系(人:Record<string,any>|undefined, 名:stri
   return '';
 }
 
-export function 计算觉醒技能(定义:觉醒技能定义, 阶位未知:unknown, 已解锁 = true):觉醒技能当前 {
+function 计算固定阶位(定义:觉醒技能定义, 阶位未知:unknown, 已解锁:boolean) {
   const 阶 = Number.isFinite(阶位未知) ? Math.max(0, Math.min(11, Math.trunc(Number(阶位未知)))) : 0;
   const 成长阶 = Math.max(0, 阶 - 定义.解锁);
   const 阶位系数 = 1.08 ** 成长阶;
@@ -146,9 +147,37 @@ export function 计算觉醒技能(定义:觉醒技能定义, 阶位未知:unkno
     命中: Math.round(定义.命中 + 定义.成长命中 * 成长阶),
     治疗: Number((定义.治疗 + 定义.成长治疗 * 成长阶).toFixed(4)),
     破甲: 定义.破甲, 吸血: 定义.吸血, 自损: 定义.自损,
-    返还灵气: 定义.返还灵气, 返还体力: 定义.返还体力,
-    额外灵气: 定义.额外灵气,
+   返还灵气: 定义.返还灵气, 返还体力: 定义.返还体力,
+   额外灵气: 定义.额外灵气,
   };
+}
+
+export function 计算觉醒技能(定义:觉醒技能定义, 阶位未知:unknown, 已解锁 = true):觉醒技能当前 {
+  const 当前 = 计算固定阶位(定义, 阶位未知, 已解锁);
+  const 下一阶位 = 当前.已解锁 ? 觉醒技能阶位.find(阶 => 阶 > 当前.成长阶 + 定义.解锁) : undefined;
+  if (下一阶位 === undefined) return 当前;
+  const 下一阶 = 计算固定阶位(定义, 下一阶位, true);
+  return { ...当前, 下一阶: {
+    阶位: 下一阶位,
+    体力: 下一阶.体力 - 当前.体力, 灵气: 下一阶.灵气 - 当前.灵气,
+    伤害: Number((下一阶.伤害 - 当前.伤害).toFixed(4)),
+    防护: Number((下一阶.防护 - 当前.防护).toFixed(4)),
+    命中: 下一阶.命中 - 当前.命中, 治疗: Number((下一阶.治疗 - 当前.治疗).toFixed(4)),
+    附加层: 下一阶.附加层 - 当前.附加层,
+  } };
+}
+
+export function 觉醒技能成长摘要(增长:觉醒技能增长):string {
+  const 项 = [
+    ['体力', '体力'], ['灵气', '灵气'], ['伤害', '伤害'], ['防护', '防护'],
+    ['命中', '命中'], ['治疗', '治疗'], ['附加层', '附加层'],
+  ].flatMap(([键, 名]) => {
+    const 数值 = 增长[键 as keyof 觉醒技能增长];
+    if (!数值) return [];
+    const 正负 = 数值 > 0 ? '+' : '';
+    return /伤害|防护|治疗/.test(名) ? [`${名}${正负}${(数值 * 100).toFixed(1)}%`] : [`${名}${正负}${数值}`];
+  });
+  return `${增长.阶位}阶${项.length ? '：' + 项.join('、') : '：数值不变'}`;
 }
 
 export function 读取觉醒技能(人:Record<string,any>|undefined, 名:string, 欲系名单:readonly string[] = []):觉醒技能当前[] {

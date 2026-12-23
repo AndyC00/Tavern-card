@@ -6,7 +6,7 @@
 
 ## 当前状态 / Current State
 
-`CARD-SKILL-PREDEF-A` 保持 `in_progress`，正在补齐批准的完整 A 批；`CARD-SKILL-PREDEF-B` 未开始。十三系七十五项固定目录、成长、可信战斗与通用战外恢复已接通；本轮补齐恢复/凝水批准数值、NPC 自身资源与危重启发式及战斗临时状态持久化。旧结构仅供兼容，不迁移或清档。
+`CARD-SKILL-PREDEF-A` 保持 `in_progress`，正在补齐批准的完整 A 批；`CARD-SKILL-PREDEF-B` 未开始。十三系七十五项固定目录、成长、可信战斗、战外恢复与 NPC 自身资源启发式已接通；底栏新增已解锁技能与下一目录阶位的数值差异预告。旧结构仅供兼容，不迁移或清档。
 
 ## 阻塞事项 / Blockers
 
@@ -14,8 +14,9 @@
 
 ## 验证证据 / Verification Evidence
 
-- 本版 `pnpm.cmd check` 通过：Harness 27 项一致、逻辑 543/543、QA 自检 30/30、基地素材 91/91。正式 PNG SHA-256 `2C80EB119C479D04F469757211DA2275F63E3274363131B04D35CBA1ABF01DDD`，证据 `qa-local/skill-schema-full.log`。
+- 本版 `pnpm.cmd check` 通过：Harness 27 项一致、逻辑 543/543、QA 自检 30/30、基地素材 91/91。正式 PNG SHA-256 `007E9983DCC09E6A86A47246FEE806140C837A23AC2A3B8082FFCCC8C9495815`，证据 `qa-local/skill-next-tier-full.log`。
 - 恢复时长与标准灵气比例、凝水十档产量、安神与治疗量按批准数值有回归；新增战斗临时状态/战报明细经保存重开仍保留，证据见[觉醒技能](qa/星陨之后/觉醒技能.md)与 `qa-local/skill-schema.log`。
+- 下一阶预告已接入底栏，规则层覆盖已解锁差异、未解锁省略与十一阶末档，PNG 底栏读取确认包含摘要函数；不表示完整报价或熟练度已实现。
 - 有本命系的 NPC 已走固定目录，并按自身生命、资源与直接数值作启发式选招；临时敌人使用标准阶位池。按敌种配招、敌方意图预判及完整战术平衡尚缺。
 - 此前 MVU、晶核、NPC、身体、搜刮等各自人工门禁记录仍保留，本版真机 `NOT_RUN`。
 
