@@ -770,6 +770,34 @@ test('固定目录声明进化节点，到达阶位才改变同一技能的报�
   assert.equal(api.觉醒技能战斗报价(计算觉醒技能(护生, 8, true, 0, '副异能')).护盾, .064,
     '进化先计入当前阶位，再按副异能来源折价');
   assert.equal(计算觉醒技能(护生, 11).护盾, .08, '普通系十一阶不高于十阶投影');
+  for (const 系 of ['火', '水', '冰', '雷', '风', '土', '全元素', '空间', '时间', '精神', '治愈', '强化', '欲'])
+    assert.ok(目录.some(项 => 项.系 === 系 && 项.进化.length > 0), `${系}应固定声明至少一个进化节点`);
+
+  const 八阶进化 = [
+    ['water.bubble', '返还灵气', .20], ['ice.mirror', '附加层', 1], ['thunder.field', '附加层', 1],
+    ['wind.whirl', '返还灵气', .15], ['earth.wall', '返还体力', .12], ['all.prism', '返还灵气', .15],
+    ['time.return', '治疗', .06], ['mind.barrier', '反伤', .08], ['body.titan', '返还体力', .15],
+  ];
+  for (const [编号, 字段, 增幅] of 八阶进化) {
+    const 定义 = 目录.find(项 => 项.编号 === 编号);
+    assert.equal(定义.进化.length, 1, `${编号}应只声明固定节点`);
+    assert.equal(定义.进化[0].阶位, 8, `${编号}应在八阶进入进化`);
+    const 七阶 = 计算觉醒技能(定义, 7), 八阶 = 计算觉醒技能(定义, 8);
+    assert.equal(七阶.已进化.length, 0);
+    assert.equal(七阶.下次进化.编号, 定义.进化[0].编号);
+    assert.equal(八阶.已进化[0].编号, 定义.进化[0].编号);
+    assert.equal(八阶.下次进化, undefined);
+    assert.equal(Number((八阶[字段] - 七阶[字段]).toFixed(4)), 增幅, `${编号}的${字段}应在八阶增加`);
+    assert.equal(api.觉醒技能战斗报价(八阶)[字段], 八阶[字段], `${编号}的${字段}应进入实际报价`);
+  }
+  const 织障七阶 = 计算觉醒技能(目录.find(项 => 项.编号 === 'desire.shroud'), 7);
+  const 织障八阶 = 计算觉醒技能(目录.find(项 => 项.编号 === 'desire.shroud'), 8);
+  assert.equal(织障七阶.附加, undefined);
+  assert.equal(织障七阶.附加层, 1);
+  assert.equal(织障八阶.附加, '再生');
+  assert.equal(织障八阶.附加层, 2, '进化基础层计入八阶既有成长层，随后仍受三层上限约束');
+  assert.equal(api.觉醒技能战斗报价(织障八阶).附加, '再生');
+  assert.equal(api.觉醒技能战斗报价(织障八阶).附加层, 2);
   火球.进化[0].加成.吸血 = 1;
   assert.equal(api.读取觉醒技能目录().find(项 => 项.编号 === 'fire.spark').进化[0].加成.吸血, .06,
     '目录返回的进化加成不得改写共享定义');

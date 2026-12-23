@@ -1504,6 +1504,37 @@ test('治愈护生八阶进化将防护化为护盾，七阶保持纯防护', as
   assert.equal(我步.伤害, 0, '护生只防护并结盾，不主动造成伤害');
 });
 
+test('织障八阶进化给自身三回合再生，并在下一次行动后回复生命', async () => {
+  const { battle, 聊天, 末层, 票据 } = 模拟('季伯常');
+  battle.挂战斗服务();
+  const s = 末层();
+  s.全局.结构版本 = 2;
+  s.全局.欲系觉醒者 = ['季伯常'];
+  Object.assign(s.人物.季伯常.实力, { 阶位: 8, 主异能: { 系别ID: 'desire', 品级: 'D' }, 副异能: {} });
+  delete s.人物.季伯常.实力.技能;
+  await battle.开始战斗(票据(), '人物:对练者');
+  const 界面 = battle.查看战斗(末层(), 聊天.length - 1);
+  const 织障 = 界面.动作.find(项 => 项.键 === '觉醒技能:desire.shroud');
+  assert.equal(织障.附加, '再生');
+  assert.equal(织障.附加层, 2);
+  const 人 = battle.读取战斗单位('季伯常', 末层().人物.季伯常);
+  const 敌 = battle.读取战斗单位('对练者', 末层().人物.对练者);
+  const 首 = battle.结算单挑(人, 敌, 织障, () => 70, [battle.基础战斗动作.防御]);
+  const 首步 = 首.战报.find(步 => 步.行动者 === '主角');
+  assert.equal(首步.异常.includes('自身再生：每回合回复 4% 生命，持续 3 回合'), true);
+  assert.equal(首.状态.主角.再生.层, 1);
+  assert.equal(首.状态.主角.再生.余, 3);
+  assert.equal(首.状态.对手.再生, undefined, '自身再生不施加给对手');
+
+  const 上限 = 人.能力池.生命上限;
+  人.能力池.生命 = Math.max(1, 上限 - 20);
+  const 次 = battle.结算单挑(人, 敌, battle.基础战斗动作.防御, () => 70, [battle.基础战斗动作.防御], 首.状态);
+  const 次步 = 次.战报.find(步 => 步.行动者 === '主角');
+  assert.equal(次步.再生, Math.round(上限 * .04));
+  assert.equal(次.状态.主角.再生.余, 2);
+  assert.equal(次.状态.对手.再生, undefined);
+});
+
 test('石肤护盾按标准生命比例生成、叠盾取高且伤害先消耗护盾', async () => {
   const { battle, 末层, 票据 } = 模拟();
   await battle.开始战斗(票据(), '人物:对练者');
