@@ -69,6 +69,33 @@ export function 元素反应提示(技能: Pick<觉醒技能当前, '系' | '类
   if (技能.类型 !== '攻击') return '';
   return 元素反应目录.filter(项 => 元素反应适用(项, 技能)).map(项 => `元素反应「${项.名称}」：${项.说明}`).join(' ');
 }
+export type 对手物种名 = '人类' | '丧尸' | '异兽' | '其他';
+export type 对手固定技能定义 = { 编号: string; 名称: string; 类型: '攻击' | '防御'; 体力: number; 指定伤害?: number; 指定防护?: number; 指定命中?: number };
+// 无人物键的敌人只使用本表，不读取十三系觉醒目录；灵气为 0，遭遇抓咬仍由遭遇记录单独决定是否附带。
+const 对手固定技能目录: Readonly<Record<对手物种名, readonly 对手固定技能定义[]>> = Object.freeze({
+  人类: Object.freeze([
+    Object.freeze({ 编号: 'foe.human.strike', 名称: '拳脚', 类型: '攻击' as const, 体力: 5, 指定伤害: .18, 指定命中: 0 }),
+    Object.freeze({ 编号: 'foe.human.hold', 名称: '招架', 类型: '防御' as const, 体力: 2, 指定防护: .28 }),
+  ]),
+  丧尸: Object.freeze([
+    Object.freeze({ 编号: 'foe.zombie.press', 名称: '扑袭', 类型: '攻击' as const, 体力: 5, 指定伤害: .22, 指定命中: -2 }),
+    Object.freeze({ 编号: 'foe.zombie.claw', 名称: '朽爪', 类型: '攻击' as const, 体力: 4, 指定伤害: .19, 指定命中: 0 }),
+    Object.freeze({ 编号: 'foe.zombie.shuffle', 名称: '僵立', 类型: '防御' as const, 体力: 2, 指定防护: .22 }),
+  ]),
+  异兽: Object.freeze([
+    Object.freeze({ 编号: 'foe.beast.pounce', 名称: '猛扑', 类型: '攻击' as const, 体力: 6, 指定伤害: .25, 指定命中: -3 }),
+    Object.freeze({ 编号: 'foe.beast.claw', 名称: '兽爪', 类型: '攻击' as const, 体力: 4, 指定伤害: .20, 指定命中: 0 }),
+    Object.freeze({ 编号: 'foe.beast.brace', 名称: '盘踞', 类型: '防御' as const, 体力: 3, 指定防护: .30 }),
+  ]),
+  其他: Object.freeze([
+    Object.freeze({ 编号: 'foe.other.jab', 名称: '乱击', 类型: '攻击' as const, 体力: 4, 指定伤害: .18, 指定命中: -2 }),
+    Object.freeze({ 编号: 'foe.other.ram', 名称: '冲撞', 类型: '攻击' as const, 体力: 6, 指定伤害: .23, 指定命中: -3 }),
+    Object.freeze({ 编号: 'foe.other.guard', 名称: '护身', 类型: '防御' as const, 体力: 2, 指定防护: .25 }),
+  ]),
+});
+export function 读取对手固定技能组(物种: string) {
+  return (对手固定技能目录[物种 as 对手物种名] ?? 对手固定技能目录.其他).map(项 => ({ ...项 }));
+}
 const 空成长: 技能成长 = { 体力: 0, 灵气: 0, 成长体力: 0, 成长灵气: 0, 伤害: 0, 成长伤害: 0, 防护: 0, 成长防护: 0, 命中: 0, 成长命中: 0, 治疗: 0, 成长治疗: 0, 护盾: 0, 成长护盾: 0, 反伤: 0, 成长反伤: 0,
   破甲: 0, 吸血: 0, 自损: 0, 返还灵气: 0, 返还体力: 0, 额外灵气: 0 };
 const 技能 = (系:觉醒系名, 编号:string, 名称:string, 类型:觉醒技能类型, 说明:string, 特性:string, 数值:Partial<技能成长> & { 空间标记?: number; 回溯?: true }, 进化: readonly 觉醒技能进化定义[] = []):觉醒技能定义 =>

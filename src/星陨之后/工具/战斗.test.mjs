@@ -18,7 +18,8 @@ runInNewContext(结构脚本.replace(/^import .*\r?\n/m, '').replace(/^export /g
 const testCode = 结算脚本.replace(
   /  if \(typeof \$ === 'function'\) \$\(\(\) => \{ 挂载\(\); \}\); else 挂载\(\);/,
   `  globalThis.battle = { 基础战斗动作, 读取战斗单位, 结算单挑, 战斗判定, 查看战斗, 开始战斗,
-    执行战斗回合, 重写战斗正文, 强制终止战斗, 补录实际遭遇, 恢复脚本战斗, 挂战斗服务, 挂装备服务, 战斗装备加成, 保护装备状态, 恢复受保护, 读快照变量, 对手固定招式, 选择对手应对, 临时对手本命 };`,
+    执行战斗回合, 重写战斗正文, 强制终止战斗, 补录实际遭遇, 恢复脚本战斗, 挂战斗服务, 挂装备服务, 战斗装备加成, 保护装备状态, 恢复受保护, 读快照变量, 对手固定招式, 选择对手应对,
+    读取对手固定技能组, 对手物种招式, 对手物种类型 };`,
 );
 
 function 模拟(路线 = '陆知行') {
@@ -495,7 +496,7 @@ test('NPC应对按危重恢复、防护、斩杀、连携、印记与基础动�
   assert.equal(选([攻, 守]), '试守');
 });
 
-test('临时遭遇按名称匹配固定流派，不采信自定招式也能实际出招', async () => {
+test('无人物键的敌人不借人类觉醒目录，也不采信自定招式', async () => {
   const { battle, 末层, 票据, 最后 } = 模拟();
   battle.挂战斗服务();
   const s = 末层();
@@ -504,9 +505,46 @@ test('临时遭遇按名称匹配固定流派，不采信自定招式也能实�
   await battle.开始战斗(票据(), '自定义', '焰尾异兽');
   await battle.执行战斗回合(票据(), '觉醒技能:fire.spark');
   const 后 = 末层();
-  assert.ok(后.战斗.战报.some(步 => 步.行动者 === '对手' && 步.行动 === '火星引燃'));
+  const 对手行动 = 后.战斗.战报.find(步 => 步.行动者 === '对手');
+  assert.equal(对手行动.行动, '乱击');
+  assert.equal(后.战斗.战报.some(步 => 步.行动者 === '对手' && 步.行动 === '火星引燃'), false);
   assert.equal(后.战斗.战报.some(步 => 步.行动 === '自定杀招'), false);
-  assert.match(最后().message, /火星引燃/);
+  assert.match(最后().message, /乱击/);
+});
+
+test('四套敌种固定技能各自声明攻防且不使用灵气或人类技能编号', () => {
+  const { battle } = 模拟();
+  const 编号 = new Set();
+  for (const 物种 of ['人类', '丧尸', '异兽', '其他']) {
+    const 技能组 = battle.读取对手固定技能组(物种);
+    assert.ok(技能组.some(招式 => 招式.类型 === '攻击'));
+    assert.ok(技能组.some(招式 => 招式.类型 === '防御'));
+    for (const 招式 of 技能组) {
+      assert.equal(编号.has(招式.编号), false);
+      编号.add(招式.编号);
+      assert.ok(招式.体力 > 0);
+      assert.ok(招式.指定伤害 !== undefined || 招式.指定防护 !== undefined);
+      assert.equal(招式.灵气, undefined);
+    }
+  }
+  assert.equal(battle.读取对手固定技能组('未声明敌种').every(招式 => 招式.编号.startsWith('foe.other.')), true);
+});
+
+test('预设异兽使用本种招式，遭遇类型优先于临时名称', async () => {
+  const { battle, 票据, 末层 } = 模拟();
+  battle.挂战斗服务();
+  assert.equal(battle.对手物种类型({ 人物键: '', 名称: '焰尾异兽' }), '其他');
+  assert.equal(battle.对手物种类型({ 人物键: '', 名称: '异兽' }), '异兽');
+  assert.equal(battle.对手物种类型({ 人物键: '', 名称: '焰尾异兽' }, { 类型: '异兽' }), '异兽');
+  assert.equal(battle.对手物种类型({ 人物键: '对练者', 名称: '焰尾异兽' }), '人类');
+  const 感染 = battle.对手物种招式('丧尸', '咬击');
+  assert.equal(感染[0].附带, '咬击');
+  assert.equal(感染[0].灵气, 0);
+  assert.equal(感染[0].技能, false);
+  await battle.开始战斗(票据(), '预设:异兽');
+  await battle.执行战斗回合(票据(), '攻击');
+  const 对手行动 = 末层().战斗.战报.find(步 => 步.行动者 === '对手');
+  assert.equal(对手行动.行动, '猛扑');
 });
 
 test('结构版本2不采信模型新增的技能、自定义能力或灵气改写', () => {

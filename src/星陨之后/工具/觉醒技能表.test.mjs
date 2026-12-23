@@ -13,6 +13,9 @@ test('参数表从正式目录导出全部技能十一阶报价，锁定阶位�
   assert.deepEqual(表.条目.map(项 => 项.编号), 目录.map(项 => 项.编号));
   assert.equal(new Set(表.条目.map(项 => 项.编号)).size, 79);
   assert.equal(new Set(表.条目.map(项 => 项.系)).size, 13);
+  assert.deepEqual(表.敌种.map(组 => 组.物种), ['人类', '丧尸', '异兽', '其他']);
+  assert.equal(new Set(表.敌种.flatMap(组 => 组.技能.map(招式 => 招式.编号))).size, 11);
+  assert.equal(表.敌种.every(组 => 组.技能.every(招式 => 招式.体力 > 0)), true);
   for (const 项 of 表.条目) {
     assert.deepEqual(项.进化, 目录.find(原 => 原.编号 === 项.编号).进化.map(原 => ({ ...原, 加成: { ...原.加成 } })));
     assert.deepEqual(项.阶位.map(档 => 档.阶位), [...技能表阶位]);
