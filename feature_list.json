@@ -517,7 +517,7 @@
     {
       "id": "CARD-SKILL-PREDEF-A",
       "name": "预定义觉醒技能：A 批新版基础玩法",
-      "description": "按已批准计划交付完整 A 批。当前已有固定13系目录、阶位数值成长、新结构技能字段保护、战斗与战外入口；标准身份、熟练度、组合拟态、可信学习、完整战外恢复、NPC策略与旧链审计仍在补齐，尚未进入 B 批。",
+      "description": "按已批准计划交付完整 A 批。当前已有固定13系目录、阶位数值成长、新结构字段保护、战斗与战外入口、标准身份与首次合法觉醒；熟练度、可信学习、组合拟态、换系升降阶共用投影、NPC策略与旧链退役仍在补齐，尚未进入 B 批。",
       "status": "in_progress",
       "scope": ["src/星陨之后", "qa/星陨之后/觉醒技能.md"],
       "dependencies": [],
@@ -528,10 +528,10 @@
       ],
       "required_gates": ["local", "host"],
       "evidence": [
-        { "gate": "local", "command": "pnpm.cmd check（2026-12-23，574项逻辑、30项QA自检、27项Harness一致；十三系标准ID与标准编辑/开局、欲系白名单/删除版本、普通十阶/欲系十一阶重导出、精神对精神与完整持久化回归；正式PNG 8F882395CFB07A09BCCFDEB67595AC5D44B5087FF1516FB90832B6776BA21609）", "result": "PASS", "record": "qa/星陨之后/觉醒技能.md" },
+        { "gate": "local", "command": "pnpm.cmd check（2026-12-23，576项逻辑、30项QA自检、27项Harness一致；定向修炼34项覆盖冲击现场首醒、目录身份、越权回滚、标准选择、一次性回执；此前战斗/目录/稳定身份与持久化回归保持通过；正式PNG 7745FEB76313A19BE451612F633BB7961CDAE27CAF4E15C94820CDD22ADEB81F）", "result": "PASS", "record": "qa/星陨之后/觉醒技能.md" },
         { "gate": "host", "command": "qa/星陨之后/觉醒技能.md 的 TauriTavern 人工验收", "result": "NOT_RUN", "record": "qa/星陨之后/觉醒技能.md" }
       ],
-      "next_step": "先实现统一技能报价/稳定身份与逐招参数表，再补熟练度、可信学习、组合拟态、NPC策略与旧链退役；保留真机未验，不进入B批。"
+      "next_step": "先补来源折扣、熟练度与可信学习，再接换系/升降阶共用投影、组合拟态、NPC策略与旧链退役；保留真机未验，不进入B批。"
     },
     {
       "id": "CARD-SKILL-PREDEF-B",

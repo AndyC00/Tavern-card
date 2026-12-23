@@ -57,7 +57,8 @@
         const 已建档 = plain(前.人物?.[名]);
         if (已建档) {
           const 标准 = 规范异能(原实力?.主异能 ?? {}, 允许欲系) ?? 规范异能({ 系别ID: '' });
-          写标准(ensure(人.实力, ['主异能']), 标准);
+          const 首醒 = 首醒身份(原实力, 人.实力, 允许欲系);
+          写标准(ensure(人.实力, ['主异能']), 首醒 ?? 标准);
           const 原副 = 原实力?.副异能 ?? {};
           for (const 键 of Object.keys(人.实力.副异能 ?? {})) if (!Object.hasOwn(原副, 键)) delete 人.实力.副异能[键];
           for (const [键, 异能] of Object.entries(原副)) {

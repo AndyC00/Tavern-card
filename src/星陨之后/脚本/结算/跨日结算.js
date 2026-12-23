@@ -223,6 +223,7 @@
     if (分段 || 行程分段) Object.assign(stat.世界, 按分钟推进(前.世界, 0));
     if (到达冲击) 触发灵气冲击(stat);
     else if (即将冲击) 恢复灾前状态(stat, 前);
+    if (plain(前)) 投影首醒身份(stat, 前);
     if (有效行程) 准备行程(stat, 前, 行程);
     const 玩家 = 本轮玩家输入(), 回复 = 读当前消息页(getLastMessageId());
     const 可以核对地点 = 前?.开局?.已完成 && 玩家 && 回复?.role === 'assistant' && !回复.is_hidden &&
