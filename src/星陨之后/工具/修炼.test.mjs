@@ -14,7 +14,7 @@ runInNewContext(脚本.find(x => x.name.endsWith('_变量结构')).content.repla
 });
 const 测试脚本 = 脚本.find(x => x.name.endsWith('_结算')).content.replace(
   /  if \(typeof \$ === 'function'\) \$\(\(\) => \{ 挂载\(\); \}\); else 挂载\(\);/,
-  '  globalThis.修炼测试 = { 预览修炼, 计算修炼, 查看修炼, 执行修炼, 执行修炼登记, 续写修炼, 开始战斗, 查看战斗, 执行战斗回合, 结算战斗契机, 恢复脚本实力, 恢复脚本修炼, 挂战斗服务, 结算, 读状态楼层, 查看物资转移, 执行物资转移, 查看背包食水, 消耗背包食水, 恢复末尾操作楼 };',
+  '  globalThis.修炼测试 = { 预览修炼, 计算修炼, 查看修炼, 执行修炼, 执行修炼登记, 续写修炼, 开始战斗, 查看战斗, 执行战斗回合, 结算战斗契机, 恢复脚本实力, 恢复脚本修炼, 挂战斗服务, 结算, 读状态楼层, 查看物资转移, 执行物资转移, 查看背包食水, 消耗背包食水, 恢复末尾操作楼, 应用物资条款, 整理搜刮物品 };',
 );
 
 const 主 = '陆知行';
@@ -47,7 +47,7 @@ function 环境(s = 状态()) {
   const 请求 = [], 监听 = new Map();
   const 控制 = { 骰点: 1, 掷骰次数: 0, 新楼请求数: 0, 卡住新增: false, 刷新通知: async () => {}, 生成: async () => '光从指尖缓缓散去。' };
   const ctx = {
-    _, setTimeout, Math: Object.create(Math), window: {}, $: () => ({ one() {} }), eventEmit: () => 控制.刷新通知(),
+    _, z, setTimeout, Math: Object.create(Math), window: {}, $: () => ({ one() {} }), eventEmit: () => 控制.刷新通知(),
     console: { info() {}, warn() {} }, crypto: { randomUUID: () => `结果-${++uuid}` },
     SillyTavern: { getCurrentChatId: () => 聊天, stopGeneration: () => true }, initializeGlobal() {},
     tavern_events: { GENERATION_STARTED: 'start', GENERATION_ENDED: 'end', GENERATION_STOPPED: 'stop', CHAT_CHANGED: 'switch' },
@@ -474,4 +474,122 @@ test('续写期间换备选页或切聊天时只保留已经结算的卡片', as
     assert.equal(env.请求.length, 1);
     assert.equal(env.读().人物[主].实力.修炼进度, 5);
   }
+});
+
+test('缺失晶核资料会一次列出全部原因，资料完整后才可吸收', () => {
+  const s = 状态();
+  delete s.物资.库存.核.阶位;
+  delete s.物资.库存.核.晶核来源;
+  const env = 环境(s), 项 = env.页().物品.find(物 => 物.键 === '核');
+  assert.deepEqual(Array.from(项.问题), ['物品阶位尚未登记。', '晶核来源尚未登记。']);
+  assert.match(项.禁用, /物品阶位尚未登记。.*晶核来源尚未登记。/);
+  assert.deepEqual(Array.from(env.api.预览修炼(s, { 类型: '晶核', 物品: '核' }).原因),
+    ['物品阶位尚未登记。', '晶核来源尚未登记。']);
+  Object.assign(s.物资.库存.核, { 阶位: 2, 晶核来源: '人类未处理' });
+  assert.deepEqual(Array.from(env.api.预览修炼(s, { 类型: '晶核', 物品: '核' }).原因), ['人类晶核尚未处理，不能直接吸收。']);
+  s.物资.库存.核.晶核来源 = '特殊';
+  assert.deepEqual(Array.from(env.api.预览修炼(s, { 类型: '晶核', 物品: '核' }).原因), ['特殊晶核不能用于普通吸收。']);
+  s.物资.库存.核 = { ...同阶晶核, 阶位: 3 };
+  assert.match(env.api.预览修炼(s, { 类型: '晶核', 物品: '核' }).原因.join(' '), /物品阶位高于主角（当前 2 阶）。/);
+  Object.assign(s.物资.库存.核, 同阶晶核);
+  assert.equal(env.api.预览修炼(s, { 类型: '晶核', 物品: '核' }).原因.length, 0);
+});
+
+test('晶核补全只填缺失项，保留数量、进度、时间和最近结算', async () => {
+  const s = 状态();
+  s.物资.库存.核 = { ...同阶晶核, 阶位: 0, 晶核来源: '未知' };
+  const env = 环境(s);
+  await env.执行({ 类型: '打坐' });
+  const 最近 = structuredClone(env.读().修炼.最近结算), 时钟 = { ...env.读().世界 }, 进度 = env.页().进度;
+  const 原 = structuredClone(env.页().物品.find(物 => 物.键 === '核').原资料);
+  assert.throws(() => env.api.执行修炼登记(env.页().票据, { 类型: '补全晶核', 物品: '核', 原, 阶位: 2 }),
+    /请选择晶核来源/);
+  const 事实 = await env.api.执行修炼登记(env.页().票据, { 类型: '补全晶核', 物品: '核', 原, 阶位: 2, 来源: '非人' });
+  assert.match(事实, /已补全晶核「赤色晶核」.*阶位 未登记 → 2.*来源 未知 → 非人.*整组 2 枚/);
+  const 后 = env.读(), 核 = 后.物资.库存.核;
+  assert.equal(核.阶位, 2); assert.equal(核.晶核来源, '非人'); assert.equal(核.数量, 2);
+  assert.equal(后.人物[主].实力.修炼进度, 进度);
+  assert.deepEqual(JSON.parse(JSON.stringify(后.世界)), JSON.parse(JSON.stringify(时钟)));
+  assert.deepEqual(JSON.parse(JSON.stringify(后.修炼.最近结算)), JSON.parse(JSON.stringify(最近)));
+  assert.equal(env.页().物品.find(物 => 物.键 === '核').问题.length, 0);
+  const 现行 = structuredClone(env.页().物品.find(物 => 物.键 === '核').原资料);
+  assert.throws(() => env.api.执行修炼登记(env.页().票据, { 类型: '补全晶核', 物品: '核', 原: 现行, 阶位: 3, 来源: '非人' }),
+    /已有阶位只能用「手动修正」更改/);
+  assert.throws(() => env.api.执行修炼登记(env.页().票据, { 类型: '补全晶核', 物品: '核', 原: 现行, 阶位: 2, 来源: '人类已处理' }),
+    /已有来源只能用「手动修正」更改/);
+  env.楼.at(-1).data.stat_data.物资.库存.核.数量 = 1;
+  assert.throws(() => env.api.执行修炼登记(env.页().票据, { 类型: '补全晶核', 物品: '核', 原: 现行, 阶位: 2, 来源: '非人' }),
+    /晶核资料、数量或位置已变化/);
+});
+
+test('修档与已处理只改声明资料，可恢复吸收且不耗晶核或覆盖最近结算', async () => {
+  const env = 环境();
+  await env.执行({ 类型: '打坐' });
+  const 最近 = JSON.parse(JSON.stringify(env.读().修炼.最近结算)), 进度 = env.页().进度;
+  const 当前原 = () => structuredClone(env.页().物品.find(物 => 物.键 === '核').原资料);
+  assert.throws(() => env.api.执行修炼登记(env.页().票据, { 类型: '修档晶核', 物品: '核', 原: 当前原(), 阶位: 2, 来源: '非人' }),
+    /没有需要保存的晶核资料变更/);
+  let 事实 = await env.api.执行修炼登记(env.页().票据, { 类型: '修档晶核', 物品: '核', 原: 当前原(), 阶位: 3, 来源: '人类未处理' });
+  assert.match(事实, /已手动修正晶核.*阶位 2 → 3.*来源 非人 → 人类未处理/);
+  assert.match(env.页().物品.find(物 => 物.键 === '核').问题.join(' '), /物品阶位高于主角.*人类晶核尚未处理/);
+  assert.throws(() => env.api.执行修炼登记(env.页().票据, { 类型: '晶核已处理', 物品: '核', 原: { ...当前原(), 数量: 1 } }),
+    /晶核资料、数量或位置已变化/);
+  事实 = await env.api.执行修炼登记(env.页().票据, { 类型: '晶核已处理', 物品: '核', 原: 当前原() });
+  assert.match(事实, /已确认晶核.*阶位 3 → 3.*来源 人类未处理 → 人类已处理/);
+  assert.equal(env.读().物资.库存.核.晶核来源, '人类已处理');
+  await env.api.执行修炼登记(env.页().票据, { 类型: '修档晶核', 物品: '核', 原: 当前原(), 阶位: 2, 来源: '人类已处理' });
+  const 项 = env.页().物品.find(物 => 物.键 === '核');
+  assert.equal(项.问题.length, 0);
+  assert.equal(env.api.预览修炼(env.读(), { 类型: '晶核', 物品: '核' }).原因.length, 0);
+  const 后 = env.读();
+  assert.equal(后.物资.库存.核.数量, 2); assert.equal(后.人物[主].实力.修炼进度, 进度);
+  assert.deepEqual(JSON.parse(JSON.stringify(后.修炼.最近结算)), 最近);
+  for (const 补丁 of [{ 阶位: 1.5 }, { 阶位: 12 }, { 来源: '伪造来源' }]) {
+    assert.throws(() => env.api.执行修炼登记(env.页().票据, { 类型: '修档晶核', 物品: '核', 原: 当前原(), 阶位: 2, 来源: '非人', ...补丁 }));
+  }
+});
+
+test('新获得晶核资料不全或未知时拒绝整笔入库，完整资料可入账', () => {
+  const { api } = 环境();
+  const s = 状态(), 核 = { 名称: '赤色晶核', 分类: '晶核', 归属: 主, 位置: '随身', 数量: 2 };
+  for (const 资料 of [{}, { 阶位: 2 }, { 晶核来源: '非人' }, { 阶位: 0, 晶核来源: '非人' },
+    { 阶位: 12, 晶核来源: '非人' }, { 阶位: 2.5, 晶核来源: '非人' }, { 阶位: 2, 晶核来源: '未知' }]) {
+    assert.throws(() => api.应用物资条款(s, { 类型: '搜刮', 来源: '测试', 给出: [], 获得: [{ 键: '新核', ...核, ...资料 }] }),
+      /须登记阶位|须登记来源/);
+  }
+  assert.equal(s.物资.库存.新核, undefined);
+  assert.throws(() => api.应用物资条款(s, { 类型: '交易', 来源: '商人', 给出: [{ 键: '丹', 数量: 1 }],
+    获得: [{ 键: '新核', ...核, 阶位: 2 }] }), /须登记来源/);
+  assert.equal(s.物资.库存.丹.数量, 2);
+  api.应用物资条款(s, { 类型: '搜刮', 来源: '测试', 给出: [], 获得: [{ 键: '新核', ...核, 阶位: 2, 晶核来源: '非人' }] });
+  assert.equal(s.物资.库存.新核.数量, 2);
+  assert.equal(s.物资.库存.新核.晶核来源, '非人');
+});
+
+test('残缺旧晶核不能被新晶核合并洗白，阶位冲突保持原条目', () => {
+  const { api } = 环境();
+  const s = 状态(), 获得 = { 键: '核', 名称: '赤色晶核', 分类: '晶核', 阶位: 2, 晶核来源: '非人', 数量: 1 };
+  for (const 资料 of [{ 阶位: 0, 晶核来源: '非人' }, { 阶位: 2, 晶核来源: '未知' }]) {
+    Object.assign(s.物资.库存.核, 资料);
+    assert.throws(() => api.应用物资条款(s, { 类型: '搜刮', 来源: '测试', 给出: [], 获得: [获得] }), /现有晶核/);
+    assert.equal(s.物资.库存.核.数量, 2);
+  }
+  Object.assign(s.物资.库存.核, 同阶晶核);
+  assert.throws(() => api.应用物资条款(s, { 类型: '搜刮', 来源: '测试', 给出: [], 获得: [{ ...获得, 阶位: undefined }] }), /须登记阶位/);
+  assert.throws(() => api.应用物资条款(s, { 类型: '搜刮', 来源: '测试', 给出: [], 获得: [{ ...获得, 分类: undefined, 晶核来源: undefined }] }), /须登记来源/);
+  assert.equal(s.物资.库存.核.数量, 2);
+  Object.assign(s.物资.库存.核, 同阶晶核, { 阶位: 3 });
+  assert.throws(() => api.应用物资条款(s, { 类型: '搜刮', 来源: '测试', 给出: [], 获得: [获得] }), /与现有库存条目不一致/);
+  assert.equal(s.物资.库存.核.数量, 2);
+  assert.equal(s.物资.库存.核.阶位, 3);
+});
+
+test('结构化搜刮清单声明晶核时必须同时有合法阶位和来源', () => {
+  const { api } = 环境();
+  const 骨核 = { 名称: '骨核', 分类: '晶核', 阶位: 2, 晶核来源: '非人' };
+  assert.throws(() => api.整理搜刮物品({ ...骨核, 晶核来源: undefined }), /须登记来源/);
+  assert.throws(() => api.整理搜刮物品({ ...骨核, 阶位: undefined }), /须登记阶位/);
+  assert.throws(() => api.整理搜刮物品({ ...骨核, 晶核来源: '未知' }), /须登记来源/);
+  assert.equal(api.整理搜刮物品(骨核).分类, '晶核');
+  assert.equal(api.整理搜刮物品({ 名称: '骨核', 分类: '其他' }).分类, '其他');
 });

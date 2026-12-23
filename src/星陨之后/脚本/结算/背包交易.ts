@@ -34,6 +34,10 @@ function 登记背包报价(票据: 装备票据, 输入: Omit<物资条款, '�
     if (点 && (!['领地', '官方'].includes(点.账户) || !Number.isSafeInteger(点.变化))) throw Error('请核对贡献点账户及增减值。');
     const 给出 = 输入.给出.map(物 => 校验登记物资(物, false));
     const 获得 = 输入.获得.map(物 => 校验登记物资(物, !Object.hasOwn(s.物资?.库存 ?? {}, 物.键)));
+    for (const 物 of 获得) {
+      const 原 = s.物资?.库存?.[物.键], 问题 = 晶核获得问题({ ...物, 分类: 物.分类 ?? 原?.分类 });
+      if (问题) throw Error(`${问题}请先在修炼页补全或修正库存晶核资料。`);
+    }
     if (!给出.length && !获得.length && !点?.变化) throw Error('请填写报价内容。');
     const 条款: 物资条款 = { 类型: '交易', 来源: 对象, 给出, 获得, 结算积分: 点?.变化 ? 点 : undefined };
     记.待确认交易 = { 编号: `交易-底栏-${crypto.randomUUID()}`, 条款, 场景 } satisfies 交易报价;

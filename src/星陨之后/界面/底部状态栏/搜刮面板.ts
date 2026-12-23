@@ -52,12 +52,21 @@ function 搜刮图标(分类 = '其他') {
   return `<svg class="loot-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${路径}"/></svg>`;
 }
 
+function 搜刮晶核缺项(物: 搜刮物品) {
+  if (!Number.isInteger(物.阶位) || 物.阶位! < 1 || 物.阶位! > 11) return '需先登记阶位（1–11）。';
+  if (!['非人', '人类已处理', '人类未处理', '特殊'].includes(物.晶核来源 ?? '')) return '需先登记已知来源（非人、人类已处理、人类未处理或特殊）。';
+  return '';
+}
+
 function 搜刮分类控件(来源: string, 物: 搜刮物品, 禁用: string) {
   if (物.分类状态 !== '待选' && 物.分类 !== '其他') return `<small>${esc(物.分类 || '')}</small>`;
-  const 选项 = 库存分类.filter(分类 => 分类 !== '其他' && (物.数量 === 1 || !['武器', '防具', '饰品'].includes(分类)));
+  const 缺晶核资料 = 搜刮晶核缺项(物);
+  const 选项 = 库存分类.filter(分类 => 分类 !== '其他' && (物.数量 === 1 || !['武器', '防具', '饰品'].includes(分类)) &&
+    !(分类 === '晶核' && 缺晶核资料));
   return `<select data-loot-category data-loot-origin="${esc(来源)}" data-loot-entry="${esc(物.编号)}"
     aria-label="更改${esc(物.名称 || 物.键)}的分类"${禁用}>${物.分类状态 === '待选' ? '<option value="" disabled selected>选择分类</option><option value="其他">其他</option>' : '<option value="其他" selected>其他</option>'}${
-      选项.map(分类 => `<option value="${esc(分类)}">${esc(分类)}</option>`).join('')}</select>`;
+      选项.map(分类 => `<option value="${esc(分类)}">${esc(分类)}</option>`).join('')}</select>${
+      缺晶核资料 ? `<small>晶核${esc(缺晶核资料)}请补全结构化搜刮清单后重试分类。</small>` : ''}`;
 }
 
 function 当前搜刮面板内容() {

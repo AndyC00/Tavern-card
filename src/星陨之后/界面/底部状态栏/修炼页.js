@@ -1,6 +1,7 @@
   let 修炼服务, 当前修炼界面;
   let 修炼连接提示 = '正在连接修炼脚本…';
   let 修炼界面提示 = '', 修炼续写中 = false, 展开修炼登记 = false, 展开修档 = false;
+  let 修炼晶核编辑;
   const 修炼草稿 = { 动作: '打坐', 设施: '', 物品: '', 模式: undefined, 门槛: '', 契机: '', 机缘: '',
     登记类型: '事件', 名称: '', 登记物: '', 来源: '非人', 事件: '', 修档类型: '修档唯一', 修档名称: '', 修档品级: 'F' };
 
@@ -25,6 +26,56 @@
     `<option value="${esc(值)}"${当前值 === 值 ? ' selected' : ''}${禁用 ? ' disabled' : ''}>${esc(文)}</option>`).join('')}</select></label>`;
   const 修炼输入 = (键, 标, type = 'text', 示例 = '') => `<label>${esc(标)}<input data-cultivation-field="${键}" type="${type}" value="${esc(修炼草稿[键])}" placeholder="${esc(示例)}"${type === 'number' ? ' min="1" step="1"' : ' maxlength="60"'}></label>`;
   const 显示修炼比例 = n => n > 0 && n < 0.01 ? '不足0.01' : String(n < 100 && num(n).toFixed(2) === '100.00' ? 99.99 : Number(num(n).toFixed(2)));
+  const 晶核阶位文 = 值 => Number.isSafeInteger(值) && 值 >= 1 ? `${值} 阶` : '未登记';
+  const 晶核动作文 = { 晶核补全: '补全资料', 晶核修档: '手动修正', 晶核已处理: '登记已处理' };
+
+  const 修炼晶核栏 = (界面, 锁定) => {
+    const 晶核 = 界面.物品.filter(物 => 物.类型 === '晶核');
+    const 组 = 晶核.map(物 => {
+      const 可用 = !物.问题.length;
+      const 缺资料 = num(物.阶位) < 1 || 物.来源 === '未知';
+      const 停 = Boolean(锁定) || Boolean(界面.禁用);
+      const 按钮 = (动作, 文, 禁用) => `<button type="button" data-cultivation-action="${动作}" data-crystal-key="${esc(物.键)}"${禁用 ? ' disabled' : ''}>${文}</button>`;
+      return `<div class="card" data-crystal-key="${esc(物.键)}"><div class="row"><b>${esc(物.名称)}</b><span>${esc(晶核阶位文(num(物.阶位)))} · ${esc(物.来源)}</span></div>
+        <div class="sub">整组 ${esc(物.数量)} 枚 · 位置 ${esc(物.位置 || '未登记')} · 库存键 ${esc(物.键)}</div>
+        ${物.问题.map(原因 => `<div class="sub">${esc(原因)}</div>`).join('')}
+        <div class="row">${可用 ? 按钮('选晶核', '选择吸收', 停) : ''}
+        ${缺资料 ? 按钮('晶核补全', '补全资料', 停) : ''}
+        ${物.来源 === '人类未处理' ? 按钮('晶核已处理', 晶核动作文.晶核已处理, 停) : ''}
+        ${按钮('晶核修档', 晶核动作文.晶核修档, Boolean(锁定))}</div></div>`;
+    }).join('');
+    return `<div class="cultivation-crystals"><b>吸收晶核</b>${组 || '<div class="sub">没有可取用的晶核。</div>'}
+      ${晶核.some(物 => !物.问题.length) ? '' : '<div class="sub">可吸收晶核须在主角随身或当前基地仓库中，阶位不高于主角，且来源为非人或已处理的人类晶核。可补全或修正缺失资料；尚未处理的人类晶核须先有处理事实，再登记为已处理。</div>'}</div>`;
+  };
+
+  const 修炼晶核编辑栏 = 界面 => {
+    const 编辑 = 修炼晶核编辑;
+    if (!编辑) return '';
+    const 原 = 编辑.原;
+    const 补 = 编辑.操作 === '晶核补全';
+    const 修 = 编辑.操作 === '晶核修档';
+    const 处理 = 编辑.操作 === '晶核已处理';
+    const 选源 = 当前值 => `<select data-crystal-field="来源">${(当前值 && !['非人', '人类已处理', '人类未处理', '特殊', '未知'].includes(当前值) ?
+      `<option value="${esc(当前值)}" selected disabled>${esc(当前值)}（旧值，请重选）</option>` : '')}
+      ${补 ? '<option value="">请选择</option>' : ''}${['非人', '人类未处理', '人类已处理', '特殊', '未知'].map(值 =>
+        `<option value="${值}"${当前值 === 值 ? ' selected' : ''}>${值}</option>`).join('')}</select>`;
+    const 填阶 = 处理 || 补 && 原.阶位 >= 1 ? `<div class="sub">阶位：${esc(晶核阶位文(原.阶位))}${补 ? '（只补缺失项）' : ''}</div>` :
+      `<label>阶位<input type="number" min="1" max="11" step="1" data-crystal-field="阶位" value="${esc(编辑.阶位)}" placeholder="1–11"${补 ? ' required' : ''}></label>`;
+    const 填源 = 处理 ? `<div class="sub">来源：${esc(原.来源)} → 人类已处理</div>` :
+      补 && 原.来源 !== '未知' ? `<div class="sub">来源：${esc(原.来源)}（只补缺失项）</div>` :
+      `<label>来源${选源(编辑.来源)}</label>`;
+    const 草阶 = 编辑.阶位 === '' ? 0 : Number(编辑.阶位);
+    const 新阶 = 处理 || 补 && 原.阶位 >= 1 ? 原.阶位 : Number.isSafeInteger(草阶) && 草阶 >= 1 && 草阶 <= 11 ? 草阶 : undefined;
+    const 新源 = 处理 ? '人类已处理' : !修 && 补 && 原.来源 !== '未知' ? 原.来源 : 编辑.来源;
+    const 差异 = `阶位 ${晶核阶位文(原.阶位)} → ${新阶 === undefined ? '待填写有效整数' : 晶核阶位文(新阶)}；来源 ${原.来源} → ${新源 || '待选择'}`;
+    return `<div class="card"><div class="row"><b>${晶核动作文[编辑.操作]} · ${esc(原.名称 || 编辑.键)}</b><span>整组 ${esc(原.数量)} 枚</span></div>
+      <div class="sub">位置 ${esc(原.位置 || '未登记')} · 库存键 ${esc(编辑.键)}</div>
+      <div class="combat-form">${填阶}${填源}</div>
+      <div><b>保存前核对：</b>${esc(差异)}</div>
+      <div class="sub">${处理 ? '仅登记已有的人类晶核处理事实，不新增加工步骤。' : 修 ? '仅修正这组晶核的阶位或来源，未填阶位保持未登记；不消耗晶核、不推进时间，也不会自动吸收。' : '仅补全缺失资料，不覆盖已有值。'}</div>
+      <button type="button" data-cultivation-action="晶核保存"${锁定 || !界面.票据 ? ' disabled' : ''}>确认保存</button>
+      <button type="button" data-cultivation-action="晶核取消">取消</button></div>`;
+  };
 
   const 修炼登记栏 = 界面 => {
     const { 登记类型: 类型 } = 修炼草稿;
@@ -89,6 +140,8 @@
         <div class="sub">${esc(预览文字)}</div>${预览.原因.length ? `<div class="sub">${esc(预览.原因.join(' '))}</div>` : ''}
         <button type="button" data-cultivation-action="执行"${预览.原因.length ? ' disabled' : ''}>${突破 ? `确认突破至 ${预览.目标} 阶 · ${esc(预览.模式)} · ${预览.成功率}%` : `确认${esc(修炼草稿.动作)}`}</button>`}</div>
         ${修炼登记栏(界面)}</fieldset>` : `<div class="sub">${esc(界面.禁用 || '请在最新楼层操作。')}</div>`}
+      ${票据 && 修炼草稿.动作 === '晶核' ? 修炼晶核栏(界面, 锁定) : ''}
+      ${修炼晶核编辑 ? 修炼晶核编辑栏(界面) : ''}
       ${票据 ? 修档栏(锁定) : ''}
       <div class="sub combat-status" role="status">${esc(修炼界面提示 || 界面.繁忙 || '')}</div></section>`;
   };
@@ -112,8 +165,16 @@
     页.addEventListener('input', e => {
       const 域 = e.target.closest('input[data-cultivation-field]');
       if (域) 修炼草稿[域.dataset.cultivationField] = 域.value;
+      const 晶核域 = e.target.closest('input[data-crystal-field]');
+      if (晶核域 && 修炼晶核编辑) 修炼晶核编辑[晶核域.dataset.crystalField] = 晶核域.value;
     });
     页.addEventListener('change', e => {
+      const 晶核域 = e.target.closest('[data-crystal-field]');
+      if (晶核域) {
+        if (修炼晶核编辑) 修炼晶核编辑[晶核域.dataset.crystalField] = 晶核域.value;
+        渲染();
+        return;
+      }
       const 域 = e.target.closest('select[data-cultivation-field]');
       if (!域) return;
       const 键 = 域.dataset.cultivationField;
@@ -136,6 +197,34 @@
       if (续写) 修炼续写中 = true;
       修炼界面提示 = '';
       try {
+        if (动作 === '晶核取消') { 修炼晶核编辑 = undefined; return; }
+        if (动作 === '选晶核') {
+          const 项 = 界面.物品.find(物 => 物.键 === 按钮.dataset.crystalKey && 物.类型 === '晶核' && !物.问题.length);
+          if (项) 修炼草稿.物品 = 项.键;
+          return;
+        }
+        if (动作 === '晶核补全' || 动作 === '晶核修档' || 动作 === '晶核已处理') {
+          const 项 = 界面.物品.find(物 => 物.键 === 按钮.dataset.crystalKey && 物.类型 === '晶核');
+          if (!项) return;
+          修炼草稿.物品 = '';
+          修炼晶核编辑 = { 操作: 动作, 键: 项.键, 原: { ...项.原资料 },
+            阶位: 动作 === '晶核补全' ? '' : num(项.阶位) >= 1 ? String(项.阶位) : '',
+            来源: 动作 === '晶核补全' ? (项.来源 === '未知' ? '' : 项.来源) : 项.来源 };
+          return;
+        }
+        if (动作 === '晶核保存') {
+          const 编辑 = 修炼晶核编辑;
+          if (!编辑) return;
+          const 登记 = { 类型: 编辑.操作 === '晶核已处理' ? '晶核已处理' : 编辑.操作 === '晶核补全' ? '补全晶核' : '修档晶核',
+            物品: 编辑.键, 原: 编辑.原 };
+          if (编辑.操作 === '晶核修档') 登记.阶位 = Number(编辑.阶位);
+          if (编辑.操作 === '晶核补全' && num(编辑.原.阶位) < 1) 登记.阶位 = Number(编辑.阶位);
+          if (编辑.操作 !== '晶核已处理' && 编辑.来源) 登记.来源 = 编辑.来源;
+          修炼界面提示 = 修炼服务.登记(界面.票据, 登记) || '晶核资料已保存。';
+          修炼晶核编辑 = undefined;
+          修炼草稿.物品 = '';
+          修炼草稿.门槛 = '';
+        }
         if (动作 === '执行') {
           修炼服务.执行(界面.票据, 界面.操作, JSON.stringify(界面.预览));
           if (界面.操作.类型 === '突破') {
