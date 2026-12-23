@@ -72,6 +72,131 @@ function 环境(楼层) {
 
 const 正文快照 = 文本 => 文本.match(/<星陨之后·当前变量>[\s\S]+?<\/星陨之后·当前变量>/)?.[0];
 
+test('剧情职责按本次格式条件生效，更新标记保留且格式兼容同轮、独立、工具与结构化应答', () => {
+  const 更新 = entries.filter(项 => 项.comment.includes('[mvu_update]'));
+  assert.deepEqual(更新.map(项 => 项.id).sort((a, b) => a - b), [87, 88, 119, 121]);
+  const 正文 = entries.find(项 => 项.id === 120);
+  assert.equal(正文.comment, '[mvu_plot]正文职责');
+  assert.equal(正文.constant, true);
+  assert.equal(正文.extensions.ignore_budget, true);
+  // 迁出的可信开局路径沿用原入口的免预算属性，不能比公共事实更早被裁掉。
+  assert.equal(entries.find(项 => 项.id === 100).extensions.ignore_budget, true);
+  assert.equal(entries.find(项 => 项.id === 121).extensions.ignore_budget, true);
+  assert.match(正文.content, /本次请求若没有《星陨之后·变量输出格式》.*只输出剧情.*不输出变量更新块、JSONPatch 或变量更新分析/);
+  assert.match(正文.content, /有该格式时遵循其要求/);
+  assert.ok(正文.content.length < 200);
+  assert.match(变量示例, /随剧情同轮生成时.*正文末尾只输出一个变量更新块/);
+  assert.match(变量示例, /独立变量解析时只提交更新结果.*遵循 MVU 本次请求指定的应答格式/);
+  assert.match(变量示例, /工具调用或结构化输出.*不再强制包裹 UpdateVariable 或 JSONPatch 标签/);
+  assert.match(变量示例, /无变更的更新结果为 \[\]/);
+  assert.match(变量示例, /标签式应答在变量块之后结束回复/);
+  assert.doesNotMatch(条目(87), /正文末尾/);
+  assert.ok(条目(87).length < 条目(119).length / 4);
+});
+
+test('所有普通剧情条目不夹带写变量指令，更新侧保留迁移的路径、必填项与玩法约束', () => {
+  for (const 项 of entries.filter(项 => 项.enabled && !/\[mvu_(?:update|plot)\]/.test(项.comment))) {
+    assert.doesNotMatch(项.content, /\/(?:记录|人物|世界|聚落|物资|修炼)\/|_\.(?:set|add|assign)\s*\(|"op"\s*:|写进变量|写入状态|更新状态|记入状态|变量更新块|变量路径|XY_MVU_OPENING_UPDATE_CONTEXT/, 项.comment);
+  }
+  const 更新 = 条目(87) + '\n' + 条目(119) + '\n' + 条目(121);
+  for (const 路径 of ['搜刮反馈', '攻城反馈', '攻城来报', '修炼事件反馈', '遭遇反馈', '行程反馈', '时间推进', '身体记录反馈']) {
+    assert.ok(更新.includes('/记录/' + 路径), 路径);
+  }
+  const 协议 = 条目(121);
+  const 攻城 = 协议.split('【结算与攻城】')[1].split('【搜刮】')[0];
+  for (const 字段 of ['编号', '结果', '伤亡', '工事损失', '死亡人数', '男性死亡', '女性死亡', '证据']) assert.ok(攻城.includes(字段), 字段);
+  assert.match(攻城, /攻城实际结束后 add \/记录\/攻城反馈/);
+  assert.match(攻城, /信使实际送达特定旧战报时，另用 add \/记录\/攻城来报/);
+  assert.match(攻城, /不重交战果或损失/);
+  const 搜刮 = 协议.split('【搜刮】')[1].split('【修炼与战斗】')[0];
+  for (const 字段 of ['操作', '来源', '风险', '清单', '键', '名称', '分类', '数量', '单位', '重量', '阶位', '晶核来源', '地点']) assert.ok(搜刮.includes(字段), 字段);
+  assert.match(搜刮, /武器、防具、饰品逐件提交/);
+  assert.match(搜刮, /独立分类确认后玩家点击领取才入包/);
+  assert.match(搜刮, /实际时间节点「变化」里用同一路径和值/);
+  const 行程 = 协议.split('【行程】')[1].split('【时间与截止】')[0];
+  for (const 字段 of ['已确认出发', '完成路段', '本段经过', '停在']) assert.ok(行程.includes(字段), 字段);
+  assert.match(行程, /不另交同笔时间或位置/);
+  assert.match(协议, /只按当前适用清单路径/);
+  assert.match(协议, /玩家已填值优先且不改/);
+  assert.match(协议, /不初始化职业、建筑、经营活动或公共库存/);
+  assert.match(协议, /可信待补末级初始化例外.*不和同轮增量叠加/);
+  assert.match(条目(119), /冲击中人物实际觉醒时，阶位从0改为1/);
+  assert.match(条目(119), /「上身」「下身」「内衣」「袜鞋」/);
+  assert.match(条目(119), /知情者→觉醒者/);
+});
+
+function 发送分侧提示(测试, 侧, 形态) {
+  // 按现有 MVU 条目筛选约定构造可见内容；标记不作为命令来源或写入授权。
+  const 编号 = 侧 === '剧情' ? [85, 86, 100, 120] : [85, 86, 100, 87, 119, 88, 121];
+  const 内容 = 编号.map(条目).join('\n');
+  const 重复入口 = 条目(100) + (侧 === '更新' ? '\n' + 条目(121) : '');
+  if (形态 === '纯文本') {
+    const 数据 = { prompt: 内容 + '\n' + 重复入口 };
+    测试.事件.get('text')(数据);
+    return 数据.prompt;
+  }
+  const 消息 = 测试.发([{ role: 'system', content: 形态 === '多模态'
+    ? [{ type: 'text', text: 内容 }, { type: 'image_url', image_url: { url: '图像引用' } }, { type: 'text', text: 重复入口 }]
+    : 内容 + '\n' + 重复入口 }]);
+  if (形态 === '标准') return 消息[0].content;
+  assert.deepEqual(消息[0].content[1], { type: 'image_url', image_url: { url: '图像引用' } });
+  return 消息[0].content.filter(项 => typeof 项.text === 'string').map(项 => 项.text).join('\n');
+}
+
+test('标准、多模态和纯文本两侧共享事实但仅更新侧得到开局路径，替换去重且不改源状态或世界书', () => {
+  const s = 测试状态(7, '季伯常');
+  s.开局.待补全明细 = [
+    { 路径: ['人物', '同行者', '外在', '衣着', '上身'], 说明: '同行者：衣着', 格式: '文字', 时机: '在场' },
+    { 路径: ['人物', '同行者', '身体记录', '口腔'], 说明: '同行者：身体记录', 格式: '整数', 时机: '在场' },
+    { 路径: ['人物', '远人', '暗线', '近况'], 说明: '远人：暗线', 格式: '文字', 时机: '失散' },
+    { 路径: ['人物', '季伯常', '实力', '主异能', '品级'], 说明: '季伯常：异能品级', 格式: '文字', 时机: '在场' },
+  ];
+  s.记录.结算 = { 报告天数: 7, 报告: '【攻城已结算】潮-7，无人阵亡。' };
+  const 原状态 = structuredClone(s), 原世界书 = structuredClone(entries);
+  const 路径 = s.开局.待补全明细.map(项 => '/' + 项.路径.join('/'));
+  for (const 形态 of ['标准', '多模态', '纯文本']) {
+    const 公共 = [];
+    for (const 侧 of ['剧情', '更新']) {
+      const 测试 = 测试世界书轮次(s, '打听远人的下落，然后看看同行者的衣着。');
+      const 文本 = 发送分侧提示(测试, 侧, 形态);
+      const 开局 = 文本.match(/<星陨之后·开局补全>[\s\S]*?<\/星陨之后·开局补全>/)?.[0];
+      assert.ok(开局, `${形态}/${侧}`);
+      assert.equal((文本.match(/<星陨之后·开局补全>/g) ?? []).length, 1);
+      assert.doesNotMatch(开局, /\/人物\/|→/);
+      for (const 项 of s.开局.待补全明细) assert.ok(开局.includes(项.说明.replaceAll('季伯常', '今安')), `${形态}/${侧}/${项.说明}`);
+      assert.doesNotMatch(开局, /季伯常/);
+      公共.push(开局);
+      assert.match(正文快照(文本), /"天数":7/);
+      assert.match(文本, /【攻城已结算】潮-7，无人阵亡/);
+      assert.doesNotMatch(文本, /XY_MVU_/);
+      if (侧 === '剧情') {
+        assert.doesNotMatch(文本, /<星陨之后·开局写入>|\/人物\/|\/记录\/|"op"\s*:|写入状态|写进变量|更新状态/);
+      } else {
+        const 写入 = 文本.match(/<星陨之后·开局写入>[\s\S]*?<\/星陨之后·开局写入>/)?.[0];
+        assert.ok(写入, 形态);
+        assert.equal((文本.match(/<星陨之后·开局写入>/g) ?? []).length, 1);
+        for (const 项 of 路径) assert.ok(写入.includes(项), `${形态}/${项}`);
+        assert.doesNotMatch(写入, /\/人物\/今安\//);
+        assert.ok(文本.includes('/记录/搜刮反馈'));
+        assert.ok(文本.includes('/记录/攻城来报'));
+        assert.ok(文本.includes(变量示例));
+      }
+      assert.deepEqual(s, 原状态);
+      assert.deepEqual(entries, 原世界书);
+    }
+    assert.equal(公共[0], 公共[1]);
+  }
+});
+
+test('开局已补完时所有请求形态都移除更新侧专用空入口，保留更新格式', () => {
+  for (const 形态 of ['标准', '多模态', '纯文本']) {
+    const 测试 = 测试世界书轮次(测试状态(), '继续。');
+    const 文本 = 发送分侧提示(测试, '更新', 形态);
+    assert.doesNotMatch(文本, /XY_MVU_|<星陨之后·开局(?:补全|写入)>/);
+    assert.ok(文本.includes(变量示例));
+  }
+});
+
 test('NPC删除隔离旧纪要和最近事件，同名新人新纪要正常注入，历史正文保留', () => {
   const s = 测试状态(), 旧文 = '林晓雨在青竹车站救了队长。', 新文 = '林晓雨在青竹车站加入搜救队。';
   s.记录.最近事件 = [旧文];

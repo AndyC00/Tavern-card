@@ -277,7 +277,7 @@ test('底栏允许直接点候选确认搜刮来源，另一备选无法提交�
 
 function 环境(初 = 初值(), 自动分类 = true) {
   const 楼 = [{ role: 'assistant', message: '开场', swipes: ['开场'], data: { stat_data: 初 }, message_id: 0, swipe_id: 0 }];
-  const 监听 = new Map(), 请求 = [], 分类请求 = [], 分类参考 = new Map(), 分类定时 = [];
+  const 监听 = new Map(), 请求 = [], 分类请求 = [], 分类参考 = new Map(), 分类定时 = [], 警告 = [], 诊断 = [], 通知 = [];
   const 服务 = new Map();
   let 输入框 = '';
   let 回执序号 = 0;
@@ -297,7 +297,8 @@ function 环境(初 = 初值(), 自动分类 = true) {
     _, z, window: { parent: { document: { body: { dataset: {} } } } },
     $: fn => typeof fn === 'function' ? fn() : { one() {}, val: () => 输入框 },
     crypto: { randomUUID: () => `test-${++回执序号}` },
-    console: { debug() {}, info() {}, warn() {}, error: (...内容) => assert.fail(内容.join(' ')) },
+    console: { debug: (...内容) => 诊断.push(内容), info() {}, warn: (...内容) => 警告.push(内容.join(' ')), error: (...内容) => assert.fail(内容.join(' ')) },
+    toastr: { warning: (...内容) => 通知.push(内容) },
     eventOn: 注册, eventMakeFirst: 注册, eventMakeLast: 注册, eventEmit: async () => {}, initializeGlobal: (键, 值) => 服务.set(键, 值),
     setTimeout: (回调, 毫秒) => 毫秒 === 80 ? (分类定时.push(回调), undefined) : setTimeout(回调, 毫秒),
     clearTimeout, performance, stopGenerationById() {},
@@ -354,7 +355,7 @@ function 环境(初 = 初值(), 自动分类 = true) {
     if (自动分类) await ctx.__星陨结算__.自动搜刮分类();
     return 末状态();
   };
-  return { 楼, 请求, 分类请求, 分类定时, 服务, 就绪, 新楼, 发事件, 末状态, 更新, ctx, 填输入框: 文本 => { 输入框 = 文本; } };
+  return { 楼, 请求, 分类请求, 分类定时, 警告, 诊断, 通知, 服务, 就绪, 新楼, 发事件, 末状态, 更新, ctx, 填输入框: 文本 => { 输入框 = 文本; } };
 }
 
 test('剧情推进按需准备，在正常正文请求中单独注入，并在实际回复上保存纪要与耗时', async () => {
@@ -1695,7 +1696,7 @@ test('实测搜刮补丁缺操作且分类有别名，八类物品仍在导出�
   assert.deepEqual(后.物资.库存, {});
 });
 
-test('常驻世界书和搜刮当轮提示使用实际库存分类', async () => {
+test('搜刮当轮提示只讲事实，库存分类和写入协议留在更新侧', async () => {
   const 环 = 环境();
   await 环.就绪;
   环.新楼('user', '搜刮木箱。');
@@ -1703,10 +1704,10 @@ test('常驻世界书和搜刮当轮提示使用实际库存分类', async () =>
   await 环.发事件('提示词', { chat, dryRun: false });
   const 当轮 = chat[0].content.split('\n').find(行 => 行.startsWith('【搜刮】'));
   const 常驻 = 卡.data.character_book.entries.find(项 => 项.comment === '[mvu_update]变量更新规则').content;
-  for (const 提示 of [当轮, 常驻]) {
-    assert.ok(提示.includes(库存分类.join('、')));
-    assert.match(提示, /"操作":"查看"/);
-  }
+  const 协议 = 卡.data.character_book.entries.find(项 => 项.comment === '[mvu_update]玩法写入协议').content;
+  for (const 提示 of [当轮, 常驻]) assert.ok(提示.includes(库存分类.join('、')));
+  assert.doesNotMatch(当轮, /"操作":"查看"|<UpdateVariable/);
+  assert.match(协议, /"操作":"查看"/);
 });
 
 test('搜刮逐项补默认值，失败条目可见，只有其他可改分类', async () => {
@@ -3479,4 +3480,297 @@ test('身体记录已用额度和去重回执只读，模型清空或父级覆�
   assert.equal(JSON.stringify(后.记录.身体记录回执), 原执);
   assert.equal(后.记录.身体记录反馈, undefined);
   assert.equal(后.世界.天气, '雨天');
+});
+
+const 请求正文标记 = '<星陨之后·正文职责>', 请求更新标记 = '<星陨之后·变量输出格式>';
+
+async function 发MVU提示(环, { 正文 = false, 更新 = false, 额外 = false, 预览 = false } = {}) {
+  if (!额外) await 环.发事件('生成', 'normal', {}, 预览);
+  // false 不能证明单模型/完成。此夹具只模拟观察到的标记，不模拟来源接口。
+  环.ctx.Mvu.isDuringExtraAnalysis = () => false;
+  const chat = [{ role: 'system', content: ['[XY_MVU_STATE_CONTEXT]', 正文 && 请求正文标记, 更新 && 请求更新标记]
+    .filter(Boolean).join('\n') }];
+  await 环.发事件('提示词', { chat, dryRun: 预览 });
+}
+
+function 补丁文本(天气) {
+  return `<UpdateVariable><JSONPatch>[{"op":"replace","path":"/世界/天气","value":"${天气}"}]</JSONPatch></UpdateVariable>`;
+}
+
+function 天气命令(天气) {
+  return { type: 'set', args: ['/世界/天气', JSON.stringify(天气)],
+    full_match: `{"op":"replace","path":"/世界/天气","value":"${天气}"}` };
+}
+
+async function 执行MVU轮(环, 消息, 命令, 已建) {
+  const 原 = 已建?.原 ?? 环.末状态();
+  let 楼层 = 已建?.楼层;
+  if (楼层 === undefined) {
+    环.新楼('user', '看看天气。');
+    楼层 = 环.新楼('assistant', 消息);
+  }
+  const 当前 = { stat_data: structuredClone(原) };
+  await 环.发事件('开始', 当前);
+  await 环.发事件('补丁', 当前, 命令, 消息);
+  for (const { type, args: [路径, 值] } of 命令) {
+    if (type === 'add') _.update(当前.stat_data, 环.ctx.__星陨结算__.拆路径(路径), 旧 => Number(旧 ?? 0) + JSON.parse(值));
+    else _.set(当前.stat_data, 环.ctx.__星陨结算__.拆路径(路径), JSON.parse(值));
+  }
+  当前.stat_data = Schema.parse(当前.stat_data);
+  await 环.发事件('结束', 当前, { stat_data: 原 });
+  // 本地事件夹具整表保存，不代表上游 MVU 的字段白名单写回已通过验收。
+  环.ctx.replaceVariables(当前, { type: 'message', message_id: 楼层 });
+  if (已建?.消息 !== false) await 环.发事件('消息', 楼层, 'normal');
+  return { 楼层, 当前 };
+}
+
+test('随正文请求保留完整更新，不新增模型请求或改写原文', async () => {
+  const 环 = 环境(初值({ 天气: '晴天' }), false);
+  await 环.就绪;
+  await 发MVU提示(环, { 正文: true, 更新: true });
+  const 命令 = [天气命令('雨天')];
+  const { 当前 } = await 执行MVU轮(环, '雨落在屋檐上。\n' + 补丁文本('雨天'), 命令);
+  assert.equal(命令.length, 1);
+  assert.equal(当前.stat_data.世界.天气, '雨天');
+  assert.equal(环.末状态().世界.天气, '雨天');
+  assert.equal(环.楼.at(-1).message, '雨落在屋檐上。\n' + 补丁文本('雨天'));
+  assert.equal(环.请求.length + 环.分类请求.length, 0);
+  assert.ok(!环.警告.some(文本 => /额外更新|多个更新块/.test(文本)));
+});
+
+test('分步标记不是来源授权，A+B 都保留并提示核对而不假报防重', async () => {
+  const 环 = 环境(初值({ 天气: '晴天' }), false);
+  await 环.就绪;
+  await 发MVU提示(环, { 正文: true });
+  const 正文 = '雨落在屋檐上。\n' + 补丁文本('雨天');
+  const 原 = 环.末状态();
+  环.新楼('user', '看看天气。');
+  const 楼层 = 环.新楼('assistant', 正文);
+  await 发MVU提示(环, { 更新: true, 额外: true });
+  环.楼[楼层].message += '\n\n' + 补丁文本('雪天');
+  const 命令 = [天气命令('雨天'), 天气命令('雪天')];
+  const { 当前 } = await 执行MVU轮(环, 环.楼[楼层].message, 命令, { 原, 楼层 });
+  assert.deepEqual(命令.map(项 => 项.full_match), [天气命令('雨天').full_match, 天气命令('雪天').full_match]);
+  assert.equal(当前.stat_data.世界.天气, '雪天');
+  assert.match(环.警告.at(-1), /多个更新块.*保留 MVU 原更新/);
+  assert.match(环.通知[0][0], /未自动防重/);
+});
+
+test('额外回包未确认时不武断删除原生命令，也不自动重试', async () => {
+  const 环 = 环境(初值({ 天气: '晴天' }), false);
+  await 环.就绪;
+  await 发MVU提示(环, { 正文: true });
+  const 正文 = '雨落在屋檐上。\n' + 补丁文本('雨天');
+  const 原 = 环.末状态();
+  环.新楼('user', '看看天气。');
+  const 楼层 = 环.新楼('assistant', 正文);
+  await 发MVU提示(环, { 更新: true, 额外: true });
+  const 命令 = [天气命令('雨天')];
+  const { 当前 } = await 执行MVU轮(环, 正文, 命令, { 原, 楼层 });
+  assert.equal(命令.length, 1);
+  assert.equal(当前.stat_data.世界.天气, '雨天');
+  assert.equal(环.请求.length + 环.分类请求.length, 0);
+  assert.ok(!环.警告.some(文本 => /未执行变量写入|已确认额外/.test(文本)));
+});
+
+test('无法识别请求来源的多个更新块保留原命令并提示核对', async () => {
+  const 环 = 环境(初值({ 天气: '晴天' }), false);
+  await 环.就绪;
+  await 发MVU提示(环);
+  const 正文 = 补丁文本('雨天') + '\n另一次更新：\n' + 补丁文本('雪天');
+  const 命令 = [天气命令('雨天')];
+  const { 当前 } = await 执行MVU轮(环, 正文, 命令);
+  assert.equal(命令.length, 1);
+  assert.equal(当前.stat_data.世界.天气, '雨天');
+  assert.match(环.警告.at(-1), /多个更新块.*保留 MVU 原更新/);
+});
+
+test('排版空白和 B 为空数组不触发第二套命令筛选，原生 A 是否执行仍由 MVU 决定', async () => {
+  for (const 空补丁 of [false, true]) {
+    const 环 = 环境(初值({ 天气: '晴天' }), false);
+    await 环.就绪;
+    await 发MVU提示(环, { 正文: true });
+    const 正文 = '雨落在屋檐上。\n' + 补丁文本('雨天'), 原 = 环.末状态();
+    环.新楼('user', '看看天气。');
+    const 楼层 = 环.新楼('assistant', 正文);
+    await 发MVU提示(环, { 更新: true, 额外: true });
+    const 追加 = 空补丁 ? '<UpdateVariable><JSONPatch>[]</JSONPatch></UpdateVariable>'
+      : '<UpdateVariable><JSONPatch>\n[\n  {\n    "op": "replace",\n    "path": "/世界/天气",\n    "value": "雪天"\n  }\n]\n</JSONPatch></UpdateVariable>';
+    环.楼[楼层].message += '\n\n' + 追加;
+    const 命令 = [天气命令('雨天'), ...(空补丁 ? [] : [天气命令('雪天')])];
+    const { 当前 } = await 执行MVU轮(环, 环.楼[楼层].message, 命令, { 原, 楼层 });
+    assert.equal(命令.length, 空补丁 ? 1 : 2);
+    assert.equal(当前.stat_data.世界.天气, 空补丁 ? '雨天' : '雪天');
+    assert.match(环.警告.at(-1), /多个更新块/);
+    assert.equal(环.末状态().世界.天气, 当前.stat_data.世界.天气);
+  }
+});
+
+test('相同、冲突和同路径多次操作不按路径合并或只取最后一块', async () => {
+  const 环 = 环境(初值({ 天气: '晴天' }), false);
+  await 环.就绪;
+  await 发MVU提示(环, { 正文: true });
+  const 正文 = '雨落在屋檐上。\n' + 补丁文本('雨天'), 原 = 环.末状态();
+  环.新楼('user', '看看天气。');
+  const 楼层 = 环.新楼('assistant', 正文);
+  await 发MVU提示(环, { 更新: true, 额外: true });
+  const 雨 = 天气命令('雨天'), 雪 = 天气命令('雪天');
+  const 追加 = `<UpdateVariable><JSONPatch>${JSON.stringify([
+    { op: 'replace', path: '/世界/天气', value: '雨天' },
+    { op: 'replace', path: '/世界/天气', value: '雪天' },
+  ])}</JSONPatch></UpdateVariable>`;
+  环.楼[楼层].message += '\n\n' + 追加;
+  const 命令 = [{ ...雨 }, 雨, 雪];
+  const { 当前 } = await 执行MVU轮(环, 环.楼[楼层].message, 命令, { 原, 楼层 });
+  assert.deepEqual(命令.map(项 => 项.full_match), [雨.full_match, 雨.full_match, 雪.full_match]);
+  assert.equal(命令[1], 雨);
+  assert.equal(命令[2], 雪);
+  assert.equal(当前.stat_data.世界.天气, '雪天');
+});
+
+test('模拟上游失败后解析 A 及重试追加 B，诊断不冒充来源控制接口', async () => {
+  const 环 = 环境(初值({ 天气: '晴天' }), false);
+  await 环.就绪;
+  await 发MVU提示(环, { 正文: true });
+  const 正文 = '雨落在屋檐上。\n' + 补丁文本('雨天'), 原 = 环.末状态();
+  环.新楼('user', '看看天气。');
+  const 楼层 = 环.新楼('assistant', 正文);
+  await 发MVU提示(环, { 更新: true, 额外: true });
+  const 失败命令 = [天气命令('雨天')];
+  await 执行MVU轮(环, 正文, 失败命令, { 原, 楼层, 消息: false });
+  assert.equal(失败命令.length, 1);
+  assert.equal(环.末状态().世界.天气, '雨天');
+  await 发MVU提示(环, { 更新: true, 额外: true });
+  环.楼[楼层].message += '\n\n' + 补丁文本('雪天');
+  const 重试命令 = [天气命令('雨天'), 天气命令('雪天')];
+  const { 当前 } = await 执行MVU轮(环, 环.楼[楼层].message, 重试命令, { 原, 楼层 });
+  assert.deepEqual(重试命令.map(项 => 项.full_match), [天气命令('雨天').full_match, 天气命令('雪天').full_match]);
+  assert.equal(当前.stat_data.世界.天气, '雪天');
+  assert.ok(当前.xingyun_empty_patch);
+});
+
+test('新生成、自动生成与停止不把旧标记变成丢弃原生命令的授权', async () => {
+  for (const 打断 of ['manual', 'auto', 'stop']) {
+    const 环 = 环境(初值({ 天气: '晴天' }), false);
+    await 环.就绪;
+    await 发MVU提示(环, { 正文: true });
+    const 正文 = '雨落在屋檐上。\n' + 补丁文本('雨天'), 原 = 环.末状态();
+    环.新楼('user', '看看天气。');
+    const 楼层 = 环.新楼('assistant', 正文);
+    await 发MVU提示(环, { 更新: true, 额外: true });
+    if (打断 === 'stop') await 环.发事件('停止');
+    else await 环.发事件('生成', 'normal', 打断 === 'auto' ? { automatic_trigger: true } : {}, false);
+    await 发MVU提示(环, { 更新: true, 额外: true });
+    环.楼[楼层].message += '\n\n' + 补丁文本('雪天');
+    const 迟到命令 = [天气命令('雨天'), 天气命令('雪天')];
+    await 执行MVU轮(环, 环.楼[楼层].message, 迟到命令, { 原, 楼层, 消息: false });
+    assert.equal(迟到命令.length, 2, 打断);
+    assert.equal(环.末状态().世界.天气, '雪天', 打断);
+    await 发MVU提示(环, { 正文: true, 更新: true });
+    const 正常命令 = [天气命令('雨天')];
+    const { 当前 } = await 执行MVU轮(环, '雨停了。\n' + 补丁文本('雨天'), 正常命令);
+    assert.equal(正常命令.length, 1, 打断);
+    assert.equal(当前.stat_data.世界.天气, '雨天', 打断);
+  }
+});
+
+test('请求诊断区分标记组合且不收集正文，预览和旁路不参与诊断', async () => {
+  const 环 = 环境(初值(), false);
+  await 环.就绪;
+  await 发MVU提示(环, { 正文: true });
+  await 发MVU提示(环, { 更新: true, 额外: true, 预览: true });
+  await 环.发事件('纯文本', { prompt: '[XY_MVU_STATE_CONTEXT]\n' + 请求更新标记, dryRun: false });
+  await 环.发事件('提示词', { chat: [{ role: 'system', content: [{ type: 'text', text: '[XY_MVU_STATE_CONTEXT]' }] },
+    { role: 'user', content: '不应记录的正文：' + 请求正文标记 + 请求更新标记 }], dryRun: false });
+  const 诊断 = 环.诊断.filter(项 => 项[0] === '[星陨之后·MVU请求]').map(项 => 项[1]);
+  assert.deepEqual(诊断.map(项 => 项.标记), ['仅剧情', '仅更新', '无标记']);
+  assert.doesNotMatch(JSON.stringify(诊断), /不应记录的正文|陆知行|stat_data/);
+  for (const [类型, 选项] of [['quiet', {}], ['impersonate', {}], ['normal', { automatic_trigger: true }], ['normal', { quiet_prompt: '旁路' }]]) {
+    await 环.发事件('生成', 类型, 选项, false);
+    await 发MVU提示(环, { 正文: true, 更新: true, 额外: true });
+  }
+  assert.equal(环.诊断.filter(项 => 项[0] === '[星陨之后·MVU请求]').length, 3);
+});
+
+test('多次 COMMAND_PARSED 始终应用原有保护，同一回复只提示一次且结束后清理诊断', async () => {
+  const 环 = 环境(初值(), false);
+  await 环.就绪;
+  await 发MVU提示(环, { 正文: true, 更新: true });
+  const 原文 = 补丁文本('雨天') + 补丁文本('雪天');
+  环.新楼('user', '看看天气。');
+  环.新楼('assistant', 原文);
+  const 当前 = { stat_data: structuredClone(环.楼[0].data.stat_data) };
+  await 环.发事件('开始', 当前);
+  for (let i = 0; i < 2; i++) {
+    const 命令 = [{ type: 'set', args: ['/聚落/建筑系统/已初始化', 'true'] }, 天气命令('雨天')];
+    await 环.发事件('补丁', 当前, 命令, 原文);
+    assert.equal(命令.length, 1);
+    assert.equal(命令[0].args[0], '/世界/天气');
+  }
+  assert.equal(环.通知.length, 1);
+  await 环.发事件('结束', 当前, { stat_data: 环.楼[0].data.stat_data });
+  const 数量 = 环.诊断.length;
+  await 发MVU提示(环, { 正文: true, 更新: true, 额外: true });
+  assert.equal(环.诊断.length, 数量);
+  for (const 事件 of ['停止', '切换']) {
+    await 发MVU提示(环, { 正文: true });
+    await 环.发事件(事件);
+    const 原数 = 环.诊断.length;
+    await 发MVU提示(环, { 更新: true, 额外: true });
+    assert.equal(环.诊断.length, 原数);
+  }
+});
+
+test('无助手结果楼的原生更新和合法空补丁不依赖请求来源标记', async () => {
+  const 环 = 环境(初值({ 天气: '晴天' }), false);
+  await 环.就绪;
+  const 原 = 环.末状态(), 楼层 = 环.新楼('user', '原生手动更新');
+  const 命令 = [天气命令('雨天')];
+  const { 当前 } = await 执行MVU轮(环, 补丁文本('雨天'), 命令, { 原, 楼层, 消息: false });
+  assert.equal(命令.length, 1);
+  assert.equal(当前.stat_data.世界.天气, '雨天');
+  const 空 = [];
+  await 执行MVU轮(环, '<UpdateVariable><JSONPatch>[]</JSONPatch></UpdateVariable>', 空);
+  assert.equal(空.length, 0);
+  assert.equal(环.末状态().世界.天气, '雨天');
+  assert.equal(环.通知.length, 0);
+});
+
+test('重复增减的实际状态差值仍由原生命令决定，诊断不伪装成自动防重', async () => {
+  const 环 = 环境(初值({}, {}, { 物资: { 库存: {
+    私水: { 名称: '瓶水', 分类: '饮水', 数量: 3, 归属: '陆知行', 位置: '随身' },
+  } } }), false);
+  await 环.就绪;
+  await 发MVU提示(环, { 正文: true });
+  await 发MVU提示(环, { 更新: true, 额外: true });
+  const 操作 = { op: 'delta', path: '/物资/库存/私水/数量', value: -1 };
+  const 块 = `<UpdateVariable><JSONPatch>${JSON.stringify([操作])}</JSONPatch></UpdateVariable>`;
+  const 命令 = [0, 1].map(() => ({ type: 'add', args: [操作.path, '-1'], full_match: JSON.stringify(操作) }));
+  const { 当前 } = await 执行MVU轮(环, '喝水。\n' + 块 + '\n' + 块, 命令);
+  assert.equal(命令.length, 2);
+  assert.equal(当前.stat_data.物资.库存.私水.数量, 1, '3→1 明确暴露未实现强防重，而不是用最后的 set 值掩盖');
+  assert.equal(环.通知.length, 1);
+});
+
+test('停止续写只清诊断，不丢弃已结算前缀与原有续写状态基准', async () => {
+  const 环 = 环境(初值({}, {}, { 物资: { 库存: {
+    私水: { 名称: '瓶水', 分类: '饮水', 数量: 3, 归属: '陆知行', 位置: '随身' },
+  } } }), false);
+  const 原 = 环.末状态();
+  const 操作 = { op: 'delta', path: '/物资/库存/私水/数量', value: -1 };
+  const 块 = `<UpdateVariable><JSONPatch>${JSON.stringify([操作])}</JSONPatch></UpdateVariable>`;
+  await 环.更新('喝一瓶水', { [操作.path]: 2 }, '喝了水。' + 块);
+  await 环.发事件('生成', 'continue', {}, false);
+  const 尾 = 环.楼.at(-1);
+  尾.message += '开始下雨。' + 补丁文本('雨天');
+  await 环.发事件('停止');
+  const 当前 = { stat_data: structuredClone(原) };
+  await 环.发事件('开始', 当前);
+  assert.equal(当前.stat_data.物资.库存.私水.数量, 2);
+  const 命令 = [{ type: 'add', args: [操作.path, '-1'], full_match: JSON.stringify(操作) }, 天气命令('雨天')];
+  await 环.发事件('补丁', 当前, 命令, 尾.message);
+  assert.equal(命令.length, 1);
+  assert.equal(命令[0].args[0], '/世界/天气');
+  assert.equal(当前.stat_data.物资.库存.私水.数量, 2);
+  assert.equal(环.通知.length, 0);
 });

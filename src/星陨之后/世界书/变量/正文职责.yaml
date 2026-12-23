@@ -1,0 +1,46 @@
+id: 120
+keys: []
+secondary_keys: []
+comment: "[mvu_plot]正文职责"
+content: |-
+  <星陨之后·正文职责>
+  本次请求若没有《星陨之后·变量输出格式》，只输出剧情，不输出变量更新块、JSONPatch 或变量更新分析，不模仿历史更新；有该格式时遵循其要求。人物言行、现场事实与玩家决定权照常保留。
+  </星陨之后·正文职责>
+constant: true
+selective: true
+insertion_order: 12
+enabled: true
+position: after_char
+use_regex: true
+extensions:
+  position: 4
+  exclude_recursion: true
+  display_index: 120
+  probability: 100
+  useProbability: true
+  depth: 0
+  selectiveLogic: 0
+  outlet_name: ""
+  group: ""
+  group_override: false
+  group_weight: 100
+  prevent_recursion: true
+  delay_until_recursion: false
+  scan_depth: null
+  match_whole_words: null
+  use_group_scoring: false
+  case_sensitive: null
+  automation_id: ""
+  role: 0
+  vectorized: false
+  sticky: 0
+  cooldown: 0
+  delay: 0
+  match_persona_description: false
+  match_character_description: false
+  match_character_personality: false
+  match_character_depth_prompt: false
+  match_scenario: false
+  match_creator_notes: false
+  triggers: []
+  ignore_budget: true

@@ -84,6 +84,8 @@ entries:
   - $include: 变量/变量更新规则.yaml
   - $include: 变量/变量更新细则.yaml
   - $include: 变量/变量输出格式.yaml
+  - $include: 变量/正文职责.yaml
+  - $include: 变量/玩法写入协议.yaml
   - $include: 变量/初始变量.yaml
   - $include: 人物/沈清禾/沈清禾·爱意.yaml
   - $include: 人物/沈清禾/沈清禾·堕落.yaml

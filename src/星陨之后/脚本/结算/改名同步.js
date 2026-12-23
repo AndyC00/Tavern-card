@@ -20,7 +20,7 @@
   };
   const 换请求显示名 = (文本, 表 = []) => {
     if (!表.length) return 文本;
-    const 技术块 = /<星陨之后·(当前变量|变量更新规则|变量更新细则|变量输出格式|人物与支线)>[\s\S]*?<\/星陨之后·\1>|<UpdateVariable\b[^>]*>[\s\S]*?<\/UpdateVariable\s*>/gi;
+    const 技术块 = /<星陨之后·(当前变量|变量更新规则|变量更新细则|变量输出格式|玩法写入协议|开局写入|人物与支线)>[\s\S]*?<\/星陨之后·\1>|<UpdateVariable\b[^>]*>[\s\S]*?<\/UpdateVariable\s*>/gi;
     let 起点 = 0, 结果 = '';
     for (const 匹配 of 文本.matchAll(技术块)) {
       结果 += 换名(文本.slice(起点, 匹配.index), 表) + 匹配[0];
@@ -28,4 +28,3 @@
     }
     return 结果 + 换名(文本.slice(起点), 表);
   };
-

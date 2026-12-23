@@ -1,6 +1,35 @@
 const 空补丁结算键 = 'xingyun_empty_patch';
 const 正式回复类型 = ['normal', 'regenerate', 'swipe', 'continue', 'appendFinal'];
+const 正文职责标记 = '<星陨之后·正文职责>';
+const 变量格式标记 = '<星陨之后·变量输出格式>';
 let 继续基准: { 聊天: string; 楼层: number; 页: number; 正文: string; 变量: ReturnType<typeof Mvu.getMvuData> } | undefined;
+let MVU请求轮次 = 0;
+let MVU诊断: { 聊天: string; 轮次: number; 组合: Set<string>; 已提示: Set<string> } | undefined;
+
+// 标记只记录请求形态，不代表模型来源，也不授予删除命令或跳过结算的权限。
+function 记录MVU请求(文本: string, 预览 = false) {
+  if (预览 || !MVU诊断 || MVU诊断.聊天 !== SillyTavern.getCurrentChatId()) return;
+  const 正文 = 文本.includes(正文职责标记), 更新 = 文本.includes(变量格式标记);
+  const 组合 = 正文 && 更新 ? '剧情+更新' : 正文 ? '仅剧情' : 更新 ? '仅更新' : '无标记';
+  MVU诊断.组合.add(组合);
+  console.debug('[星陨之后·MVU请求]', { 轮次: MVU诊断.轮次, 标记: 组合 });
+}
+
+function 检查MVU更新(原文: string, 命令数: number) {
+  if (!MVU诊断 || MVU诊断.聊天 !== SillyTavern.getCurrentChatId()) return;
+  // 只统计本卡的标准块作提醒；不是 MVU 解析器，也不以块数推断实际执行笔数。
+  const 本次块数 = 补丁块(原文).length - 已有续写块(原文).length;
+  if (本次块数 <= 1) return;
+  const 落点 = 空补丁落点(getLastMessageId());
+  if (!落点) return;
+  if (MVU诊断.已提示.has(落点.签名)) return;
+  MVU诊断.已提示.add(落点.签名);
+  console.warn('[星陨之后·MVU] 检测到多个更新块候选，无法确认命令来源，保留 MVU 原更新；请核对原文与实际状态差值。', {
+    轮次: MVU诊断.轮次, 楼层: getLastMessageId(), 页: 落点.消息.swipe_id ?? 0,
+    标记: [...MVU诊断.组合], 候选块数: 本次块数, 解析命令数: 命令数,
+  });
+  toastr.warning('检测到多个更新块候选，请核对原文与实际状态；本卡未自动防重。', '星陨之后·变量更新');
+}
 
 function 读取续写基准() {
   if (!继续基准 || 继续基准.聊天 !== SillyTavern.getCurrentChatId() || 继续基准.楼层 !== getLastMessageId()) return;
@@ -60,6 +89,8 @@ function 挂空补丁结算() {
   if (!tavern_events.MESSAGE_RECEIVED) return;
   eventOn(tavern_events.GENERATION_AFTER_COMMANDS, (类型, _选项, 预览) => {
     if (预览) return;
+    MVU诊断 = !_选项?.automatic_trigger && !_选项?.quiet_prompt && 正式回复类型.includes(类型)
+      ? { 聊天: SillyTavern.getCurrentChatId(), 轮次: ++MVU请求轮次, 组合: new Set(), 已提示: new Set() } : undefined;
     继续基准 = undefined;
     if (类型 !== 'continue' && 类型 !== 'appendFinal') return;
     const 楼层 = getLastMessageId();
@@ -98,4 +129,8 @@ function 挂空补丁结算() {
       console.error('[星陨之后·结算] 空补丁继承失败', error);
     }
   });
+  const 清理 = () => { MVU诊断 = undefined; };
+  eventOn(tavern_events.CHAT_CHANGED, 清理);
+  eventOn(tavern_events.GENERATION_STOPPED, 清理);
+  $(window).one('pagehide', 清理);
 }

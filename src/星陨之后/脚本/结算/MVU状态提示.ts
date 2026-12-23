@@ -5,6 +5,7 @@ type 状态提示记录 = Record<string, any>;
 const MVU提示标记 = {
   状态: '[XY_MVU_STATE_CONTEXT]',
   开局: '[XY_MVU_OPENING_CONTEXT]',
+  开局写入: '[XY_MVU_OPENING_UPDATE_CONTEXT]',
   通报: '[XY_MVU_DAILY_CONTEXT]',
   世界动态: '[XY_WORLD_DYNAMICS_CONTEXT]',
   人物与支线: '[XY_MVU_CHARACTER_CONTEXT]',
@@ -53,7 +54,7 @@ function 生成状态提示(s: 状态提示记录, 输入: string, 有世界动�
   const 远处人物 = 人物清单.filter(([名, 人]) => 名 !== 主角 && !场内(人) && !人物命中(名));
   const 相关人物 = [...点名人物, ...在场人物].filter(([名, 人]) => !选中人物 || (人物命中(名) && 场内(人)));
 
-  const 抬头 = '<星陨之后·当前变量>\n仅列本轮相关状态。省略项保留原值；补丁使用原变量键。';
+  const 抬头 = '<星陨之后·当前变量>\n仅列本轮相关状态；未列出的条目维持原状。';
   const 落款 = '\n</星陨之后·当前变量>';
   const 行 = [抬头];
   const 加 = (路径: string, 值: unknown) => {
@@ -203,7 +204,7 @@ function 读取MVU提示(上限: number, 聊天: string, 类型: string, 需要�
     组.set(项.说明, [...已有, 路径]);
   }
   const 清单 = 明细.length || Array.isArray(s.开局?.待补全明细)
-    ? [...组].map(([说明, 路径]) => 说明 + ' → ' + 路径.join('、'))
+    ? [...组.keys()]
     : s.开局?.已完成 && Array.isArray(s.开局.待补全) ? s.开局.待补全.filter(项 => typeof 项 === 'string' && 项.trim()) : [];
   const 报告 = s.记录?.结算;
   const 通报 = 报告?.报告天数 === s.世界.天数 && typeof 报告.报告 === 'string' ? 报告.报告.trim() : '';
@@ -239,6 +240,8 @@ function 读取MVU提示(上限: number, 聊天: string, 类型: string, 需要�
       生成状态提示(s, 本轮输入, 需要世界动态, 人物), 聚落.规矩, 聚落.流言, 召回.文本].filter(Boolean).join('\n'),
     聚落,
     开局: 清单.length ? [(开局 ? '本局首幕' : '开局遗留的补项，继续当前场景'), ...清单.map(项 => '- ' + 项)].join('\n') : '',
+    开局写入: 组.size ? [(开局 ? '本局首幕' : '开局遗留的补项，继续当前场景'),
+      ...[...组].map(([说明, 路径]) => '- ' + 说明 + ' → ' + 路径.join('、'))].join('\n') : '',
     通报,
     世界动态,
     人物与支线: 人物?.正文 ?? '',
@@ -279,8 +282,8 @@ function 替换MVU提示(内容: ReturnType<typeof 读取MVU提示>, 已有筛�
       return 内容?.聚落[字段] ?? '';
     });
     // 将可选通知的整个条目一起移除，避免留下空标题和常驻说明。
-    文本 = 文本.replace(/<星陨之后·(开局补全|换日结算)>[\s\S]*?<\/星陨之后·\1>/g, (块, 名) => {
-      const 键 = 名 === '开局补全' ? '开局' : '通报';
+    文本 = 文本.replace(/<星陨之后·(开局补全|开局写入|换日结算)>[\s\S]*?<\/星陨之后·\1>/g, (块, 名) => {
+      const 键 = 名 === '开局补全' ? '开局' : 名 === '开局写入' ? '开局写入' : '通报';
       if (!块.includes(MVU提示标记[键])) return 块;
       if (!内容?.[键] || 已注入.has(键)) return '';
       已注入.add(键);
@@ -291,7 +294,7 @@ function 替换MVU提示(内容: ReturnType<typeof 读取MVU提示>, 已有筛�
       已注入.add(键);
       return 内容[键];
     });
-    return 文本.replaceAll(MVU提示标记.开局, '').replaceAll(MVU提示标记.通报, '');
+    return 文本.replaceAll(MVU提示标记.开局, '').replaceAll(MVU提示标记.开局写入, '').replaceAll(MVU提示标记.通报, '');
   };
 }
 
@@ -390,6 +393,10 @@ function 挂MVU状态提示() {
           if (参考) chat.splice(位置, 0, { role: 'system', content: 参考 });
         }
       }
+      记录MVU请求(chat.filter(消息 => 消息.role === 'system').flatMap(消息 => {
+        if (typeof 消息.content === 'string') return [消息.content];
+        return (消息.content ?? []).flatMap(项 => 'text' in 项 && typeof 项.text === 'string' ? [项.text] : []);
+      }).join('\n'), dryRun);
     }),
     eventMakeFirst(tavern_events.GENERATE_AFTER_COMBINE_PROMPTS, 数据 => {
       if (typeof 数据.prompt !== 'string' || !含MVU提示标记(数据.prompt)) return;
@@ -408,6 +415,7 @@ function 挂MVU状态提示() {
         const 参考 = 记录剧情参考(内容.玩家, 内容.召回, 生成类型 === 'normal');
         if (参考) 数据.prompt += '\n\n' + 参考;
       }
+      记录MVU请求(数据.prompt, 数据.dryRun);
     }),
   ];
   $(window).one('pagehide', () => 挂载.forEach(监听 => 监听.stop()));

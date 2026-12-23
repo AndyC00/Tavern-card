@@ -3,6 +3,26 @@
   "project": "星陨之后",
   "features": [
     {
+      "id": "CARD-MVU-SINGLE-WRITER",
+      "name": "MVU剧情与变量职责隔离及双更新诊断",
+      "description": "按批准的安全降级分支隔离写入指令；来源门槛不足时保留原生命令并告警，不冒充强制自动防重。",
+      "status": "awaiting_manual",
+      "scope": ["src/星陨之后", "qa/星陨之后", "feature_list.json", "DECISIONS.md", "PROGRESS.md", "session-handoff.md"],
+      "dependencies": [],
+      "acceptance": [
+        "普通剧情条目与动态提示不夹带变量写入指令；更新侧保留精确路径、格式和原玩法约束，兼容同轮、独立、工具及结构化应答。",
+        "开局公共事实和更新专用路径来自相同资料，覆盖标准、多模态及纯文本替换去重、预算保留和旧档。",
+        "没有可靠命令来源接口时不按标记删命令、不加第二套解析器；只做脱敏多块诊断，保留原生合法更新、续写与保护语义。",
+        "回归及完整本地检查通过；同版真实宿主缺测保持awaiting_manual，不宣称强来源防重已通过。"
+      ],
+      "required_gates": ["local", "host"],
+      "evidence": [
+        { "gate": "local", "command": "Node26 pnpm.cmd check；逻辑529/529、QA30/30、素材91/91及MVU提示/事件专项", "result": "PASS", "record": "qa/星陨之后/MVU双更新.md" },
+        { "gate": "host", "command": "专用TauriTavern同版PNG的两种MVU模式、原生时序、实际状态差值及保存重开", "result": "NOT_RUN", "record": "qa/星陨之后/MVU双更新.md" }
+      ],
+      "next_step": "等待指定专用TauriTavern资料，用QA记录的同版PNG验证隔离、诊断和实际状态差值；强来源防重不在本版已验收范围。"
+    },
+    {
       "id": "CARD-NPC-CLEANUP",
       "name": "NPC完整删除与同名身份隔离",
       "description": "删除当前人物、关系、数据库档案及图片关联，保留历史并支持同名新人。",

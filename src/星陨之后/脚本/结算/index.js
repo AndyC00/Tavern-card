@@ -114,6 +114,7 @@ import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终
     eventOn(Mvu.events.COMMAND_PARSED, (variables, commands, 正文) => {
       try {
         变量原文 = typeof 正文 === 'string' ? 正文 : '';
+        检查MVU更新(变量原文, commands.length);
         略过已结算续写命令(commands, 变量原文);
         const 聚落 = variables?.stat_data?.聚落;
         if (plain(聚落)) {
@@ -142,7 +143,7 @@ import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终
         标记空补丁结算(variables, 变量原文);
         调度搜刮分类(variables.stat_data);
       } catch (e) { console.error('[星陨之后·结算] 结算失败', e); }
-      finally { 快照 = null; 人物补丁 = []; 开局写入 = []; 库存顺序 = []; 变量原文 = ''; }
+      finally { 快照 = null; 人物补丁 = []; 开局写入 = []; 库存顺序 = []; 变量原文 = ''; MVU诊断 = undefined; }
     });
     if (Mvu.events.BEFORE_MESSAGE_UPDATE) eventOn(Mvu.events.BEFORE_MESSAGE_UPDATE, 上下文 => {
       const 楼 = getLastMessageId(), 消息 = 读当前消息页(楼);
