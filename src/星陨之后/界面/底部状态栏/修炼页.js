@@ -1,5 +1,5 @@
   let 修炼服务, 当前修炼界面;
-  let 技能服务, 当前技能界面, 当前技能动作 = '调息', 当前练习招式 = '', 当前急救药品 = '', 当前觉醒系 = '', 当前技能提示 = '';
+  let 技能服务, 当前技能界面, 当前技能动作 = '调息', 当前练习招式 = '', 当前急救药品 = '', 当前觉醒系 = '', 当前传承来源 = '', 当前技能提示 = '';
   let 修炼连接提示 = '正在连接修炼脚本…';
   let 修炼界面提示 = '', 修炼续写中 = false, 展开修炼登记 = false, 展开修档 = false;
   let 修炼晶核编辑;
@@ -33,9 +33,13 @@
         const 觉醒 = 技能服务.觉醒查看(s, 本楼());
         const 范畴 = 觉醒.选项.map(项 => 项.系别ID);
         if (!范畴.includes(当前觉醒系)) 当前觉醒系 = 范畴[0] || '';
+        const 传承 = 技能服务.传承查看(s, 本楼());
+        const 传承来源 = 传承.可研读 || [];
+        if (!传承来源.some(项 => 项.键 === 当前传承来源)) 当前传承来源 = 传承来源[0]?.键 || '';
         当前技能界面 = { ...资料, 选择: 当前技能动作, 练技, 练习招式: 当前练习招式, 药品, 急救药品: 当前急救药品,
           预览: 技能服务.预览(s, 资料.票据, 当前技能动作, 当前技能动作 === '练习' ? 当前练习招式 : 当前技能动作 === '急救' ? 当前急救药品 : ''),
-          觉醒: { ...觉醒, 选择: 当前觉醒系, 预览: 技能服务.觉醒预览(s, 觉醒.票据, 当前觉醒系) } };
+          觉醒: { ...觉醒, 选择: 当前觉醒系, 预览: 技能服务.觉醒预览(s, 觉醒.票据, 当前觉醒系) },
+          传承: { ...传承, 选择: 当前传承来源, 预览: 技能服务.传承预览(s, 传承.票据, 当前传承来源) } };
         技能界面 = 当前技能界面;
       }
     } catch (error) {
@@ -68,8 +72,20 @@
       <div class="sub">一阶：体力 ${esc(醒预.体力)} · 灵气 ${esc(醒预.灵气)} · 生命 ${esc(醒预.生命)}；战外调息与各系基础招式随觉醒开放。</div>
       ${醒预.原因.length ? `<div class="sub">${esc(醒预.原因.join(' '))}</div>` : ''}
       <button type="button" data-skill-action="awaken"${!觉醒.票据 || 资料.锁定 || 醒预.原因.length ? ' disabled' : ''}>确认觉醒为${esc(醒预.名称 || '所选系')}</button></div>` : '';
+    const 传承 = 资料.传承, 传预 = 传承?.预览;
+    const 正式传承 = 传承?.可研读.length ? `<div class="card" data-skill-legacy><b>传承研读 · 固定奖励</b>
+      <div class="sub">只有已完成的同场搜刮点或地图中标记为“已探索”的遗迹才可作为来源；每项奖励只能领取一次。</div>
+      <div class="combat-form"><label>完成传承来源<select data-skill-action="legacy-choose">${传承.可研读.map(项 =>
+        `<option value="${esc(项.键)}"${传承.选择 === 项.键 ? ' selected' : ''}>${esc(项.名称)} · ${esc(项.技能)}</option>`).join('')}</select></label></div>
+      <div class="sub">${esc(传预.说明)} · 研读 ${esc(传预.分钟)} 分钟 · 固定奖励：${esc(传预.技能)}（${esc(传预.类型)}）</div>
+      <div class="sub">${esc(传预.特性)}</div>
+      ${传预.原因.length ? `<div class="sub">${esc(传预.原因.join(' '))}</div>` : ''}
+      <button type="button" data-skill-action="legacy"${!传预.来源 || !传承.票据 || 资料.锁定 || 传预.原因.length ? ' disabled' : ''}>研读并学会${esc(传预.技能)}</button></div>` : '';
+    const 已学传承 = 传承?.已学传承?.length ? `<div class="sub">已学传承：${传承.已学传承.map(项 =>
+      `${esc(项.名称)}（${esc(项.来源)}）`).join('、')}</div>` : '';
     return `<details class="combat-skills" data-skill-panel><summary>觉醒技能 · 战外（${esc(资料.系 || '未觉醒')} ${esc(资料.阶)} 阶）</summary>
       ${正式觉醒}
+      ${正式传承}
       <div class="card"><div class="sub">生命 ${esc(资料.生命)}/${esc(资料.生命上限)} · 体力 ${esc(资料.体力)}/${esc(资料.体力上限)} · 灵气 ${esc(资料.灵气)}/${esc(资料.灵气上限)} · 理智 ${esc(资料.理智)}</div>
       <div class="combat-form"><label>战外用途<select data-skill-action="choose">${可用.map(项 =>
         `<option value="${esc(项.类型)}"${资料.选择 === 项.类型 ? ' selected' : ''}>${esc(项.类型)}</option>`).join('')}</select></label>
@@ -85,6 +101,7 @@
       <button type="button" data-skill-action="execute"${停 || 预览.原因?.length ? ' disabled' : ''}>确认${esc(资料.选择)}</button>` : ''}</div>
       ${资料.最近?.主角 === 资料.名 ? `<div class="sub">最近：${esc(资料.最近.动作)} · ${esc(资料.最近.事实)}</div>` : ''}
       ${图鉴}
+      ${已学传承}
       <div class="sub">战外用途只读取当前阶位已解锁的预定义觉醒动作，不接收 AI 生成或玩家自填技能。</div>
       <div class="sub" role="status">${esc(当前技能提示 || 资料.锁定 || (资料.票据 ? '' : '请在最新助手楼层使用。'))}</div></div></details>`;
   };
@@ -259,6 +276,20 @@
     页.addEventListener('click', async e => {
       const 技能按钮 = e.target.closest('[data-skill-action]');
       if (技能按钮) {
+        if (技能按钮.dataset.skillAction === 'legacy') {
+          const 界面 = 当前技能界面?.传承;
+          if (!界面?.票据 || !技能服务 || 技能按钮.matches(':disabled')) return;
+          当前技能提示 = '';
+          try {
+            技能服务.传承执行(界面.票据, 界面.选择, 技能服务.传承确认(界面.预览));
+            当前技能提示 = `研读完成，已学会${界面.预览.技能}。`;
+            当前传承来源 = '';
+          } catch (error) {
+            当前技能提示 = error?.message || '传承研读失败。';
+          }
+          渲染();
+          return;
+        }
         if (技能按钮.dataset.skillAction === 'awaken') {
           const 界面 = 当前技能界面?.觉醒;
           if (!界面?.票据 || !技能服务 || 技能按钮.matches(':disabled')) return;
@@ -342,6 +373,13 @@
       }
     });
     页.addEventListener('change', e => {
+      const 传承 = e.target.closest('select[data-skill-action="legacy-choose"]');
+      if (传承) {
+        当前传承来源 = 传承.value;
+        当前技能提示 = '';
+        渲染();
+        return;
+      }
       const 觉醒 = e.target.closest('select[data-awaken-choice]');
       if (觉醒) {
         当前觉醒系 = 觉醒.value;

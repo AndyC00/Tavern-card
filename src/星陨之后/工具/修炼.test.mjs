@@ -7,7 +7,7 @@ import { buildCard } from './打包.mjs';
 import { 初始化建筑系统 } from '../共用/建筑引擎.ts';
 import { 开局阶位数值 } from '../共用/阶位成长.ts';
 import { 觉醒熟练阈值, 觉醒熟练奖励, 规范技能经验, 投影觉醒熟练, 结算觉醒经验, 折价觉醒消耗 } from '../共用/觉醒熟练.ts';
-import { 计算觉醒技能 } from '../共用/觉醒技能.ts';
+import { 计算觉醒技能, 读取传承技能目录, 读取觉醒技能 } from '../共用/觉醒技能.ts';
 import { readPackedBottom } from './读取打包界面.mjs';
 
 const { data } = buildCard();
@@ -18,7 +18,7 @@ runInNewContext(脚本.find(x => x.name.endsWith('_变量结构')).content.repla
 });
 const 测试脚本 = 脚本.find(x => x.name.endsWith('_结算')).content.replace(
   /  if \(typeof \$ === 'function'\) \$\(\(\) => \{ 挂载\(\); \}\); else 挂载\(\);/,
-  '  globalThis.修炼测试 = { 预览修炼, 计算修炼, 查看修炼, 执行修炼, 执行修炼登记, 续写修炼, 开始战斗, 查看战斗, 执行战斗回合, 结算战斗契机, 恢复脚本实力, 恢复脚本修炼, 挂战斗服务, 结算, 读状态楼层, 查看物资转移, 执行物资转移, 查看背包食水, 消耗背包食水, 恢复末尾操作楼, 应用物资条款, 整理搜刮物品, 技能外勤查看, 技能外勤预览, 技能外勤执行, 技能外勤指纹, 技能外勤计算, 读取觉醒技能, 读取觉醒技能目录, 觉醒技能成长摘要, 觉醒技能战斗报价, 恢复受保护, 投影首醒身份, 触发灵气冲击, 技能觉醒查看, 技能觉醒预览, 技能觉醒执行, 技能觉醒指纹, 技能觉醒计算 };',
+  '  globalThis.修炼测试 = { 预览修炼, 计算修炼, 查看修炼, 执行修炼, 执行修炼登记, 续写修炼, 开始战斗, 查看战斗, 执行战斗回合, 结算战斗契机, 恢复脚本实力, 恢复脚本修炼, 挂战斗服务, 结算, 读状态楼层, 查看物资转移, 执行物资转移, 查看背包食水, 消耗背包食水, 恢复末尾操作楼, 应用物资条款, 整理搜刮物品, 技能外勤查看, 技能外勤预览, 技能外勤执行, 技能外勤指纹, 技能外勤计算, 技能传承查看, 技能传承预览, 技能传承执行, 技能传承指纹, 读取觉醒技能, 读取觉醒技能目录, 觉醒技能成长摘要, 觉醒技能战斗报价, 恢复受保护, 投影首醒身份, 触发灵气冲击, 技能觉醒查看, 技能觉醒预览, 技能觉醒执行, 技能觉醒指纹, 技能觉醒计算 };',
 );
 
 const 主 = '陆知行';
@@ -34,6 +34,8 @@ test('正式构件的底栏保留战外练习选择、结果提示和执行入�
   assert.match(底栏, /data-skill-action="practice-choose"/);
   assert.match(底栏, /data-skill-action="aid-choose"/);
   assert.match(底栏, /界面\.选择 === '练习' \? 界面\.练习招式/);
+  assert.match(底栏, /data-skill-action="legacy-choose"/);
+  assert.match(底栏, /data-skill-action="legacy"/);
 });
 
 function 状态() {
@@ -1151,4 +1153,69 @@ test('固定训练可学格挡和急救；急救只收本人随身药品并一�
   assert.equal(Schema.parse(救后).记录.技能外勤.动作, '急救');
   assert.throws(() => 医.api.技能外勤执行(初医.票据, '急救', 医.api.技能外勤指纹(救), '绷带'), /已变化/);
   assert.equal(医.读().人物[主].能力池.生命, 64, '旧票据不能重复回血或扣药');
+});
+
+test('传承只接受已完成且在场来源并签发一次固定奖励，旧票据、伪造和未核验来源均不授技能', async () => {
+  const s = 状态();
+  s.全局.结构版本 = 2;
+  Object.assign(s.人物[主].实力, { 阶位: 2, 主异能: { 名称: '烈焰', 系别ID: 'fire', 小系: '火系', 品级: 'D' }, _技能进度: {} });
+  s.世界.搜刮点 = {
+    现场: { 名称: '残破碑室', 地点: '山河基地', 风险: '低', 已打开: true, 物品: [] },
+    未开: { 名称: '上锁石室', 地点: '山河基地', 风险: '低', 已打开: false, 物品: [] },
+    远处: { 名称: '渡口旧柜', 地点: '旧渡口', 风险: '低', 已打开: true, 物品: [] },
+  };
+  s.世界.地图 = {
+    古塔: { 类型: '遗迹', 状态: '已探索' },
+    未勘: { 类型: '遗迹', 状态: '已知' },
+    林地: { 类型: '资源区', 状态: '已探索' },
+  };
+  const 目录 = 读取传承技能目录();
+  assert.equal(目录.length, 1);
+  assert.equal(目录[0].编号, 'legacy.bloodburn');
+  assert.equal(计算觉醒技能(目录[0], 8, true).伤害 > 计算觉醒技能(目录[0], 2, true).伤害, true);
+  assert.equal(计算觉醒技能(目录[0], 8, true).体力 > 计算觉醒技能(目录[0], 2, true).体力, true);
+  assert.equal(读取觉醒技能(structuredClone(s.人物[主]), 主).some(项 => 项.系 === '传承'), false);
+  const env = 环境(s), { api } = env, 查 = () => api.技能传承查看(env.读(), env.楼.length - 1);
+  const 初 = 查();
+  assert.equal(初.可研读.map(项 => 项.键).sort().join(','), '搜刮点:现场,遗迹:古塔');
+  const 早 = api.技能传承预览(env.读(), 初.票据, '搜刮点:未开');
+  assert.ok(早.原因.some(项 => /来源/.test(项)));
+  assert.throws(() => api.技能传承执行(初.票据, '搜刮点:未开', api.技能传承指纹(早)), /来源/);
+  assert.equal(env.读().人物[主].实力._传承技能, undefined);
+  const 远 = api.技能传承预览(env.读(), 初.票据, '搜刮点:远处');
+  assert.ok(远.原因.some(项 => /来源/.test(项)));
+  const 缺图 = api.技能传承预览(env.读(), 初.票据, '遗迹:未勘');
+  assert.ok(缺图.原因.some(项 => /来源/.test(项)));
+  const 预 = api.技能传承预览(env.读(), 初.票据, '搜刮点:现场');
+  assert.equal(预.原因.length, 0);
+  assert.equal(预.分钟, 120);
+  assert.equal(预.时钟.时间, '12:15');
+  assert.throws(() => api.技能传承执行(初.票据, '搜刮点:现场', api.技能传承指纹(缺图)), /预览已变化/);
+  await api.技能传承执行(初.票据, '搜刮点:现场', api.技能传承指纹(预));
+  const 后 = env.读();
+  assert.deepEqual(后.人物[主].实力._传承技能['legacy.bloodburn'], { 编号: 'legacy.bloodburn', 来源: '搜刮点:现场', 楼层: 1 });
+  assert.equal(后.世界.时间, '12:15');
+  assert.match(后.记录.技能传承.事实, /固定技能燃血术/);
+  assert.equal(后.人物[主].能力池.灵气值, 20, '研读不消耗灵气');
+  const 学 = 读取觉醒技能(后.人物[主], 主).find(项 => 项.编号 === 'legacy.bloodburn');
+  assert.equal(学.来源, '传承');
+  assert.equal(学.已解锁, true);
+  assert.ok(api.觉醒技能战斗报价(学), '学会的固定传承须自动进入正式战斗报价');
+  assert.equal(Schema.parse(后).人物[主].实力._传承技能['legacy.bloodburn'].编号, 'legacy.bloodburn');
+  const 二 = 查();
+  assert.equal(二.可研读.length, 0);
+  assert.equal(二.已学传承[0].名称, '燃血术');
+  assert.throws(() => api.技能传承执行(初.票据, '搜刮点:现场', api.技能传承指纹(预)), /已变化/);
+  assert.equal(Object.keys(env.读().人物[主].实力._传承技能).length, 1);
+  const 空 = 状态();
+  空.全局.结构版本 = 2;
+  Object.assign(空.人物[主].实力, { 阶位: 2, 主异能: { 名称: '烈焰', 系别ID: 'fire', 小系: '火系', 品级: 'D' } });
+  const 改 = structuredClone(空);
+  改.人物[主].实力._传承技能 = { 'legacy.bloodburn': { 编号: 'legacy.bloodburn', 来源: '伪造', 楼层: 1 } };
+  api.结算({ stat_data: 改 }, 空);
+  assert.equal(改.人物[主].实力._传承技能, undefined, 'AI 模型输出不能凭空授传承技能');
+  const 改记录 = structuredClone(后);
+  改记录.记录.技能传承.奖励 = 'legacy.free';
+  api.结算({ stat_data: 改记录 }, 后);
+  assert.equal(改记录.记录.技能传承.奖励, 'legacy.bloodburn');
 });

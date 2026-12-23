@@ -309,6 +309,7 @@ const 人物 = object({
     规则感悟: record(object({ 系别: text(''), 档位: pick(['初窥', '入微', '小成', '大成', '圆满'], '初窥'), 主规则: flag(false) })),
     技能: record(技能),
     _技能进度: z.record(z.string(), object({ 经验: number(0, 0, 3000) })).optional(), // 【脚本】战斗与学习的十分点经验，只按可信前态恢复
+    _传承技能: z.record(z.string(), object({ 编号: z.string(), 来源: z.string(), 楼层: z.number().int().nonnegative() })).optional(), // 【脚本】仅由已核验来源的一次性研读回执写入
   }),
   装备: object({ 武器: text('无'), 防具: text('无'), 饰品1: text('无'), 饰品2: text('无') }),  // 填库存物品的键
   伤势: record(object({ 部位: pick(部位, '全身'), 等级: pick(伤势等级, '轻伤'), 描述: text(''), 受伤天数: number(0) })),
@@ -445,6 +446,10 @@ const 修炼事件提案 = z.object({
 });
 
 const 记录 = object({
+  技能传承: z.object({
+    编号: z.string(), 主角: z.string(), 楼层: z.number().int().nonnegative(), 页: z.number().int().nonnegative(),
+    来源: z.string(), 奖励: z.string(), 事实: z.string(),
+  }).optional().catch(undefined),
   技能外勤: z.object({
     编号: z.string(), 主角: z.string(), 动作: z.enum(['调息', '打坐', '安全休息', '睡眠', '治疗', '安神', '凝水', '练习', '急救']),
     目标: z.string().optional(), 楼层: z.number().int().nonnegative(), 页: z.number().int().nonnegative(), 事实: z.string(),

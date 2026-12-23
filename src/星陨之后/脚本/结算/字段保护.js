@@ -45,6 +45,9 @@
         const 原进度 = 前.人物?.[名]?.实力?._技能进度;
         if (plain(原进度)) 人.实力._技能进度 = clone(原进度);
         else delete 人.实力._技能进度;
+        const 原传承 = 前.人物?.[名]?.实力?._传承技能;
+        if (plain(原传承)) 人.实力._传承技能 = clone(原传承);
+        else delete 人.实力._传承技能;
         const 原池 = 前.人物?.[名]?.能力池;
         if (plain(人.能力池) && plain(原池)) {
           人.能力池.灵气值 = 原池.灵气值;
@@ -81,6 +84,11 @@
     }
     if (Object.hasOwn(前.记录 ?? {}, 'NPC删除记录')) ensure(stat, ['记录']).NPC删除记录 = clone(前.记录.NPC删除记录);
     else if (plain(stat.记录)) delete stat.记录.NPC删除记录;
+    for (const 键 of ['技能外勤', '技能觉醒', '技能传承']) {
+      const 旧 = 前.记录?.[键];
+      if (旧 !== undefined) set(stat, ['记录', 键], clone(旧));
+      else if (plain(stat.记录)) delete stat.记录[键];
+    }
     for (const ks of 受保护) { const v = get(前, ks); if (v !== undefined) set(stat, ks, clone(v)); }
     // 开局完成后锁定
     if (get(前, ['开局', '已完成']) === true) {
