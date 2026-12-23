@@ -25,6 +25,7 @@ export type 觉醒技能连携 = { 前置: string; 名称: string; 说明: strin
 export type 觉醒技能连携效果 = { 前置: string; 名称: string; 说明: string; 伤害: number; 治疗: number; 额外层: number };
 export type 觉醒技能当前 = 觉醒技能定义 & { 已解锁: boolean; 成长阶: number; 附加层: number; 下一阶?: 觉醒技能增长; 经验: number; 熟练: 觉醒熟练投影;
   来源: 觉醒技能来源; 进度键: string; 效果系数: number; 消耗系数: number; 经验系数: number; 锁定原因?: string; 连携?: 觉醒技能连携 };
+export type 觉醒天赋定义 = { 编号: string; 名称: string; 系: 觉醒系名; 用途: string; 说明: string };
 
 export const 觉醒技能阶位 = [1, 2, 4, 6, 8, 10, 11] as const;
 const 空成长: 技能成长 = { 体力: 0, 灵气: 0, 成长体力: 0, 成长灵气: 0, 伤害: 0, 成长伤害: 0, 防护: 0, 成长防护: 0, 命中: 0, 成长命中: 0, 治疗: 0, 成长治疗: 0,
@@ -160,6 +161,31 @@ const 连携目录: Readonly<Record<string, 觉醒技能连携>> = Object.freeze
 });
 
 export const 传承功法 = Object.freeze({ 编号: 'legacy.method.xuanxi', 名称: '玄息归元功', 品级: 'C' });
+
+// 本命觉醒后固定获得的天赋只负责其明确列出的非战斗用途；副系、拟态与传承不会复制。
+const 天赋目录: readonly 觉醒天赋定义[] = Object.freeze([
+  Object.freeze({ 编号: 'fire.control', 名称: '火焰掌控', 系: '火', 用途: '生活', 说明: '维持生火、供热，并减轻寒冷环境带来的影响。' }),
+  Object.freeze({ 编号: 'water.spring', 名称: '凝水净水', 系: '水', 用途: '生活', 说明: '凝出饮用水，或将已有污染水净化为饮用水。' }),
+  Object.freeze({ 编号: 'ice.preserve', 名称: '低温保存', 系: '冰', 用途: '生活', 说明: '延缓符合条件的食物腐败。' }),
+  Object.freeze({ 编号: 'thunder.convert', 名称: '雷电转化', 系: '雷', 用途: '生产', 说明: '为已有设备或基地提供应急电力。' }),
+  Object.freeze({ 编号: 'wind.tailwind', 名称: '顺风', 系: '风', 用途: '旅行', 说明: '降低符合条件的步行行程消耗。' }),
+  Object.freeze({ 编号: 'earth.shape', 名称: '土石塑形', 系: '土', 用途: '生产', 说明: '提高指定地面工程的施工效率。' }),
+  Object.freeze({ 编号: 'all.affinity', 名称: '元素亲和', 系: '全元素', 用途: '感知', 说明: '辨识环境中活跃的元素及其大致方向。' }),
+  Object.freeze({ 编号: 'space.storage', 名称: '随身空间', 系: '空间', 用途: '储存', 说明: '开启随身储物空间；容量和可收取物按阶位与既定规则计算。' }),
+  Object.freeze({ 编号: 'time.sense', 名称: '时间感知', 系: '时间', 用途: '感知', 说明: '察觉异常的时间流逝与即将到来的节拍变化。' }),
+  Object.freeze({ 编号: 'mind.sense', 名称: '精神感知', 系: '精神', 用途: '感知', 说明: '感知附近清醒意识的情绪波动与敌意。' }),
+  Object.freeze({ 编号: 'heal.hand', 名称: '圣愈之手', 系: '治愈', 用途: '恢复', 说明: '稳定轻微伤势，为战外治疗与后续治愈技能奠定基础。' }),
+  Object.freeze({ 编号: 'body.temper', 名称: '肉身强化', 系: '强化', 用途: '体魄', 说明: '以灵气淬炼筋骨体魄，增强承载与近身发力的能力。' }),
+  Object.freeze({ 编号: 'desire.mimic', 名称: '万象拟态', 系: '欲', 用途: '学习', 说明: '临摹其他普通系的固定技能；合法来源、固定单骰与独立熟练另由拟态规则约束。' }),
+]);
+
+export function 读取觉醒天赋目录() { return 天赋目录.map(项 => ({ ...项 })); }
+
+export function 读取觉醒天赋(人:Record<string,any>|undefined, 名:string, 欲系名单:readonly string[] = [], 身份版本 = 0):觉醒天赋定义[] {
+  const 本命系 = new Set(读取觉醒技能(人, 名, 欲系名单, 身份版本)
+    .filter(技能 => 技能.来源 === '本命' && 技能.已解锁).map(技能 => 技能.系));
+  return 天赋目录.filter(项 => 本命系.has(项.系)).map(项 => ({ ...项 }));
+}
 
 export function 规范觉醒系(系未知:unknown):觉醒系名|'' {
   return 查找标准异能(系未知)?.名称 ?? '';
