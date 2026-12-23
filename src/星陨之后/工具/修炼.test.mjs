@@ -41,6 +41,8 @@ test('正式构件的底栏保留战外练习选择、结果提示和执行入�
   assert.match(底栏, /项\.锁定原因/);
   assert.match(底栏, /重新启用对应功法后恢复/);
   assert.match(底栏, /项\.来源 === '拟态' \? '（拟态）'/);
+  assert.match(底栏, /已进化：\$\{x\.已进化\.map/);
+  assert.match(底栏, /下次进化：\$\{num\(x\.下次进化\.阶位\)\}阶/);
 });
 
 function 状态() {
@@ -697,6 +699,36 @@ test('副异能分账折价并按独立来源列招，熟练经验使用来源�
   assert.ok(双主.filter(项 => 项.系 === '冰').every(项 => 项.来源 === '副异能' && 项.效果系数 === 0.8));
   const 禁欲 = { 实力: { 阶位: 3, 主异能: { 系别ID: 'fire' }, 副异能: { 禁: { 系别ID: 'desire', 品级: '神阶' } } } };
   assert.equal(api.读取觉醒技能(禁欲, '陆知行', []).length, 6, '主系合法也不能借副系绕过欲系许可');
+});
+
+test('固定目录声明进化节点，到达阶位才改变同一技能的报价', () => {
+  const { api } = 环境();
+  const 目录 = api.读取觉醒技能目录();
+  const 火球 = 目录.find(项 => 项.编号 === 'fire.spark');
+  const 流焰 = 目录.find(项 => 项.编号 === 'fire.flameguard');
+  const 切割 = 目录.find(项 => 项.编号 === 'space.cut');
+  assert.equal(JSON.stringify(火球.进化.map(项 => [项.阶位, 项.名称])), JSON.stringify([[3, '余烬入骨']]));
+  assert.equal(JSON.stringify(流焰.进化.map(项 => [项.阶位, 项.名称])), JSON.stringify([[5, '护火反噬']]));
+  assert.equal(JSON.stringify(切割.进化.map(项 => [项.阶位, 项.名称])), JSON.stringify([[7, '裂盾']]));
+
+  const 火球二阶 = 计算觉醒技能(火球, 2), 火球三阶 = 计算觉醒技能(火球, 3);
+  assert.equal(火球二阶.已进化.length, 0);
+  assert.equal(火球二阶.下次进化.编号, 'fire.spark.inferno');
+  assert.equal(火球二阶.吸血, 0);
+  assert.equal(火球三阶.已进化[0].编号, 'fire.spark.inferno');
+  assert.equal(火球三阶.下次进化, undefined);
+  assert.equal(火球三阶.吸血, .06);
+  assert.equal(api.觉醒技能战斗报价(火球三阶).吸血, .06);
+  assert.equal(计算觉醒技能(火球, 1).吸血, 0, '高阶报价不得改写共享目录或低阶投影');
+
+  assert.equal(计算觉醒技能(流焰, 4).附加层, 1);
+  assert.equal(计算觉醒技能(流焰, 5).附加层, 2);
+  assert.equal(计算觉醒技能(切割, 6).破甲, 0.6);
+  assert.equal(计算觉醒技能(切割, 7).破甲, 0.85);
+  assert.equal(计算觉醒技能(切割, 7).已进化[0].名称, '裂盾');
+  火球.进化[0].加成.吸血 = 1;
+  assert.equal(api.读取觉醒技能目录().find(项 => 项.编号 === 'fire.spark').进化[0].加成.吸血, .06,
+    '目录返回的进化加成不得改写共享定义');
 });
 
 test('战斗动作只消费目录报价，锁定技能不可报价，攻击防护恢复与附带回血各取所需', () => {
