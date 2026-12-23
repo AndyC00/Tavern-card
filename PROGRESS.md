@@ -16,9 +16,9 @@
 
 ## 验证证据 / Verification Evidence
 
-- 最新 `pnpm.cmd check` 通过（`qa-local/skill-old-write-full9.log`）：Harness 27/27、逻辑 598/598、QA 自检 30/30、基地素材 91/91、`git diff --check` 通过；正式 PNG SHA-256 `EF58F426215D2499EEBAF7F99719A10F542334E210025937E0C65B1BB45F1D59`。
+- 最新 `pnpm.cmd check` 通过（`qa-local/skill-retire-tail-check.log`）：Harness 27/27、逻辑 598/598、QA 自检 30/30、基地素材 91/91、`git diff --check` 通过；正式 PNG SHA-256 `76D4815D5368032B5FDDF000F6AA0489B859CD040455D89AAD23DE3D11059C3E`。
 - 旧局门禁、开局独立键、NPC 防拖场、熟练/训练/传承、阶位投影和连携证据见[觉醒技能](qa/星陨之后/觉醒技能.md)。离线夹具仅以内存结构2样例验证，不冒充真实 TauriTavern。
-- 本轮旧断言收口：模型直改灵气、品级等按现行保护拒绝；固定防御与连携实际数值通过规则/夹具回归；未放宽产品门禁来通过测试。
+- 旧技能运行分支收口：战斗动作只从固定目录报价，不再读取或回退人物旧战斗配置与自创招式；阶位成长不再补发旧技能，世界书不再指示 AI 编写、登记或展开旧技能。旧字段仅为只读兼容与防写保留，物理移除仍待完成。
 
 ## 下一步 / Next steps
 

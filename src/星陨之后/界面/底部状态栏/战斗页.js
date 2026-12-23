@@ -65,7 +65,7 @@
 
   const 战斗页 = 界面 => {
     if (!界面) return '';
-    const { 战斗: 存档战斗, 主角, 票据, 锁定, 动作, 可重写, 提示, 预定义, 恢复次数 = { 已用: 0, 上限: 0 } } = 界面;
+    const { 战斗: 存档战斗, 主角, 票据, 锁定, 动作, 可重写, 提示, 恢复次数 = { 已用: 0, 上限: 0 } } = 界面;
     const 强制终止 = 存档战斗?.结果 === '中断' && 存档战斗.最后动作 === '强制终止';
     const 战斗 = 强制终止 ? undefined : 存档战斗;
     const 续写失败 = 战斗 && 界面.续写失败;
@@ -82,11 +82,11 @@
     };
     return `<div class="combat">
       ${提示 ? `<div class="empty">${esc(提示)}</div>` : ''}
-      ${战斗 ? `<div class="row"><b>${esc(战斗.结果)}</b><span class="sub">第 ${num(战斗.回合)} 回合${预定义 && 战斗.结果 === '交战中' ? ` · 恢复 ${num(恢复次数.已用)}/${num(恢复次数.上限)}` : ''}</span></div>
+      ${战斗 ? `<div class="row"><b>${esc(战斗.结果)}</b><span class="sub">第 ${num(战斗.回合)} 回合${战斗.结果 === '交战中' ? ` · 恢复 ${num(恢复次数.已用)}/${num(恢复次数.上限)}` : ''}</span></div>
         <div class="combat-units">${战斗单位卡(主角, 战斗.状态?.主角)}${战斗单位卡(战斗.对手, 战斗.状态?.对手)}</div>${战斗.结束原因 ? `<div class="sub">${esc(战斗.结束原因)}</div>` : ''}${战报}` : ''}
       ${票据 && 战斗?.结果 === '交战中' ? `<div class="combat-actions">
         ${动作.filter(项 => !项.技能).map(项 => 按钮(项.键, 项.名称, 战斗消耗(项.体力, 项.灵气), 项.禁用原因)).join('')}
-        <details class="combat-skill-menu"><summary>${预定义 ? '觉醒技能' : '技能'} <small>${技能组.length ? `${预定义 ? '本阶可用' : '已登记'} ${技能组.length} 项` : '无可用技能'} </small></summary>${技能组.map(项 =>
+        <details class="combat-skill-menu"><summary>觉醒技能 <small>${技能组.length ? `本阶可用 ${技能组.length} 项` : '无可用技能'} </small></summary>${技能组.map(项 =>
           按钮(项.键, 项.名称, 技能预览(项), 项.禁用原因)).join('')}</details>
         <button type="button" data-combat-action="终止" ${禁用}>强制终止战斗</button>
       </div>` : ''}

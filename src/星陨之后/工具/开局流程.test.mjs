@@ -4,7 +4,7 @@ import test from 'node:test';
 import { Script, runInNewContext } from 'node:vm';
 import _ from 'lodash';
 import { buildCard } from './打包.mjs';
-import { 开局阶位数值, 发开局技能, 品级上限 } from '../共用/阶位成长.ts';
+import { 开局阶位数值, 品级上限 } from '../共用/阶位成长.ts';
 import { 规范异能 } from '../共用/异能目录.ts';
 
 const 源码 = name => readFileSync(new URL(`../界面/开局页/${name}.js`, import.meta.url), 'utf8');
