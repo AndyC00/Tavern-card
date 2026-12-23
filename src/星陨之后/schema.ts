@@ -608,6 +608,7 @@ const 战斗 = z.object({
      治疗: z.number().int().nonnegative().optional(), 自损: z.number().int().nonnegative().optional(),
      吸血: z.number().int().nonnegative().optional(),
      护盾生成: z.number().int().nonnegative().optional(), 护盾吸收: z.number().int().nonnegative().optional(),
+      反伤: z.number().int().nonnegative().optional(),
      返还灵气: z.number().int().nonnegative().optional(), 返还体力: z.number().int().nonnegative().optional(),
      再生: z.number().int().nonnegative().optional(), 灼烧: z.number().int().nonnegative().optional(),
      异常: list(z.string()).optional(),
