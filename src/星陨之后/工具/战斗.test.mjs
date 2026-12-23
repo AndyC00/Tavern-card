@@ -1131,3 +1131,46 @@ test('内存打包含底栏脚本及世界书条目', () => {
   assert.match(card.character_book.entries.find(item => item.id === 46).content, /单挑由底部状态栏/);
   assert.doesNotMatch([结算脚本, ...card.character_book.entries.map(item => item.content)].join('\n'), /战斗骰|按战斗规则判定|用战斗规则判定/);
 });
+
+test('战斗结束清除临时异常与连携势，保留实际资源损耗和战报', async () => {
+  const env = 模拟(), { battle, 末层 } = env;
+  env.末层().人物.对练者.能力池.生命 = 1;
+  await battle.开始战斗(env.票据(), '人物:对练者');
+  末层().战斗.状态.主角.灼烧 = { 层: 1, 余: 2 };
+  末层().战斗.状态.对手.再生 = { 层: 1, 余: 2 };
+  末层().战斗.状态.上招 = { 主角: 'fire.spark' };
+  末层().战斗.状态.已恢复 = 1;
+  await battle.执行战斗回合(env.票据(), '攻击');
+  const 战 = 末层().战斗, 人 = 末层().人物.陆知行;
+  assert.equal(战.结果, '胜利');
+  assert.equal(战.状态, undefined, '胜利后不保留异常、连携势或恢复计数');
+  assert.ok(战.战报.length > 0, '已确认战报仍可读');
+  assert.equal(人.能力池.体力, 94, '攻击消耗保留');
+});
+
+test('强制终止及换场中断清除临时状态，真实损耗不回滚', async () => {
+  const env = 模拟(), { battle, 末层 } = env;
+  await battle.开始战斗(env.票据(), '人物:对练者');
+  const 原池 = structuredClone(末层().人物.陆知行.能力池);
+  await battle.执行战斗回合(env.票据(), '攻击');
+  const 已损耗 = structuredClone(末层().人物.陆知行.能力池);
+  assert.equal(已损耗.体力, 原池.体力 - 6);
+  assert.ok(已损耗.生命 < 原池.生命);
+  末层().战斗.状态.主角.灼烧 = { 层: 1, 余: 2 };
+  末层().战斗.状态.连续防御 = { 主角: 2, 对手: 1 };
+  await battle.强制终止战斗(env.票据());
+  assert.equal(末层().战斗.结果, '中断');
+  assert.equal(末层().战斗.状态, undefined);
+  assert.equal(末层().人物.陆知行.能力池.体力, 已损耗.体力);
+  assert.equal(末层().人物.陆知行.能力池.生命, 已损耗.生命);
+
+  const 另 = 模拟();
+  await 另.battle.开始战斗(另.票据(), '人物:对练者');
+  另.末层().战斗.状态.主角.灼烧 = { 层: 1, 余: 2 };
+  const 换场 = structuredClone(另.末层());
+  换场.世界.当前地点 = '森林';
+  delete 换场.战斗.状态;
+  另.battle.恢复脚本战斗(换场, 另.末层());
+  assert.equal(换场.战斗.结果, '中断');
+  assert.equal(换场.战斗.状态, undefined);
+});
