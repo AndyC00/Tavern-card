@@ -1773,9 +1773,9 @@ test('治愈连携只提高本次额度，仍需先产生前置效果并受治�
   const 连携步 = 连携.战报.find(步 => 步.行动者 === '主角');
   assert.equal(普通步.连携, undefined);
   assert.equal(连携步.连携, '回春续脉');
-  assert.equal(普通步.治疗, 240);
+  assert.equal(普通步.治疗, 220);
   assert.equal(连携步.治疗, 250);
-  assert.equal(连携步.治疗 - 普通步.治疗, 10);
+  assert.equal(连携步.治疗 - 普通步.治疗, 30);
   assert.ok(连携步.治疗 <= 250);
 });
 
