@@ -211,3 +211,18 @@ test('真实战斗handler在await前同步busy，并在同一栈恢复details；
   resolve(); await 结束;
   assert.deepEqual(记录, [true, false]); assert.equal(当前[0].open, true);
 });
+
+test('战斗页技能按来源系分组并保留首次出现顺序', () => {
+  const ctx = {};
+  runInNewContext(`${页面源码('战斗页.js')}\nglobalThis.分组 = 技能菜单分组;`, ctx);
+  const 技能 = [
+    { 系: '火', 键: 'fire.spark' }, { 系: '水', 键: 'water.arrow' },
+    { 系: '火', 键: 'fire.blade' }, { 系: '传承', 键: 'legacy.breath' }, { 键: '旧数据' },
+  ];
+  const 分组结果 = JSON.parse(JSON.stringify(ctx.分组(技能).map(({ 系, 技能: 组 }) => [系, 组.map(项 => 项.键)])));
+  assert.deepEqual(分组结果, [
+    ['火', ['fire.spark', 'fire.blade']], ['水', ['water.arrow']],
+    ['传承', ['legacy.breath']], ['其他', ['旧数据']],
+  ]);
+  assert.equal(ctx.分组([]).length, 0);
+});

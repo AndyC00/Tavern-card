@@ -6,6 +6,15 @@
   let 所选对手 = '';
   const 空遭遇草稿 = { 名称: '', 类型: '异兽', 阶位: '', 品级: '', 当前生命: '', 招式: '' };
   let 遭遇草稿 = { ...空遭遇草稿 };
+  const 技能菜单分组 = 技能组 => {
+    const 分组 = new Map();
+    for (const 项 of 技能组) {
+      const 系 = 项.系 || '其他';
+      if (!分组.has(系)) 分组.set(系, []);
+      分组.get(系).push(项);
+    }
+    return [...分组].map(([系, 技能]) => ({ 系, 技能 }));
+  };
 
   const 读战斗界面 = s => {
     战斗服务 = globalThis.星陨之后_战斗 ?? 战斗服务;
@@ -74,6 +83,7 @@
     const 按钮 = (键, 标签, 消耗, 原因 = '') => `<button type="button" data-combat-action="行动" data-combat-key="${esc(键)}" ${原因 ? 'disabled' : 禁用}>
         ${esc(标签)}<small>${esc(原因 || 消耗)}</small></button>`;
     const 技能组 = 动作?.filter(项 => 项.技能) ?? [];
+    const 技能分组 = 技能菜单分组(技能组);
     const 技能预览 = 项 => {
       const 治疗比例 = (项.治疗 ?? 0) + (项.连携就绪 ? 项.连携.治疗 : 0);
       const 比例 = 项.类型 === '恢复' ? '治疗 ' + Math.round(治疗比例 * 100) + '% 生命'
@@ -86,8 +96,9 @@ return [战斗消耗(项.体力, 项.灵气), 比例, 项.拟态 ? '拟态 · �
         <div class="combat-units">${战斗单位卡(主角, 战斗.状态?.主角)}${战斗单位卡(战斗.对手, 战斗.状态?.对手)}</div>${战斗.结束原因 ? `<div class="sub">${esc(战斗.结束原因)}</div>` : ''}${战报}` : ''}
       ${票据 && 战斗?.结果 === '交战中' ? `<div class="combat-actions">
         ${动作.filter(项 => !项.技能).map(项 => 按钮(项.键, 项.名称, 战斗消耗(项.体力, 项.灵气), 项.禁用原因)).join('')}
-        <details class="combat-skill-menu"><summary>觉醒技能 <small>${技能组.length ? `本阶可用 ${技能组.length} 项` : '无可用技能'} </small></summary>${技能组.map(项 =>
-          按钮(项.键, 项.名称, 技能预览(项), 项.禁用原因)).join('')}</details>
+        <details class="combat-skill-menu"><summary>觉醒技能 <small>${技能组.length ? `本阶可用 ${技能组.length} 项 · ${技能分组.length} 系` : '无可用技能'} </small></summary>${技能分组.map(({系, 技能}) =>
+          `<details class="combat-skill-group" data-open-key="技能组:${esc(系)}"><summary>${esc(系)}系 <small>${技能.length} 项</small></summary>${技能.map(项 =>
+            按钮(项.键, 项.名称, 技能预览(项), 项.禁用原因)).join('')}</details>`).join('')}</details>
         <button type="button" data-combat-action="终止" ${禁用}>强制终止战斗</button>
       </div>` : ''}
       ${票据 && 主角 && 战斗?.结果 !== '交战中' ? 对手表单(界面, 禁用) : ''}
@@ -110,10 +121,11 @@ return [战斗消耗(项.体力, 项.灵气), 比例, 项.拟态 ? '拟态 · �
     } else 战斗连接提示 = '未连接酒馆助手的战斗脚本。';
     const 容器 = 选('#panes');
     const 刷新 = () => {
-      const 开着 = [...容器.querySelectorAll('details[open]')].map(el => el.className).filter(Boolean);
-      上次 = '';
-      渲染();
-      for (const el of 容器.querySelectorAll('details')) if (开着.includes(el.className)) el.open = true;
+       const 键 = el => el.dataset?.openKey || el.className;
+       const 开着 = [...容器.querySelectorAll('details[open]')].map(键).filter(Boolean);
+       上次 = '';
+       渲染();
+       for (const el of 容器.querySelectorAll('details')) if (开着.includes(键(el))) el.open = true;
     };
     容器.addEventListener('input', e => {
       if (e.target.dataset?.encounterField) 遭遇草稿[e.target.dataset.encounterField] = e.target.value;
