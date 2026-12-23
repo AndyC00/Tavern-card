@@ -230,7 +230,7 @@
         ${选操作}${突破封顶 ? `<div class="sub">已达当前 ${上限} 阶上限。</div>` : `${设施}
         ${突破 ? 修炼选择('模式', '方式', [修炼项('普通', '普通突破'), 修炼项('强行', '强行突破')], 预览.模式) : ''}${选门槛}${选物}${选契机}${选机缘}
         ${默认强行 ? '<div class="sub">缺少普通突破条件，已预选强行突破。</div>' : ''}
-        <div class="sub">${esc(预览文字)}</div>${预览.原因.length ? `<div class="sub">${esc(预览.原因.join(' '))}</div>` : ''}
+        <div class="sub">${esc(预览文字)}</div>${预览.技能变化 ? `<div class="sub" data-cultivation-skill-changes>${esc(觉醒技能变化摘要(预览.技能变化))}</div>` : ''}${预览.原因.length ? `<div class="sub">${esc(预览.原因.join(' '))}</div>` : ''}
         <button type="button" data-cultivation-action="执行"${预览.原因.length ? ' disabled' : ''}>${突破 ? `确认突破至 ${预览.目标} 阶 · ${esc(预览.模式)} · ${预览.成功率}%` : `确认${esc(修炼草稿.动作)}`}</button>`}</div>
         ${修炼登记栏(界面)}</fieldset>` : `<div class="sub">${esc(界面.禁用 || '请在最新楼层操作。')}</div>`}
       ${票据 && 修炼草稿.动作 === '晶核' ? 修炼晶核栏(界面, 锁定) : ''}

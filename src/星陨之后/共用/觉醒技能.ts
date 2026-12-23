@@ -347,6 +347,68 @@ export function 读取觉醒技能(人:Record<string,any>|undefined, 名:string,
   return 技能;
 }
 
+export type 觉醒技能数值变化 = {
+  编号: string; 名称: string;
+  费用: Partial<Record<'体力' | '灵气' | '额外灵气', number>>;
+  效果: Partial<Record<'伤害' | '防护' | '命中' | '治疗' | '破甲' | '吸血' | '自损' | '返还灵气' | '返还体力' | '基础层' | '附加层', number>>;
+  附加?: { 前?: 技能附加; 后?: 技能附加 };
+};
+export type 觉醒技能变化 = {
+  新招: { 编号: string; 名称: string; 解锁: number; 类型: 觉醒技能类型 }[];
+  进化: { 编号: string; 技能名称: string; 名称: string; 阶位: number; 说明: string }[];
+  数值: 觉醒技能数值变化[];
+};
+
+// 突破预览、结果与图鉴共用同一差分；只比较当前投影，不向定义或存档写回。
+export function 比较觉醒技能变化(前: readonly 觉醒技能当前[], 后: readonly 觉醒技能当前[]): 觉醒技能变化 {
+  const 前表 = new Map(前.map(项 => [项.编号, 项]));
+  const 结果: 觉醒技能变化 = { 新招: [], 进化: [], 数值: [] };
+  const 费用键 = ['体力', '灵气', '额外灵气'] as const;
+  const 效果键 = ['伤害', '防护', '命中', '治疗', '破甲', '吸血', '自损', '返还灵气', '返还体力', '基础层', '附加层'] as const;
+  const 差值 = (值: number) => Number((值 - 0).toFixed(4));
+  for (const 现 of 后) {
+    const 旧 = 前表.get(现.编号);
+    if (!现.已解锁) continue;
+    if (!旧?.已解锁) {
+      结果.新招.push({ 编号: 现.编号, 名称: 现.名称, 解锁: 现.解锁, 类型: 现.类型 });
+      continue;
+    }
+    for (const 已 of 现.已进化) if (!旧.已进化.some(项 => 项.编号 === 已.编号)) {
+      结果.进化.push({ 编号: 现.编号, 技能名称: 现.名称, 名称: 已.名称, 阶位: 已.阶位, 说明: 已.说明 });
+    }
+    const 费用: 觉醒技能数值变化['费用'] = {};
+    const 效果: 觉醒技能数值变化['效果'] = {};
+    for (const 键 of 费用键) {
+      const 变 = Number((现[键] - 旧[键]).toFixed(4));
+      if (变) 费用[键] = 变;
+    }
+    for (const 键 of 效果键) {
+      const 变 = 差值(现[键] - 旧[键]);
+      if (变) 效果[键] = 变;
+    }
+    const 附加变 = 现.附加 !== 旧.附加 ? { ...(旧.附加 ? { 前: 旧.附加 } : {}), ...(现.附加 ? { 后: 现.附加 } : {}) } : undefined;
+    if (Object.keys(费用).length || Object.keys(效果).length || 附加变) 结果.数值.push({ 编号: 现.编号, 名称: 现.名称, 费用, 效果, ...(附加变 ? { 附加: 附加变 } : {}) });
+  }
+  return 结果;
+}
+
+export function 觉醒技能变化摘要(变化: 觉醒技能变化 | undefined) {
+  if (!变化) return '';
+  const 段: string[] = [];
+  if (变化.新招.length) 段.push(`新招：${变化.新招.map(项 => `${项.名称}（${项.解锁}阶）`).join('、')}`);
+  if (变化.进化.length) 段.push(`进化：${变化.进化.map(项 => `${项.技能名称}·${项.名称}`).join('、')}`);
+  const 比例键 = new Set(['伤害', '防护', '治疗', '破甲', '吸血', '自损', '返还灵气', '返还体力']);
+  const 带号 = (值: number) => `${值 > 0 ? '+' : ''}${值}`;
+  for (const 项 of 变化.数值) {
+    const 条: string[] = [];
+    for (const [键, 值] of Object.entries(项.费用)) 条.push(`${键} ${带号(值)}`);
+    for (const [键, 值] of Object.entries(项.效果)) 条.push(`${键} ${带号(Number((值! * (比例键.has(键) ? 100 : 1)).toFixed(4)))}${比例键.has(键) ? '%' : ''}`);
+    if (项.附加) 条.push(`附加 ${项.附加.前 ?? '无'}→${项.附加.后 ?? '无'}`);
+    if (条.length) 段.push(`${项.名称}：${条.join('、')}`);
+  }
+  return 段.join('；');
+}
+
 const 复制进化 = (定义:觉醒技能定义) => 定义.进化.map(项 => ({ ...项, 加成: { ...项.加成 } }));
 export function 读取觉醒技能目录() { return [...目录, ...双生目录].map(定义 => ({ ...定义, 进化: 复制进化(定义), ...(定义.双系 ? { 双系: [...定义.双系] } : {}) })); }
 export function 读取传承技能目录() { return 传承目录.map(定义 => ({ ...定义, 进化: 复制进化(定义) })); }
