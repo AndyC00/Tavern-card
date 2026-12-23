@@ -736,9 +736,11 @@ test('固定目录声明进化节点，到达阶位才改变同一技能的报�
   const 流焰 = 目录.find(项 => 项.编号 === 'fire.flameguard');
   const 切割 = 目录.find(项 => 项.编号 === 'space.cut');
   const 雷场 = 目录.find(项 => 项.编号 === 'thunder.field');
+  const 护生 = 目录.find(项 => 项.编号 === 'heal.guard');
   assert.equal(JSON.stringify(火球.进化.map(项 => [项.阶位, 项.名称])), JSON.stringify([[3, '余烬入骨']]));
   assert.equal(JSON.stringify(流焰.进化.map(项 => [项.阶位, 项.名称])), JSON.stringify([[5, '护火反噬']]));
   assert.equal(JSON.stringify(切割.进化.map(项 => [项.阶位, 项.名称])), JSON.stringify([[7, '裂盾']]));
+  assert.equal(JSON.stringify(护生.进化.map(项 => [项.阶位, 项.名称])), JSON.stringify([[8, '生息护膜']]));
 
   const 火球二阶 = 计算觉醒技能(火球, 2), 火球三阶 = 计算觉醒技能(火球, 3);
   assert.equal(火球二阶.已进化.length, 0);
@@ -760,6 +762,14 @@ test('固定目录声明进化节点，到达阶位才改变同一技能的报�
   assert.equal(雷场六阶.下一阶.反伤, .01);
   assert.match(api.觉醒技能成长摘要(雷场六阶.下一阶), /反伤\+1\.0%/);
   assert.equal(计算觉醒技能(雷场, 11).反伤, .14, '普通系十一阶仍沿十阶封顶的成长投影');
+  const 护生七阶 = 计算觉醒技能(护生, 7), 护生八阶 = 计算觉醒技能(护生, 8);
+  assert.equal(护生七阶.护盾, 0);
+  assert.equal(护生七阶.下次进化.名称, '生息护膜');
+  assert.equal(护生八阶.护盾, .08);
+  assert.equal(api.觉醒技能战斗报价(护生八阶).护盾, .08);
+  assert.equal(api.觉醒技能战斗报价(计算觉醒技能(护生, 8, true, 0, '副异能')).护盾, .064,
+    '进化先计入当前阶位，再按副异能来源折价');
+  assert.equal(计算觉醒技能(护生, 11).护盾, .08, '普通系十一阶不高于十阶投影');
   火球.进化[0].加成.吸血 = 1;
   assert.equal(api.读取觉醒技能目录().find(项 => 项.编号 === 'fire.spark').进化[0].加成.吸血, .06,
     '目录返回的进化加成不得改写共享定义');
