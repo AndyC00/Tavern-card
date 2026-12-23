@@ -446,8 +446,8 @@ const 修炼事件提案 = z.object({
 
 const 记录 = object({
   技能外勤: z.object({
-    编号: z.string(), 主角: z.string(), 动作: z.enum(['调息', '打坐', '安全休息', '睡眠', '治疗', '安神', '凝水']),
-    楼层: z.number().int().nonnegative(), 页: z.number().int().nonnegative(), 事实: z.string(),
+    编号: z.string(), 主角: z.string(), 动作: z.enum(['调息', '打坐', '安全休息', '睡眠', '治疗', '安神', '凝水', '练习']),
+    目标: z.string().optional(), 楼层: z.number().int().nonnegative(), 页: z.number().int().nonnegative(), 事实: z.string(),
   }).optional().catch(undefined),
   NPC删除记录: z.record(z.string(), z.object({
     删除楼层: z.number().int().nonnegative(), 删除备选: z.number().int().nonnegative(),

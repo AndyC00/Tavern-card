@@ -7,6 +7,7 @@ import { buildCard } from './打包.mjs';
 import { 初始化建筑系统 } from '../共用/建筑引擎.ts';
 import { 开局阶位数值 } from '../共用/阶位成长.ts';
 import { 觉醒熟练阈值, 觉醒熟练奖励, 规范技能经验, 投影觉醒熟练, 结算觉醒经验, 折价觉醒消耗 } from '../共用/觉醒熟练.ts';
+import { readPackedBottom } from './读取打包界面.mjs';
 
 const { data } = buildCard();
 const 脚本 = data.extensions.tavern_helper.scripts;
@@ -26,6 +27,12 @@ const 突破 = (模式 = '普通', 其它 = {}) => ({ 类型: '突破', 模式, 
 const 规则 = (s, 条目) => Object.assign(s.人物[主].实力.规则感悟, 条目);
 const 同阶晶核 = { 名称: '赤色晶核', 分类: '晶核', 阶位: 2, 品质: '蓝', 晶核来源: '非人', 归属: 主, 位置: '随身', 数量: 2 };
 const 成功药 = { 名称: '破境丹', 分类: '丹药', 阶位: 2, 归属: 主, 位置: '随身', 数量: 2 };
+
+test('正式构件的底栏保留战外练习选择、结果提示和执行入口', () => {
+  const 底栏 = readPackedBottom(data);
+  assert.match(底栏, /data-skill-action="practice-choose"/);
+  assert.match(底栏, /界面\.选择 === '练习' \? 界面\.练习招式/);
+});
 
 function 状态() {
   return Schema.parse({
@@ -737,6 +744,41 @@ test('战外调息扣时间、回灵气并留下可核回执，旧票据不能�
   assert.equal(后.记录.技能外勤.主角, 主);
   assert.throws(() => env.api.技能外勤执行(初.票据, '调息', env.api.技能外勤指纹(预)), /状态已变化/);
   assert.equal(env.读().人物[主].能力池.灵气值, 后.人物[主].能力池.灵气值);
+});
+
+test('战外练习只接受本命已解锁招式，低收益计经验，旧票据和模型改经验不生效', async () => {
+  const s = Object.assign(状态(), { 全局: { 当前路线: 主, 结构版本: 2 } });
+  Object.assign(s.人物[主].能力池, { 灵气值: 20, 体力: 50, 灵气上限: 50 });
+  s.人物[主].生存 = { 饱食度: 100, 水分: 100, 理智: 100 };
+  Object.assign(s.人物[主].实力, { 阶位: 1, 主异能: { 名称: '烈焰', 系别ID: 'fire', 小系: '火系', 品级: 'D' } });
+  s.聚落.建筑系统.最后结算日 = 500;
+  s.世界.天数 = 97;
+  const env = 环境(s), 查 = () => env.api.技能外勤查看(env.读(), env.楼.length - 1);
+  const 初 = 查();
+  assert.equal(初.动作.find(项 => 项.类型 === '练习').解锁, true);
+  assert.equal(初.可练习.map(项 => 项.编号).join(','), 'fire.spark');
+  const 预 = env.api.技能外勤预览(env.读(), 初.票据, '练习', 'fire.spark');
+  assert.equal(预.原因.length, 0);
+  assert.equal(预.分钟, 120);
+  assert.equal(预.灵气成本, 0);
+  assert.equal(预.目标, 'fire.spark');
+  assert.notEqual(env.api.技能外勤指纹(预), env.api.技能外勤指纹({ ...预, 目标: 'water.step' }));
+  const 未解锁 = env.api.技能外勤预览(env.读(), 初.票据, '练习', 'fire.flameguard');
+  assert.ok(未解锁.原因.some(原因 => 原因.includes('已解锁')));
+  assert.throws(() => env.api.技能外勤执行(初.票据, '练习', env.api.技能外勤指纹(预), 'water.step'), /请选择/);
+  const 楼数 = env.楼.length;
+  await env.api.技能外勤执行(初.票据, '练习', env.api.技能外勤指纹(预), 'fire.spark');
+  const 后 = env.读();
+  assert.equal(后.人物[主].实力._技能进度['fire.spark'].经验, 2);
+  assert.equal(后.记录.技能外勤.目标, 'fire.spark');
+  assert.ok(后.记录.技能外勤.事实.includes('+0.2 点'));
+  assert.equal(后.人物[主].能力池.灵气值, 20);
+  assert.equal(env.楼.length, 楼数, '练习不创建额外楼层');
+  assert.throws(() => env.api.技能外勤执行(初.票据, '练习', env.api.技能外勤指纹(预), 'fire.spark'), /状态已变化/);
+  const 篡改 = { stat_data: structuredClone(后) };
+  篡改.stat_data.人物[主].实力._技能进度['fire.spark'].经验 = 3000;
+  env.api.结算(篡改, 后);
+  assert.equal(篡改.stat_data.人物[主].实力._技能进度['fire.spark'].经验, 2);
 });
 
 test('治疗和凝水按固定价回血产水，凝水进入当前主角的随身库存', () => {
