@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Script, runInNewContext } from 'node:vm';
+import ts from 'typescript';
 import { buildCard, protectInlineScript } from './打包.mjs';
 import { readPackedBottom, readPackedResources, resourceScriptId } from './读取打包界面.mjs';
 
@@ -64,6 +65,48 @@ test('真实打包开局页和全部显示正则的可执行脚本通过正文�
     }
   }
   assert.ok(count >= 4, 'Expected greeting, status diagnostic, status UI and recall UI');
+});
+
+test('真实打包开局脚本的所有标识符都有声明或来自宿主与浏览器环境', () => {
+  const html = buildCard().data.first_mes;
+  const [, source] = /<script>([\s\S]*?)<\/script>/.exec(html);
+  const fileName = 'opening.js';
+  const parsed = ts.createSourceFile(fileName, source, ts.ScriptTarget.ESNext, true, ts.ScriptKind.JS);
+  const host = {
+    getSourceFile: name => name === fileName ? parsed : undefined,
+    getDefaultLibFileName: () => '', writeFile() {}, getCurrentDirectory: () => '/',
+    getDirectories: () => [], fileExists: name => name === fileName,
+    readFile: () => source, getCanonicalFileName: name => name,
+    useCaseSensitiveFileNames: () => true, getNewLine: () => '\n',
+  };
+  const checker = ts.createProgram([fileName], { allowJs: true, noLib: true, noResolve: true }, host).getTypeChecker();
+  const environment = new Set([
+    '_', 'Array', 'Blob', 'Boolean', 'clearTimeout', 'console', 'createChatMessages', 'crypto', 'Date', 'document',
+    'Error', 'eventOn', 'FileReader', 'getChatMessages', 'getLastMessageId', 'getVariables', 'globalThis', 'JSON',
+    'localStorage', 'Map', 'Math', 'Mvu', 'navigator', 'Number', 'Object', 'Promise', 'RegExp', 'replaceVariables',
+    'Set', 'setInterval', 'setTimeout', 'SillyTavern', 'String', 'structuredClone', 'tavern_events', 'triggerSlash',
+    'updateVariablesWith', 'URL', 'waitGlobalInitialized', 'WeakMap', 'window',
+  ]);
+  const free = new Set();
+  function visit(node) {
+    if (ts.isIdentifier(node)) {
+      const parent = node.parent;
+      const property = ts.isPropertyAccessExpression(parent) && parent.name === node
+        || ts.isPropertyAssignment(parent) && parent.name === node
+        || ts.isBindingElement(parent) && parent.propertyName === node
+        || ts.isMethodDeclaration(parent) && parent.name === node
+        || ts.isLabeledStatement(parent) && parent.label === node
+        || (ts.isBreakStatement(parent) || ts.isContinueStatement(parent)) && parent.label === node;
+      if (!property) {
+        const symbol = ts.isShorthandPropertyAssignment(parent)
+          ? checker.getShorthandAssignmentValueSymbol(parent) : checker.getSymbolAtLocation(node);
+        if (!environment.has(node.text) && !['arguments', 'eval', 'Function'].includes(node.text) && symbol === undefined) free.add(node.text);
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(parsed);
+  assert.deepEqual([...free].sort(), [], '开局脚本使用了未声明或未导入的标识符');
 });
 
 test('底栏轻入口连接同一正式卡静态档案，禁用脚本和文件夹不改变读取资源', () => {

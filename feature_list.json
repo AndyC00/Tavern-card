@@ -528,10 +528,10 @@
       ],
       "required_gates": ["local", "host"],
       "evidence": [
-        { "gate": "local", "command": "pnpm.cmd check（本版回归，日志 qa-local/skill-retire-schema-final.log）：Harness 27/27、逻辑600/600、QA自检30/30、基地素材91/91、git diff --check通过；正式PNG SHA-256 BF95A1F233676369BC662CC8CF8FD6819CA5E388C6BC2B0AFF9F86CCC0D2472C。完整A批仍有未实现项，不将局部全绿视为批准计划全部完成。", "result": "PASS", "record": "qa/星陨之后/觉醒技能.md" },
+        { "gate": "local", "command": "pnpm.cmd check（本版含开局脚本生存初值导入回归，日志 qa-local/opening-fix-check.log）：Harness 27/27、逻辑702/702、QA自检30/30、基地素材91/91、git diff --check通过；正式PNG SHA-256 d272b343852e590f216bb77121944bc8afc2ef1bcf588b490f27fef1ec8441a9。完整A批仍有未实现项，不将局部全绿视为批准计划全部完成。", "result": "PASS", "record": "qa/星陨之后/觉醒技能.md" },
         { "gate": "host", "command": "qa/星陨之后/觉醒技能.md 的 TauriTavern 人工验收", "result": "NOT_RUN", "record": "qa/星陨之后/觉醒技能.md" }
       ],
-      "next_step": "继续仅补A：建立可复现的完整平衡与性能矩阵，核对批准方案各项本地证据；当前治愈及部分阶位路线偏斜只可作问题线索。真人门禁仍缺同版专用TauriTavern资料；生活经营类天赋属于B批，不做。"
+      "next_step": "向用户交付本轮开局导入回归修复与本地验证结果；用户明确不再平衡调参、不做B批、不触碰玩家档。A批人工门禁仍缺同版指定专用TauriTavern资料，等待人工验收，不代签。"
     },
     {
       "id": "CARD-SKILL-PREDEF-B",
