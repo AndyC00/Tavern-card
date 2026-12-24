@@ -1,6 +1,6 @@
 // @inline-module
 // @ts-nocheck
-import { 建筑蓝图表, 获取建筑蓝图, 建筑等级配置, 建筑目录版本, 建筑资源规格 } from './建筑目录.ts'; // @inline
+import { 建筑蓝图表, 获取建筑蓝图, 建筑等级配置, 建筑目录版本, 建筑基础周转容量, 建筑资源规格 } from './建筑目录.ts'; // @inline
 import { 是聚落库存, 读取聚落资源数量, 扣除聚落资源 } from './库存.ts'; // @inline
 import { 派工职业列表, 读取职业人口, 规范职业人口 } from './职业.ts'; // @inline
 import { 预览职业迁移, 确认职业迁移 } from './职业迁移.ts'; // @inline
@@ -62,14 +62,14 @@ export function 读取建筑仓储(stat) {
     .map(建筑复制);
   for (const 单位 of new Set(['份', '件', '枚', ...Object.keys(已用), ...待领.map(x => x.单位)])) {
     if (['__proto__', 'constructor', 'prototype'].includes(单位)) continue;
-    容量[单位] = 200 + 扩容;
+    容量[单位] = 建筑基础周转容量 + 扩容;
   }
   return { 容量, 已用, 待领 };
 }
 function 建筑容量入库(stat, 料, 暂存 = true, 已知容量 = null) {
   const 容量 = 已知容量 ?? 读取建筑仓储(stat).容量,
     已用 = 建筑仓库计数(stat),
-    余量 = Math.max(0, (容量[料.单位] ?? 200) - (已用[料.单位] ?? 0)),
+    余量 = Math.max(0, (容量[料.单位] ?? 建筑基础周转容量) - (已用[料.单位] ?? 0)),
     实入 = Math.min(料.数量, 余量),
     溢出 = 料.数量 - 实入;
   if (实入 > 0) 建筑入料(stat, { ...料, 数量: 实入 });

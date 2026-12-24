@@ -106,8 +106,8 @@ test('工单历史对象不随拥有者变化；Schema往返后只读摘要仍�
 test('新仓和仓库升级不能在完成日提前使用容量；占位建筑效果为空', () => {
   const s = 开始(); 实例(s, '仓', 'warehouse', 2);
   Object.assign(s.聚落.建筑系统.实例.仓, { 生效日: 1, 前等级: 1 });
-  assert.equal(读取建筑仓储(s).容量.份, 400);
-  s.世界.天数 = 1; assert.equal(读取建筑仓储(s).容量.份, 600);
+  assert.equal(读取建筑仓储(s).容量.份, 1000);
+  s.世界.天数 = 1; assert.equal(读取建筑仓储(s).容量.份, 1400);
   for (const ID of ['identify', 'teleport']) for (let 等级 = 1; 等级 <= 3; 等级++) assert.deepEqual(建筑等级配置(ID, 等级).效果, {});
 });
 

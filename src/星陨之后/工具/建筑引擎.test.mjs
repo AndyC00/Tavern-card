@@ -199,36 +199,36 @@ test('基础容量按单位分栏，旧库存超量不删且新产出待领', ()
   s = 跨日(s, 1);
   assert.equal(s.物资.库存.材.数量, 10000);
   const 仓 = A.读取建筑仓储(s);
-  assert.equal(仓.容量.份, 200);
+  assert.equal(仓.容量.份, 500);
   assert.equal(仓.已用.份, 10000);
   assert.equal(仓.待领[0].数量, 20);
   assert.equal(A.预览建筑操作(s, { 类型: '领取产出' }).可执行, false);
-  s.物资.库存.材.数量 = 190;
+  s.物资.库存.材.数量 = 490;
   s = 下单(s, { 类型: '领取产出' });
-  assert.equal(A.读取建筑仓储(s).已用.份, 200);
+  assert.equal(A.读取建筑仓储(s).已用.份, 500);
   assert.equal(A.读取建筑仓储(s).待领[0].数量, 10);
-  assert.equal(A.读取建筑仓储(s).容量.件, 200);
+  assert.equal(A.读取建筑仓储(s).容量.件, 500);
 });
 test('公共仓扩容与待领领取不创造或删除资源', () => {
   let s = 初始();
-  s.物资.库存.材.数量 = 200;
+  s.物资.库存.材.数量 = 500;
   建成(s, 'rain', 1, 2);
   s = 跨日(s, 1);
   建成(s, 'warehouse', 2);
   s = 下单(s, { 类型: '领取产出' });
   const 仓 = A.读取建筑仓储(s);
-  assert.equal(仓.容量.份, 600);
-  assert.equal(仓.已用.份, 220);
+  assert.equal(仓.容量.份, 1400);
+  assert.equal(仓.已用.份, 520);
   assert.equal(仓.待领.length, 0);
   assert.equal(A.提交建筑操作(s, { 类型: '领取产出' }).成功, false);
 });
 test('取消退款超容完整暂存而不丢失', () => {
   let s = 下单(初始(), { 类型: '建造', 蓝图ID: 'rain', 人数: 0 });
   const id = Object.keys(s.聚落.建筑系统.工程)[0];
-  s.物资.库存.材.数量 = 200;
+  s.物资.库存.材.数量 = 500;
   s = 下单(s, { 类型: '取消', 工程ID: id });
   assert.equal(A.读取建筑仓储(s).待领[0].数量, 12);
-  assert.equal(s.物资.库存.材.数量, 200);
+  assert.equal(s.物资.库存.材.数量, 500);
 });
 test('批量派工按单元满员，施工批量设置总额不突破上限', () => {
   let s = 初始();
