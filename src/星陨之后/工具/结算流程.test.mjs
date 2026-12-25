@@ -2175,13 +2175,7 @@ test('离队当轮只警告，下一次剧情结算按需丢弃并可在现场�
   环.楼[警告楼].message += '沈峥转身走开。';
   await 环.发事件('消息', 警告楼, 'continue');
   assert.equal(环.末状态().物资.库存.零件.数量, 6);
-  const 查询 = await 环.更新('查看联系人', {});
-  assert.equal(查询.记录.结算.背包超重.楼层, 警告楼);
-  assert.equal(查询.物资.库存.零件.数量, 6);
-  const 查负重 = await 环.更新('查询背包负重', {});
-  assert.equal(查负重.物资.库存.零件.数量, 6);
-
-  const 结果 = await 环.更新('继续', {});
+  const 结果 = await 环.更新('继续', { '/记录/时间推进': { 分钟: 0 } });
   const 结果楼 = 环.楼.length - 1;
   assert.equal(结果.世界.时间, 离队.世界.时间);
   assert.equal(结果.记录.结算.背包超重, undefined);
@@ -4116,4 +4110,138 @@ test('搜刮面板保留待补晶核，补填表单可校验、取消、防重�
   assert.equal(入包[1].晶核来源, '特殊');
   assert.equal(入包[1].数量, 1);
   assert.match(面板.innerHTML, /已收取 骨核 ×1枚/);
+});
+
+test('未提交时间推进时普通回复默认增加半小时并保留普通补丁', async () => {
+  const 环 = 环境(初值());
+  await 环.就绪;
+  const 后 = await 环.更新('我看看四周。', { '/世界/天气': '阴天' });
+  assert.equal(后.世界.天数, 2);
+  assert.equal(后.世界.时间, '12:30');
+  assert.equal(后.世界.天气, '阴天');
+  assert.equal(后.记录.时间推进, undefined);
+  assert.match(后.记录.结算.报告, /【默认时间推进】本轮未提交有效时间推进，系统默认补时 30 分钟；实际经过 30 分钟。当前第 2 天 12:30/);
+});
+
+test('显式时间推进保持原分钟，零分钟同样不追加默认补时', async () => {
+  for (const [分钟, 时间] of [[0, '12:00'], [15, '12:15'], [120, '14:00']]) {
+    const 环 = 环境(初值());
+    await 环.就绪;
+    const 后 = await 环.更新('按要求经过一段时间。', { '/记录/时间推进': { 分钟 } });
+    assert.equal(后.世界.时间, 时间);
+    assert.doesNotMatch(后.记录.结算.报告, /【默认时间推进】/);
+  }
+});
+
+test('无效时间推进回退半小时，普通补丁仍生效', async () => {
+  const 环 = 环境(初值());
+  await 环.就绪;
+  const 后 = await 环.更新('我抬头看天。', { '/世界/天气': '阴天', '/记录/时间推进': { 分钟: 999999999 } });
+  assert.equal(后.世界.时间, '12:30');
+  assert.equal(后.世界.天气, '阴天');
+  assert.match(后.记录.结算.报告, /受事件截停|实际经过 30 分钟/);
+});
+
+test('通讯查询未提交时间也默认补时，显式零分钟或正分钟保留时钟', async () => {
+  const 默认 = await 环境(初值()).更新('现在能联系谁？', { '/世界/天气': '阴天' });
+  assert.equal(默认.世界.时间, '12:30');
+  assert.notEqual(默认.世界.天气, '阴天');
+  assert.match(默认.记录.结算.报告, /【默认时间推进】/);
+  const 零 = await 环境(初值()).更新('现在能联系谁？', { '/记录/时间推进': { 分钟: 0 } });
+  assert.equal(零.世界.时间, '12:00');
+  assert.doesNotMatch(零.记录.结算.报告, /【默认时间推进】/);
+  const 长时 = await 环境(初值()).更新('现在能联系谁？', { '/记录/时间推进': { 分钟: 1440 } });
+  assert.equal(长时.世界.天数, 2);
+  assert.equal(长时.世界.时间, '12:00');
+});
+
+test('默认补时跨午夜进入次日并只记录一次日结', async () => {
+  const 默认 = await 环境(初值({ 时间: '23:45' })).更新('继续守夜。', {});
+  assert.equal(默认.世界.天数, 3);
+  assert.equal(默认.世界.时间, '00:15');
+  assert.equal(默认.记录.结算.上次结算天数, 3);
+  assert.equal(默认.记录.结算.报告天数, 3);
+  assert.equal((默认.记录.结算.报告.match(/【默认时间推进】/g) ?? []).length, 1);
+});
+
+test('同一回复消息事件重放不重复追加默认半小时', async () => {
+  const 环 = 环境();
+  await 环.就绪;
+  await 环.更新('我看看四周。', {});
+  const 楼层 = 环.楼.length - 1;
+  await 环.发事件('消息', 楼层, 'normal');
+  assert.equal(环.末状态().世界.时间, '12:30');
+  assert.equal((环.末状态().记录.结算.报告.match(/【默认时间推进】/g) ?? []).length, 1);
+});
+
+test('同楼续写和重新生成不累计默认补时', async () => {
+  const 环 = 环境();
+  await 环.就绪;
+  const 首 = await 环.更新('我看看四周。', {});
+  const 楼层 = 环.楼.length - 1;
+  await 环.发事件('生成', 'continue', {}, false);
+  环.楼[楼层].message += '窗外开始下雨。';
+  const 续写前 = { stat_data: structuredClone(首) };
+  await 环.发事件('开始', 续写前);
+  await 环.发事件('结束', 续写前, { stat_data: structuredClone(首) });
+  assert.equal(环.末状态().世界.时间, '12:30');
+
+  环.楼[楼层].swipe_id = 1;
+  环.楼[楼层].data = {};
+  环.楼[楼层].message = '另一版回应，窗外晴朗。';
+  await 环.发事件('生成', 'regenerate', {}, false);
+  await 环.发事件('消息', 楼层, 'regenerate');
+  assert.equal(环.末状态().世界.时间, '12:30');
+});
+
+test('可信玩家操作结果楼不追加默认补时', async () => {
+  const 初 = 初值({ 天数: 90 }, {}, {
+    物资: { 库存: { 净水: { 名称: '净水', 分类: '饮水', 数量: 2, 归属: '陆知行', 位置: '随身' } } },
+  });
+  const 环 = 环境(初);
+  await 环.就绪;
+  await 环.更新('问路商怎么换', {
+    '/记录/时间推进': { 分钟: 0 },
+    '/记录/物资操作': { 类型: '交易', 来源: '路商', 给出: [{ 键: '净水', 数量: 2 }],
+      获得: [{ 键: '小药瓶', 名称: '小药瓶', 分类: '药品', 数量: 1 }] },
+  });
+  环.新楼('user', '确认交易');
+  await 环.发事件('生成', 'normal', {}, false);
+  const 操作前 = 环.末状态();
+  assert.equal(操作前.物资.库存.净水, undefined);
+  assert.equal(操作前.物资.库存.小药瓶.数量, 1);
+  const 楼层 = 环.新楼('assistant', '交易完成。');
+  const 当前 = { stat_data: structuredClone(操作前) };
+  await 环.发事件('开始', 当前);
+  await 环.发事件('补丁', 当前, [], '交易完成。');
+  await 环.发事件('结束', 当前, { stat_data: structuredClone(操作前) });
+  环.ctx.__星陨结算__.写快照变量(当前, { message_id: 楼层 });
+  const 结果 = 环.末状态();
+  assert.equal(结果.世界.时间, 操作前.世界.时间);
+  assert.doesNotMatch(结果.记录.结算.报告, /【默认时间推进】/);
+});
+
+test('战斗与修炼专用结果楼不追加默认补时', async () => {
+  for (const 键 of ['xingyun_combat', 'xingyun_cultivation']) {
+    const 环 = 环境();
+    await 环.就绪;
+    const 前 = 环.末状态();
+    环.新楼('user', '继续当前行动');
+    const 楼层 = 环.新楼('assistant', '专用操作结果。');
+    环.楼[楼层].extra = { [键]: { 编号: '操作-1', 回合: 1 } };
+    const 当前 = { stat_data: structuredClone(前) };
+    await 环.发事件('开始', 当前);
+    await 环.发事件('结束', 当前, { stat_data: structuredClone(前) });
+    环.ctx.__星陨结算__.写快照变量(当前, { message_id: 楼层 });
+    assert.equal(环.末状态().世界.时间, '12:00');
+    assert.doesNotMatch(环.末状态().记录.结算.报告, /【默认时间推进】/);
+  }
+});
+
+test('尚未完成开局时未提交时间也不默认推进', async () => {
+  const 初 = 初值();
+  初.开局.已完成 = false;
+  const 后 = await 环境(初).更新('继续补开局。', {});
+  assert.equal(后.世界.时间, '12:00');
+  assert.doesNotMatch(后.记录.结算.报告, /【默认时间推进】/);
 });

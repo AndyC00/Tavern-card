@@ -1,5 +1,6 @@
 const 一日分钟 = 1440;
 const 时间推进上限 = 一日分钟 * 36600;
+const 默认推进分钟 = 30;
 const 灵气冲击日 = 1;
 const 灵气冲击时间 = '11:50';
 type 游戏时钟 = { 天数: number; 时间: string; 时段: string };
@@ -15,6 +16,17 @@ function 按分钟推进(世界: 状态提示记录 | undefined, 经过: number)
   const 分钟 = 原分钟 + 经过, 日内 = 分钟 % 一日分钟;
   const 时间 = `${String(Math.floor(日内 / 60)).padStart(2, '0')}:${String(日内 % 60).padStart(2, '0')}`;
   return { 天数: 原天 + Math.floor(分钟 / 一日分钟), 时间, 时段: 世界时段(时间, '') };
+}
+
+function 是有效时间推进分钟(分钟: unknown) {
+  return Number.isSafeInteger(分钟) && Number(分钟) >= 0 && Number(分钟) <= 时间推进上限;
+}
+
+function 已提交时间推进(s: 状态提示记录, 前: 状态提示记录 | null) {
+  if (是有效时间推进分钟(s.记录?.时间推进?.分钟)) return true;
+  if (!前?.世界) return false;
+  const 原 = 世界绝对分钟(前.世界), 目标 = 读取推进目标(clone(s), 前);
+  return 原 !== undefined && 目标 !== undefined && 世界绝对分钟(目标) !== 原;
 }
 
 function 读取推进目标(s: 状态提示记录, 前: 状态提示记录 | null) {
