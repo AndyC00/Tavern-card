@@ -1,9 +1,11 @@
 type 库存条目 = {
   名称?: string;
   分类?: 物品分类值;
+  资源ID?: string;
   归属?: string;
   位置?: string;
   数量?: number;
+  单位?: string;
   重量?: number;
   阶位?: number;
 };
@@ -83,9 +85,9 @@ export function 资源归类(物品: 库存条目) {
   if (类 === '食物') return '食物';
   if (类 === '饮水') return '水';
   if (类 === '药品') return '药品';
-  if (类 === '材料' && /^(电力|供电)$/.test(名)) return '电力';
-  if (/燃料|汽油|柴油|煤|木柴|柴火|电池/.test(名)) return '燃料';
-  if (类 === '材料' && /建材|木材|木料|石料|石材|钢|铁|砖|水泥|沙/.test(名)) return '建材';
+  if (类 === '材料' && (物品.资源ID === '电力' || /^(电力|供电)$/.test(名))) return '电力';
+  if ((类 === '材料' && 物品.资源ID === '燃料') || /燃料|汽油|柴油|煤|木柴|柴火|电池/.test(名)) return '燃料';
+  if (类 === '材料') return '建材';
   return null;
 }
 
