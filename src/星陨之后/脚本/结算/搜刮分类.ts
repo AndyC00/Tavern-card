@@ -20,7 +20,7 @@ function 全部分类目标(s: 状态提示记录, 仅待选 = true): 分类目�
 
 function 分类目标指纹(物: 搜刮物品) {
   return JSON.stringify([物.分类标识, 物.名称, 物.键, 物.数量, 物.重量, 物.单位,
-    物.阶位, 物.品质, 物.晶核来源, 物.功法品级]);
+    物.阶位, 物.品质, 物.晶核来源, 物.功法品级, 物.申报分类]);
 }
 
 function 分类处理中(楼层: number) {
@@ -30,9 +30,9 @@ function 分类处理中(楼层: number) {
 async function 执行搜刮分类(票据: 装备票据, 自动 = false) {
   if (分类运行) throw Error('正在分类，请稍候。');
   const 当前 = 执行同步操作(() => 校验装备楼层(票据).s);
-  const 目标 = 全部分类目标(当前).filter(({ 物 }) => 自动 ?
+  const 目标 = 全部分类目标(当前).filter(({ 物 }) => !是待补晶核(物) && (自动 ?
     物.分类批次 === 搜刮分类批次() && !物.分类已请求 :
-    可领搜刮点(当前).some(源 => 源.物品.some(项 => 项.分类标识 === 物.分类标识)));
+    可领搜刮点(当前).some(源 => 源.物品.some(项 => 项.分类标识 === 物.分类标识))));
   if (!目标.length) return;
   const 本批 = 目标.map(({ 物, 来源 }, i) => ({ id: `L${i + 1}`, 来源,
     标识: 物.分类标识, 指纹: 分类目标指纹(物), name: 物.名称 || 物.键,
@@ -88,6 +88,7 @@ async function 执行搜刮分类(票据: 装备票据, 自动 = false) {
         if (值.category === '晶核' && 晶核获得问题({ ...物, 分类: '晶核' })) continue;
         物.分类 = 值.category;
         物.分类状态 = '已确认';
+        delete 物.申报分类;
       }
     });
   } finally {
@@ -109,7 +110,7 @@ async function 自动搜刮分类() {
 
 function 调度搜刮分类(状态?: 状态提示记录) {
   const s = 状态 ?? 读状态楼层(getLastMessageId())?.状态;
-  if (!s || !全部分类目标(s).some(({ 物 }) => !物.分类已请求 && 物.分类批次 === 搜刮分类批次())) return;
+  if (!s || !全部分类目标(s).some(({ 物 }) => !是待补晶核(物) && !物.分类已请求 && 物.分类批次 === 搜刮分类批次())) return;
   clearTimeout(分类定时);
   分类定时 = setTimeout(() => { 分类定时 = undefined; void 自动搜刮分类(); }, 80);
 }
@@ -130,10 +131,12 @@ const 搜刮补单Schema = {
   name: 'loot_manifest', strict: true, value: {
     type: 'object', additionalProperties: false, required: ['来源', '清单'], properties: {
       来源: { type: ['string', 'null'] }, 清单: { type: 'array', maxItems: 搜刮物品上限, items: {
-        type: 'object', additionalProperties: false, required: ['名称', '证据', '分类', '数量', '单位', '重量'], properties: {
+        type: 'object', additionalProperties: false, required: ['名称', '证据', '分类', '数量', '单位', '重量', '阶位', '晶核来源'], properties: {
           名称: { type: 'string' }, 证据: { type: 'string' }, 分类: { type: 'string', enum: [...库存分类] },
           数量: { type: ['integer', 'null'], minimum: 1 }, 单位: { type: ['string', 'null'] },
           重量: { type: ['number', 'null'], exclusiveMinimum: 0 },
+          阶位: { type: ['integer', 'null'], minimum: 1, maximum: 11 },
+          晶核来源: { type: ['string', 'null'], enum: ['非人', '人类已处理', '人类未处理', '特殊', null] },
         },
       } },
     },

@@ -329,7 +329,7 @@ function 环境(初 = 初值(), 自动分类 = true) {
     triggerSlash: async () => {},
   };
   runInNewContext(脚本.find(项 => 项.name.endsWith('_结算')).content
-    .replace('globalThis.__星陨结算__ = {', 'globalThis.__星陨结算__ = { 自动搜刮分类, 调度搜刮分类, 读快照变量, 写快照变量, 压缩快照档案,'), ctx);
+    .replace('globalThis.__星陨结算__ = {', 'globalThis.__星陨结算__ = { 自动搜刮分类, 调度搜刮分类, 读快照变量, 写快照变量, 压缩快照档案, 读取补单清单, 录入搜刮清单,'), ctx);
   const 发事件 = async (键, ...参数) => {
     for (const 回调 of 监听.get(键) ?? []) await 回调(...参数);
     if (自动分类 && 键 === '消息') await ctx.__星陨结算__.自动搜刮分类();
@@ -1664,18 +1664,23 @@ test('搜刮只登记清单，旧聊天拿取与直接库存写入不能领取',
   assert.equal(环.末状态().物资.库存.瓶装水.数量, 1);
 });
 
-function 搜刮测试面板(环) {
+function 搜刮测试面板(环, 字段 = {}) {
   const 脚本 = readPackedBottom(卡).match(/<script>([\s\S]*?)<\/script>/)[1];
-  const 面板 = { hidden: true, addEventListener(类型, 回调) { this[类型] = 回调; } };
+  const 监听 = {};
+  const 触发 = async (类型, 事件) => { for (const 回调 of 监听[类型] ?? []) await 回调(事件); };
+  const 面板 = { hidden: true, addEventListener(类型, 回调) { (监听[类型] ??= []).push(回调); },
+    click(事件) { return 触发('click', 事件); }, change(事件) { return 触发('change', 事件); },
+    submit(事件) { return 触发('submit', 事件); } };
   const 服务 = 环.服务.get('星陨之后_搜刮');
   const 页面 = { window: { parent: {} }, SillyTavern: { getCurrentChatId: () => '测试存档' },
     getCurrentCharacterId: () => 'fixture-character',
-    document: { querySelector: () => 面板 }, 星陨之后_搜刮: 服务, console };
+    document: { querySelector: () => 面板 }, 星陨之后_搜刮: 服务, console,
+    FormData: class { get(名称) { return 字段[名称] ?? ''; } } };
   runInNewContext(packedBottomPrelude(脚本, 'globalThis.搜刮 = { 挂搜刮面板, 渲染搜刮面板 }; });'), 页面);
   const 刷新 = () => 页面.搜刮.渲染搜刮面板(环.末状态(), 环.楼.length - 1);
   页面.搜刮.挂搜刮面板(刷新);
   刷新();
-  return { 面板, 刷新, 服务, 查看: () => 服务.查看(环.末状态(), 环.楼.length - 1) };
+  return { 面板, 刷新, 服务, 查看: () => 服务.查看(环.末状态(), 环.楼.length - 1), 字段 };
 }
 
 test('实测搜刮补丁缺操作且分类有别名，八类物品仍在导出面板显示', async () => {
@@ -3808,4 +3813,307 @@ test('停止续写只清诊断，不丢弃已结算前缀与原有续写状态�
   assert.equal(命令[0].args[0], '/世界/天气');
   assert.equal(当前.stat_data.物资.库存.私水.数量, 2);
   assert.equal(环.通知.length, 0);
+});
+
+test('搜刮补单只接收合法晶核阶位和来源，非法或未知字段仍保留晶核待补', async () => {
+  const 环 = 环境();
+  await 环.就绪;
+  const { 读取补单清单 } = 环.ctx.__星陨结算__;
+  const 正文 = '木箱里有一枚骨核和一块黑石。';
+  const 读 = 物 => 读取补单清单(JSON.stringify({ 来源: '木箱', 清单: [物] }), 正文).清单[0];
+  const 基本 = { 名称: '骨核', 证据: '一枚骨核', 分类: '晶核' };
+  for (const 阶位 of [0, 12, 1.5, '3', null]) {
+    const 物 = 读({ ...基本, 阶位, 晶核来源: '特殊' });
+    assert.equal(物.分类, '晶核');
+    assert.equal(物.阶位, undefined, `非法阶位 ${String(阶位)} 不应成为可登记资料`);
+    assert.equal(物.晶核来源, '特殊');
+  }
+  for (const 晶核来源 of ['未知', '伪造', null]) {
+    const 物 = 读({ ...基本, 阶位: 3, 晶核来源 });
+    assert.equal(物.分类, '晶核');
+    assert.equal(物.阶位, 3);
+    assert.equal(物.晶核来源, undefined, `非法来源 ${String(晶核来源)} 不应成为可登记资料`);
+  }
+  for (const [阶位, 晶核来源] of [[1, '非人'], [11, '人类已处理'], [6, '人类未处理'], [3, '特殊']]) {
+    const 物 = 读({ ...基本, 阶位, 晶核来源 });
+    assert.equal(物.阶位, 阶位);
+    assert.equal(物.晶核来源, 晶核来源);
+  }
+  const 黑石 = 读({ 名称: '黑石', 证据: '一块黑石', 分类: '其他', 阶位: 3, 晶核来源: '特殊' });
+  assert.equal(黑石.分类, '其他');
+  assert.equal('阶位' in 黑石, false);
+  assert.equal('晶核来源' in 黑石, false);
+});
+
+test('搜刮补单提示与 Schema 要求晶核资料，手填领取后库存保留阶位和来源', async () => {
+  const 环 = 环境(初值(), false);
+  await 环.就绪;
+  环.新楼('user', '搜刮木箱。');
+  const 楼层 = 环.新楼('assistant', '从木箱里翻出一枚骨核。');
+  await 环.发事件('消息', 楼层, 'normal');
+  环.ctx.window.parent.AutoCardUpdaterAPI = { callAI: async () => null };
+  let 配置;
+  环.ctx.generateRaw = async 参数 => {
+    配置 = 参数;
+    return JSON.stringify({ 来源: '木箱', 清单: [{ 名称: '骨核', 证据: '一枚骨核', 分类: '晶核',
+      数量: 1, 单位: '枚', 重量: null, 阶位: null, 晶核来源: null }] });
+  };
+  const 服务 = 环.服务.get('星陨之后_搜刮');
+  const 查看 = () => 服务.查看(环.末状态(), 环.楼.length - 1);
+  await 服务.补单(查看().票据, 查看().指纹);
+  const 结构 = 配置.json_schema.value.properties.清单.items;
+  assert.deepEqual(Array.from(结构.required), ['名称', '证据', '分类', '数量', '单位', '重量', '阶位', '晶核来源']);
+  assert.deepEqual(Array.from(结构.properties.阶位.type), ['integer', 'null']);
+  assert.equal(结构.properties.阶位.minimum, 1);
+  assert.equal(结构.properties.阶位.maximum, 11);
+  assert.deepEqual(Array.from(结构.properties.晶核来源.enum), ['非人', '人类已处理', '人类未处理', '特殊', null]);
+  assert.match(配置.ordered_prompts[0].content, /明确是晶核时仍选晶核/);
+  assert.match(配置.ordered_prompts[0].content, /阶位和来源.*否则填 null.*不要猜、不要写未知/);
+  let [来源] = 查看().点;
+  let 骨核 = 来源.物品[0];
+  assert.equal(骨核.名称, '骨核');
+  assert.equal(骨核.分类, '其他');
+  assert.equal(骨核.分类状态, '待选');
+  assert.equal(骨核.申报分类, '晶核');
+  assert.equal(骨核.阶位, undefined);
+  assert.equal(骨核.晶核来源, undefined);
+  await 服务.登记晶核(查看().票据, 查看().指纹, { 来源: 来源.编号, 物品: 骨核.编号 }, { 阶位: 3, 晶核来源: '特殊' });
+  assert.equal(查看().点[0].物品[0].分类状态, '已确认');
+  await 服务.执行(查看().票据, 查看().指纹, { 来源: 来源.编号, 物品: 骨核.编号 });
+  const 入包 = Object.values(环.末状态().物资.库存).find(物 => 物.名称 === '骨核');
+  assert.ok(入包);
+  assert.equal(入包.分类, '晶核');
+  assert.equal(入包.阶位, 3);
+  assert.equal(入包.晶核来源, '特殊');
+});
+
+test('搜刮待补与非法晶核保留申报，手填登记校验指纹并可登记其他待选或已确认物品', async () => {
+  const 环 = 环境(初值(), false);
+  await 环.就绪;
+  await 环.更新('搜刮木箱。', { '/记录/搜刮反馈': { 来源: '木箱', 清单: [
+    { 名称: '骨核', 分类: '晶核', 数量: 1, 单位: '枚', 重量: 0.5 },
+    { 名称: '木片', 分类: '其他', 数量: 1, 单位: '片', 重量: 0.5 },
+    { 名称: '铁钉', 分类: '其他', 数量: 1, 单位: '枚', 重量: 0.5 },
+    { 名称: '黑石', 分类: '其他', 数量: 1, 单位: '块', 重量: 0.5 },
+    { 名称: '碎晶', 分类: '晶核', 数量: 1, 单位: '枚', 重量: 0.5, 阶位: 12, 晶核来源: '未知' },
+  ] } });
+  const 服务 = 环.服务.get('星陨之后_搜刮');
+  const 查看 = () => 服务.查看(环.末状态(), 环.楼.length - 1);
+  const 找 = (视图, 名称) => 视图.点.flatMap(源 => 源.物品).find(物 => 物.名称 === 名称);
+  let 视图 = 查看();
+  assert.equal(视图.点.length, 1);
+  const [来源] = 视图.点;
+  const 骨核 = 找(视图, '骨核'), 碎晶 = 找(视图, '碎晶'), 黑石 = 找(视图, '黑石');
+  for (const 物 of [骨核, 碎晶]) {
+    assert.equal(物.分类, '其他');
+    assert.equal(物.分类状态, '待选');
+    assert.equal(物.申报分类, '晶核');
+    assert.equal(物.阶位, undefined);
+    assert.equal(物.晶核来源, undefined);
+  }
+  assert.equal(黑石.分类状态, '待选');
+  assert.equal(黑石.申报分类, undefined);
+  assert.match(视图.结果.提示.join(''), /资料不全.*补填阶位和来源/);
+  const 未改 = JSON.stringify(视图.点);
+  const 甲 = { 来源: 来源.编号, 物品: 骨核.编号 };
+  await assert.rejects(服务.执行(视图.票据, 视图.指纹, 甲), /请先选择物品分类/);
+  for (const [资料, 提示] of [
+    [{ 阶位: 0, 晶核来源: '特殊' }, /须登记阶位（1–11）/],
+    [{ 阶位: 12, 晶核来源: '特殊' }, /须登记阶位（1–11）/],
+    [{ 阶位: 3.5, 晶核来源: '特殊' }, /须登记阶位（1–11）/],
+    [{ 阶位: '3', 晶核来源: '特殊' }, /请填写晶核阶位和来源/],
+    [{ 阶位: 3 }, /请填写晶核阶位和来源/],
+    [{ 阶位: 3, 晶核来源: '未知' }, /须登记来源/],
+    [{ 阶位: 3, 晶核来源: '伪造' }, /须登记来源/],
+  ]) await assert.rejects(服务.登记晶核(视图.票据, 视图.指纹, 甲, 资料), 提示);
+  await assert.rejects(服务.登记晶核(视图.票据, `${视图.指纹}-过期`, 甲, { 阶位: 3, 晶核来源: '特殊' }),
+    /搜刮来源或剩余物品已变化/);
+  assert.equal(JSON.stringify(查看().点), 未改);
+  await 服务.登记晶核(视图.票据, 视图.指纹, 甲, { 阶位: 3, 晶核来源: '特殊' });
+  assert.equal(找(查看(), '骨核').分类, '晶核');
+  assert.equal(找(查看(), '骨核').分类状态, '已确认');
+  assert.equal(找(查看(), '骨核').申报分类, undefined);
+  await assert.rejects(服务.登记晶核(视图.票据, 视图.指纹, 甲, { 阶位: 4, 晶核来源: '非人' }), /已变化/);
+  视图 = 查看();
+  await 服务.修改分类(视图.票据, 视图.指纹, { 来源: 来源.编号, 物品: 找(视图, '铁钉').编号 }, '其他');
+  assert.equal(找(查看(), '铁钉').分类状态, '已确认');
+  视图 = 查看();
+  await 服务.登记晶核(视图.票据, 视图.指纹, { 来源: 来源.编号, 物品: 找(视图, '铁钉').编号 },
+    { 阶位: 5, 晶核来源: '人类已处理' });
+  视图 = 查看();
+  await 服务.登记晶核(视图.票据, 视图.指纹, { 来源: 来源.编号, 物品: 找(视图, '木片').编号 },
+    { 阶位: 2, 晶核来源: '非人' });
+  assert.equal(找(查看(), '黑石').分类状态, '待选');
+  for (const [名称, 阶位, 晶核来源] of [['骨核', 3, '特殊'], ['铁钉', 5, '人类已处理'], ['木片', 2, '非人']]) {
+    const 现在 = 查看(), 物 = 找(现在, 名称);
+    assert.equal(物.分类, '晶核');
+    assert.equal(物.分类状态, '已确认');
+    assert.equal(物.阶位, 阶位);
+    assert.equal(物.晶核来源, 晶核来源);
+    assert.equal(物.申报分类, undefined);
+  }
+  for (const [名称, 阶位, 晶核来源] of [['骨核', 3, '特殊'], ['铁钉', 5, '人类已处理'], ['木片', 2, '非人']]) {
+    const 现在 = 查看(), 物 = 找(现在, 名称);
+    const 回执 = await 服务.执行(现在.票据, 现在.指纹, { 来源: 来源.编号, 物品: 物.编号 });
+    assert.equal(回执.获得[0].名称, 名称);
+    assert.equal(回执.获得[0].数量, 1);
+  }
+  const 库存 = Object.values(环.末状态().物资.库存).filter(物 => 物.分类 === '晶核');
+  for (const [名称, 阶位, 晶核来源] of [['骨核', 3, '特殊'], ['铁钉', 5, '人类已处理'], ['木片', 2, '非人']]) {
+    const 物 = 库存.find(项 => 项.名称 === 名称);
+    assert.ok(物, 名称);
+    assert.equal(物.阶位, 阶位);
+    assert.equal(物.晶核来源, 晶核来源);
+  }
+});
+
+test('重录搜刮清单沿用待补晶核的申报与已确认晶核的阶位来源', async () => {
+  const 环 = 环境(初值(), false);
+  await 环.就绪;
+  await 环.更新('搜刮木箱。', { '/记录/搜刮反馈': { 来源: '木箱', 清单: [
+    { 名称: '骨核', 分类: '晶核', 数量: 1, 单位: '枚', 重量: 0.5 },
+  ] } });
+  const { 录入搜刮清单 } = 环.ctx.__星陨结算__;
+  const 服务 = 环.服务.get('星陨之后_搜刮');
+  const 查看 = () => 服务.查看(环.末状态(), 环.楼.length - 1);
+  let 当前 = 环.末状态();
+  let 点 = Object.values(当前.记录.搜刮点).find(项 => 项.物品.some(物 => 物.名称 === '骨核'));
+  let 原物 = 点.物品.find(物 => 物.名称 === '骨核');
+  const 定位 = JSON.parse(原物.分类标识)[1];
+  let 重录 = 录入搜刮清单([{ 名称: '骨核', 分类: '其他', 数量: 1, 单位: '枚', 重量: 0.5 }], 点, 当前, '剧情', 定位);
+  assert.equal(重录.物品.length, 1);
+  assert.equal(重录.物品[0].分类, '其他');
+  assert.equal(重录.物品[0].分类状态, '待选');
+  assert.equal(重录.物品[0].申报分类, '晶核');
+  const 前 = 查看();
+  await 服务.登记晶核(前.票据, 前.指纹, { 来源: 前.点[0].编号, 物品: 原物.编号 }, { 阶位: 3, 晶核来源: '特殊' });
+  当前 = 环.末状态();
+  点 = Object.values(当前.记录.搜刮点).find(项 => 项.物品.some(物 => 物.名称 === '骨核'));
+  原物 = 点.物品.find(物 => 物.名称 === '骨核');
+  重录 = 录入搜刮清单([{ 名称: '骨核', 分类: '其他', 数量: 1, 单位: '枚', 重量: 0.5 }], 点, 当前, '剧情', 定位);
+  assert.equal(重录.物品.length, 1);
+  assert.equal(重录.物品[0].分类, '晶核');
+  assert.equal(重录.物品[0].分类状态, '已确认');
+  assert.equal(重录.物品[0].阶位, 3);
+  assert.equal(重录.物品[0].晶核来源, '特殊');
+  assert.equal(重录.物品[0].申报分类, undefined);
+  assert.equal(重录.提示.some(提示 => /资料不全/.test(提示)), false);
+});
+
+test('搜刮分类只提交资料齐备的申报晶核，并保留待补晶核的申报', async () => {
+  const 环 = 环境(初值(), false);
+  await 环.就绪;
+  await 环.更新('搜刮木箱。', { '/记录/搜刮反馈': { 来源: '木箱', 清单: [
+    { 名称: '明晶', 分类: '晶核', 数量: 1, 单位: '枚', 重量: 0.5, 阶位: 4, 晶核来源: '非人' },
+    { 名称: '骨核', 分类: '晶核', 数量: 1, 单位: '枚', 重量: 0.5 },
+    { 名称: '黑石', 分类: '其他', 数量: 1, 单位: '块', 重量: 0.5 },
+  ] } });
+  const 服务 = 环.服务.get('星陨之后_搜刮');
+  const 查看 = () => 服务.查看(环.末状态(), 环.楼.length - 1);
+  const 找 = 名称 => 查看().点.flatMap(源 => 源.物品).find(物 => 物.名称 === 名称);
+  assert.equal(找('骨核').分类状态, '待选');
+  assert.equal(找('明晶').分类状态, '待选');
+  let 收到;
+  环.ctx.generateRaw = async 配置 => {
+    收到 = JSON.parse(配置.ordered_prompts[1].content).items;
+    return 分类函数结果(收到.map(物 => ({ id: 物.id, category: 物.name === '黑石' ? '材料' : '晶核' })));
+  };
+  await 服务.分类(查看().票据);
+  assert.deepEqual(收到.map(物 => 物.name).sort(), ['明晶', '黑石'].sort());
+  assert.equal(找('明晶').分类, '晶核');
+  assert.equal(找('明晶').分类状态, '已确认');
+  assert.equal(找('明晶').阶位, 4);
+  assert.equal(找('明晶').晶核来源, '非人');
+  assert.equal(找('黑石').分类, '材料');
+  assert.equal(找('黑石').分类状态, '已确认');
+  assert.equal(找('骨核').分类, '其他');
+  assert.equal(找('骨核').分类状态, '待选');
+  assert.equal(找('骨核').申报分类, '晶核');
+  assert.equal(找('骨核').阶位, undefined);
+});
+
+test('搜刮面板保留待补晶核，补填表单可校验、取消、防重复提交并领取已登记晶核', async () => {
+  const 环 = 环境(初值(), false);
+  await 环.就绪;
+  await 环.更新('搜刮木箱。', { '/记录/搜刮反馈': { 来源: '木箱', 清单: [
+    { 名称: '骨核', 分类: '晶核', 数量: 2, 单位: '枚', 重量: 0.5, 阶位: 0, 晶核来源: '未知' },
+    { 名称: '黑石', 分类: '其他', 数量: 1, 单位: '块', 重量: 0.5 },
+  ] } });
+  const { 面板, 刷新, 服务, 查看, 字段 } = 搜刮测试面板(环);
+  let 视图 = 查看();
+  let [来源] = 视图.点;
+  let 骨核 = 视图.点[0].物品.find(物 => 物.名称 === '骨核');
+  let 黑石 = 视图.点[0].物品.find(物 => 物.名称 === '黑石');
+  assert.equal(骨核.分类状态, '待选');
+  assert.equal(骨核.申报分类, '晶核');
+  assert.match(面板.innerHTML, /晶核资料待补全：缺少阶位和来源。/);
+  assert.equal((面板.innerHTML.match(/<option value="晶核"/g) ?? []).length, 2);
+  const 禁用收取 = 面板.innerHTML.match(/<button[^>]*aria-label="收取一件骨核"[^>]*>/)[0];
+  assert.ok(禁用收取.includes('disabled'));
+  const 未改 = JSON.stringify(视图.点);
+  const 黑石选择 = { dataset: { lootOrigin: 来源.编号, lootEntry: 黑石.编号 }, value: '晶核', disabled: false };
+  await 面板.change({ target: { closest: sel => sel.includes('data-loot-category') ? 黑石选择 : null } });
+  assert.equal(JSON.stringify(查看().点), 未改);
+  assert.match(面板.innerHTML, /data-loot-crystal-item="[^"]+"[^>]*aria-label="填写黑石的晶核资料"/);
+  assert.match(面板.innerHTML, /data-loot-crystal-edit/);
+  assert.equal((面板.innerHTML.match(/<form class="loot-crystal"/g) ?? []).length, 1);
+  环.楼.at(-1).swipe_id = 1;
+  assert.equal(查看().票据.页, 1);
+  刷新();
+  assert.doesNotMatch(面板.innerHTML, /class="loot-crystal"/);
+  assert.equal(JSON.stringify(查看().点), 未改);
+  环.楼.at(-1).swipe_id = 0;
+  刷新();
+  assert.doesNotMatch(面板.innerHTML, /class="loot-crystal"/);
+  const 补填按钮 = 物 => ({ dataset: { lootOrigin: 来源.编号, lootEntry: 物.编号 }, disabled: false,
+    hasAttribute: () => false });
+  await 面板.click({ target: { closest: sel =>
+    sel.includes('data-loot-crystal-edit') || sel.includes('data-loot-crystal-cancel') ? 补填按钮(骨核) : null } });
+  assert.match(面板.innerHTML, /aria-label="填写骨核的晶核资料"/);
+  assert.match(面板.innerHTML, /aria-label="骨核的晶核阶位" value=""/);
+  assert.match(面板.innerHTML, /<option value="" disabled selected>选择来源<\/option>/);
+  const 取消 = { ...补填按钮(骨核), hasAttribute: 名 => 名 === 'data-loot-crystal-cancel' };
+  await 面板.click({ target: { closest: sel =>
+    sel.includes('data-loot-crystal-edit') || sel.includes('data-loot-crystal-cancel') ? 取消 : null } });
+  assert.doesNotMatch(面板.innerHTML, /class="loot-crystal"/);
+  assert.equal(JSON.stringify(查看().点), 未改);
+  await 面板.click({ target: { closest: sel =>
+    sel.includes('data-loot-crystal-edit') || sel.includes('data-loot-crystal-cancel') ? 补填按钮(骨核) : null } });
+  const 表单 = { dataset: { lootCrystal: 来源.编号, lootCrystalItem: 骨核.编号 } };
+  const 提交 = () => 面板.submit({ preventDefault() {}, target: { closest: sel =>
+    sel.includes('data-loot-crystal') ? 表单 : null } });
+  字段.阶位 = '0';
+  字段.晶核来源 = '特殊';
+  await 提交();
+  assert.equal(查看().点.flatMap(源 => 源.物品).find(物 => 物.名称 === '骨核').分类状态, '待选');
+  assert.equal(JSON.stringify(查看().点), 未改);
+  assert.match(面板.innerHTML, /须登记阶位（1–11）/);
+  assert.match(面板.innerHTML, /aria-label="骨核的晶核阶位" value="0"/);
+  assert.match(面板.innerHTML, /<option value="特殊" selected>特殊<\/option>/);
+  字段.阶位 = '3';
+  const 原登记 = 服务.登记晶核;
+  let 调用 = 0;
+  服务.登记晶核 = function (...参数) { 调用++; return 原登记.apply(this, 参数); };
+  try { await Promise.all([提交(), 提交()]); } finally { 服务.登记晶核 = 原登记; }
+  assert.equal(调用, 1);
+  assert.equal(JSON.stringify(查看().点) === 未改, false);
+  骨核 = 查看().点[0].物品.find(物 => 物.名称 === '骨核');
+  assert.equal(骨核.分类, '晶核');
+  assert.equal(骨核.分类状态, '已确认');
+  assert.equal(骨核.阶位, 3);
+  assert.equal(骨核.晶核来源, '特殊');
+  assert.doesNotMatch(面板.innerHTML, /class="loot-crystal"/);
+  assert.match(面板.innerHTML, /已登记晶核资料，可领取。/);
+  assert.match(面板.innerHTML, /<small>晶核<\/small>/);
+  const 可收取 = 面板.innerHTML.match(/<button[^>]*aria-label="收取一件骨核"[^>]*>/)[0];
+  assert.ok(!可收取.includes('disabled'));
+  const 收取按钮 = { dataset: { lootSource: 来源.编号, lootItem: 骨核.编号 }, disabled: false };
+  await 面板.click({ target: { closest: sel => sel.includes('data-loot-source') ? 收取按钮 : null } });
+  const 入包 = Object.entries(环.末状态().物资.库存).find(([, 物]) => 物.名称 === '骨核');
+  assert.ok(入包);
+  assert.equal(入包[1].分类, '晶核');
+  assert.equal(入包[1].阶位, 3);
+  assert.equal(入包[1].晶核来源, '特殊');
+  assert.equal(入包[1].数量, 1);
+  assert.match(面板.innerHTML, /已收取 骨核 ×1枚/);
 });
