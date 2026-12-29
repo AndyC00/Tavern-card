@@ -402,6 +402,7 @@
         { "gate": "host", "command": "本版PNG的专用TauriTavern同楼身体累计、解析模式、防重及保存重开验收", "result": "NOT_RUN", "record": "qa/星陨之后/构件与同步.md" },
         { "gate": "local", "command": "2026-12-23 Node26.13.1 pnpm.cmd check；身体记录/结算流程131项及MVU状态注入18项", "result": "PASS", "record": "qa/星陨之后/构件与同步.md" },
         { "gate": "browser", "command": "2026-12-23 CHROME_BIN=本机Chrome node qa/星陨之后/host/phone-browser.mjs、status-browser.mjs、resource-browser.mjs", "result": "PASS", "record": "qa/星陨之后/构件与同步.md" },
+        { "gate": "local", "command": "2026-12-29 pnpm.cmd check 及 node --input-type=module - 身体记录待补与同轮到场对照复现", "result": "PASS", "record": "qa/星陨之后/构件与同步.md" },
         { "gate": "host", "command": "本版PNG专用TauriTavern固定加一及最近记录的同楼同步、续写备选与保存重开", "result": "NOT_RUN", "record": "qa/星陨之后/构件与同步.md" }
       ],
       "next_step": "指定本轮专用TauriTavern资料，使用同版PNG验收固定加一、最近时间/对象/地点、实际MVU解析模式、续写/备选防重及保存重开。"
