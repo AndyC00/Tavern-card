@@ -119,7 +119,7 @@ test('所有普通剧情条目不夹带写变量指令，更新侧保留迁移�
   assert.match(协议, /只按当前适用清单路径/);
   assert.match(协议, /玩家已填值优先且不改/);
   assert.match(协议, /不初始化职业、建筑、经营活动或公共库存/);
-  assert.match(协议, /可信待补末级初始化例外.*不和同轮增量叠加/);
+  assert.match(协议, /可信待补末级初始化例外.*初值只含历史.*同轮真实事件另交反馈加一/);
   assert.match(条目(119), /冲击中人物实际觉醒时，阶位从0改为1/);
   assert.match(条目(119), /「上身」「下身」「内衣」「袜鞋」/);
   assert.match(条目(119), /知情者→觉醒者/);
@@ -314,9 +314,12 @@ test('身体反馈核心常驻，增量协议、初始化例外与时间节点�
   assert.match(核心, /总值只读/);
   for (const 操作 of ['replace', 'add', 'delta', 'remove', 'move']) assert.ok(核心.includes(操作), 操作);
   assert.match(核心, /可信前状态.*具体开局待补字段.*一次.*末级.*非负整数初值/);
-  assert.match(核心, /初始化同轮不叠增/);
+  assert.match(核心, /每轮提交前检查女性四项身体事件/);
+  assert.match(核心, /历史初值与本轮事件分别提交.*另加本次/);
+  assert.match(核心, /漏补时脚本沿用现值或0/);
+  for (const 文 of [核心, 条目(88), 条目(119), 条目(121)]) assert.doesNotMatch(文, /初始化同轮不叠增|不和同轮增量叠加/);
   assert.match(核心, /保留玩家手动编辑/);
-  assert.match(核心, /受孕窗风险.*脚本.*合法增量/);
+  assert.match(核心, /受孕窗风险.*合法增量/);
 
   const 细则 = 条目(119).split('【身体记录与怀孕】')[1].split('【支线与暗线】')[0];
   assert.match(细则, /每人每项.*\+1/);

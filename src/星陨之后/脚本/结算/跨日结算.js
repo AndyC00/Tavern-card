@@ -172,7 +172,7 @@
     Object.assign(ensure(记, ['结算']), { 上次结算天数: 到, 报告天数: 到, 报告: 报.join('\n') });
   };
 
-  const 结算 = (variables, 前, 人物补丁 = [], 开局写入 = [], 库存顺序 = [], 原文 = '') => {
+  const 结算 = (variables, 前, 人物补丁 = [], 开局写入 = [], 库存顺序 = [], 原文 = '', 身体命令通报 = []) => {
     let stat = variables?.stat_data; if (!plain(stat)) return;
     if (正在重生成修炼结果(前)) { variables.stat_data = clone(前); return; }
     const 玩家 = 本轮玩家输入(), 回复 = 读当前消息页(getLastMessageId());
@@ -256,21 +256,23 @@
     for (const [, 物品] of 聚落库存(stat)) 物品.归属 = '聚落';
     整理人物衣着(stat, 前);
     结算人物数值(stat, 前);
-    const 身体通报 = [];
+    const 身体通报 = [...new Set(身体命令通报)];
     const 身体初始化 = 前?.开局?.已完成 ? 保护身体记录(stat, 前, 开局写入, 身体通报) : new Set();
     const 身体反馈 = stat.记录?.身体记录反馈;
     if (stat.记录) delete stat.记录.身体记录反馈;
     const 身体正文 = 回复?.role === 'assistant' && !回复.is_hidden
-      ? 本次剧情正文(回复.message) : '';
-    const 身体上下文 = { 前, 正文: 身体正文, 初始化: 身体初始化 };
+      ? 本次身体正文(回复.message) : '';
+    const 身体匹配 = 身体反馈 !== undefined || 节点.some(项 => 项.变化.some(变 => _.isEqual(拆路径(变.路径), ['记录', '身体记录反馈'])))
+      ? 创建身体依据匹配(身体正文, Object.keys(前.人物 ?? {})) : undefined;
+    const 身体上下文 = { 前, 正文: 身体正文, 初始化: 身体初始化, 匹配依据: 身体匹配 };
     if (前?.开局?.已完成 && 身体反馈 !== undefined) {
       if (按时点结算) 身体通报.push('【身体记录】跨日或分段事件需在实际时间节点提交增量，终点申请未入账。');
-      else 结算身体记录反馈(stat, 前, 身体反馈, 身体正文, 身体初始化, 身体通报);
+      else 结算身体记录反馈(stat, 前, 身体反馈, 身体正文, 身体初始化, 身体通报, stat, 身体匹配);
     }
     恢复年龄(stat, 前);
     恢复脚本食水(stat, 前);
     初始化人物生存(stat, 前, 人物补丁);
-    核销开局缺项(stat, 前, 开局写入);
+    核销开局缺项(stat, 前, 开局写入, true, 身体初始化);
     const 人口通报 = [];
     同步职业与建筑派工(stat, 人口通报);
     记录外出口粮(stat, 前);

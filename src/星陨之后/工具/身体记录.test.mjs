@@ -6,6 +6,7 @@ import test from 'node:test';
 import _ from 'lodash';
 
 const 源 = readFileSync(new URL('../脚本/结算/身体记录.ts', import.meta.url), 'utf8');
+const 正文源 = readFileSync(new URL('../脚本/结算/身体正文.ts', import.meta.url), 'utf8');
 const 工具 = readFileSync(new URL('../脚本/结算/数据与路径工具.js', import.meta.url), 'utf8').split('// @include')[0];
 function 环境() {
   const ctx = { _, 已知人物: ['苏婉'], 已知男: [], 读开局缺项: s => s.开局.待补全明细, 本轮玩家输入: () => ({ message: '继续' }),
@@ -15,10 +16,10 @@ function 环境() {
     getLastMessageId: () => 2, 读当前消息页: () => ({ swipe_id: 0 }),
     SillyTavern: { getCurrentChatId: () => 'test' }, 人物输入正文: s => s,
     人物实际在场: (_s, 人) => 人.位置 === '甲地', 开局字段待补: () => false,
-    人物场景地点: () => '甲地',
+    人物场景地点: () => '甲地', 保存开局缺项: (s, 项) => { s.开局.待补全明细 = 项; },
     生理: () => ({ 生理期: '受孕窗' }),
   };
-  runInNewContext(工具 + stripTypeScriptTypes(源) + '\nglobalThis.api = { 是身体记录申请, 过滤身体记录命令, 保护身体记录, 结算身体记录反馈 };', ctx);
+  runInNewContext(工具 + stripTypeScriptTypes(正文源 + '\n' + 源) + '\nglobalThis.api = { 是身体记录申请, 过滤身体记录命令, 保护身体记录, 结算身体记录反馈 };', ctx);
   return ctx.api;
 }
 const 初值 = () => ({ 开局: { 已完成: true, 待补全明细: [] }, 世界: { 天数: 8, 时间: '22:35' }, 记录: {},

@@ -19,6 +19,8 @@ const rows = (await readFile(new URL('../fixtures/advanced-gameplay.jsonl', impo
   .split('\n')
   .slice(1)
   .map(JSON.parse);
+// 本套验证可写新版手机。旧版停写由 resource-browser 的独立场景覆盖。
+for (const row of rows) if (row.variables?.[0]?.stat_data) row.variables[0].stat_data.全局.结构版本 = 2;
 // The fixture contains only the player, so the phone opens directly on the base page.
 const lodash = await readFile(createRequire(import.meta.url).resolve('lodash/lodash.js'));
 function installBridge() {

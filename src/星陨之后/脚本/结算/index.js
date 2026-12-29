@@ -56,6 +56,7 @@ import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终
 // @include 命令改道.js
 // @include 玩家声明.ts
 // @include 开局补全结算.ts
+// @include 身体正文.ts
 // @include 身体记录.ts
 // @include 衣着记录.ts
 // @include 字段保护.js
@@ -84,6 +85,7 @@ import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终
   let 开局写入 = [];
   let 库存顺序 = [];
   let 变量原文 = '';
+  let 身体命令通报 = [];
   let 更新聊天;
   let 可结算 = false;
   const 挂载 = async () => {
@@ -110,7 +112,7 @@ import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终
       更新聊天 = SillyTavern.getCurrentChatId();
       可结算 = 新版聊天可写();
       快照 = clone(variables?.stat_data);
-      人物补丁 = []; 开局写入 = []; 库存顺序 = []; 变量原文 = '';
+      人物补丁 = []; 开局写入 = []; 库存顺序 = []; 变量原文 = ''; 身体命令通报 = [];
       if (!可结算) return;
       const 旧回复 = 读取续写基准();
       const 操作基准 = 旧回复?.变量 ?? 玩家操作回执()?.数据;
@@ -124,6 +126,7 @@ import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终
       开局写入 = [];
       库存顺序 = [];
       变量原文 = '';
+      身体命令通报 = [];
     });
     eventOn(Mvu.events.COMMAND_PARSED, (variables, commands, 正文) => {
       if (!可结算 || 更新聊天 !== SillyTavern.getCurrentChatId() || !新版聊天可写()) {
@@ -142,7 +145,7 @@ import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终
         整理人物衣着(variables?.stat_data);
         改道命令(variables, commands);
         过滤预定义技能命令(variables?.stat_data, commands);
-        过滤身体记录命令(commands, 快照 ?? variables.stat_data);
+        过滤身体记录命令(commands, 快照 ?? variables.stat_data, 身体命令通报);
         过滤建筑命令(commands, variables?.stat_data);
         库存顺序 = 读取库存顺序(commands);
         if (plain(variables.stat_data) && commands.some(命令 => 拆路径(命令.args?.[0])[0] === '修炼')) {
@@ -164,11 +167,11 @@ import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终
         }
         const 前 = 读取续写基准()?.变量?.stat_data ?? 玩家操作回执()?.数据?.stat_data
           ?? 快照 ?? 第二参?.stat_data;
-        结算(variables, 前, 人物补丁, 开局写入, 库存顺序, 变量原文);
+        结算(variables, 前, 人物补丁, 开局写入, 库存顺序, 变量原文, 身体命令通报);
         标记空补丁结算(variables, 变量原文);
         调度搜刮分类(variables.stat_data);
       } catch (e) { console.error('[星陨之后·结算] 结算失败', e); }
-      finally { 快照 = null; 人物补丁 = []; 开局写入 = []; 库存顺序 = []; 变量原文 = ''; MVU诊断 = undefined; }
+      finally { 快照 = null; 人物补丁 = []; 开局写入 = []; 库存顺序 = []; 变量原文 = ''; 身体命令通报 = []; MVU诊断 = undefined; }
     });
     if (Mvu.events.BEFORE_MESSAGE_UPDATE) eventOn(Mvu.events.BEFORE_MESSAGE_UPDATE, 上下文 => {
       if (!可结算 || 更新聊天 !== SillyTavern.getCurrentChatId() || !新版聊天可写()) return;
