@@ -3,6 +3,7 @@ import test from 'node:test';
 import { Schema } from '../schema.ts';
 import * as 引擎 from '../共用/建筑引擎.ts';
 import * as 目录 from '../共用/建筑目录.ts';
+import { 汇总库存, 资源归类, 读取聚落资源数量, 扣除聚落资源 } from '../共用/库存.ts';
 const A = { ...引擎, ...目录 }, plain = x => JSON.parse(JSON.stringify(x));
 function 初始() {
   return A.初始化建筑系统({
@@ -63,7 +64,7 @@ test('12人日派4人三天，派6人两天；不改输入', () => {
     assert.equal(Object.keys(s.聚落.建筑系统.实例).length, 1);
   }
 });
-test('材料不足、错单位、个人库存均不可付款，完全原子', () => {
+test('未分类的旧建材缺量、错单位、个人库存均不可付款，完全原子', () => {
   for (const extra of [{ 数量: 11 }, { 单位: '根' }, { 归属: '玩家', 位置: '随身' }]) {
     const s = 初始();
     Object.assign(s.物资.库存.材, extra);
@@ -390,4 +391,21 @@ test('迁移完整备份未知建筑、旧工单不重扣，重复迁移幂等',
   assert.ok(r.新状态.聚落.建筑系统.旧工程.施工);
   assert.deepEqual(plain(r.新状态.物资), s.物资);
   assert.equal(JSON.stringify(A.迁移建筑旧档(r.新状态).新状态), JSON.stringify(r.新状态));
+});
+test('分类材料按原始数量计入建材，燃料电力仍为各自专属资源', () => {
+  const 五份 = ['木材 捆', '布料 匹', '兽皮 张', '玻璃 把', '塑料 件'].map(x => {
+    const [名称, 单位] = x.split(' ');
+    return { 名称, 单位, 分类: '材料', 数量: 1, 归属: '聚落', 位置: '仓库' };
+  });
+  assert.deepEqual(五份.map(资源归类), Array(5).fill('建材'));
+  assert.equal(汇总库存(五份).建材, 5);
+  const s = { 聚落: { 名称: '测试聚落' }, 物资: { 库存: Object.fromEntries(五份.map((物, 序) => [`材料_${序}`, 物])) } };
+  assert.equal(读取聚落资源数量(s, '建材'), 5);
+  assert.equal(扣除聚落资源(s, '建材', 5), 0);
+  assert.ok(Object.values(s.物资.库存).every(x => x.数量 === 0));
+  const 专用 = 汇总库存([
+    { 名称: '燃料', 资源ID: '燃料', 分类: '材料', 单位: '份', 数量: 8 },
+    { 名称: '供电', 资源ID: '电力', 分类: '材料', 单位: '桶', 数量: 9 },
+  ]);
+  assert.deepEqual({ 建材: 专用.建材, 燃料: 专用.燃料, 电力: 专用.电力 }, { 建材: 0, 燃料: 8, 电力: 9 });
 });

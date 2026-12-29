@@ -651,12 +651,14 @@ test('残缺旧晶核不能被新晶核合并洗白，阶位冲突保持原条�
   assert.equal(s.物资.库存.核.阶位, 3);
 });
 
-test('结构化搜刮清单声明晶核时必须同时有合法阶位和来源', () => {
+test('搜刮清单整理保留晶核申报，资料缺失或非法不拒绝登记', () => {
   const { api } = 环境();
   const 骨核 = { 名称: '骨核', 分类: '晶核', 阶位: 2, 晶核来源: '非人' };
-  assert.throws(() => api.整理搜刮物品({ ...骨核, 晶核来源: undefined }), /须登记来源/);
-  assert.throws(() => api.整理搜刮物品({ ...骨核, 阶位: undefined }), /须登记阶位/);
-  assert.throws(() => api.整理搜刮物品({ ...骨核, 晶核来源: '未知' }), /须登记来源/);
+  assert.deepEqual([api.整理搜刮物品({ ...骨核, 晶核来源: undefined }).分类, api.整理搜刮物品({ ...骨核, 晶核来源: undefined }).晶核来源],
+    ['晶核', undefined]);
+  assert.equal(api.整理搜刮物品({ ...骨核, 阶位: undefined }).阶位, undefined);
+  assert.equal(api.整理搜刮物品({ ...骨核, 阶位: 0 }).阶位, 0);
+  assert.equal(api.整理搜刮物品({ ...骨核, 晶核来源: '未知' }).晶核来源, undefined);
   assert.equal(api.整理搜刮物品(骨核).分类, '晶核');
   assert.equal(api.整理搜刮物品({ 名称: '骨核', 分类: '其他' }).分类, '其他');
 });

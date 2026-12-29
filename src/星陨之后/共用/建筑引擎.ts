@@ -1,7 +1,7 @@
 // @inline-module
 // @ts-nocheck
 import { 建筑蓝图表, 获取建筑蓝图, 建筑等级配置, 建筑目录版本, 建筑基础周转容量, 建筑资源规格 } from './建筑目录.ts'; // @inline
-import { 是聚落库存, 读取聚落资源数量, 扣除聚落资源 } from './库存.ts'; // @inline
+import { 是聚落库存, 读取聚落资源数量, 扣除聚落资源, 资源归类 } from './库存.ts'; // @inline
 import { 派工职业列表, 读取职业人口, 规范职业人口 } from './职业.ts'; // @inline
 import { 预览职业迁移, 确认职业迁移 } from './职业迁移.ts'; // @inline
 import { 建筑派工合计, 建筑派工输入, 建筑允许职业, 读取建筑职业账, 校验建筑职业派工, 分取建筑职业派工, 建筑运营顺序, 收缩建筑职业派工 as 执行收缩建筑派工 } from './建筑派工.ts'; // @inline
@@ -86,8 +86,10 @@ function 建筑公共物品(stat, 键, 物) {
   return 是聚落库存(stat, 键, 物) && Number.isFinite(物.数量) && 物.数量 > 0;
 }
 function 建筑匹配材料(stat, 键, 物, 料) {
-  if (!建筑公共物品(stat, 键, 物) || (物.单位 ?? '份') !== 料.单位) return false;
+  if (!建筑公共物品(stat, 键, 物)) return false;
   if (料.阶位 !== undefined && Number(物.阶位) !== 料.阶位) return false;
+  if (料.资源ID === '建材' && 物.分类 === '材料' && 资源归类(物) === '建材') return true;
+  if ((物.单位 ?? '份') !== 料.单位) return false;
   if (物.资源ID !== undefined) return 物.资源ID === 料.资源ID;
   return (
     物.资源ID === 料.资源ID ||

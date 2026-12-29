@@ -1,10 +1,51 @@
 type 搜刮界面服务 = { 查看: typeof 查看搜刮; 执行: typeof 执行搜刮; 补单: typeof 补搜刮清单; 修改分类: typeof 修改搜刮分类;
-  分类: typeof 执行搜刮分类; 确认地点: typeof 确认剧情地点 };
+  登记晶核: typeof 登记搜刮晶核; 分类: typeof 执行搜刮分类; 确认地点: typeof 确认剧情地点 };
 let 搜刮服务: 搜刮界面服务 | undefined;
 let 当前搜刮: ReturnType<typeof 查看搜刮> | undefined;
 let 搜刮提交中 = '';
 let 搜刮提示 = '';
 let 上次搜刮界面 = '';
+let 搜刮晶核编辑: { 来源: string; 物品: string; 票据: string } | undefined;
+
+const 可登记晶核来源 = ['非人', '人类已处理', '人类未处理', '特殊'];
+
+function 搜刮晶核票据键(票据: { 聊天: string; 楼层: number; 页: number; 正文: string }) {
+  return JSON.stringify([票据.聊天, 票据.楼层, 票据.页, 票据.正文]);
+}
+
+function 查找搜刮物品(来源: string, 编号: string) {
+  return 当前搜刮?.点.find(项 => 项.编号 === 来源)?.物品.find(物 => 物.编号 === 编号);
+}
+
+function 是申报晶核物品(物: 搜刮物品) {
+  return 物.分类状态 === '待选' && 物.申报分类 === '晶核';
+}
+
+function 是待补晶核物品(物: 搜刮物品) {
+  return 是申报晶核物品(物) && Boolean(搜刮晶核缺项(物));
+}
+
+function 是当前晶核编辑(来源: string, 物: 搜刮物品) {
+  const 票据 = 当前搜刮?.票据;
+  return Boolean(票据 && 搜刮晶核编辑?.票据 === 搜刮晶核票据键(票据) &&
+    搜刮晶核编辑.来源 === 来源 && 搜刮晶核编辑.物品 === 物.编号);
+}
+
+function 搜刮晶核草稿(来源: string, 物: 搜刮物品) {
+  const 票据 = 当前搜刮?.票据;
+  if (!票据) return undefined;
+  const 初值: Record<string, string> = {};
+  if (Number.isInteger(物.阶位) && 物.阶位! >= 1 && 物.阶位! <= 11) 初值.阶位 = String(物.阶位);
+  if (可登记晶核来源.includes(物.晶核来源 ?? '')) 初值.晶核来源 = 物.晶核来源!;
+  return 取界面草稿(票据, '晶核资料', JSON.stringify([来源, 物.编号]), 初值);
+}
+
+function 打开搜刮晶核编辑(来源: string, 编号: string) {
+  const 搜刮 = 当前搜刮, 物 = 查找搜刮物品(来源, 编号);
+  if (!搜刮?.票据 || !物 || 物.地面属性 || 物.分类状态 !== '待选' && 物.分类 !== '其他') return false;
+  搜刮晶核编辑 = { 来源, 物品: 编号, 票据: 搜刮晶核票据键(搜刮.票据) };
+  return true;
+}
 
 function 搜刮操作草稿() {
   return 当前搜刮?.票据 ? 取界面草稿(当前搜刮.票据, '搜刮操作') : undefined;
@@ -18,6 +59,8 @@ function 渲染搜刮面板(s: BattleMvuData['stat_data'] | undefined, 楼层: n
   const 面板 = 选('#loot');
   const 服务 = (globalThis as typeof globalThis & { 星陨之后_搜刮?: 搜刮界面服务 }).星陨之后_搜刮 ?? 搜刮服务;
   当前搜刮 = s && 楼层 >= 0 ? 服务?.查看(s, 楼层) : undefined;
+  if (搜刮晶核编辑 && (!当前搜刮?.票据 || 搜刮晶核编辑.票据 !== 搜刮晶核票据键(当前搜刮.票据) ||
+      !查找搜刮物品(搜刮晶核编辑.来源, 搜刮晶核编辑.物品))) 搜刮晶核编辑 = undefined;
   const 操作 = 搜刮操作草稿();
   搜刮提示 = 操作?.提示 ?? '';
   搜刮提交中 = 操作?.忙碌 || (当前搜刮?.待确认 ?? []).map(项 => 地点确认草稿(项.编号)?.忙碌).find(Boolean) || '';
@@ -53,27 +96,55 @@ function 搜刮图标(分类 = '其他') {
 }
 
 function 搜刮晶核缺项(物: 搜刮物品) {
-  if (!Number.isInteger(物.阶位) || 物.阶位! < 1 || 物.阶位! > 11) return '需先登记阶位（1–11）。';
-  if (!['非人', '人类已处理', '人类未处理', '特殊'].includes(物.晶核来源 ?? '')) return '需先登记已知来源（非人、人类已处理、人类未处理或特殊）。';
-  return '';
+  const 缺项: string[] = [];
+  if (!Number.isInteger(物.阶位) || 物.阶位! < 1 || 物.阶位! > 11) 缺项.push('阶位');
+  if (!可登记晶核来源.includes(物.晶核来源 ?? '')) 缺项.push('来源');
+  return 缺项.join('和');
 }
 
 function 搜刮分类控件(来源: string, 物: 搜刮物品, 禁用: string) {
   if (物.分类状态 !== '待选' && 物.分类 !== '其他') return `<small>${esc(物.分类 || '')}</small>`;
-  const 缺晶核资料 = 搜刮晶核缺项(物);
+  const 编辑中 = 是当前晶核编辑(来源, 物);
+  const 待补晶核 = 是申报晶核物品(物);
+  const 缺项 = 搜刮晶核缺项(物);
   const 选项 = 库存分类.filter(分类 => 分类 !== '其他' && (物.数量 === 1 || !['武器', '防具', '饰品'].includes(分类)) &&
-    !(分类 === '晶核' && 缺晶核资料));
+    !(分类 === '晶核' && 物.地面属性));
+  const 当前 = 编辑中 ? '晶核' : 物.分类状态 === '待选' ? '' : '其他';
   return `<select data-loot-category data-loot-origin="${esc(来源)}" data-loot-entry="${esc(物.编号)}"
-    aria-label="更改${esc(物.名称 || 物.键)}的分类"${禁用}>${物.分类状态 === '待选' ? '<option value="" disabled selected>选择分类</option><option value="其他">其他</option>' : '<option value="其他" selected>其他</option>'}${
-      选项.map(分类 => `<option value="${esc(分类)}">${esc(分类)}</option>`).join('')}</select>${
-      缺晶核资料 ? `<small>晶核${esc(缺晶核资料)}请补全结构化搜刮清单后重试分类。</small>` : ''}`;
+    aria-label="更改${esc(物.名称 || 物.键)}的分类"${禁用}>${
+      物.分类状态 === '待选' ? `<option value="" disabled${当前 === '' ? ' selected' : ''}>选择分类</option>` : ''}${
+      编辑中 ? '<option value="晶核" selected>晶核</option>' : ''}<option value="其他"${当前 === '其他' ? ' selected' : ''}>其他</option>${
+      选项.filter(分类 => !(编辑中 && 分类 === '晶核')).map(分类 =>
+        `<option value="${esc(分类)}">${esc(分类)}</option>`).join('')}</select>${
+      待补晶核 ? `<small>${缺项 ? `晶核资料待补全：缺少${缺项}` : '晶核资料已完整，请核对并保存'}。 <button type="button" data-loot-crystal-edit
+        data-loot-origin="${esc(来源)}" data-loot-entry="${esc(物.编号)}"${禁用}>填写晶核资料</button></small>` : ''}`;
+}
+
+function 搜刮晶核表单(来源: string, 物: 搜刮物品, 禁用: string) {
+  if (!是当前晶核编辑(来源, 物)) return '';
+  const 草稿 = 搜刮晶核草稿(来源, 物);
+  if (!草稿) return '';
+  const 字段 = 草稿.原值.字段, 锁定 = 禁用 ? ' disabled' : '';
+  const 名称 = esc(物.名称 || 物.键);
+  const 形状 = JSON.stringify([来源, 物.编号, 禁用]);
+  return `<form class="loot-crystal" data-loot-crystal="${esc(来源)}" data-loot-crystal-item="${esc(物.编号)}"
+    data-ui-draft="${esc(草稿.编号)}" data-ui-shape="${esc(形状)}" aria-label="填写${名称}的晶核资料">
+    <label>阶位 <input name="阶位" type="number" inputmode="numeric" min="1" max="11" step="1" required
+      aria-label="${名称}的晶核阶位" value="${esc(字段.阶位 ?? '')}"${锁定}></label>
+    <label>晶核来源 <select name="晶核来源" required aria-label="${名称}的晶核来源"${锁定}>
+      <option value="" disabled${!字段.晶核来源 ? ' selected' : ''}>选择来源</option>${
+        可登记晶核来源.map(项 => `<option value="${esc(项)}"${字段.晶核来源 === 项 ? ' selected' : ''}>${esc(项)}</option>`).join('')}
+    </select></label>
+    <button type="submit"${锁定}>保存晶核资料</button>
+    <button type="button" data-loot-crystal-cancel data-loot-origin="${esc(来源)}" data-loot-entry="${esc(物.编号)}"${锁定}>取消</button>
+  </form>`;
 }
 
 function 当前搜刮面板内容() {
   const 搜刮 = 当前搜刮;
   const 待确认 = 搜刮?.待确认 ?? [];
   if (!搜刮?.票据 || !搜刮.点.length && !待确认.length && !搜刮.结果?.提示.length && !搜刮提示) return '';
-  const 待选数 = 搜刮.点.reduce((和, 源) => 和 + 源.物品.filter(物 => 物.分类状态 === '待选').length, 0);
+  const 待选数 = 搜刮.点.reduce((和, 源) => 和 + 源.物品.filter(物 => 物.分类状态 === '待选' && !是待补晶核物品(物)).length, 0);
   const 可领取 = 搜刮.点.some(源 => 源.物品.some(物 => 物.分类状态 !== '待选'));
   const 禁用 = 搜刮.禁用 || 搜刮提交中 ? ' disabled' : '';
   const 地点 = 待确认.map(项 => {
@@ -95,7 +166,7 @@ function 当前搜刮面板内容() {
     <section class="loot-source"><header class="loot-source-head"><h3>${esc(源.名称)}</h3>${源.风险 ? `<span class="loot-risk">风险 · ${esc(源.风险)}</span>` : ''}</header>
     ${源.物品.map(物 => `<div class="loot-item">
       ${搜刮图标(物.分类)}
-      <div class="loot-name"><b>${esc(物.名称 || 物.键)}</b>${搜刮分类控件(源.编号, 物, 搜刮.分类中 && 物.分类状态 === '待选' ? ' disabled' : 禁用)}</div>
+      <div class="loot-name"><b>${esc(物.名称 || 物.键)}</b>${搜刮分类控件(源.编号, 物, 搜刮.分类中 && 物.分类状态 === '待选' ? ' disabled' : 禁用)}${搜刮晶核表单(源.编号, 物, 禁用)}</div>
       <div class="loot-stats"><span>单件 ${千克文本(物品重量克(物.重量))}</span><span>剩 ${物.数量 - 物.已取}${esc(物.单位 || '件')}</span></div>
       <button type="button" data-loot-source="${esc(源.编号)}" data-loot-item="${esc(物.编号)}"
         aria-label="收取一件${esc(物.名称 || 物.键)}"${物.分类状态 === '待选' ? ' disabled' : 禁用}>+1</button></div>`).join('')}</section>`).join('');
@@ -112,9 +183,37 @@ function 挂搜刮面板(渲染: () => void, 就绪: () => void = 渲染, 等待
     就绪();
   }).catch(error => console.warn('[星陨之后·搜刮] 服务连接失败', error));
   选('#loot').addEventListener('submit', async (e: Event) => {
-    const 表单 = (e.target as Element).closest<HTMLFormElement>('[data-location-confirm]');
     const 搜刮 = 当前搜刮;
     const 服务 = (globalThis as typeof globalThis & { 星陨之后_搜刮?: 搜刮界面服务 }).星陨之后_搜刮 ?? 搜刮服务;
+    const 晶核表单 = (e.target as Element).closest<HTMLFormElement>('[data-loot-crystal]');
+    if (晶核表单?.dataset.lootCrystal) {
+      e.preventDefault();
+      const { lootCrystal, lootCrystalItem } = 晶核表单.dataset;
+      const 物品 = lootCrystal && lootCrystalItem ? 查找搜刮物品(lootCrystal, lootCrystalItem) : undefined;
+      const 操作草稿 = 搜刮操作草稿();
+      const 晶核草稿 = 物品 && lootCrystal ? 搜刮晶核草稿(lootCrystal, 物品) : undefined;
+      if (!lootCrystal || !lootCrystalItem || !搜刮?.票据 || 搜刮.禁用 || 搜刮提交中 || !服务 || !物品 || !操作草稿 || !晶核草稿) return;
+      const 提交数据 = new FormData(晶核表单);
+      const 阶位 = String(提交数据.get('阶位') ?? '').trim(), 晶核来源 = String(提交数据.get('晶核来源') ?? '').trim();
+      晶核草稿.原值.字段.阶位 = 阶位;
+      晶核草稿.原值.字段.晶核来源 = 晶核来源;
+      const 请求 = 开始界面草稿请求(操作草稿, '正在登记晶核资料…');
+      if (请求 === undefined) return;
+      const 恢复焦点 = 记界面草稿焦点(选('#loot'));
+      搜刮提交中 = 操作草稿.忙碌;
+      渲染();
+      try {
+        await 服务.登记晶核(搜刮.票据, 搜刮.指纹, { 来源: lootCrystal, 物品: lootCrystalItem },
+          { 阶位: Number(阶位), 晶核来源 });
+        完成界面草稿请求(操作草稿, 请求, '已登记晶核资料，可领取。');
+        if (搜刮晶核编辑?.票据 === 搜刮晶核票据键(搜刮.票据) && 搜刮晶核编辑.来源 === lootCrystal &&
+            搜刮晶核编辑.物品 === lootCrystalItem) 搜刮晶核编辑 = undefined;
+      } catch (error) {
+        完成界面草稿请求(操作草稿, 请求, (error as Error)?.message || '晶核资料登记失败。');
+      } finally { 渲染(); 恢复焦点(); }
+      return;
+    }
+    const 表单 = (e.target as Element).closest<HTMLFormElement>('[data-location-confirm]');
     if (!表单) return;
     e.preventDefault();
     const 编号 = 表单.dataset.locationConfirm;
@@ -143,12 +242,17 @@ function 挂搜刮面板(渲染: () => void, 就绪: () => void = 渲染, 等待
     if (!选择框 || 选择框.disabled || !搜刮?.票据 || !服务 || 搜刮提交中) return;
     const { lootOrigin, lootEntry } = 选择框.dataset;
     if (!lootOrigin || !lootEntry || !选择框.value) return;
+    const 分类 = 选择框.value;
+    if (分类 === '晶核') {
+      if (打开搜刮晶核编辑(lootOrigin, lootEntry)) 渲染();
+      return;
+    }
+    搜刮晶核编辑 = undefined;
     const 草稿 = 搜刮操作草稿();
     if (!草稿) return;
     const 请求 = 开始界面草稿请求(草稿, '正在更改分类…');
     if (请求 === undefined) return;
     搜刮提交中 = 草稿.忙碌;
-    const 分类 = 选择框.value;
     渲染();
     try {
       await 服务.修改分类(搜刮.票据, 搜刮.指纹, { 来源: lootOrigin, 物品: lootEntry }, 分类);
@@ -157,11 +261,25 @@ function 挂搜刮面板(渲染: () => void, 就绪: () => void = 渲染, 等待
       完成界面草稿请求(草稿, 请求, (error as Error)?.message || '分类更改失败。');
     } finally { 渲染(); }
   });
+  选('#loot').addEventListener('click', (e: Event) => {
+    const 按钮 = (e.target as Element).closest<HTMLButtonElement>('[data-loot-crystal-edit], [data-loot-crystal-cancel]');
+    if (!按钮 || 按钮.disabled || !当前搜刮?.票据 || 当前搜刮.禁用 || 搜刮提交中) return;
+    const { lootOrigin, lootEntry } = 按钮.dataset;
+    if (!lootOrigin || !lootEntry) return;
+    if (按钮.hasAttribute('data-loot-crystal-cancel')) {
+      if (搜刮晶核编辑?.票据 === 搜刮晶核票据键(当前搜刮.票据) && 搜刮晶核编辑.来源 === lootOrigin &&
+          搜刮晶核编辑.物品 === lootEntry) 搜刮晶核编辑 = undefined;
+      渲染();
+      return;
+    }
+    if (打开搜刮晶核编辑(lootOrigin, lootEntry)) 渲染();
+  });
   选('#loot').addEventListener('click', async (e: Event) => {
     const 按钮 = (e.target as Element).closest<HTMLButtonElement>('[data-loot-source], [data-loot-all], [data-loot-recover], [data-loot-compatible], [data-loot-classify]');
     const 搜刮 = 当前搜刮;
     const 服务 = (globalThis as typeof globalThis & { 星陨之后_搜刮?: 搜刮界面服务 }).星陨之后_搜刮 ?? 搜刮服务;
     if (!按钮 || 按钮.disabled || !搜刮?.票据 || !服务 || 搜刮提交中) return;
+    搜刮晶核编辑 = undefined;
     const { lootSource, lootItem } = 按钮.dataset;
     const 选择 = lootSource && lootItem ? { 来源: lootSource, 物品: lootItem } : undefined;
     const 补单 = Object.hasOwn(按钮.dataset, 'lootRecover') || Object.hasOwn(按钮.dataset, 'lootCompatible');

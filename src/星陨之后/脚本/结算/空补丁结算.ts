@@ -79,6 +79,12 @@ function 空补丁落点(楼层: number) {
   return { 签名, 消息 };
 }
 
+function 可默认推进(前: 状态提示记录 | null, 回复: 状态提示记录 | undefined) {
+  return 前?.开局?.已完成 === true && 按分钟推进(前.世界, 默认推进分钟) !== undefined &&
+    回复?.role === 'assistant' && !回复.is_hidden && !回复.extra?.[战斗记录键] &&
+    !回复.extra?.[修炼楼层键] && !Mvu.isDuringExtraAnalysis() && !读取续写基准() && !玩家操作回执();
+}
+
 function 标记空补丁结算(变量: Record<string, unknown>, 原文: string) {
   if (!原文) return;
   const 落点 = 空补丁落点(getLastMessageId());

@@ -392,6 +392,7 @@ const 搜刮分类字段 = {
   分类批次: z.string().optional(),
   分类标识: z.string().optional(),
   分类已请求: z.boolean().optional(),
+  申报分类: z.enum(['晶核']).optional(),
 };
 const 物资变动项 = z.object({
   键: z.string().trim().min(1).max(100), 数量: z.number().int().min(1).max(999999999),
