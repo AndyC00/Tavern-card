@@ -101,13 +101,13 @@ let 技能服务, 当前技能界面, 当前技能行动者 = '', 当前技能�
       ${资料.选择 === '练习' ? `<label>练习招式<select data-skill-action="practice-choose">${资料.练技.map(项 =>
         `<option value="${esc(项.编号)}"${资料.练习招式 === 项.编号 ? ' selected' : ''}>${esc(项.名称)}${项.来源 === '拟态' ? '（拟态）' : ''} · ${esc(项.熟练.名称)} ${esc((项.熟练.经验 / 10).toFixed(1))} 点</option>`).join('')}</select></label>` : ''}
       ${资料.选择 === '练习' && 资料.固定训练.some(项 => 项.编号 === 资料.练习招式) ? `<div class="sub">${esc(资料.固定训练.find(项 => 项.编号 === 资料.练习招式).说明)} ${esc(资料.固定训练.find(项 => 项.编号 === 资料.练习招式).用途)}</div>` : ''}
-      ${资料.选择 === '急救' ? `<label>随身药品<select data-skill-action="aid-choose">${资料.药品.map(项 =>
+      ${资料.选择 === '急救' ? `<label>主角背包药品<select data-skill-action="aid-choose">${资料.药品.map(项 =>
         `<option value="${esc(项.键)}"${资料.急救药品 === 项.键 ? ' selected' : ''}>${esc(项.名称)} · 余 ${esc(项.数量)}</option>`).join('')}</select></label>` : ''}
-      ${资料.选择 === '净水' ? `<label>随身污染水<select data-skill-action="water-choose">${资料.污染水.map(项 =>
+      ${资料.选择 === '净水' ? `<label>主角背包污染水<select data-skill-action="water-choose">${资料.污染水.map(项 =>
         `<option value="${esc(项.键)}"${资料.净水原料 === 项.键 ? ' selected' : ''}>${esc(项.名称)} · 余 ${esc(项.数量)} ${esc(项.单位)}</option>`).join('')}</select></label>` : ''}
       <div class="sub">${esc(可用.find(项 => 项.类型 === 资料.选择)?.说明 || '当前觉醒系暂无可用的战外用途。')}</div>
       ${资料.选择 ? `<div class="sub">预计 ${esc(预览.分钟)} 分钟 · 灵气 ${esc(预览.灵气成本)} · 效果随 ${esc(资料.阶)} 阶成长（成长 ${esc(预览.等级)} 级）</div>
-      ${资料.选择 === '急救' ? `<div class="sub">消耗一份随身药品，回复 ${esc(预览.急救量)} 点生命；熟练：${esc(资料.固定训练.find(项 => 项.编号 === 'training.firstaid').熟练.名称)}。</div>` : ''}
+      ${资料.选择 === '急救' ? `<div class="sub">消耗一份主角背包药品，回复 ${esc(预览.急救量)} 点生命；熟练：${esc(资料.固定训练.find(项 => 项.编号 === 'training.firstaid').熟练.名称)}。</div>` : ''}
       ${资料.选择 === '净化' && 预览.净化量 > 0 ? `<div class="sub">清除 ${esc(预览.净化量)} 点感染，预计剩余 ${esc(Math.max(0, 资料.感染度 - 预览.净化量))} 点。</div>` : ''}
       ${资料.选择 === '净化' && 预览.压制感染 ? `<div class="sub">本次不降低感染，只压制下一次跨日恶化；结算消耗后不可叠加。</div>` : ''}
       ${预览.原因?.length ? `<div class="sub">${esc(预览.原因.join(' '))}</div>` : `<div class="sub">执行后会推进游戏时间并结算食水消耗。</div>`}

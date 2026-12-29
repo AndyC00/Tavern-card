@@ -52,7 +52,7 @@ function 背包药品区(s: BattleMvuData['stat_data']) {
   const 限制 = 禁用 || 当前食水?.药品限制;
   const 行 = 药品.map(([键, 物]) => {
     const 恢复 = 可用.get(键)?.可恢复 ?? 0;
-    const 来源 = 物.归属 === '队伍' ? '队伍随身' : 物.位置 || '随身';
+    const 来源 = 物.位置 || '主角背包';
     const 按钮 = `<span class="q">${esc(来源)}</span><button type="button" data-xingyun-medicine="${esc(键)}" ${限制 || 恢复 <= 0 ? 'disabled' : ''}>使用 1${esc(物.单位 || '份')}${恢复 > 0 ? '（+' + 恢复 + ' 生命）' : ''}</button>`;
     return 背包物品行(键, 物, 按钮);
   });

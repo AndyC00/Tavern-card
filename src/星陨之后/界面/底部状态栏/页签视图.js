@@ -61,8 +61,7 @@ if (觉醒.length) h += `<div class="sec"><details data-module="技能" ${展开
   const 背包物品 = s => {
     const 主角 = s.全局?.当前路线;
     if (!主角 || 主角 === '待选择') return [];
-    return Object.entries(s.物资?.库存 ?? {}).filter(([键, 物品]) => 可用库存(物品)
-      && (物品.归属 === 主角 || 随身位置(物品.位置)) && !是聚落库存(s, 键, 物品));
+    return Object.entries(s.物资?.库存 ?? {}).filter(([键, 物品]) => 主角背包物品(s, 键, 物品));
   };
   const 背包物品行 = (k, it, 操作 = '') =>
     `<div class="item item-transfer"><span class="n q-${esc(it.品质)}">${esc(it.名称 || k)}</span><span class="q">${esc(it.分类)}${num(it.阶位) ? '·' + it.阶位 + '阶' : ''}${it.品质 && it.品质 !== '无' ? '·' + esc(it.品质) : ''}${num(it.耐久, 100) < 100 ? '·耐久' + it.耐久 : ''}</span><span class="d">${esc(it.说明 || '')}</span><span class="c">×${num(it.数量)}${esc(it.单位 || '')} · ${千克文本(物品重量克(it.重量))}/件</span>${操作}${物资转移按钮(k, it.名称 || k, '入库')}</div>`;

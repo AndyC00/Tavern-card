@@ -1799,7 +1799,32 @@ test('失手或改换普攻会断连，错误前置不增伤', () => {
   assert.equal(错前置.战报.find(步 => 步.行动者 === '主角').连携, undefined);
 });
 
-test('战外技能可选择同场可行动的同行队友，个人池与随身药品不串用', async () => {
+test('同行水系技能从主角背包净水，产物与凝水归主角，负重失败不消耗', () => {
+  const s = 状态();
+  s.人物.同伴 = structuredClone(s.人物[主]);
+  Object.assign(s.人物.同伴, { 状态: '同行', 位置: '山河基地' });
+  Object.assign(s.人物.同伴.实力, { 阶位: 2, 主异能: { 系别ID: 'water', 品级: 'D' } });
+  s.人物.同伴.能力池 = { ...开局阶位数值(2).池 };
+  s.物资.库存 = { 浊水: { 名称: '浊水', 分类: '饮水', 归属: 主, 位置: '随身', 污染: true, 数量: 2, 重量: 0.5 } };
+  const env = 环境(s), 查 = env.api.技能外勤查看(s, env.楼.length - 1, '同伴');
+  assert.equal(查.可净水[0].键, '浊水');
+  const 预 = env.api.技能外勤预览(s, 查.票据, '净水', '浊水', '同伴');
+  assert.equal(预.原因.length, 0, JSON.stringify(预.原因));
+  const 后 = env.api.技能外勤计算(s, '净水', 预);
+  assert.equal(后.物资.库存.浊水.数量, 1);
+  const 净水 = Object.values(后.物资.库存).find(物 => 物.名称 === '净水');
+  assert.equal(净水.归属, 主);
+  assert.equal(s.物资.库存.浊水.数量, 2);
+  const 凝预 = env.api.技能外勤预览(s, 查.票据, '凝水', '', '同伴');
+  const 凝后 = env.api.技能外勤计算(s, '凝水', 凝预);
+  assert.equal(Object.values(凝后.物资.库存).find(物 => 物.名称 === '凝水').归属, 主);
+  s.物资.库存.重物 = { 名称: '重物', 分类: '材料', 归属: 主, 位置: '随身', 数量: 1, 重量: 100 };
+  const 前 = structuredClone(s);
+  assert.throws(() => env.api.技能外勤计算(s, '凝水', 凝预), /载重不足/);
+  assert.deepEqual(s, 前);
+});
+
+test('战外技能可选择同场可行动的同行队友，个人池独立且药品来自主角背包', async () => {
   const s = 状态(), 人 = s.人物[主];
   Object.assign(人.实力, { 阶位: 2, 主异能: { 名称: '烈焰', 品级: 'D', 系别: '元素', 小系: '火', 系别ID: 'fire' } });
   Object.assign(人.能力池, { 生命: 70, 生命上限: 120, 灵气值: 40, 体力: 60 });
@@ -1818,7 +1843,7 @@ test('战外技能可选择同场可行动的同行队友，个人池与随身�
   assert.equal([...首.行动者名单].join(','), [主, '同伴'].join(','));
   assert.equal(首.名, '同伴');
   assert.equal(首.系, '治愈');
-  assert.equal(首.可急救.map(项 => 项.键).join(','), '队药');
+  assert.equal(首.可急救.map(项 => 项.键).join(','), '主药');
   assert.ok(首.可练习.some(项 => 项.编号 === 'heal.close'));
   assert.equal(首.可练习.some(项 => 项.编号 === 'fire.ball'), false);
   队友.状态 = '在聚落';

@@ -40,6 +40,20 @@ function 个人装备(库存: Record<string, 装备库存项>, 名: string, 键:
     物.归属 === 名 && 随身位置(物.位置) && 装备件数(物) > 0) return 物;
 }
 
+function 背包可穿装备(s: 战斗资料, 键: string, 分类?: 装备分类) {
+  const 物 = s.物资?.库存?.[键];
+  if (主角闲置物品(s, 键, 物) && 物品装备分类(物.分类) && (!分类 || 物.分类 === 分类) && 装备件数(物) > 0) return 物;
+}
+
+function 统一随身归属(s: 战斗资料) {
+  const 主角 = 当前主角(s);
+  if (!s.人物?.[主角]) return;
+  const 已装 = new Set(Object.entries<战斗资料>(s.人物).flatMap(([名, 人]) => 读取装备槽(人, 名, s.物资?.库存 ?? {}).map(项 => 项.键)));
+  for (const [键, 物] of Object.entries<装备库存项>(s.物资?.库存 ?? {})) {
+    if (可用库存(物) && 随身位置(物.位置) && !是聚落库存(s, 键, 物) && !已装.has(键)) 物.归属 = 主角;
+  }
+}
+
 function 读取装备槽(人物: 战斗资料, 名: string, 库存: Record<string, 装备库存项>) {
   const 已用 = new Set<string>();
   return 装备槽位.flatMap(槽位 => {

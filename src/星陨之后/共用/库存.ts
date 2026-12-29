@@ -11,7 +11,7 @@ type 库存条目 = {
 type 库存状态 = {
   全局?: { 当前路线?: string };
   聚落?: { 名称?: string };
-  人物?: Record<string, { 实力?: { 阶位?: number } }>;
+  人物?: Record<string, { 实力?: { 阶位?: number }; 装备?: Record<string, string> }>;
   物资?: { 库存?: Record<string, 库存条目> };
 };
 
@@ -35,6 +35,19 @@ export const 可用库存 = (物品: unknown): 物品 is 库存条目 =>
   Boolean(物品 && typeof 物品 === 'object' && !Array.isArray(物品) && (物品 as 库存条目).位置 !== '遗失');
 
 export const 随身位置 = (位置?: string) => /随身|已装备|空间储物/.test(位置 ?? '');
+
+export function 物品已穿戴(状态: 库存状态, 键: string, 物品: 库存条目) {
+  return 物品.位置 === '已装备' || Object.values(状态.人物 ?? {}).some(人 => Object.values(人.装备 ?? {}).includes(键));
+}
+
+export function 主角背包物品(状态: 库存状态, 键: string, 物品: unknown): 物品 is 库存条目 {
+  return 可用库存(物品) && Boolean(状态.全局?.当前路线) && 物品.归属 === 状态.全局?.当前路线 &&
+    随身位置(物品.位置) && !是聚落库存(状态, 键, 物品);
+}
+
+export function 主角闲置物品(状态: 库存状态, 键: string, 物品: unknown): 物品 is 库存条目 {
+  return 主角背包物品(状态, 键, 物品) && !物品已穿戴(状态, 键, 物品);
+}
 
 export function 是聚落库存(状态: 库存状态, 键: string, 物品: 库存条目) {
   if (!可用库存(物品)) return false;

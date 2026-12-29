@@ -58,7 +58,7 @@ function 应用物资条款(s: 状态提示记录, 条款: 物资条款) {
   const 验证物键 = (键: string) => typeof 键 === 'string' && 键.trim() && !['__proto__', 'constructor', 'prototype'].includes(键);
   const 看物 = (键: string) => Object.hasOwn(库, 键) ? 库[键] : undefined;
   const 可用 = (键: string, 物: 状态提示记录) => 可用库存(物) &&
-    (是聚落库存(s, 键, 物) ? 能用仓库 : 物.归属 === 主 && 随身位置(物.位置));
+    (是聚落库存(s, 键, 物) ? 能用仓库 : 主角背包物品(s, 键, 物));
   for (const { 键, 数量 } of 条款.给出) {
     const 物 = 看物(键);
     if (!验证物键(键) || !Number.isSafeInteger(数量) || 数量 <= 0 || !可用(键, 物) || num(物.数量) < 数量) {
@@ -217,6 +217,7 @@ function 保护无条款交易(s: 状态提示记录, 前: 状态提示记录, �
 }
 
 function 结算物资操作(s: 状态提示记录, 前: 状态提示记录 | null, 通报: string[], 顺序: string[], 搜刮时点?: 搜刮时点, 剧情地点?: 剧情地点记录) {
+  保护装备状态(s, 前 ?? undefined);
   if (!前?.开局?.已完成) {
     if (s.记录) {
       delete s.记录.搜刮反馈;

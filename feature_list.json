@@ -3,6 +3,51 @@
   "project": "星陨之后",
   "features": [
     {
+      "id": "CARD-SINGLE-BAG-EQUIPMENT",
+      "name": "主角统一背包与同行队友装备管理",
+      "description": "仅面向新开局维护主角背包，队友保留穿戴装备，同行换装从主角背包取用和归还。",
+      "status": "awaiting_manual",
+      "scope": [
+        "src/星陨之后",
+        "qa/星陨之后",
+        "feature_list.json",
+        "DECISIONS.md",
+        "PROGRESS.md",
+        "session-handoff.md"
+      ],
+      "dependencies": [],
+      "acceptance": [
+        "主角与同场同行队友可从主角背包穿戴、替换和卸下装备，穿戴归属与战斗效果正确。",
+        "取消其他人物及队伍的闲置背包，食水、口粮、技能和仓库操作统一使用主角背包。",
+        "卸装超重时原子拒绝，等重替换成功；对应测试和完整检查通过，同版 PNG 通过真实宿主验收。"
+      ],
+      "required_gates": [
+        "local",
+        "host"
+      ],
+      "evidence": [
+        {
+          "gate": "local",
+          "command": "pnpm.cmd check：Harness 28 项、逻辑709/709、正式PNG检查、QA自检30/30、素材91/91及git diff --check通过；日志qa-local/single-bag-check.log。",
+          "result": "PASS",
+          "record": "qa/星陨之后/统一背包与装备.md"
+        },
+        {
+          "gate": "browser",
+          "command": "CHROME_BIN 指定本机 Chrome 后 node qa/星陨之后/host/status-browser.mjs：通用状态栏5种挂载和故障模式通过，仅为隔离Chromium回归。",
+          "result": "PASS",
+          "record": "qa/星陨之后/统一背包与装备.md"
+        },
+        {
+          "gate": "host",
+          "command": "同版正式 PNG 在指定专用 TauriTavern 的统一背包与队友换装验收，缺少指定资料未执行。",
+          "result": "NOT_RUN",
+          "record": "qa/星陨之后/统一背包与装备.md"
+        }
+      ],
+      "next_step": "本地实现与检查已完成；用 SHA-256 2959db449420daf8560fc387432bbeee1a913da9806a85e77066667071b94300 的同版 PNG 在指定 TauriTavern 专用资料验证换装、负重、食水及重开保存，未验收不标 done。"
+    },
+    {
       "id": "CARD-MVU-SINGLE-WRITER",
       "name": "MVU剧情与变量职责隔离及双更新诊断",
       "description": "按批准的安全降级分支隔离写入指令；来源门槛不足时保留原生命令并告警，不冒充强制自动防重。",
