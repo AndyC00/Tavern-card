@@ -3,6 +3,22 @@
   "project": "星陨之后",
   "features": [
     {
+      "id": "CARD-BASE-DEMOLITION",
+      "name": "建筑二级确认拆除与材料返还",
+      "description": "详情拆除入口、按累计造价与耐久返还、关联工程取消、拆后仓容及灵能塔绑定限制，等待同版真实宿主验收。",
+      "status": "awaiting_manual",
+      "scope": ["src/星陨之后", "qa/星陨之后/建筑验收.md", "qa/星陨之后/host"],
+      "dependencies": [],
+      "acceptance": ["手机与桌面详情二级确认后立即拆除，仅影响目标实例。", "按累计各级配方及耐久返还建材晶核，关联工程独立退款，整笔校验仓容并释放人手。", "工事镜像、前置提示、绑定限制及防重复正确，本地与同版专用宿主验收。"],
+      "required_gates": ["local", "browser", "host"],
+      "evidence": [
+        {"gate":"local","command":"pnpm.cmd check；逻辑785/785、QA24/24、素材91/91通过；qa-local/demolition-check.log","result":"PASS","record":"qa/星陨之后/建筑验收.md"},
+        {"gate":"browser","command":"CHROME_BIN=C:/Program Files/Google/Chrome/Application/chrome.exe 后运行 pnpm.cmd qa:base；完整基地浏览器通过，日志 qa-local/demolition-browser.log","result":"PASS","record":"qa/星陨之后/建筑验收.md"},
+        {"gate":"host","command":"同版 PNG 在指定专用 TauriTavern 验证拆除、保存、跨日及模型承接","result":"NOT_RUN","record":"qa/星陨之后/建筑验收.md"}
+      ],
+      "next_step": "指定专用 TauriTavern 资料，按建筑验收完成同版 PNG 拆除、退款、重开、跨日和模型承接人工验收。"
+    },
+    {
       "id": "CARD-DESIRE-CULTIVATION",
       "name": "欲系身体事件修为与普通女性首醒",
       "description": "可信身体事件触发女性修为、成对部位补差、九系F首醒和下一剧情楼定性提示。",

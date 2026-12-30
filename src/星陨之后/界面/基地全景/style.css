@@ -135,6 +135,10 @@ section {
   border-color: #b46643;
   color: #88452e;
 }
+button.danger {
+  color: #8d3030;
+  border-color: #b66b62;
+}
 .base-app {
   display: flex;
   flex-direction: column;

@@ -85,7 +85,9 @@ try {
         },
       ],
       getVariables: options =>
-        options.type === 'message' && options.message_id === floor ? structuredClone(variables) : {},
+        options.type === 'message' && options.message_id === floor ? structuredClone(variables)
+          : options.type === 'message' && options.message_id === 0
+            ? { stat_data: { 开局: { 已完成: true }, 全局: { 结构版本: 2 } } } : {},
       replaceVariables: (value, options) => {
         if (options.type !== 'message' || options.message_id !== floor)
           throw Error('Fixture write targeted the wrong realm/floor');

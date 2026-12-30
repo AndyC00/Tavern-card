@@ -136,8 +136,10 @@ try {
           system.研究点 = 50;
           system.远端绑定 = ['失联旧站'];
           state.聚落.攻城 = { 下次兽潮日: 451 };
-          if (mode === 'project')
+          if (mode === 'project') {
             state = 提交建筑操作(state, { 类型: '建造', 蓝图ID: 'rain', 人数: 3, 职业派工: { 空闲: 3 } }).新状态;
+            state.物资.库存.水 = { 名称: '水', 资源ID: '水', 分类: '饮水', 归属: '聚落', 位置: '仓库', 数量: 24, 单位: '份' };
+          }
           if (['prerequisite-low', 'prerequisite-project'].includes(mode)) {
             system.实例['建筑-6'] = {
               ID: '建筑-6',
@@ -156,10 +158,11 @@ try {
               state = upgrade.新状态;
             }
           }
-          if (mode === 'storage-fit') state.物资.库存.材.数量 = 180;
-          if (mode === 'storage-risk') state.物资.库存.材.数量 = 190;
+          if (mode === 'storage-fit') state.物资.库存.材.数量 = 480;
+          if (mode === 'demolition') state.物资.库存.材.数量 = 100;
+          if (mode === 'storage-risk') state.物资.库存.材.数量 = 490;
           if (mode === 'ledger') {
-            state.物资.库存.材.数量 = 200;
+            state.物资.库存.材.数量 = 500;
             system.待领产出.食物 = { 资源ID: '食物', 名称: '食物', 数量: 12, 单位: '份' };
             system.操作记录 = Array.from({ length: 45 }, (_, i) => ({
               天数: i + 1,
@@ -282,6 +285,35 @@ try {
   result = await commit('修缮');
   assert.equal(Object.values(result.state.聚落.建筑系统.工程)[0].类型, '修缮');
   checks.push('damaged facility repair opens a real repair project');
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await reset('demolition');
+    await facility(1);
+    assert.equal(await button('再建一座').count(), 0);
+    await page.locator('.detail-panel').getByRole('button', { name: '拆除', exact: true }).click();
+    await button('确认拆除').waitFor();
+    await page.getByRole('heading', { name: '拆除影响', exact: true }).waitFor();
+    await mkdir(resolve('qa-local/base-panorama'), { recursive: true });
+    await page.screenshot({ path: resolve(`qa-local/base-panorama/demolition-${width}.png`) });
+    assert.ok((await page.evaluate(() => qa.read())).state.聚落.建筑系统.实例['建筑-1']);
+    await button('返回').click();
+    assert.equal((await page.evaluate(() => qa.read())).actions.length, 0);
+    await facility(1);
+    await page.locator('.detail-panel').getByRole('button', { name: '拆除', exact: true }).click();
+    result = await commit('拆除');
+    assert.equal(result.state.聚落.建筑系统.实例['建筑-1'], undefined);
+    assert.equal(Object.keys(result.state.聚落.建筑系统.实例).length, 4);
+    assert.equal(result.actions.filter(x => x.类型 === '拆除').length, 1);
+    assert.equal(Object.values(result.state.物资.库存).reduce((n, x) => n + x.数量, 0), 112);
+    await reset();
+    await facility(1);
+    await page.locator('.detail-panel').getByRole('button', { name: '拆除', exact: true }).click();
+    await page.getByRole('alert').filter({ hasText: '超出' }).waitFor();
+    assert.equal(await button('确认拆除').isDisabled(), true);
+    assert.ok((await page.evaluate(() => qa.read())).state.聚落.建筑系统.实例['建筑-1']);
+  }
+  await page.setViewportSize({ width: 1280, height: 900 });
+  checks.push('desktop and narrow viewport demolition require confirmation, cancellation preserves state, full storage blocks removal');
   for (const [control, action] of [
     ['暂停', '暂停'],
     ['优先级', '调序'],
@@ -313,7 +345,7 @@ try {
     if (action === '调序') assert.equal(projects[0].优先级, 4);
     if (action === '取消') {
       assert.equal(projects.length, 0);
-      // This fixture is already over its 200-unit warehouse capacity: refunds must be retained as pending, not lost.
+      // Stock exceeds the 500-unit base capacity so the entire refund must remain pending.
       const pendingMaterial = Object.values(result.state.聚落.建筑系统.待领产出)
         .filter(x => x.资源ID === '建材')
         .reduce((n, x) => n + x.数量, 0);
@@ -385,7 +417,7 @@ try {
   assert.match(await storage.innerText(), /预计下次跨日.*水 10 份/);
   assert.doesNotMatch(await storage.innerText(), /已满/);
   await reset('ledger');
-  assert.match(await storage.innerText(), /已满.*200.*200.*份/);
+  assert.match(await storage.innerText(), /已满.*500.*500.*份/);
   assert.match(await storage.innerText(), /当前待领.*食物 12 份/);
   await button('账目').click();
   assert.match(await page.locator('.ledger').getByLabel('仓容提醒').innerText(), /预计下次跨日.*水 20 份/);

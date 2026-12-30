@@ -49,7 +49,7 @@ function installService(scripts) {
   const project = 提交建筑操作(state, build);
   if (!project.成功) throw Error(project.原因);
   state = project.新状态;
-  if (location.search === '?full') state.物资.库存.建材.数量 = 240;
+  if (location.search === '?full') state.物资.库存.建材.数量 = 840;
 
   const commits = [];
   const previews = [];
@@ -283,6 +283,22 @@ async function checkMobile(page) {
   assert.equal(added[0].蓝图ID, 'rain');
   assert.equal(added[0].投入人数, 0);
   assert.deepEqual(added[0].职业派工, {});
+  await nav.getByRole('button', { name: '设施', exact: true }).tap();
+  const wall = dialog.locator('.management-row[data-row-id="建筑-3"]');
+  await wall.getByRole('button', { name: '详情', exact: true }).tap();
+  await dialog.getByRole('button', { name: '拆除', exact: true }).tap();
+  const demolish = dialog.getByRole('button', { name: '确认拆除', exact: true });
+  await demolish.waitFor();
+  await dialog.getByRole('heading', { name: '拆除影响', exact: true }).waitFor();
+  await onScreen(demolish, viewport, '确认拆除');
+  await page.screenshot({ path: `qa-local/base-panorama/demolition-phone-${viewport.width}.png` });
+  assert.ok((await page.evaluate(() => qa.state())).聚落.建筑系统.实例['建筑-3']);
+  await dialog.getByRole('button', { name: '取消', exact: true }).tap();
+  await wall.getByRole('button', { name: '详情', exact: true }).tap();
+  await dialog.getByRole('button', { name: '拆除', exact: true }).tap();
+  await demolish.tap();
+  await page.waitForFunction(() => !qa.state().聚落.建筑系统.实例['建筑-3']);
+  assert.equal((await page.evaluate(() => qa.state())).聚落.防御工事, '无');
   assert.deepEqual(errors, []);
 }
 
@@ -344,7 +360,7 @@ try {
     const dialog = page.locator('dialog[data-starfall-base]');
     const warning = dialog.getByLabel('仓容提醒');
     await fits(warning, { x: 0, y: 0, width: 320, height: 568 }, '营地仓容提醒');
-    assert.match(await warning.innerText(), /已满.*400.*400.*份/);
+    assert.match(await warning.innerText(), /已满.*1000.*1000.*份/);
     assert.match(await warning.innerText(), /预计下次跨日.*食物 12 份/);
     await dialog.locator('.base-nav').getByRole('button', { name: '账目', exact: true }).tap();
     assert.match(await dialog.locator('.ledger').getByLabel('仓容提醒').innerText(), /当前待领.*0 份/);

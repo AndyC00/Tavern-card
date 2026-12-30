@@ -398,6 +398,20 @@ function Quote({ value, action }: { value: RecordData; action: RecordData }) {
           仅按未完成人日比例向下取整退款，不保证全额；仓容不足的退款转入待领，不算可用库存。
         </p>
       )}
+      {value.拆除明细 && <section className="notice danger">
+        <h3>拆除影响</h3>
+        <p>{value.拆除明细.名称} Lv.{value.拆除明细.等级} · 耐久 {value.拆除明细.耐久}%</p>
+        <p>目标：{action.实例ID} · 累计造价：{formatMaterials(value.拆除明细.累计造价)}</p>
+        <p>建筑返还：{formatMaterials(value.拆除明细.建筑返还) || '无'}</p>
+        <p>工程退款：{formatMaterials(value.拆除明细.工程退款) || '无'}</p>
+        {value.拆除明细.关联工程.map((工: RecordData) => <p key={工.ID}>自动取消 {工.ID} · {工.类型} · {工.已完成人日}/{工.总人日} 人日</p>)}
+        <p>释放运营 {value.拆除明细.释放运营人数} 人、施工 {value.拆除明细.释放施工人数} 人。</p>
+        {Object.entries(value.拆除明细.拆除后仓储.容量).map(([单位, 容量]) => <p key={单位}>
+          仓容（{单位}）：{value.拆除明细.拆除前仓储.容量[单位]} → {String(容量)}；含退款库存 {value.拆除明细.拆除后仓储.已用[单位] ?? 0}
+        </p>)}
+        {!!value.拆除明细.受影响蓝图.length && <p>后续建造或升级前置受限：{value.拆除明细.受影响蓝图.join('、')}。已建和在建照常。</p>}
+        <p>确认后立即拆除，停止该建筑的后续产出与能力。重新建造需要材料和施工人日。</p>
+      </section>}
       {action.类型.includes('批量') && (
         <p className="notice danger">
           影响同型全部符合条件对象，不是当前页或搜索结果。运营/施工按稳定 ID
@@ -699,6 +713,7 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
   const field = (key: string, value: any) => setAction(old => (old ? { ...old, [key]: value } : old));
   const beginBuild = (id: string) => begin({ 类型: '建造', 蓝图ID: id, 数量: 1, 优先级: 0 });
   const back = () => {
+    if (action?.类型 === '拆除') { setAction(undefined); setQuote(undefined); }
     setEditing(false);
     setSelected(undefined);
     setSelectedProject(undefined);
@@ -773,7 +788,7 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
         setOutcome({ action: action!, revision: next.revision, quote: quote.result, before });
         scrollPositions.current[tab] = 0;
       } else setReceipt(
-        action!.类型 === '取消' || action!.类型 === '领取产出'
+        action!.类型 === '取消' || action!.类型 === '领取产出' || action!.类型 === '拆除'
           ? { tab: '账目' }
           : ['建造', '升级', '修缮', '批量升级', '施工派工', '批量施工派工', '暂停', '复工', '调序'].includes(
                 action!.类型,
@@ -785,6 +800,7 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
       if (parent?.action === action) setParent(undefined);
       setQuote(undefined);
       back();
+      if (action!.类型 === '拆除') { setSelected(undefined); setSelectedProject(undefined); }
       const facts = (Array.isArray(result.事实) ? result.事实.join('；') : result.事实) || '操作已完成。';
       if (!showOutcome) setNotice(resolved ? `${facts} 已移出当前「${nav.status}」列表。` : facts);
     } catch (error: any) {
@@ -1497,9 +1513,10 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
                       <button disabled={!!readonly} onClick={() => begin({ 类型: '修缮', 实例ID: current.id })}>
                         修缮
                       </button>
-                      <button onClick={() => beginBuild(current.blueprint)}>再建一座</button>
+                      <button className="danger" disabled={!!readonly} onClick={() => begin({ 类型: '拆除', 实例ID: current.id })}>拆除</button>
                     </div>
                   )}
+                  {relevantProject && <button className="danger" disabled={!!readonly} onClick={() => begin({ 类型: '拆除', 实例ID: current.id })}>拆除</button>}
                   {current.blueprint === 'research' && (
                     <section>
                       <h3>研究 · {view.能力?.研究点 ?? 0} 点</h3>
@@ -1590,7 +1607,7 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
                   {phone ? '取消' : '返回'}
                 </button>
                 <button
-                  className="primary"
+                  className={action?.类型 === '拆除' ? 'primary danger' : 'primary'}
                   data-base-confirm
                   aria-label={plan && action.类型 !== '建造' ? `确认${action.类型}` : undefined}
                   disabled={

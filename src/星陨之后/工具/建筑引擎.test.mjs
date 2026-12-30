@@ -48,6 +48,97 @@ test('25项双池、稳定ID与逐级有效配方', () => {
   };
   for (const blueprint of A.建筑蓝图表) visit(blueprint.ID);
 });
+test('拆除累计各级造价后按耐久取整，零耐久可拆，预览不写入', () => {
+  for (const 耐久 of [100, 75, 33, 0]) {
+    const s = 初始(), ID = 建成(s, 'warehouse', 3);
+    s.聚落.建筑系统.实例[ID].耐久 = 耐久;
+    const 原 = plain(s), 操作 = { 类型: '拆除', 实例ID: ID, 操作ID: `拆-${耐久}` };
+    const 预 = A.预览建筑决策(s, 操作);
+    assert.equal(预.可执行, true, 预.原因);
+    assert.deepEqual(s, 原);
+    const r = A.提交建筑操作(s, 操作);
+    assert.equal(r.成功, true, r.原因);
+    assert.equal(r.新状态.聚落.建筑系统.实例[ID], undefined);
+    assert.equal(读取聚落资源数量(r.新状态, '建材'), 120 + Math.floor(144 * 耐久 / 100));
+    assert.deepEqual(A.提交建筑操作(r.新状态, 操作).新状态, r.新状态);
+    assert.deepEqual(s, 原);
+  }
+});
+test('特殊建筑晶核独立累计折损，已竣工未生效也按实际等级退款', () => {
+  const s = 初始(), ID = 建成(s, 'tower', 2), 项 = s.聚落.建筑系统.实例[ID];
+  Object.assign(项, { 耐久: 75, 生效日: 1, 前等级: 1 });
+  const 预 = A.预览建筑操作(s, { 类型: '拆除', 实例ID: ID });
+  const 核 = [1, 2].map(级 => A.建筑等级配置('tower', 级).材料.find(x => x.资源ID === '晶核'));
+  assert.equal(预.退款.find(x => x.资源ID === '晶核').数量, Math.floor((核[0].数量 + 核[1].数量) * .75));
+  assert.equal(预.退款.find(x => x.资源ID === '晶核').阶位, 核[0].阶位);
+});
+test('拆除自动取消升级或修缮及暂停工程，独立退款释放人手且保留同名实例', () => {
+  for (const 类型 of ['升级', '修缮']) {
+    let s = 初始(), ID = 建成(s, 'warehouse', 2);
+    if (类型 === '修缮') Object.assign(s.聚落.建筑系统.实例[ID], { 耐久: 80, 状态: '损坏' });
+    s = 下单(s, { 类型, 实例ID: ID, 人数: 2, 职业派工: { 空闲: 2 } });
+    const 工 = Object.values(s.聚落.建筑系统.工程)[0];
+    工.已完成人日 = 工.总人日 / 2; 工.状态 = '暂停';
+    s.聚落.建筑系统.实例.另一座 = { ...s.聚落.建筑系统.实例[ID], ID: '另一座' };
+    const 库 = 读取聚落资源数量(s, '建材'), 原 = plain(s);
+    const r = A.提交建筑操作(s, { 类型: '拆除', 实例ID: ID });
+    assert.equal(r.成功, true, r.原因);
+    assert.deepEqual(s, 原);
+    assert.equal(Object.keys(r.新状态.聚落.建筑系统.工程).length, 0);
+    assert.equal(r.预览.拆除明细.释放施工人数, 2);
+    assert.equal(读取聚落资源数量(r.新状态, '建材'), 库 + Math.floor(72 * (类型 === '修缮' ? .8 : 1)) + Math.floor(工.已付材料[0].数量 / 2));
+    assert.deepEqual(r.新状态.聚落.建筑系统.实例.另一座, s.聚落.建筑系统.实例.另一座);
+  }
+});
+test('拆除后仓容含全部退款，满仓边界可拆，超容整笔拒绝不转待领', () => {
+  for (const 量 of [476, 477, 501]) {
+    const s = 初始(), ID = 建成(s, 'warehouse');
+    s.物资.库存.材.数量 = 量;
+    const 原 = plain(s), r = A.提交建筑操作(s, { 类型: '拆除', 实例ID: ID });
+    assert.equal(r.成功, 量 === 476);
+    if (!r.成功) { assert.deepEqual(r.新状态, 原); assert.match(r.原因, /超出/); }
+    assert.deepEqual(s, 原);
+    assert.deepEqual(r.新状态.聚落.建筑系统.待领产出, {});
+  }
+});
+test('拆工事清除兼容镜像，拆前置保留已建与工程，灵能塔绑定超限拒绝', () => {
+  let s = 初始(), ID = 建成(s, 'wall', 2);
+  s.聚落.防御工事 = '木质围栏'; s.聚落.工事耐久 = 100;
+  let r = A.提交建筑操作(s, { 类型: '拆除', 实例ID: ID });
+  assert.equal(r.成功, true, r.原因);
+  assert.equal(r.新状态.聚落.防御工事, '无'); assert.equal(r.新状态.聚落.工事耐久, 0);
+  s = 初始(); ID = 建成(s, 'warehouse'); 建成(s, 'workshop');
+  const 预 = A.预览建筑操作(s, { 类型: '拆除', 实例ID: ID });
+  assert.equal(预.可执行, true); assert.ok(预.拆除明细.受影响蓝图.length);
+  s = 初始(); ID = 建成(s, 'signal'); s.聚落.建筑系统.远端绑定 = ['北站'];
+  r = A.提交建筑操作(s, { 类型: '拆除', 实例ID: ID });
+  assert.equal(r.成功, false); assert.match(r.原因, /手动解绑/);
+  s.聚落.建筑系统.远端绑定 = [];
+  assert.equal(A.提交建筑操作(s, { 类型: '拆除', 实例ID: ID }).成功, true);
+});
+test('合并退款超容时升级工程及人员原样保留，晶核单位独立检查', () => {
+  let s = 初始(), ID = 建成(s, 'warehouse', 2);
+  s = 下单(s, { 类型: '升级', 实例ID: ID, 人数: 2, 职业派工: { 空闲: 2 } });
+  s.物资.库存.材.数量 = 400;
+  const 原 = plain(s), r = A.提交建筑操作(s, { 类型: '拆除', 实例ID: ID });
+  assert.equal(r.成功, false); assert.deepEqual(r.新状态, 原); assert.deepEqual(s, 原);
+  s = 初始(); ID = 建成(s, 'tower', 2);
+  A.建筑入料(s, { 资源ID: '晶核', 名称: '晶核', 阶位: 2, 单位: '枚', 数量: 500 });
+  const 核 = A.提交建筑操作(s, { 类型: '拆除', 实例ID: ID });
+  assert.equal(核.成功, false); assert.match(核.原因, /枚/);
+});
+test('拆除后不再跨日产出或保留设施镜像，未知目标拒绝', () => {
+  const s = 初始(), ID = 建成(s, 'rain', 1, 2);
+  A.同步建筑镜像(s);
+  assert.ok(s.聚落.设施[ID]);
+  const r = A.提交建筑操作(s, { 类型: '拆除', 实例ID: ID, 退款: [{ 数量: 999999 }] });
+  assert.equal(r.成功, true, r.原因);
+  assert.equal(r.新状态.聚落.设施[ID], undefined);
+  assert.equal(读取聚落资源数量(r.新状态, '建材'), 132);
+  const 后 = 跨日(r.新状态, 1);
+  assert.equal(读取聚落资源数量(后, '水'), 0);
+  assert.equal(A.提交建筑操作(后, { 类型: '拆除', 实例ID: ID }).成功, false);
+});
 test('12人日派4人三天，派6人两天；不改输入', () => {
   for (const [人数, 天] of [
     [4, 3],
