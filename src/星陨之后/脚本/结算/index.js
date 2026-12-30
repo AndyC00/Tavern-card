@@ -57,6 +57,7 @@ import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终
 // @include 玩家声明.ts
 // @include 开局补全结算.ts
 // @include 身体正文.ts
+// @include 欲系修为.ts
 // @include 身体记录.ts
 // @include 衣着记录.ts
 // @include 字段保护.js

@@ -17,7 +17,7 @@ function 环境() {
     SillyTavern: { getCurrentChatId: () => 'test' }, 人物输入正文: s => s,
     人物实际在场: (_s, 人) => 人.位置 === '甲地', 开局字段待补: () => false,
     人物场景地点: () => '甲地', 保存开局缺项: (s, 项) => { s.开局.待补全明细 = 项; },
-    生理: () => ({ 生理期: '受孕窗' }),
+    生理: () => ({ 生理期: '受孕窗' }), 结算欲系事件: () => {},
   };
   runInNewContext(工具 + stripTypeScriptTypes(正文源 + '\n' + 源) + '\nglobalThis.api = { 是身体记录申请, 过滤身体记录命令, 保护身体记录, 结算身体记录反馈 };', ctx);
   return ctx.api;

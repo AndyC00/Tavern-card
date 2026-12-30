@@ -534,6 +534,13 @@ const 记录 = object({
   身体记录回执: z.object({
     轮次: z.string(), 额度: z.record(z.string(), z.number().int().min(0).max(3)),
     近期: z.array(z.string()).max(64),
+    欲系修为: z.object({
+      女性: z.record(z.string(), z.object({
+        阶位: z.number(), 进度: z.number(), 主异能: z.record(z.string(), z.unknown()),
+        停修: z.boolean(), 待补: z.boolean(), 收益: z.number(), 接管: z.boolean().optional(), 校正: z.boolean().optional(), 首醒: z.record(z.string(), z.unknown()).optional(),
+      })),
+      对象: z.record(z.string(), z.number()), 分组: z.record(z.string(), z.number()),
+    }).optional(),
   }).optional().catch(undefined),              // 【脚本】续写共享额度，最近依据防重
   时间推进: z.object({
     分钟: z.number().int().min(0).max(1440 * 36600),

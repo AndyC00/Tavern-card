@@ -242,6 +242,7 @@ function 读取MVU提示(上限: number, 聊天: string, 类型: string, 需要�
     开局写入: 组.size ? [(开局 ? '本局首幕' : '开局遗留的补项，继续当前场景'), AI基地待生成 ? 基地开局生成提示(s) : '',
       ...[...组].map(([说明, 路径]) => '- ' + 说明 + ' → ' + 路径.join('、'))].join('\n') : '',
     通报,
+    成长: 欲系成长提示(s, 类型, 用户?.message_id ?? -1),
     世界动态,
     人物与支线: 人物?.正文 ?? '',
     玩家: 用户 && { 聊天, 楼层: 用户.message_id, 原文: 本轮输入 },
@@ -371,6 +372,8 @@ function 挂MVU状态提示() {
         !已有筛选 && (剧情推进 || 系统文本.some(文本 => 文本.includes(MVU提示标记.人物与支线))), dryRun,
         !有状态标记 && 系统文本.some(含聚落提示标记));
       const 替换 = 替换MVU提示(内容, 已有筛选, 有状态标记);
+      if (记录本轮参考 && 内容?.成长 && 系统文本.some(文 => 文.includes(正文职责标记) || 文.includes(剧情推进人物标记)) &&
+        !系统文本.some(文 => 文.includes('<星陨之后·修为变化承接>'))) chat.push({ role: 'system', content: 内容.成长 });
       let 已放入状态 = false;
       for (const 消息 of chat) {
         if (消息.role !== 'system') continue;
@@ -410,6 +413,8 @@ function 挂MVU状态提示() {
         ? 剔除纯文本历史变量(数据.prompt, getChatMessages(`0-${末}`))
         : 数据.prompt;
       数据.prompt = 换请求显示名(替换MVU提示(内容, 已有筛选, 有状态标记)(去除外置纪要(纯文本)), 内容?.改名);
+      if (记录本轮参考 && 内容?.成长 && (纯文本.includes(正文职责标记) || 纯文本.includes(剧情推进人物标记)) &&
+        !数据.prompt.includes('<星陨之后·修为变化承接>')) 数据.prompt += '\n' + 内容.成长;
       if (可记录参考(数据.dryRun) && !剧情推进 && 有状态标记 && 内容?.玩家 && !数据.prompt.includes(剧情参考标题)) {
         const 参考 = 记录剧情参考(内容.玩家, 内容.召回, 生成类型 === 'normal');
         if (参考) 数据.prompt += '\n\n' + 参考;

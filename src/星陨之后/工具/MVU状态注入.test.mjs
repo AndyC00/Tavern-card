@@ -72,6 +72,37 @@ function 环境(楼层) {
 
 const 正文快照 = 文本 => 文本.match(/<星陨之后·当前变量>[\s\S]+?<\/星陨之后·当前变量>/)?.[0];
 
+test('欲系成长只在下一楼剧情请求注入一次，纯文本及结构化兼容，更新侧和续写不提示', () => {
+  const s = 测试状态();
+  s.记录.身体记录回执 = { 轮次: JSON.stringify(['a', 2, 0]), 额度: {}, 近期: [], 欲系修为: {
+    女性: { 同行者: { 阶位: 0, 进度: 98, 收益: 6.5, 首醒: { 名称: '火' } } }, 对象: {}, 分组: {},
+  } };
+  const 楼 = [
+    { message_id: 0, role: 'assistant', message: '开局', 变量: s },
+    { message_id: 1, role: 'user', message: '继续' },
+    { message_id: 2, role: 'assistant', message: '已经发生', 变量: s },
+    { message_id: 3, role: 'user', message: '然后呢' },
+  ];
+  for (const 纯文 of [false, true]) {
+    const 环 = 环境(楼); 环.事件.get('commands')('normal', {}, false);
+    const 原 = 标记 + 条目(120) + 变量示例;
+    const 发 = 文 => {
+      if (纯文) { const d = { prompt: 文 }; 环.事件.get('text')(d); return d.prompt; }
+      return 环.发([{ role: 'system', content: [{ type: 'text', text: 文 }] }])
+        .flatMap(m => typeof m.content === 'string' ? [m.content] : m.content.map(x => x.text)).join('\n');
+    };
+    const 提示 = 发(原);
+    assert.match(提示, /同行者已正式觉醒为一阶火系觉醒者/);
+    assert.equal((提示.match(/<星陨之后·修为变化承接>/g) ?? []).length, 1);
+    assert.doesNotMatch(提示.match(/<星陨之后·修为变化承接>[\s\S]*?<\/星陨之后·修为变化承接>/)[0], /6.5|98/);
+    assert.doesNotMatch(发(条目(87) + 标记 + 变量示例), /<星陨之后·修为变化承接>/);
+    环.事件.get('commands')('continue', {}, false);
+    assert.doesNotMatch(发(原), /<星陨之后·修为变化承接>/);
+    环.事件.get('commands')('normal', { quiet_prompt: '测试' }, false);
+    assert.doesNotMatch(发(原), /<星陨之后·修为变化承接>/);
+  }
+});
+
 test('剧情职责按本次格式条件生效，更新标记保留且格式兼容同轮、独立、工具与结构化应答', () => {
   const 更新 = entries.filter(项 => 项.comment.includes('[mvu_update]'));
   assert.deepEqual(更新.map(项 => 项.id).sort((a, b) => a - b), [87, 88, 119, 121]);

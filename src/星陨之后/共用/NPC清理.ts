@@ -66,6 +66,11 @@ export function 清理NPC状态(s: NPC状态, 名: string): number {
     const 指向 = (文: string, 位: number) => { try { return JSON.parse(文)[位] === 名; } catch { return false; } };
     for (const 键 of Object.keys(执.额度)) if (指向(键, 0)) delete 执.额度[键];
     执.近期 = 执.近期.filter((文: string) => !指向(文, 2));
+    if (执.欲系修为) {
+      delete 执.欲系修为.女性[名];
+      delete 执.欲系修为.对象[名];
+      for (const 键 of Object.keys(执.欲系修为.分组)) if (指向(键, 0) || 指向(键, 1)) delete 执.欲系修为.分组[键];
+    }
   }
   // 本轮参考使用整个旧状态产生，删除后需重新计算。
   delete 记.剧情参考;

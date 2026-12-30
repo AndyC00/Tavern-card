@@ -21,6 +21,18 @@ export async function 验证身体计数同步(page, activate, close, ball) {
   await activate(phone.locator('#family-app'));
   await activate(phone.locator('#contact-strip [data-n="苏婉"]'));
   await 等计数([0, 2, 3, 4]);
+  const 修为行 = body.locator('[data-phone-action="cultivation"]');
+  assert.match(await 修为行.innerText(), /觉醒进度.*0%/s);
+  await page.evaluate(() => {
+    window.rows.at(-1).variables[0].stat_data.人物.苏婉.实力 = { 阶位: 0, 修炼进度: 98.5 };
+  });
+  await 修为行.getByText('98.5%', { exact: false }).waitFor();
+  await page.evaluate(() => {
+    window.rows.at(-1).variables[0].stat_data.人物.苏婉.实力 = { 阶位: 1, 修炼进度: 4.5,
+      主异能: { 名称: '火', 品级: 'F' } };
+  });
+  await 修为行.getByText('修炼进度', { exact: true }).waitFor();
+  await 修为行.getByText('4.5%', { exact: false }).waitFor();
   const 最近 = body.locator('[data-phone-action="recent"]');
   assert.match(await 最近.textContent(), /最近一次.*暂无记录/s);
   const 新记录 = '时间　第 8 天 22:35\n对象　陈明 <img src=x onerror=alert(1)>\n地点　二楼主卧';
@@ -55,6 +67,7 @@ export async function 验证身体计数同步(page, activate, close, ball) {
   assert.equal(await page.evaluate(() => window.__countNode.isConnected), true, '无变化的定时检查不能重绘');
   await page.evaluate(() => { window.rows.at(-1).variables[0].stat_data.人物.苏婉.身体记录.口腔 = 11; });
   await 等计数([11, 8, 9, 10]);
+  assert.match(await 修为行.innerText(), /修炼进度.*4.5%/s);
 
   await close();
   const 收起读取 = await page.evaluate(() => window.__phoneReads);

@@ -49,6 +49,8 @@ import { 物资所在场景, 同场同行队友 } from '../../共用/地点地�
       <div style="margin-top:8px">${情.与陆知行关系 && 情.与陆知行关系 !== '无' ? `<span class="pill">${esc(情.与陆知行关系)}${情.与陆知行关系公开 === false ? ' · 未公开' : 情.与陆知行关系公开 === true ? ' · 公开' : ''}</span>` : ''}
       <span class="pill gray">心爱之人：${esc(情.心爱之人 || '无')}</span><span class="pill gray">名分伴侣：${esc(情.名分伴侣 || '无')}</span></div></div>`;
     h += `<div class="section-row" data-phone-action="corruption"${改('情感')}><div class="lbl"><b>堕落</b><em style="color:var(--c-fall)">${num(情.堕落)}</em></div>${心条(情.堕落, 'var(--c-fall)')}</div>`;
+    const 修为 = Math.max(0, Math.min(100, num(人.实力?.修炼进度)));
+    h += `<div class="section-row" data-phone-action="cultivation"${改('实力')}><div class="lbl"><b>${num(人.实力?.阶位) > 0 ? '修炼进度' : '觉醒进度'}</b><em>${esc(修为 > 0 && 修为 < 0.01 ? '不足0.01' : 修为 < 100 && 修为.toFixed(2) === '100.00' ? '99.99' : Number(修为.toFixed(2)))}%</em></div>${心条(修为, 'var(--c-love)')}</div>`;
     const 他 = Object.entries(情.心上人 || {});
     h += `<div class="section-row"><div class="h-title">对他人的爱意</div>${他.length ? 他.map(([n, x]) => `<div class="other"${改('心上人', n)}><div class="lbl"><b>${esc(n)}<small>${esc(x.关系 || '')}${x.公开 ? ' · 公开' : ' · 未公开'}</small></b><span><em style="color:var(--c-love)">${num(x.爱意)}</em>${num(x.历史最高) > num(x.爱意) ? `<small>曾到 ${num(x.历史最高)}</small>` : ''}</span></div>${心条(x.爱意, 'var(--c-love)')}</div>`).join('') : '<div class="t-soft">心里还没有别人。</div>'}</div></div>`;
     h += `<div class="card"><div class="h-title">身体状态 · 累计</div><div class="counts">

@@ -3,6 +3,49 @@
   "project": "星陨之后",
   "features": [
     {
+      "id": "CARD-DESIRE-CULTIVATION",
+      "name": "欲系身体事件修为与普通女性首醒",
+      "description": "可信身体事件触发女性修为、成对部位补差、九系F首醒和下一剧情楼定性提示。",
+      "status": "awaiting_manual",
+      "scope": [
+        "src/星陨之后",
+        "qa/星陨之后/人物与界面.md"
+      ],
+      "dependencies": [],
+      "acceptance": [
+        "仅成功身体事件按可信欲系对象给女性发修为，阶差和契约按本楼基准锁定；阴道与无保护内射同对象取高，续写/节点共享并防重。",
+        "零阶满100自动升一阶保留溢出，无主异能等概率九系F，有预设保留原身份；资源仅投影容量不恢复已消耗存量，一阶以上满值遵循原突破。",
+        "下一剧情楼注入定性成长/首醒提示，普通/文本/结构化请求兼容，续写、更新解析、静默及后续楼不重复；女性手机显示觉醒或修炼进度。",
+        "专项、完整检查及同版PNG浏览器通过，指定专用TauriTavern观察未测时保持awaiting_manual。"
+      ],
+      "required_gates": [
+        "local",
+        "browser",
+        "host"
+      ],
+      "evidence": [
+        {
+          "gate": "local",
+          "command": "pnpm.cmd check；欲系修为/结算流程/MVU状态注入回归",
+          "result": "PASS",
+          "record": "qa/星陨之后/人物与界面.md"
+        },
+        {
+          "gate": "browser",
+          "command": "CHROME_BIN=本机Chrome node qa/星陨之后/host/phone-browser.mjs、status-browser.mjs、resource-browser.mjs",
+          "result": "PASS",
+          "record": "qa/星陨之后/人物与界面.md"
+        },
+        {
+          "gate": "host",
+          "command": "指定专用TauriTavern同版PNG验证欲系收益及下一轮自然回应",
+          "result": "NOT_RUN",
+          "record": "qa/星陨之后/人物与界面.md"
+        }
+      ],
+      "next_step": "在指定专用资料验证模型对象反馈、首醒、同楼显示与下一楼承接，保留当前玩家档。"
+    },
+    {
       "id": "HARNESS-005",
       "name": "面向后续开发精简 QA Harness",
       "description": "合并领域文档、退役人工签发工具、参数表本地生成，并校验引用与已有回归覆盖。",

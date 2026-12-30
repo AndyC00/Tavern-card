@@ -265,6 +265,7 @@
     结算人物数值(stat, 前);
     const 身体通报 = [...new Set(身体命令通报)];
     const 身体初始化 = 前?.开局?.已完成 ? 保护身体记录(stat, 前, 开局写入, 身体通报) : new Set();
+    if (前?.开局?.已完成) 准备欲系修为(stat, 前, 开局写入);
     const 身体反馈 = stat.记录?.身体记录反馈;
     if (stat.记录) delete stat.记录.身体记录反馈;
     const 身体正文 = 回复?.role === 'assistant' && !回复.is_hidden
@@ -285,12 +286,16 @@
     记录外出口粮(stat, 前);
     const 临界 = 同步生存临界(stat, 前);
     if (plain(前)) 恢复脚本战斗(stat, 前);
+    for (const [名, 女] of Object.entries(stat.记录?.身体记录回执?.欲系修为?.女性 ?? {})) {
+      if (女.接管) stat.人物[名].实力.阶位 = 前.人物[名].实力.阶位;
+    }
     应用剧情阶位变化(stat, 前);
     保护装备状态(stat, 前);
     结算玩家声明(stat, 前);
     if (行程分段) 结算行程(stat, 前, 行程, 目标时钟, 节点, 跳时通报, 身体上下文);
     else if (分段) 结算时间节点(stat, 前, 目标时钟, 节点, 跳时通报, 身体上下文);
     else 结算时间经过(stat, 前?.开局?.已完成 ? 前.世界 : undefined);
+    落实欲系修为(stat, 前, 身体通报);
     if (stat.记录 && 目标时钟 && 世界绝对分钟(stat.世界) < 世界绝对分钟(目标时钟)) {
       delete stat.记录.支线反馈;
       delete stat.记录.委托反馈;
