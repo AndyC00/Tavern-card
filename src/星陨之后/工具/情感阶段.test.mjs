@@ -58,6 +58,25 @@ test('隐藏全部情感数值同时保留关系，不修改源状态', () => {
   assert.deepEqual(s, before);
 });
 
+test('六位人物全部二十段实际选择正确，专属与通用不串人串段', () => {
+  for (const [名, 个人] of Object.entries(资料.人物)) {
+    const e = 环境();
+    const 人 = structuredClone(e.s.人物.苏婉);
+    delete e.s.人物.苏婉; e.s.人物[名] = 人;
+    for (let i = 0; i < 20; i++) {
+      Object.assign(人.情感, { 爱意: i * 5, 爱意历史最高: i * 5, 堕落: i * 5 });
+      const 提示 = e.生成情感提示(e.s, `我问${名}对陆知行的感情。`, 2, 'normal', false);
+      assert.ok(提示.includes(个人.爱意[i]), `${名}爱意${i}`);
+      assert.ok(提示.includes(个人.堕落[i]), `${名}堕落${i}`);
+      assert.ok(提示.includes(资料.通用爱意[i])); assert.ok(提示.includes(资料.通用堕落[i]));
+      for (let j = 0; j < 20; j++) if (j !== i) {
+        assert.ok(!提示.includes(个人.爱意[j]), `${名}爱意串段${i}/${j}`);
+        assert.ok(!提示.includes(个人.堕落[j]), `${名}堕落串段${i}/${j}`);
+      }
+    }
+  }
+});
+
 test('只注入当前堕落和对应对象回落反应，普通事务与远端不注入', () => {
   const e = 环境(), text = e.生成情感提示(e.s, '我问苏婉对陆知行的感情。', 2, 'normal', false);
   assert.ok(text.includes(资料.人物.苏婉.回落[8])); assert.ok(text.includes(资料.人物.苏婉.堕落[7]));
