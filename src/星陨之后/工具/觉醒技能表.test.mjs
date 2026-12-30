@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync, readdirSync } from 'node:fs';
+import { mkdtempDisposableSync, readFileSync, readdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
 import { 导出觉醒技能参数表, 技能表阶位 } from '../共用/觉醒技能表.ts';
 import { 计算觉醒技能, 比较觉醒技能变化, 觉醒技能变化摘要, 觉醒技能成长摘要, 觉醒技能战斗报价, 读取觉醒技能目录, 读取传承技能目录 } from '../共用/觉醒技能.ts';
 
-test('参数表从正式目录导出全部技能十一阶报价，锁定阶位为空且与构件预览同步', () => {
+test('参数表从正式目录导出全部技能十一阶报价，锁定阶位为空且与构件预览同步', t => {
   const 表 = 导出觉醒技能参数表();
   const 目录 = 读取觉醒技能目录();
   assert.equal(表.版本, 1);
@@ -46,8 +50,14 @@ test('参数表从正式目录导出全部技能十一阶报价，锁定阶位�
   assert.ok(回澜.参数.指定防护 > 0 && 回澜.参数.治疗 > 0 && 回澜.参数.指定伤害 === 0);
   const 止血 = 表.条目.find(项 => 项.编号 === 'heal.close').阶位[0].参数;
   assert.ok(止血.治疗 > 0 && 止血.回复体力 > 0 && 止血.回复灵气 > 0 && 止血.指定伤害 === 0);
-  const 落盘 = JSON.parse(readFileSync(new URL('../../../qa/星陨之后/觉醒技能参数表.json', import.meta.url), 'utf8'));
-  assert.deepEqual(落盘, JSON.parse(JSON.stringify(表)), '修改目录或报价后须重跑导出脚本，不能提交陈旧参数表');
+  const 临时目录 = mkdtempDisposableSync(join(tmpdir(), 'starfall-skills-'));
+  t.after(临时目录.remove);
+  const 导出 = spawnSync(process.execPath, [fileURLToPath(new URL('./导出觉醒技能参数表.mjs', import.meta.url)), 临时目录.path], { encoding: 'utf8' });
+  assert.equal(导出.status, 0, 导出.stderr);
+  const 落盘 = JSON.parse(readFileSync(join(临时目录.path, '觉醒技能参数表.json'), 'utf8'));
+  assert.deepEqual(落盘, JSON.parse(JSON.stringify(表)), '实际导出必须与正式目录及报价一致');
+  const 文档 = readFileSync(join(临时目录.path, '觉醒技能参数表.md'), 'utf8');
+  for (const 项 of 表.条目) assert.ok(文档.includes(`| ${项.编号} | ${项.名称} |`));
 });
 
 test('参数表不借用锁定技能报价且攻击数值随阶位实际改变', () => {

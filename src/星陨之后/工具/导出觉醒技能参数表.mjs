@@ -4,7 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { 导出觉醒技能参数表 } from '../共用/觉醒技能表.ts';
 
 const 表 = 导出觉醒技能参数表();
-const 目录 = resolve(dirname(fileURLToPath(import.meta.url)), '../../../qa/星陨之后');
+const 目录 = process.argv[2]
+  ? resolve(process.argv[2])
+  : resolve(dirname(fileURLToPath(import.meta.url)), '../../../qa-local/觉醒技能');
 await mkdir(目录, { recursive: true });
 await writeFile(resolve(目录, '觉醒技能参数表.json'), JSON.stringify(表) + '\n');
 

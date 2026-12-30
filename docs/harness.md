@@ -6,7 +6,7 @@
 
 `pnpm check` 依次执行，任一步失败即停止。
 
-1. `pnpm check:harness` 校验任务、路径、滚动记录、决策编号并运行反例测试。
+1. `pnpm check:harness` 校验任务、路径、QA 文档链接、滚动记录、决策编号并运行反例测试。
 2. `pnpm build:card` 串行准备基地缓存，避免 Windows 冷缓存并发写入失败（D-005）。
 3. `pnpm test` 跑逻辑回归、重新打包并独立检查正式 PNG、QA 自检。
 4. `pnpm qa:base-assets` 检查插画，再执行 `git diff --check`。
@@ -25,7 +25,7 @@
 | 底栏、手机、静态资源 | 按影响选 `status-browser.mjs`、`phone-browser.mjs`、`resource-browser.mjs` |
 | 基地列表、手机派工、计算器 | `pnpm qa:base`，涉及旧工程册加 `building-browser.mjs` |
 | 基地插画 | `pnpm qa:base-assets` 和 `base-art-browser.mjs` |
-| 真实交互与签发 | 按 [QA 说明](../qa/星陨之后/README.md)记录同一 PNG 的实际观察，最后跑 `pnpm qa:release <报告>` |
+| 真实交互 | 按 [QA 说明](../qa/星陨之后/README.md)选择受影响领域，在专用 TauriTavern 记录同版 PNG 的操作与实际观察 |
 
 ## 会话记录
 
@@ -51,8 +51,9 @@
 
 - 任务从 `not_started` 开始。依赖全部 `done` 才能进入 `in_progress` 或 `done`。阻塞写 `blocked` 和具体原因，等人工验收写 `awaiting_manual` 和剩余步骤。
 - evidence 每条写 gate、command、result 和仓库内 record 路径。按门槛取最后一条，`FAIL` 或 `NOT_RUN` 会使此前的 `PASS` 失效。补齐证据后还要核对版本和验收条件，手动更新状态。
-- `local` 记录本地检查，`browser` 记录隔离 Chromium，`host` 记录专用 TauriTavern 实测，`release` 记录签发校验。状态脚本不会执行证据里的命令或核实人工观察。
+- `local` 记录本地检查，`browser` 记录隔离 Chromium，`host` 记录专用 TauriTavern 实测。状态脚本不会执行证据里的命令或核实人工观察。
 - 按任务 ID 和构件在 [QA 文档](../qa/星陨之后/README.md)保留命令、观察、失败和缺测。record 不能指向进度或交接，换版须重新验证。
+- 领域文档原位更新当前行为、复现方法、未测项和风险；历史流水用 Git 查询，生成参数与日志只进 `qa-local/`。任务 evidence 每个门槛保留最近一条，清理历史不改变状态或把旧 PASS 当作新构件证明。
 
 ## 设计依据
 

@@ -3,7 +3,14 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import test from 'node:test';
-import { currentTasks, validateDecisions, validatePaths, validateSession, validateTracker } from './check-harness.mjs';
+import {
+  currentTasks,
+  validateDecisions,
+  validateDocLinks,
+  validatePaths,
+  validateSession,
+  validateTracker,
+} from './check-harness.mjs';
 
 const task = (id, overrides = {}) => ({
   id,
@@ -207,4 +214,16 @@ test('按需查询只返回进行项及每个门槛的最新证据，空闲时�
   const waiting = task('A', { status: 'awaiting_manual' });
   assert.deepEqual(currentTasks([waiting, current]), [{ ...current, evidence: [latest] }]);
   assert.deepEqual(currentTasks([waiting]), []);
+});
+
+test('文档迁移后拒绝失效链接，允许中文、空格、锚点与外部链接', t => {
+  const root = temporaryRoot(t);
+  writeFileSync(join(root, '目标 文档.md'), '# 当前行为');
+  const entry = join(root, 'README.md');
+  writeFileSync(entry, '[中文](<目标%20文档.md#当前行为>) [页内](#记录) [参考](https://example.com)');
+  assert.doesNotThrow(() => validateDocLinks(root, ['README.md']));
+  writeFileSync(entry, '[旧文档](已删除.md)');
+  assert.throws(() => validateDocLinks(root, ['README.md']), /路径不存在.*已删除/);
+  writeFileSync(entry, '[越界](../outside.md)');
+  assert.throws(() => validateDocLinks(root, ['README.md']), /路径必须在仓库内/);
 });

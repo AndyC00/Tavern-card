@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { isAbsolute, resolve, win32 } from 'node:path';
+import { dirname, isAbsolute, relative, resolve, win32 } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 
 const text = z.string().trim().min(1);
-const gate = z.enum(['local', 'browser', 'host', 'release']);
+const gate = z.enum(['local', 'browser', 'host']);
 const feature = z.strictObject({
   id: text,
   name: text,
@@ -98,6 +98,18 @@ export function validatePaths(root, paths) {
   }
 }
 
+export function validateDocLinks(root, files) {
+  for (const file of files) {
+    const body = readFileSync(resolve(root, file), 'utf8');
+    for (const [, raw] of body.matchAll(/\[[^\]\n]*\]\(([^)\n]+)\)/g)) {
+      const target = raw.replace(/^<|>$/g, '').split('#')[0];
+      if (!target || /^[a-z][a-z\d+.-]*:/i.test(target)) continue;
+      const path = relative(root, resolve(root, dirname(file), decodeURIComponent(target)));
+      validatePaths(root, [path]);
+    }
+  }
+}
+
 function readSnapshot(root, file, limit, headings, task) {
   const body = readFileSync(resolve(root, file), 'utf8').replace(/\r\n?/g, '\n').replace(/\n$/, '');
   assert(body.trim(), `${file} 不能为空`);
@@ -172,6 +184,21 @@ export function checkHarness(root) {
     root,
     features.flatMap(item => [...item.scope, ...item.evidence.map(entry => entry.record)]),
   );
+  const qa = 'qa/星陨之后';
+  validateDocLinks(root, [
+    'AGENTS.md',
+    'DECISIONS.md',
+    'docs/harness.md',
+    'PROGRESS.md',
+    'session-handoff.md',
+    'README.md',
+    'src/星陨之后/README.md',
+    'src/星陨之后/AGENTS.md',
+    'docs/建筑图标选稿/README.md',
+    ...readdirSync(resolve(root, qa), { recursive: true })
+      .filter(file => file.endsWith('.md') && !file.split(/[\\/]/).includes('node_modules'))
+      .map(file => `${qa}/${file}`),
+  ]);
   return features;
 }
 

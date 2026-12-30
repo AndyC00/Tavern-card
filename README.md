@@ -19,7 +19,7 @@ webpack build. For new standalone webpack projects, create a sibling directory u
 ## Development and acceptance
 
 Start with [AGENTS.md](AGENTS.md). The [verification matrix](docs/harness.md) maps changes to extra tests.
-For player acceptance, use the [QA kit](qa/星陨之后/README.md) and [tester sheet](qa/星陨之后/玩家验收.md).
+For development checks and focused TauriTavern verification, use the [QA entry point](qa/星陨之后/README.md).
 Sign-off requires observed results for the same PNG in a dedicated TauriTavern profile.
 
 ## Upstream template

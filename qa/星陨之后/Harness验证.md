@@ -1,12 +1,21 @@
-# Harness 验证
+# Harness 维护验证
 
-下列记录只覆盖本地检查和注明的隔离浏览器。真实玩家验收未签发。
+## 现行约定
 
-| 任务 | 验证结果 | 历史详情 |
-| --- | --- | --- |
-| HARNESS-001 · 12-05 | 修复 Windows 冷缓存并发写入后 `pnpm.cmd check` 通过。也是 CARD-BASE-ACCEPTANCE、CARD-PLAYER-ACCEPTANCE 的本地基线 | `git show ba2840c:PROGRESS.md` |
-| HARNESS-002 · 12-17 | 恢复空交接，`pnpm check` 和 `CHROME_BIN=/usr/bin/google-chrome pnpm qa:base` 清理前后均通过，PNG 相同 | `git show 8651511:PROGRESS.md` |
-| HARNESS-003 · 12-20 | 新增 6 项先失败，修复后 `pnpm.cmd check` 通过，Harness 14/14。原 18 项仅迁移 28 处 record，`pnpm.cmd harness:current` 仅显示标准开局 | `git show 2a1bb0b:qa/星陨之后/Harness验证.md` |
-| HARNESS-004 · 12-20 | `pnpm.cmd check` 通过，QA 自检 29/29。用 Node 对照 `report.mjs` 和旧提交，21 项签发用例、7 项 FIX、9 项体验、23 个历史哈希均保留，本地链接有效 | 精简前见 `2a1bb0b` |
+根入口只路由会话规则，源码与 QA 各有局部入口；任务表是状态来源，进度与交接只作滚动快照。`pnpm check` 提供本地反馈，受影响浏览器按需运行，真实宿主证据单独记录。
 
-HARNESS-001 的 PNG SHA-256 为 `b1a8528d482b795b2de00127c9cb6c4ac10654d99f1b77c3a5cd53ef7656b893`。HARNESS-002 与[手机派工](基地手机体验.md)同版，SHA-256 为 `37c7c53d9218cd3167a882b0e4ca01111fed1e70c0c25d1b76c5615da88f1837`。
+历史 `HARNESS-001` 至 `HARNESS-004` 的本地检查通过：冷缓存串行构建、交接恢复、状态约束及文档去重分别完成。它们不证明现版玩家交互通过；详细命令、旧构件与历史记录用 `git log -- qa/星陨之后 PROGRESS.md` 查询。
+
+## HARNESS-005 · 2026-12-30 开发验证框架清理
+
+用户确认删除人工签发报告器、故障卡和单次开局宿主驱动；历史 QA 按领域合并。保留全部逻辑与独有浏览器覆盖、PNG 检查及确定性模型。参数表改为本地生成，测试验证实际导出；旧合成聊天只保留兼容测试用途。
+
+迁移任务 scope、evidence.record 与文档链接；保留既有任务 ID、状态、依赖和未验证风险。玩家验收任务移除已退役的 release 门槛，仍须受影响路径真实宿主观察，不把清理记作玩家验收完成。
+
+清理前基线 `pnpm.cmd check` 通过；清理后同命令通过：Harness 15/15、逻辑 765/765、QA 自检 24/24、PNG 检查、基地素材 91/91 和 `git diff --check` 均通过。日志为 `qa-local/harness-cleanup-baseline.log`、`qa-local/harness-cleanup-check.log`，收尾复查为 `qa-local/harness-cleanup-final-check.log`。QA 自检减少的 6 项仅属于退役报告器与宿主驱动；PNG 检查器的损坏反例和静态边界保留。
+
+参数导出/PNG 专项 29/29；默认参数导出生成 80 条、每项 11 阶至 `qa-local/觉醒技能/`。51 份其他逻辑测试、17 份保留的浏览器模块、确定性模型、合成聊天及其回归与清理前版本逐字节相同；现存 QA 模块的本地导入全部可解析，30 项原有任务状态和依赖不变。审计结果在 `qa-local/harness-cleanup-audit.json`。
+
+顶层 QA Markdown 从 28 份收敛为 9 份，另保留浏览器 README；正文约 281 KB 降至 34 KB，移除 201 KB 的生成 JSON。清理前后正式 PNG SHA-256 相同：`d3cd8ac66f3a6481de62a8fd1d4ef53a4c2130fbd94a2146e479669b02d05f31`。本次没有运行浏览器或真实宿主，均为 `NOT_RUN`，已有功能任务不补签。
+
+技能通用结构扫描为指令 5/5、状态 3/5、验证 5/5、范围 5/5、生命周期 4/5。较低项来自英文模式未识别本仓库的中文恢复记录；仓库自身对中文章节、日期、任务和接续动作的反例测试通过，不为提高通用评分扩写入口。
