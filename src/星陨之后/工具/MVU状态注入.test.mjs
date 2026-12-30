@@ -72,6 +72,16 @@ function 环境(楼层) {
 
 const 正文快照 = 文本 => 文本.match(/<星陨之后·当前变量>[\s\S]+?<\/星陨之后·当前变量>/)?.[0];
 
+test('通用输出格式保留已有字段规则，并明确已有情感只提交delta变化量', () => {
+  const 格式 = 条目(88);
+  assert.match(格式, /replace 改已有项/);
+  assert.match(格式, /情感例外[\s\S]*只用 delta[\s\S]*不是新总值/);
+  assert.match(格式, /不能用 replace 或 add 改已有数值/);
+  const 示例 = /情感增量示例：(\[[^\n]+\])/.exec(格式);
+  const 命令 = JSON.parse(示例[1]);
+  assert.deepEqual(命令.map(x => [x.op, x.path.split('/').at(-1), x.value]), [['delta', '爱意', 2], ['delta', '堕落', 1]]);
+});
+
 test('情感请求聊天、多模态及纯文本都只载入当前反应，更新侧不演出并隐藏当前数值', () => {
   const s = 测试状态();
   s.人物.苏婉 = { 性别: '女', 状态: '同行', 位置: '渡口', 情感: {

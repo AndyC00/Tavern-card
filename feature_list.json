@@ -561,7 +561,7 @@
       "evidence": [
         {
           "gate": "local",
-          "command": "pnpm.cmd check；phone-browser.mjs、status-browser.mjs、resource-browser.mjs；日志qa-local/emotion-final-check.log及emotion-*.log",
+          "command": "pnpm.cmd check（输出格式补齐情感delta例外和示例，逻辑799/799、Harness15、QA24、素材91及PNG通过）；情感保护专项2/2；日志qa-local/emotion-trigger-audit-check.log、emotion-trigger-verification.log。本次未改界面，未重跑浏览器，既有浏览器构件见QA。",
           "result": "PASS",
           "record": "qa/星陨之后/人物与界面.md"
         },
