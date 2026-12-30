@@ -82,6 +82,7 @@ const 开局 = object({
   聚落规模: pick(聚落类型, '无'),
   待补全: list(text()),                                              // 【脚本】供旧界面显示
   已结算首轮: flag(false),
+  AI基地生成: z.enum(['待生成', '成功', '失败']).optional(),
   灵气冲击已发生: z.boolean().optional().catch(undefined),              // 【脚本】第 1 天 11:50
   脚本初始化实力: z.boolean().optional().catch(undefined),
   待补全明细: z.array(z.object({
@@ -523,6 +524,7 @@ const 记录 = object({
     人物: z.string().min(1), 支线: z.string().min(1), 原阶段: z.number().int().min(0).max(4),
     已发生: z.string().trim().min(2), 暗线: z.boolean().optional(), 重逢证据: z.string().trim().min(2).optional(),
   }).optional().catch(undefined),
+  基地开局反馈: z.unknown().optional(),
   身体记录反馈: z.array(z.object({
     人物: z.string().trim().min(1), 项目: z.enum(['口腔', '阴道', '肛门', '无保护内射']),
     增加: z.number().int().min(1).max(3).optional(), // 兼容旧反馈，脚本固定 +1

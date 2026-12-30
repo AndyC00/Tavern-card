@@ -118,6 +118,7 @@ async function main() {
           assert.equal(await form('d.querySelectorAll("[aria-invalid=true]").length'), 0);
           assert.equal(await evaluate('document.querySelectorAll("aside p").length'), 0);
         }
+        assert.match(await form(`d.getElementById('聚落建筑').closest('label').textContent`), /基地开局描述/);
         await click('.time[data-k="三个月"]');
         await until(() => form(`d.getElementById('开局摘要').textContent.includes('灾变后三个月')`), 'Date click did not update the summary');
         assert.equal(await form(`d.getElementById('开局原因-季伯').hidden`), true, 'Timeline reason did not clear for an enabled route');
@@ -133,6 +134,12 @@ async function main() {
         await until(() => form(`d.getElementById('聚落规模').value==='庇护所' && !d.getElementById('聚落名称').disabled`), 'Dropdown selection did not enable settlement fields');
         await choose('Home', 36);
         await until(() => form(`d.getElementById('聚落规模').value==='无' && d.getElementById('聚落名称').disabled`), 'Returning to 无 did not disable settlement fields');
+        if (ready) {
+          await choose('ArrowDown', 40);
+          await until(() => form(`!d.getElementById('聚落建筑').disabled`), 'Base description stays disabled');
+          await click('#聚落建筑');
+          await send('Input.insertText', { text: '工业园改建，建材丰富但缺粮' });
+        }
         await click('#加同行者');
         assert.equal(await form(`d.querySelectorAll('#同行者列表 .ally').length`), 1, 'Companion was not added');
         await click('.tab[data-tab="ono"]');
@@ -151,6 +158,10 @@ async function main() {
         await until(() => evaluate(`document.querySelectorAll('aside .reply').length===1`), `No first scene after click (${await form(`d.getElementById('提示').textContent`)})`, 8000);
         assert.equal(await evaluate(`document.querySelectorAll('aside .user').length`), 1);
         assert.match(await evaluate(`document.querySelector('aside .user').textContent`), /【开局】陆知行路线｜灾变后三个月/);
+        if (ready) {
+          assert.match(await evaluate(`document.querySelector('aside .user').textContent`), /基地开局描述：工业园改建，建材丰富但缺粮/);
+          assert.match(await evaluate(`document.querySelector('aside .user').textContent`), /基地开局反馈/);
+        }
         assert.match(await form(`d.getElementById('开局进度').textContent`), /第一幕已写入/);
         for (const key of ['王', '季伯']) {
           assert.match(await form(`d.getElementById('开局原因-${key}').textContent`), /设定已保存.*重试第一幕/);

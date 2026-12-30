@@ -601,6 +601,40 @@
         { "gate": "host", "command": "B 批真机验收", "result": "NOT_RUN", "record": "qa/星陨之后/觉醒技能.md" }
       ],
       "next_step": "核对批准方案的 B 批清单，从生存与经营的固定技能联动开始。"
+    },
+    {
+      "id": "CARD-AI-BASE-OPENING",
+      "name": "AI 根据基地开局描述生成初始建筑与物资",
+      "description": "首轮专用反馈，校验后原子入账，零派工，失败保留手动方案。",
+      "status": "awaiting_manual",
+      "scope": [
+        "src/星陨之后",
+        "qa/星陨之后/AI基地开局.md"
+      ],
+      "dependencies": [],
+      "acceptance": [
+        "有聚落新局首轮根据描述和上下文生成合法建筑与公共物资，明确物资优先，零派工。",
+        "失败不发放且可手动开局，旧档及分支不重复发放；本地回归与真实宿主验收。"
+      ],
+      "required_gates": [
+        "local",
+        "host"
+      ],
+      "evidence": [
+        {
+          "gate": "local",
+          "command": "pnpm.cmd check；node qa/星陨之后/host/opening-browser.mjs",
+          "result": "PASS",
+          "record": "qa/星陨之后/AI基地开局.md"
+        },
+        {
+          "gate": "host",
+          "command": "同版 PNG 在专用 TauriTavern 验证自然模型提交与基地开局入账",
+          "result": "NOT_RUN",
+          "record": "qa/星陨之后/AI基地开局.md"
+        }
+      ],
+      "next_step": "指定专用TauriTavern资料后按AI基地开局.md验收自然生成、物资优先、失败回退、备选与跨日。"
     }
   ]
 }

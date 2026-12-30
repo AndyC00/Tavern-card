@@ -154,7 +154,7 @@ export function 建筑入料(stat, 料) {
     };
   库[键].数量 += 料.数量;
 }
-function 建筑前置错误(stat, 系统, 蓝图) {
+export function 建筑前置错误(stat, 系统, 蓝图) {
   if (蓝图.锁定原因) return 蓝图.锁定原因;
   for (const [ID, 级] of 蓝图.前置)
     if (!Object.values(系统.实例).some(x => x.蓝图ID === ID && 建筑当日等级(stat, x) >= 级 && x.状态 === '完好'))

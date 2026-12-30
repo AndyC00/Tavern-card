@@ -11,7 +11,8 @@
       const 路径们 = 命令.type === 'move' ? 命令.args.slice(0, 2) : 命令.args.slice(0, 1);
       if (路径们.some(路径 => {
         const 键 = 拆路径(路径);
-        if ([1, 2].includes(stat?.聚落?.建筑系统?.版本) && 键[0] === '物资') {
+        if (键[0] === '开局' && (键.length === 1 || 键[1] === 'AI基地生成')) return true;
+        if ((stat?.开局?.AI基地生成 || [1, 2].includes(stat?.聚落?.建筑系统?.版本)) && 键[0] === '物资') {
           if (键.length === 1 || 键[1] === '库存' && 键.length === 2) return true;
           if (键[1] === '库存') {
             if (String(键[2]).startsWith('仓库_') || 是聚落库存(stat, 键[2], stat.物资?.库存?.[键[2]])) return true;

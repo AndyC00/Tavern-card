@@ -4393,3 +4393,34 @@ test('尚未完成开局时未提交时间也不默认推进', async () => {
   assert.equal(后.世界.时间, '12:00');
   assert.doesNotMatch(后.记录.结算.报告, /【默认时间推进】/);
 });
+
+
+test('AI基地首轮反馈经真实结算入口入账，封堵公共库存旁路并保留个人包', async () => {
+  const 初 = 初值({}, { 名称: '工业园', 总人口: 120, 建筑开局草案: { 说明: '缺粮', 已确认: false } },
+    { 开局: { 已完成: true, AI基地生成: '待生成' } });
+  const 环 = 环境(初);
+  const 后 = await 环.更新('开始第一幕', {
+    '/记录/基地开局反馈': { 建筑: [{ 蓝图ID: 'gather', 等级: 1, 数量: 1 }], 公共物资: [{ 资源ID: '食物', 数量: 20 }] },
+    '/物资/库存/仓库_食物': { 名称: '食物', 分类: '食物', 数量: 999, 归属: '聚落', 位置: '仓库' },
+    '/开局/AI基地生成': '非法状态',
+  });
+  assert.equal(后.开局.AI基地生成, '成功');
+  assert.equal(后.物资.库存.仓库_食物, undefined);
+  assert.equal(Object.values(后.物资.库存).filter(x => x.归属 === '聚落').reduce((n, x) => n + x.数量, 0), 20);
+  assert.equal(后.记录.基地开局反馈, undefined);
+  assert.match(后.记录.结算.报告, /基地开局生成完成/);
+  assert.ok(Object.values(后.聚落.建筑系统.实例).every(x => x.投入人手 === 0));
+  const 再后 = await 环.更新('继续', { '/记录/基地开局反馈': { 建筑: [], 公共物资: [{ 资源ID: '食物', 数量: 100 }] } });
+  assert.equal(Object.values(再后.物资.库存).filter(x => x.归属 === '聚落').reduce((n, x) => n + x.数量, 0), 20);
+});
+
+test('AI基地漏交一次失败，后续不再受理且工程册仍可手动初始化', async () => {
+  const 环 = 环境(初值({}, { 名称: '工业园', 总人口: 120, 建筑开局草案: { 已确认: false } },
+    { 开局: { 已完成: true, AI基地生成: '待生成' } }));
+  const 后 = await 环.更新('开始', {});
+  assert.equal(后.开局.AI基地生成, '失败');
+  assert.equal(后.聚落.建筑系统, undefined);
+  assert.match(后.记录.结算.报告, /未登记/);
+  const 服务 = 环.服务.get('星陨之后_建筑');
+  assert.equal(服务.查看(后, 环.楼.length - 1).开局.可初始化, true);
+});
