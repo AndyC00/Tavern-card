@@ -2,7 +2,15 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Script, runInNewContext } from 'node:vm';
 import { packedBottomPrelude, readPackedBottom } from './读取打包界面.mjs';
-import { card, Schema, 模拟, 结算脚本 } from './战斗夹具.mjs';
+import { card, Schema, 模拟 as 创建模拟, 结算脚本 } from './战斗夹具.mjs';
+
+// 此文件的既有服务场景专门验证单挑。队伍行为由同行战斗专项覆盖。
+function 模拟(...参数) {
+  const 例 = 创建模拟(...参数);
+  const 另 = 例.末层().全局.当前路线 === '陆知行' ? '季伯常' : '陆知行';
+  例.末层().人物[另].状态 = '在聚落';
+  return 例;
+}
 import { 读取觉醒技能, 读取觉醒技能目录, 读取传承技能目录, 计算觉醒技能, 觉醒技能战斗报价, 觉醒技能引爆伤害 } from '../共用/觉醒技能.ts';
 
 test('固定骰序验证普通攻击、反击、防御与资源限制', () => {
@@ -2297,7 +2305,7 @@ test('内存打包含底栏脚本及世界书条目', () => {
   assert.match(js, /人物页\(s, 主角, 可编辑, 登记表\)/);
   assert.match(js, /data-equipment-action="维修"/);
   assert.equal(card.character_book.entries.some(item => item.id === 47), false);
-  assert.match(card.character_book.entries.find(item => item.id === 46).content, /单挑由底部状态栏/);
+  assert.match(card.character_book.entries.find(item => item.id === 46).content, /战斗由底部状态栏/);
   assert.doesNotMatch([结算脚本, ...card.character_book.entries.map(item => item.content)].join('\n'), /战斗骰|按战斗规则判定|用战斗规则判定/);
 });
 

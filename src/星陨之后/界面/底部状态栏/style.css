@@ -278,3 +278,5 @@ button:is([data-combat-action="开战"], [data-cultivation-action="执行"]) { b
 #survival:not([hidden]) { background:#fff1d8; border-left:4px solid #ad5938; padding:6px 12px; font:14px/1.6 system-ui; color:#573922 }
 .risk-row { display:flex; align-items:center; justify-content:space-between; gap:6px; overflow-wrap:anywhere }
 .risk-row button { flex:none }
+
+.combat-unit, .combat-log li, .combat-companions { min-width: 0; overflow-wrap: anywhere; }

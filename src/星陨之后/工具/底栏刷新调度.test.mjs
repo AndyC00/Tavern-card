@@ -225,7 +225,7 @@ test('战斗页技能按来源系分组并保留首次出现顺序', () => {
     ['传承', ['legacy.breath']], ['其他', ['旧数据']],
   ]);
   assert.equal(ctx.分组([]).length, 0);
-  const 界面 = { esc: 值 => 值 == null ? '' : String(值), num: 值 => 值 == null ? '—' : String(值), 条: () => '' };
+  const 界面 = { 换名: 名 => 名, esc: 值 => 值 == null ? '' : String(值), num: 值 => 值 == null ? '—' : String(值), 条: () => '' };
   runInNewContext(`${页面源码('战斗页.js')}\nglobalThis.渲染 = 战斗页;`, 界面);
   const 主角 = { 名称: '测试', 阶位: 4, 品级: 'C', 能力池: {
     生命: 100, 生命上限: 100, 体力: 80, 体力上限: 100, 灵气值: 60, 灵气上限: 100,

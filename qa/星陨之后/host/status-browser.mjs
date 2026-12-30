@@ -5,12 +5,21 @@ import { createRequire } from 'node:module';
 import { mkdir, readFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { defaultPngPath, readCardPng, resourceScriptId } from '../artifact.mjs';
+import { 模拟 } from '../../../src/星陨之后/工具/战斗夹具.mjs';
 import { 建筑蓝图表 } from '../../../src/星陨之后/共用/建筑目录.ts';
 
 const card = readCardPng(await readFile(process.argv[2] ?? defaultPngPath)).card.data;
 const rule = card.extensions.regex_scripts.find(x => x.scriptName.endsWith('底部状态栏'));
 const html = /^```html\r?\n([\s\S]+)\r?\n```\s*$/.exec(rule.replaceString)?.[1];
 assert.ok(html, 'Missing packed status HTML');
+// Drive the real service once, then render its committed result through the PNG UI.
+const combat = 模拟();
+combat.末层().人物.同行长名称测试人员 = structuredClone(combat.末层().人物.季伯常);
+combat.末层().人物.同行长名称测试人员.能力池.体力 = 3;
+await combat.battle.开始战斗(combat.票据(), '自定义', '战报测试敌人');
+await combat.battle.执行战斗回合(combat.票据(), '防御');
+const companionView = JSON.parse(JSON.stringify(combat.battle.查看战斗(combat.末层(), combat.票据().楼层)));
+delete companionView.票据;
 const rows = (await readFile(new URL('../fixtures/advanced-gameplay.jsonl', import.meta.url), 'utf8'))
   .trim()
   .split('\n')
@@ -235,6 +244,24 @@ try {
         await frame.locator('#read-error button').click();
         assert.equal(await frame.locator('#panes').evaluate(el => el.inert), false);
         assert.equal(await frame.locator('[data-xingyun-food-target]').inputValue(), '同行者');
+        await frame.locator('#bar').evaluate((el, view) => {
+          window.星陨之后_战斗 = { 查看: () => view };
+          window.fixtureRows[2].variables[0].stat_data.战斗 = view.战斗;
+        }, companionView);
+        await frame.getByRole('button', { name: '战斗', exact: true }).click();
+        await frame.locator('.combat-companions').waitFor({ timeout: 9000 });
+        assert.match(await frame.locator('.combat-log').innerText(), /【队友】季伯常/);
+        assert.match(await frame.locator('.combat-log').innerText(), /体力不足/);
+        const actors = await frame.locator('.combat-log li b').allTextContents();
+        assert.match(actors[0], /【主角】/);
+        assert.match(actors.at(-1), /【对手】/);
+        assert.equal(actors.length, 4);
+        await mkdir('qa-local/companion-dom', { recursive: true });
+        for (const width of [320, 900]) {
+          await page.setViewportSize({ width, height: 900 });
+          assert.ok(await frame.locator('.combat').evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'Combat overflow');
+          await frame.locator('.combat').screenshot({ path: `qa-local/companion-dom/combat-${width}.png` });
+        }
       }
       for (const name of ['背包', '基地', '陆知行']) {
         await frame.getByRole('button', { name, exact: true }).click();

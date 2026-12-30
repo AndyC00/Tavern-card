@@ -596,6 +596,7 @@ const 战斗 = z.object({
   契机对手: flag(false).optional(),
   遭遇编号: z.string().optional(),
   对手: 战斗对手档,
+  队友: z.array(战斗对手档.extend({ 武器: z.string().optional() })).optional(),
   结果: z.enum(['交战中', '胜利', '败北', '撤退', '中断']),
   地点: z.string().optional(), 结束原因: z.string().optional(), 最后动作: z.string().optional(),
   状态: z.object({
@@ -619,7 +620,9 @@ const 战斗 = z.object({
      回溯: z.number().int().nonnegative().optional(),
      异常: list(z.string()).optional(),
     附带: 感染招式.optional(), 感染: z.number().int().nonnegative().optional(),
-     行动者: z.enum(['主角', '对手']), 行动: z.string(),
+     行动者: z.enum(['主角', '队友', '对手']), 行动: z.string(),
+     行动者人物键: z.string().optional(), 行动者名称: z.string().optional(),
+     目标人物键: z.string().optional(), 目标名称: z.string().optional(), 未行动原因: z.string().optional(),
      连携: z.string().optional(),
      反应: z.string().optional(),
     骰点: list(number(1, 1, 100)), 修正: signed(0, -60, 60), 判定: z.string(),

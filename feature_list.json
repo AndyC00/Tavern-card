@@ -3,6 +3,44 @@
   "project": "星陨之后",
   "features": [
     {
+      "id": "CARD-COMPANION-COMBAT",
+      "name": "同行队友自动参战与逐人战报",
+      "description": "主角行动后队友按敏捷普攻，敌人最后行动，逐人保存战报。",
+      "status": "awaiting_manual",
+      "scope": [
+        "src/星陨之后",
+        "qa/星陨之后",
+        "feature_list.json",
+        "DECISIONS.md",
+        "PROGRESS.md",
+        "session-handoff.md"
+      ],
+      "dependencies": [],
+      "acceptance": [
+        "同行队友按有效敏捷普攻，体力不足防御回复，敌人仅行动一次且只攻击主角。",
+        "逐人战报、装备损耗、能力池及重写保护正确。"
+      ],
+      "required_gates": [
+        "local",
+        "host"
+      ],
+      "evidence": [
+        {
+          "gate": "local",
+          "command": "pnpm.cmd check：逻辑765/765、Harness14/14、QA30/30、素材91/91、PNG及差异检查通过；CHROME_BIN 指向本机Chrome运行 node qa/星陨之后/host/status-browser.mjs 五种模式及320/900宽度通过，日志 qa-local/companion-check.log 与 companion-browser.log。",
+          "result": "PASS",
+          "record": "qa/星陨之后/同行战斗.md"
+        },
+        {
+          "gate": "host",
+          "command": "同版PNG在指定专用TauriTavern验收",
+          "result": "NOT_RUN",
+          "record": "qa/星陨之后/同行战斗.md"
+        }
+      ],
+      "next_step": "使用同版PNG在指定专用TauriTavern验收队友参战与逐人战报。"
+    },
+    {
       "id": "CARD-SINGLE-BAG-EQUIPMENT",
       "name": "主角统一背包与同行队友装备管理",
       "description": "仅面向新开局维护主角背包，队友保留穿戴装备，同行换装从主角背包取用和归还。",
