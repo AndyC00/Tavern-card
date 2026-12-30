@@ -144,7 +144,7 @@ function 生成状态提示(s: 状态提示记录, 输入: string, 有世界动�
   for (const [名, 人] of 相关人物) {
     const 路 = 人物路径(名);
     状态条目(名, 人);
-    加(路 + '.情感', 选状态字段(人.情感, ['亲属身份', '与陆知行关系', '与陆知行关系公开', '爱意', '爱意历史最高', '堕落', '堕落历史最高', '心爱之人', '心上人', '名分伴侣', '契约']));
+    加(路 + '.情感', 隐藏情感数值(选状态字段(人.情感, ['亲属身份', '与陆知行关系', '与陆知行关系公开', '心爱之人', '心上人', '名分伴侣', '契约'])));
     const 忠诚 = 人.性别 !== '女' ? 人.忠诚 : undefined;
     加(路 + '.忠诚', 忠诚);
     for (const 字段 of ['名分伴侣', '当前行动', '内心话']) 加(路 + '.' + 字段, 人[字段]);
@@ -243,6 +243,7 @@ function 读取MVU提示(上限: number, 聊天: string, 类型: string, 需要�
       ...[...组].map(([说明, 路径]) => '- ' + 说明 + ' → ' + 路径.join('、'))].join('\n') : '',
     通报,
     成长: 欲系成长提示(s, 类型, 用户?.message_id ?? -1),
+    情感: 生成情感提示(s, 本轮输入, 用户?.message_id ?? -1, 类型, 开局),
     世界动态,
     人物与支线: 人物?.正文 ?? '',
     玩家: 用户 && { 聊天, 楼层: 用户.message_id, 原文: 本轮输入 },
@@ -256,7 +257,7 @@ function 含聚落提示标记(文本: string) {
 }
 
 function 含MVU提示标记(文本: string) {
-  return 文本.includes(剧情推进人物标记) || MVU提示键.some(键 => 文本.includes(MVU提示标记[键])) || 含聚落提示标记(文本);
+  return 文本.includes(剧情推进人物标记) || /\[XY_EMOTION_\d+\]/.test(文本) || MVU提示键.some(键 => 文本.includes(MVU提示标记[键])) || 含聚落提示标记(文本);
 }
 
 function 剧情背景有筛选结果(文本: string) {
@@ -275,6 +276,7 @@ function 替换MVU提示(内容: ReturnType<typeof 读取MVU提示>, 已有筛�
   const 已注入聚落 = new Set<聚落提示字段>();
   if (已有筛选) 已注入.add('人物与支线');
   return (文本: string) => {
+    文本 = 文本.replace(情感占位符, '');
     文本 = 文本.replaceAll(剧情推进人物标记, MVU提示标记.人物与支线);
     for (const 字段 of 聚落提示字段列表) 文本 = 文本.replaceAll(聚落提示标记[字段], () => {
       if (有状态标记 || 已注入聚落.has(字段)) return '';
@@ -372,6 +374,8 @@ function 挂MVU状态提示() {
         !已有筛选 && (剧情推进 || 系统文本.some(文本 => 文本.includes(MVU提示标记.人物与支线))), dryRun,
         !有状态标记 && 系统文本.some(含聚落提示标记));
       const 替换 = 替换MVU提示(内容, 已有筛选, 有状态标记);
+      if (内容?.情感 && 系统文本.some(文 => 文.includes(正文职责标记) || 文.includes(剧情推进人物标记)) &&
+        !系统文本.some(文 => 文.includes('<星陨之后·当前情感反应>'))) chat.push({ role: 'system', content: 内容.情感 });
       if (记录本轮参考 && 内容?.成长 && 系统文本.some(文 => 文.includes(正文职责标记) || 文.includes(剧情推进人物标记)) &&
         !系统文本.some(文 => 文.includes('<星陨之后·修为变化承接>'))) chat.push({ role: 'system', content: 内容.成长 });
       let 已放入状态 = false;
@@ -413,6 +417,8 @@ function 挂MVU状态提示() {
         ? 剔除纯文本历史变量(数据.prompt, getChatMessages(`0-${末}`))
         : 数据.prompt;
       数据.prompt = 换请求显示名(替换MVU提示(内容, 已有筛选, 有状态标记)(去除外置纪要(纯文本)), 内容?.改名);
+      if (内容?.情感 && (纯文本.includes(正文职责标记) || 纯文本.includes(剧情推进人物标记)) &&
+        !数据.prompt.includes('<星陨之后·当前情感反应>')) 数据.prompt += '\n' + 内容.情感;
       if (记录本轮参考 && 内容?.成长 && (纯文本.includes(正文职责标记) || 纯文本.includes(剧情推进人物标记)) &&
         !数据.prompt.includes('<星陨之后·修为变化承接>')) 数据.prompt += '\n' + 内容.成长;
       if (可记录参考(数据.dryRun) && !剧情推进 && 有状态标记 && 内容?.玩家 && !数据.prompt.includes(剧情参考标题)) {

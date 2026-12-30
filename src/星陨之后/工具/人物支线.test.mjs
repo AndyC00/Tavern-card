@@ -56,11 +56,15 @@ function 环境(消息 = []) {
   return { ...ctx.测试, 事件, 选项, 日志, 提示 };
 }
 
-test('归档条目停用，人物与支线只由单个世界书入口加载', () => {
+test('归档条目停用，十二个情感条目仅启用占位开关', () => {
   assert.equal(世界书标记, '[XY_MVU_CHARACTER_CONTEXT]');
   const 旧 = entries.filter(项 => /^\[(人物|支线)\]/.test(项.comment) && 项.id !== 19);
   assert.equal(旧.length, 46);
-  for (const 项 of 旧) assert.equal(项.enabled, false, 项.comment);
+  const 情感 = new Set([61,62,90,91,92,93,94,95,96,97,98,99]);
+  for (const 项 of 旧) {
+    assert.equal(项.enabled, 情感.has(项.id), 项.comment);
+    if (情感.has(项.id)) assert.equal(项.content, `[XY_EMOTION_${项.id}]`);
+  }
   assert.doesNotMatch(脚本, /同步关键词|updateWorldbookWith|setLorebookEntries/);
 });
 
@@ -97,7 +101,7 @@ test('称呼、改名、阶段分段和专题按候选及角色状态限制', ()
   assert.match(旧表问句, /苏婉·能力：治愈（S）/);
   assert.doesNotMatch(旧表问句, /私炼禁术/);
   assert.doesNotMatch(问('问苏婉的异能和能力。').正文, /衣着|第 2 段/);
-  assert.match(问('问苏婉最近的关系').正文, /爱意第 2 段（回落）/);
+  assert.doesNotMatch(问('问苏婉最近的关系').正文, /爱意第|堕落第|39|80/);
   const 多人 = 问('请苏婉、沈曼青、沈清溪、沈清禾、沈曼丽说明能力、衣着和关系。');
   assert.equal(多人.焦点.length, 3);
   assert.equal(多人.专题.length, 2);

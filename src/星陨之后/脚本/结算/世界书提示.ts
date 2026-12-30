@@ -28,17 +28,6 @@ function 拼世界书段落(分段: NonNullable<ReturnType<typeof 拆世界书�
   return [分段.首, ...段, 分段.尾].join('\n\n');
 }
 
-function 世界书关系短版(正文: string) {
-  const 分段 = 拆世界书段落(正文);
-  if (!分段 || 分段.段.length !== 8) return 正文;
-  const [定义, , , 关系, , 变化] = 分段.段;
-  return 拼世界书段落(分段, [
-    定义,
-    关系.split('\n').filter(行 => /^(?:【|[1237]\. )/.test(行)).join('\n'),
-    变化.split('\n').filter(行 => /^(?:【|1\. |[ \t]+(?:堕落按|[-] 一场连续的))/.test(行)).join('\n'),
-  ]);
-}
-
 function 世界书当前路线(正文: string, 主角: string) {
   const 分段 = 拆世界书段落(正文);
   if (!分段 || 分段.段.length !== 4) return 正文;
@@ -48,33 +37,6 @@ function 世界书当前路线(正文: string, 主角: string) {
 
 function 世界书数值段(数值: unknown) {
   return typeof 数值 === 'number' && Number.isFinite(数值) ? Math.min(5, Math.max(0, Math.floor(数值 / 20))) : undefined;
-}
-
-function 世界书他人爱意(正文: string, 相关女性: [string, 状态提示记录][], 对象: Set<string>, 新关系: boolean) {
-  const 分段 = 拆世界书段落(正文);
-  if (!分段 || 分段.段.length !== 9 || !相关女性.length) return 正文;
-  const 分值 = new Set<number>();
-  let 需回落 = false;
-  for (const [, 人] of 相关女性) {
-    const 关系 = Object.entries(人.情感?.心上人 ?? {}).filter(([名, 项]) => 名 !== '陆知行' && plain(项)) as [string, 状态提示记录][];
-    const 当前对象 = 关系.filter(([名]) => 对象.has(名));
-    for (const [, 项] of 当前对象.length || 新关系 ? 当前对象 : 关系) {
-      const 当前 = 世界书数值段(项.爱意);
-      const 历史 = 世界书数值段(项.历史最高);
-      if (当前 === undefined) return 正文;
-      分值.add(当前);
-      if (历史 !== undefined && 历史 > 当前) 需回落 = true;
-    }
-    if (新关系 || !关系.length) 分值.add(0);
-  }
-  if (!分值.size) return 正文;
-  const [回落, 偏好, 各人] = 分段.段.slice(6);
-  const 名单 = new Set(相关女性.map(([名]) => 名));
-  const 修正 = 各人.split('\n').filter(行 => 行.startsWith('【') || 名单.has(/^- ([^：]+)：/.exec(行)?.[1] ?? ''));
-  return 拼世界书段落(分段, [
-    ...分段.段.slice(0, 6).filter((_, i) => 分值.has(i)),
-    ...(需回落 ? [回落] : []), 偏好, ...(修正.length > 1 ? [修正.join('\n')] : []),
-  ]);
 }
 
 function 世界书当前忠心(正文: string, 相关男性: [string, 状态提示记录][], 含新成员: boolean) {
@@ -188,8 +150,8 @@ function 选择世界书规则(楼层: number, 类型: string) {
   return (条目: 可选世界书) => {
     switch (条目.uid) {
       case 3: return 阶位场景 ? 条目.content : '';
-      case 59: return 开局 || 明确感情 || 他人感情 ? 条目.content : 世界书关系短版(条目.content);
-      case 60: return 他人感情 ? (开局 ? 条目.content : 世界书他人爱意(条目.content, 女性, 候选对象, 可能新关系)) : '';
+      case 59: return 条目.content;
+      case 60: return ''; // 对象反应只由情感剧情模块注入。
       case 63: return 世界书当前路线(条目.content, 主角);
       case 65: return 开局 ? 条目.content : '';
       case 101: return 忠心场景 ? (开局 ? 条目.content : 世界书当前忠心(条目.content, 男性, /招募|收编|收留/.test(文))) : '';
@@ -203,6 +165,7 @@ function 选择世界书规则(楼层: number, 类型: string) {
 }
 
 function 调整本轮世界书(世界书: 可选世界书[][], 楼层: number, 类型: string) {
+  更新情感开关(世界书);
   for (const 表 of 世界书) {
     for (const [i, 条目] of 表.entries()) {
       const content = 去除外置纪要(条目.content ?? '');

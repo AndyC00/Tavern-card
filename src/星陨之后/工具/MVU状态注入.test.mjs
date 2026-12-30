@@ -72,6 +72,53 @@ function 环境(楼层) {
 
 const 正文快照 = 文本 => 文本.match(/<星陨之后·当前变量>[\s\S]+?<\/星陨之后·当前变量>/)?.[0];
 
+test('情感请求聊天、多模态及纯文本都只载入当前反应，更新侧不演出并隐藏当前数值', () => {
+  const s = 测试状态();
+  s.人物.苏婉 = { 性别: '女', 状态: '同行', 位置: '渡口', 情感: {
+    爱意: 42, 爱意历史最高: 87, 堕落: 37, 堕落日: 7, 堕落当日涨幅: 11,
+    心上人: { 季伯常: { 爱意: 17, 历史最高: 82, 关系: '无' } }, 与陆知行关系: '夫妻',
+  } };
+  const 楼 = [{ message_id: 0, role: 'assistant', message: '开局' },
+    { message_id: 1, role: 'assistant', message: '苏婉坐在旁边。', 变量: s },
+    { message_id: 2, role: 'user', message: '我问苏婉对陆知行的感情。' }];
+  const 单轮 = () => 环境(楼);
+  const 前缀 = 标记 + 条目(120) + 条目(94) + 条目(95);
+  for (const 多模态 of [false, true]) {
+    const 环 = 单轮(), chat = [{ role: 'system', content: 多模态 ? [{ type: 'text', text: 前缀 }] : 前缀 }];
+    环.事件.get('chat')({ chat }); 环.事件.get('chat')({ chat });
+    const text = JSON.stringify(chat);
+    assert.equal((text.match(/<星陨之后·当前情感反应>/g) ?? []).length, 1);
+    assert.doesNotMatch(text, /XY_EMOTION_|爱意第|堕落第|"爱意"|"历史最高"|"堕落"/);
+    assert.match(text, /仍会牵挂|感情未消/);
+    assert.equal(s.人物.苏婉.情感.爱意, 42);
+  }
+  const textEnv = 单轮(), 请求 = { prompt: 前缀 };
+  textEnv.事件.get('text')(请求);
+  assert.equal((请求.prompt.match(/<星陨之后·当前情感反应>/g) ?? []).length, 1);
+  assert.doesNotMatch(请求.prompt, /XY_EMOTION_|"爱意"|"历史最高"|"堕落"/);
+  const 更新 = [{ role: 'system', content: 标记 + 条目(87) + 条目(121) }];
+  单轮().事件.get('chat')({ chat: 更新 });
+  assert.doesNotMatch(JSON.stringify(更新), /<星陨之后·当前情感反应>|"爱意":|"堕落":/);
+});
+
+test('情感重生成用回复前快照、续写用选中状态且只出现一份反应', () => {
+  const a = 测试状态(), b = 测试状态();
+  for (const [s, 值] of [[a, 10], [b, 90]]) s.人物.苏婉 = { 性别: '女', 状态: '同行', 位置: '渡口',
+    情感: { 爱意: 值, 爱意历史最高: 值, 堕落: 值, 心上人: {} } };
+  const 楼 = [{ message_id: 0, role: 'assistant', message: '开局' },
+    { message_id: 1, role: 'assistant', message: '苏婉在旁边。', 变量: a },
+    { message_id: 2, role: 'user', message: '我问苏婉对陆知行的感情。', 变量: a },
+    { message_id: 3, role: 'assistant', message: '苏婉回应了对陆知行的感情。', 变量: b }];
+  const 环 = 环境(楼);
+  const 发 = 类型 => {
+    环.事件.get('commands')(类型, {}, false);
+    const chat = [{ role: 'system', content: 标记 + 条目(120) }]; 环.事件.get('chat')({ chat });
+    return chat.map(x => x.content).join('\n');
+  };
+  assert.match(发('regenerate'), /记住对方照顾人的举动/);
+  assert.match(发('continue'), /珍惜相守/);
+});
+
 test('欲系成长只在下一楼剧情请求注入一次，纯文本及结构化兼容，更新侧和续写不提示', () => {
   const s = 测试状态();
   s.记录.身体记录回执 = { 轮次: JSON.stringify(['a', 2, 0]), 额度: {}, 近期: [], 欲系修为: {
@@ -284,10 +331,10 @@ test('普通回合只带总控核心和当前路线，保留可选条目的原�
     const 提示 = 预览世界书(测试);
     assert.deepEqual(Object.keys(提示), ['59', '63', '87']);
     assert.match(提示[59], /名分伴侣|只有玩家在状态栏看得到/);
-    assert.match(提示[59], /每一次变化都必须有她亲身经历或得知的事件作依据/);
-    assert.match(提示[59], /堕落按“事件”计，不按轮计/);
+    assert.match(提示[59], /实际经历/);
+    assert.match(提示[59], /当前情感反应/);
     assert.doesNotMatch(提示[59], /【二、分段】|例：/);
-    assert.ok(提示[59].length < 条目(59).length / 2);
+    assert.ok(提示[59].length < 700);
     assert.ok(提示[63].includes('【共同】'));
     assert.ok(提示[63].includes('【主角的作为】'));
     assert.ok(提示[63].includes(`【${主角}路线】`));
@@ -412,11 +459,12 @@ test('开局长版、失散细则和阶位各按场景激活，兼容旧存档�
   s.开局.待补全 = ['旧版待补项目'];
   assert.equal(预览世界书(测试世界书轮次(s, '继续。'))[65], 条目(65));
   const 缺失 = 预览世界书(测试世界书轮次(undefined, '继续。'));
-  for (const uid of [3, 59, 60, 63, 65, 101]) assert.equal(缺失[uid], 条目(uid));
+  for (const uid of [3, 59, 63, 65, 101]) assert.equal(缺失[uid], 条目(uid));
+  assert.equal(缺失[60], undefined);
   assert.equal(缺失[118], undefined);
 });
 
-test('对他人的爱意按对象取段，保留回落和当前角色原文，也覆盖尚未动心的关系', () => {
+test('对他人的爱意世界书只含占位符，对象阶段由请求脚本提供', () => {
   const s = 测试状态(400);
   s.人物.沈曼丽 = { 性别: '女', 状态: '在聚落', 位置: '渡口', 情感: { 心上人: {
     赵德华: { 爱意: 47, 历史最高: 82 }, 季伯常: { 爱意: 84, 历史最高: 84 },
@@ -425,13 +473,11 @@ test('对他人的爱意按对象取段，保留回落和当前角色原文，�
   s.人物.苏婉 = { 性别: '女', 状态: '在聚落', 位置: '渡口', 情感: { 心上人: {} } };
   const 提示 = 预览世界书(测试世界书轮次(s, '我问沈曼丽对赵德华的感情。'));
   assert.equal(提示[59], 条目(59));
-  assert.match(提示[60], /【三｜40–59｜心动】/);
-  assert.match(提示[60], /【回落】/);
-  assert.match(提示[60], /^- 沈曼丽：/m);
-  assert.doesNotMatch(提示[60], /【五｜80–99｜深爱】|^- 苏婉：/m);
+  assert.equal(条目(60), '[XY_EMOTION_60]');
+  assert.equal(提示[60], undefined);
+  assert.doesNotMatch(条目(60), /【五｜80–99｜深爱】|^- 苏婉：/m);
   const 新关系 = 预览世界书(测试世界书轮次(s, '赵德华向苏婉示好。'))[60];
-  assert.match(新关系, /【一｜0–19｜留意】/);
-  assert.match(新关系, /^- 苏婉：/m);
+  assert.equal(新关系, undefined);
 });
 
 test('忠心切到当前分档，同场代词与重生成读取正确分支', () => {

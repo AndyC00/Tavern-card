@@ -538,6 +538,41 @@
         {"gate":"host","command":"同版 PNG 在专用 TauriTavern 验证自然模型提交与基地开局入账","result":"NOT_RUN","record":"qa/星陨之后/开局验证.md"}
       ],
       "next_step": "指定专用TauriTavern资料后按开局验证.md验收自然生成、物资优先、失败回退、备选与跨日。"
+    },
+    {
+      "id": "CARD-EMOTION-STAGES",
+      "name": "爱意与堕落二十阶段动态反应",
+      "description": "阶段在本地选择，模型只见当前定性反应，文案与审查索引集中管理。",
+      "status": "awaiting_manual",
+      "scope": [
+        "src/星陨之后",
+        "qa/星陨之后/人物与界面.md"
+      ],
+      "dependencies": [],
+      "acceptance": [
+        "爱意、心上人及堕落按二十段读取，相关在场人物只载入当段及正确回落，保留个性与分支。",
+        "模型状态快照隐藏总值和阶段；已有值只认相对增减与上限，保留初始化、手动编辑和新动心规则。",
+        "集中资料及未迁移剧情范围可审查，本地检查通过，同版正式PNG在指定TauriTavern完成真实请求与玩家验收。"
+      ],
+      "required_gates": [
+        "local",
+        "host"
+      ],
+      "evidence": [
+        {
+          "gate": "local",
+          "command": "pnpm.cmd check；phone-browser.mjs、status-browser.mjs、resource-browser.mjs；日志qa-local/emotion-final-check.log及emotion-*.log",
+          "result": "PASS",
+          "record": "qa/星陨之后/人物与界面.md"
+        },
+        {
+          "gate": "host",
+          "command": "同版PNG在指定专用TauriTavern验证情感请求、自然反应及MVU实际写回",
+          "result": "NOT_RUN",
+          "record": "qa/星陨之后/人物与界面.md"
+        }
+      ],
+      "next_step": "用户审查共用/情感剧情资料.json；指定专用资料后按人物与界面验证，不自动写玩家档。"
     }
   ]
 }

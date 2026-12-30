@@ -20,6 +20,8 @@ import { 读取异能目录 } from '../../共用/异能目录.ts'; // @inline
 import 剧情推进系统提示 from '../../插件/剧情推进/提示词/主系统提示词.txt?raw';
 import 剧情推进用户提示 from '../../插件/剧情推进/提示词/拦截任务详细指令.txt?raw';
 import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终注入指令.txt?raw';
+import 情感剧情资料文本 from '../../共用/情感剧情资料.json?raw';
+import { 情感阶段, 情感回落, 隐藏情感数值 } from '../../共用/情感阶段.ts'; // @inline
 
 (() => {
 // @include ../../共用/年龄.js
@@ -34,6 +36,8 @@ import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终
 // @include 剧情地点.ts
 // @include 人物支线资料.ts
 // @include 人物支线提示.ts
+// @include 情感剧情提示.ts
+// @include 情感更新保护.ts
 // @include 支线结算.ts
 // @include 背包负重.ts
 // @include 物资结算.ts
@@ -83,6 +87,7 @@ import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终
   // ---------- 五、挂载 ----------
   let 快照 = null;
   let 人物补丁 = [];
+  let 情感命令 = [];
   let 开局写入 = [];
   let 库存顺序 = [];
   let 变量原文 = '';
@@ -123,6 +128,7 @@ import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终
         variables.stat_data = clone(读状态楼层(上楼)?.状态);
       } else variables.stat_data = 恢复快照档案(variables, getLastMessageId()).stat_data;
       快照 = clone(variables?.stat_data ?? null);
+      情感命令 = [];
       人物补丁 = [];
       开局写入 = [];
       库存顺序 = [];
@@ -145,6 +151,8 @@ import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终
         }
         整理人物衣着(variables?.stat_data);
         改道命令(variables, commands);
+        过滤情感移动(commands);
+        情感命令.push(...clone(commands));
         过滤预定义技能命令(variables?.stat_data, commands);
         过滤身体记录命令(commands, 快照 ?? variables.stat_data, 身体命令通报);
         过滤建筑命令(commands, variables?.stat_data);
@@ -168,11 +176,12 @@ import 剧情推进注入指令 from '../../插件/剧情推进/提示词/最终
         }
         const 前 = 读取续写基准()?.变量?.stat_data ?? 玩家操作回执()?.数据?.stat_data
           ?? 快照 ?? 第二参?.stat_data;
+        if (plain(前)) 保护情感结果(variables.stat_data, 前, 情感命令);
         结算(variables, 前, 人物补丁, 开局写入, 库存顺序, 变量原文, 身体命令通报);
         标记空补丁结算(variables, 变量原文);
         调度搜刮分类(variables.stat_data);
       } catch (e) { console.error('[星陨之后·结算] 结算失败', e); }
-      finally { 快照 = null; 人物补丁 = []; 开局写入 = []; 库存顺序 = []; 变量原文 = ''; 身体命令通报 = []; MVU诊断 = undefined; }
+      finally { 快照 = null; 人物补丁 = []; 情感命令 = []; 开局写入 = []; 库存顺序 = []; 变量原文 = ''; 身体命令通报 = []; MVU诊断 = undefined; }
     });
     if (Mvu.events.BEFORE_MESSAGE_UPDATE) eventOn(Mvu.events.BEFORE_MESSAGE_UPDATE, 上下文 => {
       if (!可结算 || 更新聊天 !== SillyTavern.getCurrentChatId() || !新版聊天可写()) return;

@@ -88,7 +88,11 @@ function load(path, parents = [], raw = false, entry) {
       .replace(/^\/\/ @base-panorama\r?$/gm, () => load(resolve(root, '共用/卡内资源.ts'), [...parents, path], false, entry).replace(/^export (?=const |function )/gm, ''))
       .replace("const 建筑预测线程源码 = ''; // @base-worker", () => `const 建筑预测线程源码 = ${JSON.stringify(baseWorkerSource())};`)
       .replace(/^import (\S+) from '(\.[^'\r\n]+)\?raw';\r?\n/gm, (_, name, file) => {
-        const content = load(resolve(dirname(path), file), [...parents, path], true);
+        let content = load(resolve(dirname(path), file), [...parents, path], true);
+        if (resolve(dirname(path), file) === resolve(root, '共用/情感剧情资料.json')) {
+          const { 审查, ...runtime } = JSON.parse(content);
+          content = JSON.stringify(runtime);
+        }
         return `const ${name} = ${JSON.stringify(content)};\n`;
       })
       .replace(/^import \{([^}\r\n]+)\} from '(\.[^'\r\n]+)'; \/\/ @inline\r?\n/gm, (_, names, file) => {
@@ -127,6 +131,15 @@ function embedCard(avatar, card) {
 
 export function buildCard() {
   const card = load(resolve(root, 'index.yaml'));
+  // 完整阶段资料只在脚本内，世界书导出独立占位开关。
+  const emotionalIds = new Set([60, 61, 62, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99]);
+  for (const entry of card.data.character_book.entries) if (emotionalIds.has(entry.id)) {
+    entry.content = `[XY_EMOTION_${entry.id}]`;
+    entry.constant = entry.id !== 60;
+    entry.keys = [];
+    entry.ignore_budget = true;
+    entry.extensions.ignore_budget = true;
+  }
   const ages = {};
   const digits = '零一二三四五六七八九';
   for (const entry of card.data.character_book.entries) {
