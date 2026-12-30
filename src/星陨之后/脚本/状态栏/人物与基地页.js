@@ -37,20 +37,19 @@ import { 物资所在场景, 同场同行队友 } from '../../共用/地点地�
     const 改 = (组, ...键) => 数值编辑属性(可编辑, 组, 名, ...键);
     const 情 = 人.情感 || {}, 记 = 人.身体记录 || {}, 派 = 人.派生 || {}, 孕 = 人.怀孕 || {};
     const 爱 = num(情.爱意), 曾 = num(情.爱意历史最高);
+    const 修为 = Math.max(0, Math.min(100, num(人.实力?.修炼进度)));
     let h = `<div class="card who">${头像(名, true)}<div>
       <h3>${esc(名)}</h3><p data-phone-action="identity">${情.亲属身份 ? 数值编辑显示(可编辑, esc(情.亲属身份), '情感', 名) : 数值编辑显示(可编辑, esc(人.身份 || '身份未记录'), '人物资料', 名)}${人.位置 ? ' · <span data-phone-action="position">' + 数值编辑显示(可编辑, esc(人.位置), '人物资料', 名) + '</span>' : ''}</p>
       <div><span class="pill ${['失散', '失踪', '被俘', '阵亡'].includes(人.状态) ? 'red' : 'gray'}" data-phone-action="status"${改('人物资料')}>${esc(人.状态 || '')}</span>
       ${年龄标签(名, 人, 登记表, 可编辑)}
       ${派.倒地 ? '<span class="pill red">倒地</span>' : ''}
-      <span class="pill gray"${改('实力')}>${num(人.实力?.阶位) ? num(人.实力.阶位) + ' 阶' : '未觉醒'}</span>
       ${人.实力?.主异能?.名称 && 人.实力.主异能.名称 !== '无' ? `<span class="pill gray"${改('主异能')}>${esc(人.实力.主异能.名称)} ${esc(人.实力.主异能.品级 || '')}</span>` : ''}
       ${派.生理期 && 派.生理期 !== '不适用' ? `<span class="pill ${派.生理期 === '受孕窗' ? 'red' : ''}">${esc(派.生理期)}${num(派.周期日) ? ' · 第' + 派.周期日 + '天' : ''}</span>` : ''}</div></div></div>`;
+    h += `<div class="card cultivation-card" data-phone-action="cultivation"${改('实力')}><b class="cultivation-tier">${num(人.实力?.阶位) > 0 ? num(人.实力.阶位) + ' 阶' : '未觉醒'}</b><div class="lbl"><span>${num(人.实力?.阶位) > 0 ? '修炼进度' : '觉醒进度'}</span><em>${esc(修为 > 0 && 修为 < 0.01 ? '不足0.01' : 修为 < 100 && 修为.toFixed(2) === '100.00' ? '99.99' : Number(修为.toFixed(2)))}%</em></div>${进度(修为, 'var(--c-accent)')}</div>`;
     h += `<div class="card"><div class="section-row" data-phone-action="affection"${改('情感')}><div class="lbl"><b>对陆知行的爱意</b><span><em style="color:var(--c-love)">${爱}</em>${曾 > 爱 ? `<small>曾到 ${曾}</small>` : ''}</span></div>${心条(爱, 'var(--c-love)')}
       <div style="margin-top:8px">${情.与陆知行关系 && 情.与陆知行关系 !== '无' ? `<span class="pill">${esc(情.与陆知行关系)}${情.与陆知行关系公开 === false ? ' · 未公开' : 情.与陆知行关系公开 === true ? ' · 公开' : ''}</span>` : ''}
       <span class="pill gray">心爱之人：${esc(情.心爱之人 || '无')}</span><span class="pill gray">名分伴侣：${esc(情.名分伴侣 || '无')}</span></div></div>`;
     h += `<div class="section-row" data-phone-action="corruption"${改('情感')}><div class="lbl"><b>堕落</b><em style="color:var(--c-fall)">${num(情.堕落)}</em></div>${心条(情.堕落, 'var(--c-fall)')}</div>`;
-    const 修为 = Math.max(0, Math.min(100, num(人.实力?.修炼进度)));
-    h += `<div class="section-row" data-phone-action="cultivation"${改('实力')}><div class="lbl"><b>${num(人.实力?.阶位) > 0 ? '修炼进度' : '觉醒进度'}</b><em>${esc(修为 > 0 && 修为 < 0.01 ? '不足0.01' : 修为 < 100 && 修为.toFixed(2) === '100.00' ? '99.99' : Number(修为.toFixed(2)))}%</em></div>${心条(修为, 'var(--c-love)')}</div>`;
     const 他 = Object.entries(情.心上人 || {});
     h += `<div class="section-row"><div class="h-title">对他人的爱意</div>${他.length ? 他.map(([n, x]) => `<div class="other"${改('心上人', n)}><div class="lbl"><b>${esc(n)}<small>${esc(x.关系 || '')}${x.公开 ? ' · 公开' : ' · 未公开'}</small></b><span><em style="color:var(--c-love)">${num(x.爱意)}</em>${num(x.历史最高) > num(x.爱意) ? `<small>曾到 ${num(x.历史最高)}</small>` : ''}</span></div>${心条(x.爱意, 'var(--c-love)')}</div>`).join('') : '<div class="t-soft">心里还没有别人。</div>'}</div></div>`;
     h += `<div class="card"><div class="h-title">身体状态 · 累计</div><div class="counts">

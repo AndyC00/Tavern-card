@@ -22,17 +22,30 @@ export async function 验证身体计数同步(page, activate, close, ball) {
   await activate(phone.locator('#contact-strip [data-n="苏婉"]'));
   await 等计数([0, 2, 3, 4]);
   const 修为行 = body.locator('[data-phone-action="cultivation"]');
+  assert.equal(await 修为行.locator('.cultivation-tier').textContent(), '未觉醒');
+  assert.equal(await 修为行.locator('.hearts').count(), 0);
+  assert.equal(await 修为行.locator('.meter i').evaluate(el => el.style.width), '0%');
   assert.match(await 修为行.innerText(), /觉醒进度.*0%/s);
   await page.evaluate(() => {
     window.rows.at(-1).variables[0].stat_data.人物.苏婉.实力 = { 阶位: 0, 修炼进度: 98.5 };
   });
   await 修为行.getByText('98.5%', { exact: false }).waitFor();
+  assert.equal(await 修为行.locator('.meter i').evaluate(el => el.style.width), '98.5%');
   await page.evaluate(() => {
     window.rows.at(-1).variables[0].stat_data.人物.苏婉.实力 = { 阶位: 1, 修炼进度: 4.5,
       主异能: { 名称: '火', 品级: 'F' } };
   });
   await 修为行.getByText('修炼进度', { exact: true }).waitFor();
   await 修为行.getByText('4.5%', { exact: false }).waitFor();
+  assert.equal(await 修为行.locator('.cultivation-tier').textContent(), '1 阶');
+  assert.equal(await 修为行.locator('.meter i').evaluate(el => el.style.width), '4.5%');
+  const 布局 = await 修为行.evaluate(el => {
+    const 卡 = el.getBoundingClientRect(), 阶 = el.querySelector('.cultivation-tier').getBoundingClientRect();
+    const 条 = el.querySelector('.meter').getBoundingClientRect();
+    return { 先后: 阶.bottom <= 条.top, 不溢出: 条.left >= 卡.left && 条.right <= 卡.right };
+  });
+  assert.deepEqual(布局, { 先后: true, 不溢出: true });
+  await 修为行.screenshot({ path: `qa-local/cultivation-card-${page.viewportSize().width}.png` });
   const 最近 = body.locator('[data-phone-action="recent"]');
   assert.match(await 最近.textContent(), /最近一次.*暂无记录/s);
   const 新记录 = '时间　第 8 天 22:35\n对象　陈明 <img src=x onerror=alert(1)>\n地点　二楼主卧';

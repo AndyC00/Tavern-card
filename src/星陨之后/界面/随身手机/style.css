@@ -153,6 +153,10 @@
 .who .av { flex: none; width: 62px; height: 62px; font-size: 23px; box-shadow: 0 0 0 2px var(--c-card), 0 0 0 3px #b39a7d; }
 .who h3 { margin: 0; font-size: 23px; line-height: 1.25; }
 .who p { margin: 3px 0 0; font-size: 13px; color: var(--c-soft); }
+.cultivation-card { padding: 12px 13px; }
+.cultivation-tier { display: block; margin-bottom: 8px; font-size: 17px; color: var(--c-ink); }
+.cultivation-card .lbl { font-size: 12px; color: var(--c-soft); }
+.cultivation-card .meter { height: 8px; margin-top: 6px; }
 .base-profile { background: #ddd2bc; }
 .gal .h-title { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .gal .h-title button, .settlement-entry-add {

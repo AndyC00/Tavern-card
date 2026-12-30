@@ -41,7 +41,10 @@
           "command": "指定专用TauriTavern同版PNG验证欲系收益及下一轮自然回应",
           "result": "NOT_RUN",
           "record": "qa/星陨之后/人物与界面.md"
-        }
+        },
+        {"gate":"local","command":"2026-12-30 pnpm.cmd check；阶位修为合并卡片，逻辑778/778","result":"PASS","record":"qa/星陨之后/人物与界面.md"},
+        {"gate":"browser","command":"2026-12-30 CHROME_BIN=本机Chrome phone-browser.mjs、status-browser.mjs；常显卡片0/98.5/4.5%与窄屏布局","result":"PASS","record":"qa/星陨之后/人物与界面.md"},
+        {"gate":"host","command":"阶位与修为卡片同版PNG专用TauriTavern验收","result":"NOT_RUN","record":"qa/星陨之后/人物与界面.md"}
       ],
       "next_step": "在指定专用资料验证模型对象反馈、首醒、同楼显示与下一楼承接，保留当前玩家档。"
     },
