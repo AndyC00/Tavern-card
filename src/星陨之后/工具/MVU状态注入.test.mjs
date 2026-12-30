@@ -72,14 +72,32 @@ function 环境(楼层) {
 
 const 正文快照 = 文本 => 文本.match(/<星陨之后·当前变量>[\s\S]+?<\/星陨之后·当前变量>/)?.[0];
 
-test('通用输出格式保留已有字段规则，并明确已有情感只提交delta变化量', () => {
+test('通用输出格式首选delta变化量，明确错误写法的兼容与优先级', () => {
   const 格式 = 条目(88);
   assert.match(格式, /replace 改已有项/);
-  assert.match(格式, /情感例外[\s\S]*只用 delta[\s\S]*不是新总值/);
-  assert.match(格式, /不能用 replace 或 add 改已有数值/);
+  assert.match(格式, /情感例外[\s\S]*首选 delta[\s\S]*不是新总值/);
+  assert.match(格式, /绝对值不超过5按增量/);
+  assert.match(格式, /同字段有合法delta时以delta为准/);
   const 示例 = /情感增量示例：(\[[^\n]+\])/.exec(格式);
   const 命令 = JSON.parse(示例[1]);
   assert.deepEqual(命令.map(x => [x.op, x.path.split('/').at(-1), x.value]), [['delta', '爱意', 2], ['delta', '堕落', 1]]);
+});
+
+test('刺激和骚扰及时展开情感更新细则与人物反应，连续新影响不必等事件结束', () => {
+  const s = 测试状态(90);
+  s.人物.苏婉 = { 性别: '女', 状态: '同行', 位置: '渡口', 情感: { 爱意: 40, 爱意历史最高: 40, 堕落: 10, 心上人: {} } };
+  for (const 词 of ['刺激', '骚扰']) {
+    const 测试 = 测试世界书轮次(s, `我问苏婉刚才受到${词}后的感受。`);
+    const 规则 = 预览世界书(测试)[119];
+    assert.match(规则, /一般\+1、明显\+2–3、重大\+4–5/);
+    assert.match(规则, /不必等事件结束/);
+    assert.match(规则, /重复叙述已经记录的旧内容不再增加/);
+    assert.doesNotMatch(规则, /事件结束才结算一次/);
+    const chat = [{ role: 'system', content: 标记 + 条目(120) }];
+    测试.事件.get('chat')({ chat });
+    assert.ok(chat.some(x => typeof x.content === 'string' && x.content.includes('<星陨之后·当前情感反应>')));
+  }
+  assert.match(条目(121), /每轮检查实际发生的刺激或骚扰/);
 });
 
 test('情感请求聊天、多模态及纯文本都只载入当前反应，更新侧不演出并隐藏当前数值', () => {

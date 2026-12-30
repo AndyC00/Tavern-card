@@ -152,7 +152,6 @@ import { 情感阶段, 情感回落, 隐藏情感数值 } from '../../共用/情
         整理人物衣着(variables?.stat_data);
         改道命令(variables, commands);
         过滤情感移动(commands);
-        情感命令.push(...clone(commands));
         过滤预定义技能命令(variables?.stat_data, commands);
         过滤身体记录命令(commands, 快照 ?? variables.stat_data, 身体命令通报);
         过滤建筑命令(commands, variables?.stat_data);
@@ -164,6 +163,7 @@ import { 情感阶段, 情感回落, 隐藏情感数值 } from '../../共用/情
         if (plain(聚落)) 准备聚落条目(聚落, commands);
         人物补丁 = 人物生存补丁路径(commands);
         if (读开局缺项(variables?.stat_data).length) 开局写入 = 读取开局写入(commands);
+        情感命令.push(...clone(commands));
       } catch (e) { console.error('[星陨之后·结算] 准备更新命令失败', e); }
     });
     eventOn(Mvu.events.VARIABLE_UPDATE_ENDED, (variables, 第二参) => {

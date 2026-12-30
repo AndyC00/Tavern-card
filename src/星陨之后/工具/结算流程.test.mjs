@@ -3765,7 +3765,7 @@ async function 执行MVU轮(环, 消息, 命令, 已建) {
   return { 楼层, 当前 };
 }
 
-test('情感经过正式MVU事件链，绝对覆盖拒绝、delta生效、历史最高维护且每日上涨封顶', async () => {
+test('情感经过正式MVU事件链，delta优先、历史最高维护且每日上涨封顶', async () => {
   const 环 = 环境(初值({ 天数: 90, 当前地点: '青竹' }, {}, { 开局: { 已完成: true, 已结算首轮: true, 待补全明细: [] },
     人物: { 苏婉: { 性别: '女', 状态: '同行', 位置: '青竹', 情感: {
       爱意: 42, 爱意历史最高: 60, 堕落: 37, 堕落日: 90, 堕落当日涨幅: 13,
@@ -3786,9 +3786,52 @@ test('情感经过正式MVU事件链，绝对覆盖拒绝、delta生效、历史
   const 后 = await 执行MVU轮(环, '继续当日谈话。', [{ type: 'add', args: [路+'堕落', '5'] }]);
   assert.equal(后.当前.stat_data.人物.苏婉.情感.堕落, 39);
   const 重开 = 环境(JSON.parse(JSON.stringify(后.当前.stat_data)));
+  await 重开.就绪;
   const 降 = await 执行MVU轮(重开, '她重新审视了自己的决定。', [{ type: 'add', args: [路+'爱意', '-5'] }]);
   assert.equal(降.当前.stat_data.人物.苏婉.情感.爱意, 40);
   assert.equal(降.当前.stat_data.人物.苏婉.情感.爱意历史最高, 60);
+});
+
+test('情感错误写法经过正式事件链，父级明确数值兼容且不能重置日上限', async () => {
+  const 环 = 环境(初值({ 天数: 90, 当前地点: '青竹' }, {}, { 开局: { 已完成: true, 已结算首轮: true, 待补全明细: [], 改名: { 季伯常: { 姓: '陈', 名: '安' } } },
+    人物: { 苏婉: { 性别: '女', 状态: '同行', 位置: '青竹', 情感: {
+      爱意: 42, 爱意历史最高: 60, 堕落: 37, 堕落日: 90, 堕落当日涨幅: 13,
+      心上人: { 季伯常: { 爱意: 7, 历史最高: 10, 关系: '暧昧' } },
+    } } } }));
+  await 环.就绪;
+  const 路 = '/人物/苏婉/情感/';
+  const 首 = await 执行MVU轮(环, '她认真表达了自己的感受。', [{ type: 'set', args: [路.slice(0,-1), JSON.stringify({
+    爱意: '2', 爱意历史最高: 100, 堕落: '2', 堕落日: 999, 堕落当日涨幅: 0, 与陆知行关系: '暧昧',
+    心上人: { 陈安: { 爱意: '2', 历史最高: 100, 关系: '暧昧' } },
+  })] }]);
+  const 情 = 首.当前.stat_data.人物.苏婉.情感;
+  assert.equal(情.爱意, 44); assert.equal(情.爱意历史最高, 60); assert.equal(情.堕落, 39);
+  assert.equal(情.堕落日, 90); assert.equal(情.堕落当日涨幅, 15); assert.equal(情.与陆知行关系, '暧昧');
+  assert.equal(情.心上人.季伯常.爱意, 9); assert.equal(情.心上人.季伯常.历史最高, 10); assert.equal(情.心上人.陈安, undefined);
+  const 次 = await 执行MVU轮(环, '随后继续讨论。', [
+    { type: 'insert', args: [路+'爱意', '45'] }, { type: 'set', args: [路+'堕落', '99'] },
+    { type: 'set', args: [路+'心上人/陈安/爱意', '2'] },
+  ]);
+  assert.equal(次.当前.stat_data.人物.苏婉.情感.爱意, 45); assert.equal(次.当前.stat_data.人物.苏婉.情感.堕落, 39);
+  assert.equal(次.当前.stat_data.人物.苏婉.情感.心上人.季伯常.爱意, 11);
+  const 重开 = 环境(JSON.parse(JSON.stringify(次.当前.stat_data)));
+  await 重开.就绪;
+  const 后 = await 执行MVU轮(重开, '新的回应。', [{ type: 'add', args: [路+'爱意', '"2"'] }]);
+  assert.equal(后.当前.stat_data.人物.苏婉.情感.爱意, 47);
+});
+
+test('其他保护已拒绝的整个人物覆盖不能借情感兼容重新取得修改许可', async () => {
+  const 环 = 环境(初值({ 天数: 90 }, {}, { 开局: { 已完成: true, 已结算首轮: true, 待补全明细: [] },
+    人物: { 苏婉: { 性别: '女', 状态: '同行', 情感: { 爱意: 42, 堕落: 37 } } } }));
+  await 环.就绪;
+  const 人 = structuredClone(环.末状态().人物.苏婉);
+  人.情感.爱意 = 2; 人.情感.堕落 = 2;
+  const 命令 = [{ type: 'set', args: ['/人物/苏婉', JSON.stringify(人)] }, 天气命令('阴天')];
+  const 后 = await 执行MVU轮(环, '天空转阴。', 命令);
+  assert.equal(命令.length, 1);
+  assert.equal(后.当前.stat_data.人物.苏婉.情感.爱意, 42);
+  assert.equal(后.当前.stat_data.人物.苏婉.情感.堕落, 37);
+  assert.equal(后.当前.stat_data.世界.天气, '阴天');
 });
 
 test('随正文请求保留完整更新，不新增模型请求或改写原文', async () => {

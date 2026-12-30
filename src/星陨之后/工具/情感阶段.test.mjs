@@ -22,15 +22,16 @@ function 状态() {
     }, 记录: {} };
 }
 function 环境(s = 状态(), 上文 = '') {
+  const 日志 = [];
   const 楼 = [{ message_id: 0, role: 'assistant', message: '开局' },
     { message_id: 1, role: 'assistant', message: 上文, 变量: s }, { message_id: 2, role: 'user', message: '我问苏婉对陆知行的感情。', 变量: s }];
-  const ctx = { _, window: {}, console, $: () => ({ one() {} }),
+  const ctx = { _, window: {}, console: { ...console, debug: (...args) => 日志.push(args), warn: (...args) => 日志.push(args) }, $: () => ({ one() {} }),
     SillyTavern: { getCurrentChatId: () => 'emotion-test' }, getLastMessageId: () => 楼.length - 1,
     getChatMessages: (id, opt) => { const list = typeof id === 'string' ? 楼.slice(0, Number(id.split('-').at(-1)) + 1) : 楼.slice(id, id + 1); return opt?.role ? list.filter(x => x.role === opt.role) : list; },
     getVariables: opt => ({ stat_data: 楼[opt.message_id]?.变量 }),
   };
   runInNewContext(source, ctx);
-  return { ...ctx.情感测试, s, 楼 };
+  return { ...ctx.情感测试, s, 楼, 日志 };
 }
 const 命令 = (type, path, value) => ({ type, args: [path, JSON.stringify(value)] });
 const p = '/人物/苏婉/情感/';
@@ -99,14 +100,43 @@ test('多对象各自选段，堕落一次，禁用专属保留通用，待补�
   assert.ok(!emit().includes(资料.通用堕落[0])); assert.ok(!emit().includes(资料.通用堕落[7]));
 });
 
-test('父级覆盖不重设已有数值，delta单轮限幅，非法值不授权', () => {
+test('父级明确数值限幅兼容，历史最高受保护，delta优先且非法值不授权', () => {
   const e = 环境(), 前 = structuredClone(e.s);
   e.s.人物.苏婉.情感 = { 爱意: 99, 爱意历史最高: 100, 堕落: 100, 与陆知行关系: '暧昧', 心上人: {} };
   e.保护情感结果(e.s, 前, [命令('set', p.slice(0, -1), e.s.人物.苏婉.情感)]);
-  assert.equal(e.s.人物.苏婉.情感.爱意, 42); assert.equal(e.s.人物.苏婉.情感.堕落, 37);
+  assert.equal(e.s.人物.苏婉.情感.爱意, 47); assert.equal(e.s.人物.苏婉.情感.堕落, 42);
+  assert.equal(e.s.人物.苏婉.情感.爱意历史最高, 87);
   assert.equal(e.s.人物.苏婉.情感.与陆知行关系, '暧昧'); assert.equal(e.s.人物.苏婉.情感.心上人.季伯常.爱意, 17);
-  e.保护情感结果(e.s, 前, [命令('add', p+'爱意', 999), 命令('add', p+'堕落', -3), 命令('add', p+'心上人/季伯常/爱意', '99')]);
+  e.保护情感结果(e.s, 前, [命令('add', p+'爱意', 999), 命令('add', p+'堕落', -3), 命令('add', p+'心上人/季伯常/爱意', '非数字')]);
   assert.equal(e.s.人物.苏婉.情感.爱意, 47); assert.equal(e.s.人物.苏婉.情感.堕落, 34); assert.equal(e.s.人物.苏婉.情感.心上人.季伯常.爱意, 17);
+});
+
+test('错误写法按小值增量或总值补差，兼容整数字符串且不泄露总值', () => {
+  const cases = [[2,44],[-2,40],[0,42],[5,47],[-5,37],[6,37],[44,44],[99,47],[999,47],[-99,37],
+    ['2',44],['+2',44],['-2',40],[' 2 ',44],['2.0',44],['2e0',44],['45',45],
+    [1.5,42],['1.5',42],['旧值+1',42],['',42],[null,42],[true,42],[{},42],[[2],42]];
+  for (const [value, expected] of cases) for (const type of ['set','insert']) {
+    const e = 环境(), old = structuredClone(e.s);
+    e.保护情感结果(e.s, old, [命令(type, p+'爱意', value)]);
+    assert.equal(e.s.人物.苏婉.情感.爱意, expected, `${type} ${JSON.stringify(value)}`);
+    assert.doesNotMatch(JSON.stringify(e.日志), /42|87|37/);
+  }
+});
+
+test('标准delta优先，父级缺失值不制造增量，已有心上人与元数据分别处理', () => {
+  const e = 环境(), old = structuredClone(e.s);
+  e.保护情感结果(e.s, old, [命令('set', p.slice(0,-1), { 爱意: 3, 堕落日: 999, 堕落当日涨幅: 0,
+    心上人: { 季伯常: { 爱意: '2', 历史最高: 100, 关系: '暧昧' } } }), 命令('add', p+'爱意', '1')]);
+  const 情 = e.s.人物.苏婉.情感;
+  assert.equal(情.爱意, 43); assert.equal(情.堕落, 37);
+  assert.equal(情.堕落日, 90); assert.equal(情.堕落当日涨幅, 0);
+  assert.equal(情.心上人.季伯常.爱意, 19); assert.equal(情.心上人.季伯常.历史最高, 17);
+  e.保护情感结果(e.s, old, [命令('set', p+'爱意', 3), 命令('add', p+'爱意', 0)]);
+  assert.equal(情.爱意, 42);
+  e.保护情感结果(e.s, old, [{ type: 'set', args: [p+'爱意', '41', '2'] }]);
+  assert.equal(情.爱意, 42);
+  e.保护情感结果(e.s, old, [{ type: 'set', args: [p+'爱意', '42', '2'] }]);
+  assert.equal(情.爱意, 44);
 });
 
 test('新动心仅一次1至5初始化，删除由归零和关系双条件核验', () => {
@@ -134,6 +164,7 @@ test('初始化例外一次有效、模型不能伪造历史最高、新NPC按�
   const e = 环境(), 路径 = ['人物', '苏婉', '情感', '爱意'];
   e.s.开局.待补全明细 = [{ 路径, 说明: '苏婉：爱意', 格式: '比例', 时机: '在场' }];
   const 前 = structuredClone(e.s);
+  e.保护情感结果(e.s, 前, [命令('set', p+'爱意', '3')]); assert.equal(e.s.人物.苏婉.情感.爱意, 42);
   e.保护情感结果(e.s, 前, [命令('set', p+'爱意', 63)]); assert.equal(e.s.人物.苏婉.情感.爱意, 63);
   e.s.人物.新客 = { 情感: { 爱意: 88, 堕落: 70, 爱意历史最高: 100, 心上人: { 故人: { 爱意: 82, 历史最高: 100 } } } };
   e.保护情感结果(e.s, 前, []); assert.equal(e.s.人物.新客.情感.爱意历史最高, 88); assert.equal(e.s.人物.新客.情感.心上人.故人.历史最高, 82);

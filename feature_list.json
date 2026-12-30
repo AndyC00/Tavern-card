@@ -551,7 +551,7 @@
       "dependencies": [],
       "acceptance": [
         "爱意、心上人及堕落按二十段读取，相关在场人物只载入当段及正确回落，保留个性与分支。",
-        "模型状态快照隐藏总值和阶段；已有值只认相对增减与上限，保留初始化、手动编辑和新动心规则。",
+        "模型状态快照隐藏总值和阶段；标准增量及错误写法按D-047兼容并限幅，保留只读计数、初始化、手动编辑和新动心规则。",
         "集中资料及未迁移剧情范围可审查，本地检查通过，同版正式PNG在指定TauriTavern完成真实请求与玩家验收。"
       ],
       "required_gates": [
@@ -561,7 +561,7 @@
       "evidence": [
         {
           "gate": "local",
-          "command": "pnpm.cmd check（输出格式补齐情感delta例外和示例，逻辑799/799、Harness15、QA24、素材91及PNG通过）；情感保护专项2/2；日志qa-local/emotion-trigger-audit-check.log、emotion-trigger-verification.log。本次未改界面，未重跑浏览器，既有浏览器构件见QA。",
+          "command": "pnpm.cmd check（D-047触发放宽与兼容，逻辑804/804、Harness15、QA24、素材91及PNG通过）；专项214/214；同版phone/status/resource-browser；日志qa-local/emotion-compat-*.log",
           "result": "PASS",
           "record": "qa/星陨之后/人物与界面.md"
         },

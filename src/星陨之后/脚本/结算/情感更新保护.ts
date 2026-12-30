@@ -1,5 +1,14 @@
 type 情感命令 = { type: string; args: string[] };
 
+function 解析情感整数(值: unknown) {
+  if (typeof 值 === 'string') {
+    const 文 = 值.trim().replace(/^(['"])(.*)\1$/, '$2').trim();
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(文)) return;
+    值 = Number(文);
+  }
+  if (typeof 值 === 'number' && Number.isSafeInteger(值)) return 值;
+}
+
 function 过滤情感移动(命令: 情感命令[]) {
   const 禁区 = [
     ['人物', '*', '情感', '爱意'], ['人物', '*', '情感', '爱意历史最高'],
@@ -15,9 +24,10 @@ function 过滤情感移动(命令: 情感命令[]) {
   }
 }
 
-// 在 MVU 完成原生命令后恢复受保护数值，只认可信前态与本轮相对增量。
-// 父级覆盖中的其他合法字段交由原结算处理，不以整条拒绝代替字段保护。
+// 标准delta优先。缺少delta时，兼容明确写入：±5按增量，其余按目标总值补差。
+// 只处理源命令实际提供的字段，Schema默认值不构成更新许可。
 function 保护情感结果(s: 状态提示记录, 前: 状态提示记录, 命令: 情感命令[]) {
+  const 显示名 = new Map<string, string>(反名(前));
   const 绝对写入: { 路径: string[]; 值: any }[] = [];
   const 增量 = new Map<string, number>();
   const 删除 = new Set<string>();
@@ -28,24 +38,32 @@ function 保护情感结果(s: 状态提示记录, 前: 状态提示记录, 命�
       catch { 路.push(c.args[1].replace(/^['"]|['"]$/g, '')); }
     }
     if (c.type === 'add') {
-      try {
-        const 值 = JSON.parse(c.args[1]);
-        if (typeof 值 === 'number' && Number.isSafeInteger(值)) {
-          const 键 = JSON.stringify(路);
-          增量.set(键, (增量.get(键) ?? 0) + 值);
-        }
-      } catch { /* 无效数字不取得修改许可。 */ }
+      const 值 = 解析情感整数(c.args[1]);
+      if (值 !== undefined) {
+        const 键 = JSON.stringify(路);
+        增量.set(键, (增量.get(键) ?? 0) + 值);
+      }
     }
     if (c.type === 'delete' && 路.length === 5 && 路[0] === '人物' && 路[2] === '情感' && 路[3] === '心上人') 删除.add(JSON.stringify(路));
     if (!['set', 'insert'].includes(c.type)) continue;
+    if (c.type === 'set' && c.args.length === 3) {
+      try { if (!_.isEqual(get(前, 路), JSON.parse(c.args[1]))) continue; }
+      catch { continue; }
+    }
     try {
       绝对写入.push({ 路径: 路, 值: JSON.parse(c.args.at(-1)!) });
-    } catch { /* 无效字面量不能初始化。 */ }
+    } catch {
+      // 旧命令可能用单引号包整数，保留原字面量供已有值兼容，不授予初始化许可。
+      绝对写入.push({ 路径: 路, 值: c.args.at(-1) });
+    }
   }
   const 写入值 = (路径: string[]) => {
     for (const 项 of [...绝对写入].reverse()) {
       if (!项.路径.every((键, i) => 路径[i] === 键)) continue;
-      const 值 = 路径.length === 项.路径.length ? 项.值 : get(项.值, 路径.slice(项.路径.length));
+      const 值 = 路径.slice(项.路径.length).reduce((对象, 键) => {
+        const 原值 = get(对象, [键]);
+        return 原值 === undefined ? get(对象, [显示名.get(键) ?? 键]) : 原值;
+      }, 项.值);
       if (值 !== undefined) return 值;
     }
   };
@@ -61,7 +79,17 @@ function 保护情感结果(s: 状态提示记录, 前: 状态提示记录, 命�
       const 项 = 读开局缺项(前).find(项 => _.isEqual(项.路径, 路径));
       const 允许初始化 = 项 && 开局补全是否适用(前, 项, 灾变已经发生(前), 世界动态点名(前, 本轮玩家输入()?.message ?? '', 名));
       const 初 = 允许初始化 ? 初值(路径) : undefined;
-      return 初 ?? clamp(num(旧) + (增量.get(JSON.stringify(路径)) ?? 0), Math.max(0, num(旧) - 5), Math.min(100, num(旧) + 5));
+      if (初 !== undefined) return 初;
+      const 键 = JSON.stringify(路径), 原值 = num(旧);
+      let 变化 = 增量.get(键) ?? 0;
+      if (!增量.has(键) && !允许初始化) {
+        const 写 = 写入值(路径), 值 = 解析情感整数(写);
+        if (值 !== undefined) {
+          变化 = Math.abs(值) <= 5 ? 值 : 值 - 原值;
+          console.debug('[星陨之后·情感兼容]', { 路径: 合路径(路径), 方式: Math.abs(值) <= 5 ? '小数值按增量' : '目标总值补差' });
+        } else if (写 !== undefined) console.warn('[星陨之后·情感兼容] 已忽略无效数值，仅接受整数或整数字符串。', { 路径: 合路径(路径) });
+      }
+      return clamp(原值 + 变化, Math.max(0, 原值 - 5), Math.min(100, 原值 + 5));
     };
     for (const 字段 of ['爱意', '堕落']) 情[字段] = 数(['人物', 名, '情感', 字段], 原[字段]);
     情.爱意历史最高 = num(原.爱意历史最高);
