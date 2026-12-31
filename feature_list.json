@@ -5,8 +5,8 @@
     {
       "id": "CARD-ITEM-SYSTEM",
       "name": "物品使用、分解、空间装备及遗物生产",
-      "description": "按关联性顺序实现四组功能，全部实现后统一验证，详见物品系统QA。",
-      "status": "in_progress",
+      "description": "四组功能按关联顺序实现后统一验证，本地819项逻辑及PNG/浏览器通过，用户安排真实宿主自行验收。",
+      "status": "awaiting_manual",
       "scope": [
         "src/星陨之后",
         "qa/星陨之后/物品系统.md",
@@ -24,8 +24,27 @@
         "browser",
         "host"
       ],
-      "evidence": [],
-      "next_step": "先基础与分解，再空间装备，再用药，最后遗物；期间不运行测试和构建，完成后统一验证。"
+      "evidence": [
+        {
+          "gate": "local",
+          "command": "pnpm.cmd check；逻辑819/819、Harness15/15、QA24/24、素材91/91及正式PNG通过；qa-local/item-system-final-check.log；PNG SHA-256 0adaa7d172d2ee2aaa4ea44223eb7f3fb34f6908b375609a2c0354c517ae8aab",
+          "result": "PASS",
+          "record": "qa/星陨之后/物品系统.md"
+        },
+        {
+          "gate": "browser",
+          "command": "pnpm.cmd qa:base；node qa/星陨之后/host/items-browser.mjs、status-browser.mjs、phone-browser.mjs、resource-browser.mjs；本版桌面/375触屏、实际物品服务和PNG通过，日志qa-local/item-system-*-browser.log",
+          "result": "PASS",
+          "record": "qa/星陨之后/物品系统.md"
+        },
+        {
+          "gate": "host",
+          "command": "用户明确本次先交付代码和本地测试，按物品系统QA清单由用户手动执行真实TauriTavern验收。",
+          "result": "NOT_RUN",
+          "record": "qa/星陨之后/物品系统.md"
+        }
+      ],
+      "next_step": "用户使用同版正式PNG按物品系统QA清单手动验收，确认后补录host证据。"
     },
     {
       "id": "CARD-BASE-DEMOLITION",
