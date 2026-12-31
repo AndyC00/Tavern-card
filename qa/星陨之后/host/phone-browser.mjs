@@ -10,6 +10,7 @@ import { 建筑蓝图表 } from '../../../src/星陨之后/共用/建筑目录.t
 import { 安装图片夹具, 验证人物图片 } from './phone-images-cases.mjs';
 import { 验证身体计数同步 } from './phone-state-cases.mjs';
 import { 验证NPC删除 } from './phone-npc-cases.mjs';
+import { 验证女性外貌 } from './phone-appearance-cases.mjs';
 
 const card = readCardPng(await readFile(process.argv[2] ?? defaultPngPath)).card.data;
 const scripts = card.extensions.tavern_helper.scripts;
@@ -27,6 +28,7 @@ function installBridge() {
   window._ = parent._;
   Object.defineProperty(window, 'SillyTavern', { get: () => parent.SillyTavern.getContext() });
   Object.defineProperty(window, '星陨之后_建筑', { get: () => parent.星陨之后_建筑 });
+  Object.defineProperty(window, '星陨数值编辑', { get: () => parent.星陨数值编辑 });
   Object.assign(window, {
     getLastMessageId: () => parent.rows.length - 1,
     getCurrentCharacterId: () => 'isolated-phone.png',
@@ -61,7 +63,7 @@ function installBridge() {
           ]
         : [];
     },
-    waitGlobalInitialized: name => (['星陨之后_建筑', 'Mvu'].includes(name) ? Promise.resolve() : new Promise(() => {})),
+    waitGlobalInitialized: name => (['星陨之后_建筑', 'Mvu', '星陨数值编辑'].includes(name) ? Promise.resolve() : new Promise(() => {})),
     eventOn: (event, callback) => {
       const callbacks = parent.__phoneEvents[event] ??= new Set();
       callbacks.add(callback);
@@ -279,6 +281,7 @@ try {
       'Phone base management reuses the single persisted resource read',
     );
     await 验证NPC删除(page, activate, close, ball);
+    await 验证女性外貌(page, activate, close, ball);
     await 验证身体计数同步(page, activate, close, ball);
     assert.deepEqual(errors, []);
     console.log(

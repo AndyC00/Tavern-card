@@ -1467,6 +1467,45 @@
         }
       ],
       "next_step": "用户审查共用/情感剧情资料.json；指定专用资料后按人物与界面验证，不自动写玩家档。"
+    },
+    {
+      "id": "CARD-NPC-APPEARANCE",
+      "name": "所有女性NPC的手机固有外貌与剧情补录",
+      "description": "复用手机七栏与编辑服务，补齐新建和旧档再次出场的已知外貌写入。",
+      "status": "awaiting_manual",
+      "scope": [
+        "src/星陨之后",
+        "qa/星陨之后/人物与界面.md",
+        "qa/星陨之后/host"
+      ],
+      "dependencies": [],
+      "acceptance": [
+        "所有确认女性在手机显示相同七栏并可编辑，未知性别待确认，缺项显示未记录。",
+        "新建和旧档再次出场只补已知外貌，已存值优先，换衣保留外貌，旧备注与存档兼容。",
+        "本地和桌面触屏手机回归通过，真实TauriTavern自然模型提交与存取另行验收。"
+      ],
+      "required_gates": ["local", "browser", "host"],
+      "evidence": [
+        {
+          "gate": "local",
+          "command": "pnpm.cmd check；专项外貌/手动编辑/MVU提示45/45，实际结算183/183；完整逻辑825/825、Harness15、QA24、素材91及PNG通过",
+          "result": "PASS",
+          "record": "qa/星陨之后/人物与界面.md"
+        },
+        {
+          "gate": "browser",
+          "command": "node qa/星陨之后/host/phone-browser.mjs（同版PNG，1280px鼠标及375px触屏）",
+          "result": "PASS",
+          "record": "qa/星陨之后/人物与界面.md"
+        },
+        {
+          "gate": "host",
+          "command": "同版PNG在真实TauriTavern验证自然模型外貌补录与手机编辑保存",
+          "result": "NOT_RUN",
+          "record": "qa/星陨之后/人物与界面.md"
+        }
+      ],
+      "next_step": "按人物与界面文档人工验收真实模型新建和旧档补录、性别补正与编辑保存，不自动写玩家档。"
     }
   ]
 }
