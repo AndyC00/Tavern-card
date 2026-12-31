@@ -6,6 +6,8 @@ import _ from 'lodash';
 import { buildCard } from './打包.mjs';
 import { 开局阶位数值, 品级上限 } from '../共用/阶位成长.ts';
 import { 规范异能 } from '../共用/异能目录.ts';
+import { 规范外在 } from '../共用/衣着.ts';
+import { 开局补全明细 } from '../共用/开局补全.ts';
 
 const 源码 = name => readFileSync(new URL(`../界面/开局页/${name}.js`, import.meta.url), 'utf8');
 const 年龄源码 = readFileSync(new URL('../共用/年龄.js', import.meta.url), 'utf8');
@@ -329,7 +331,7 @@ test('发布包开局先解除未公开的名分伴侣，再同步仍公开的�
       { 姓名: '陈默', 性别: '男', 状态: '同行', 异能: '', 名分伴侣: '林悦' },
     ],
     时: () => 开局时间, 当前时间: '灾变前一天', 人物表: 固定人物, 地图表: [],
-    规范外在: () => ({}), 标准年龄: () => 0, 开局阶位数值, 规范异能, 品级: ['F', 'E', 'D', 'C', 'B', 'A', 'S', 'SS', 'SSS'], 品级上限, 生存初值: {}, 默认感染抗性: 40,
+    规范外在, 标准年龄: () => 0, 开局阶位数值, 规范异能, 品级: ['F', 'E', 'D', 'C', 'B', 'A', 'S', 'SS', 'SSS'], 品级上限, 生存初值: {}, 默认感染抗性: 40,
     校验女性名分伴侣: (_名, 值) => 值 || '无',
     开局补全明细: () => [], 保存开局缺项: () => {},
   }));
@@ -339,6 +341,17 @@ test('发布包开局先解除未公开的名分伴侣，再同步仍公开的�
     '苏婉-心上人': '赵德华 51 夫妻\n顾明 80 秘密恋人',
   };
   const { 人物, 开局 } = 生成(填写, { 沈曼丽: ['赵德华'], 赵德华: ['沈曼丽', '苏婉'], 陆知行: ['苏婉'] });
+  for (const 名 of ['陆知行', '赵德华', '陈默']) {
+    assert.equal(人物[名].外在.衣着, undefined);
+    assert.doesNotMatch(开局.待补全.filter(项 => 项.startsWith(名 + '：')).join('\n'), /衣着/);
+  }
+  assert.equal(人物.林悦.外在.衣着.上身, '');
+  assert.match(开局.待补全.filter(项 => 项.startsWith('林悦：')).join('\n'), /衣着/);
+  assert.match(开局.待补全.filter(项 => 项.startsWith('陈默：')).join('\n'), /内心话/);
+  const 明细 = 开局补全明细(['陈默：衣着（上身、下身、内衣、袜鞋）；内心话', '林悦：衣着（上身、下身、内衣、袜鞋）'], 人物);
+  assert.equal(明细.filter(项 => 项.路径[1] === '陈默' && 项.路径.includes('衣着')).length, 0);
+  assert.equal(明细.filter(项 => 项.路径[1] === '林悦' && 项.路径.includes('衣着')).length, 4);
+  assert.ok(明细.some(项 => 项.路径[1] === '陈默' && 项.路径.includes('内心话')));
   assert.equal(人物.沈曼丽.情感.名分伴侣, '无');
   assert.deepEqual(人物.沈曼丽.情感.心上人.赵德华, { 爱意: 62, 关系: '夫妻', 公开: false });
   assert.equal(人物.沈曼丽.情感.心上人.公开.公开, undefined);

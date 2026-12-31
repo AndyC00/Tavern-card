@@ -169,7 +169,10 @@ async function main() {
         }
         assert.deepEqual(browser.errors.slice(startErrors), [], 'Uncaught form errors during player actions');
         console.log('PASS', ready ? 'ready bridge' : 'bridge absent at load, supplied late', '— form, date, companion, dossier tabs and default-panel submission');
-      } catch (error) { failures.push(`${ready ? 'ready' : 'late'} bridge: ${error.message}; uncaught: ${browser.errors.slice(startErrors).join('; ') || '(none)'}`); }
+      } catch (error) {
+        failures.push(`${ready ? 'ready' : 'late'} bridge: ${error.message}; uncaught: ${browser.errors.slice(startErrors).join('; ') || '(none)'}`);
+        console.error(failures.at(-1));
+      }
       finally { try { await browser.send('Target.closeTarget', { targetId }); } catch (error) { failures.push(`target cleanup: ${error.message}`); } }
     }
   } finally { await browser.close(); server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); }

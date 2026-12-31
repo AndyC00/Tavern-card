@@ -3,6 +3,7 @@ import { 挂数值编辑, 数值编辑属性, 数值编辑显示 } from '../../�
 import { 地图路段清单, 读取世界场景, 物资所在场景, 同场同行队友 } from '../../共用/地点地图.ts'; // @inline
 import { 建筑威胁预警 } from '../../共用/建筑能力.ts'; // @inline
 import { 读取觉醒技能 } from '../../共用/觉醒技能.ts'; // @inline
+import { 使用衣着记录 } from '../../共用/衣着范围.ts'; // @inline
 
   // ---------- 人物页 ----------
   const 人物页 = (s, 名, 可编辑, 登记表) => {
@@ -42,9 +43,11 @@ import { 读取觉醒技能 } from '../../共用/觉醒技能.ts'; // @inline
       ${异.map(([k, x]) => `<span class="tag"${可编辑 ? 改('异常', k) : ` title="${esc(x.效果)}"`}>${esc(k)}${x.剩余 ? '｜' + esc(x.剩余) : ''}</span>`).join('')}
       ${惩.map(x => `<span class="tag red">${esc(x)}</span>`).join('')}</div>`;
     h += 装备区(人, s.物资?.库存 ?? {}, 展开模块('装备'));
-    const { 行, 旧 } = 衣着显示(人.外在, 名, esc, 可编辑);
-    h += `<div class="sec"><details data-module="衣着" ${展开模块('衣着')}><summary class="sec-h outfit-heading">衣着${可编辑 ? '<small>双击编辑</small>' : ''}</summary>
-      <dl class="outfit-list">${行}</dl>${旧 ? `<div class="sub outfit-note">旧衣着记录：${esc(旧)}</div>` : ''}</details></div>`;
+    if (使用衣着记录(名, 人.性别)) {
+      const { 行, 旧 } = 衣着显示(人.外在, 名, esc, 可编辑);
+      h += `<div class="sec"><details data-module="衣着" ${展开模块('衣着')}><summary class="sec-h outfit-heading">衣着${可编辑 ? '<small>双击编辑</small>' : ''}</summary>
+        <dl class="outfit-list">${行}</dl>${旧 ? `<div class="sub outfit-note">旧衣着记录：${esc(旧)}</div>` : ''}</details></div>`;
+    }
     const 觉醒 = s.全局?.结构版本 === 2 ? 读取觉醒技能(人, 名, s.全局?.欲系觉醒者, s.记录?.NPC删除记录?.[名]?.身份版本 ?? 0) : [];
     const 天赋 = s.全局?.结构版本 === 2 ? 读取觉醒天赋(人, 名, s.全局?.欲系觉醒者, s.记录?.NPC删除记录?.[名]?.身份版本 ?? 0) : [];
 if (觉醒.length) h += `<div class="sec"><details data-module="技能" ${展开模块('技能')}><summary>觉醒技能 · ${esc(觉醒[0].系)}系（已解锁 ${觉醒.filter(x => x.已解锁).length}/${觉醒.length}）</summary>${天赋.length ? `<div class="sub" data-skill-talents>本命天赋（能力说明）：${天赋.map(x => `${esc(x.名称)}（${esc(x.用途)}）— ${esc(x.说明)}`).join('；')}</div>` : ''}<div class="list">${觉醒.map(x => `<div class="item${x.已解锁 ? '' : ' locked'}"><span class="n">${esc(x.名称)}</span><span class="q">${x.已解锁 ? esc(x.类型) : x.锁定原因 ? esc(x.锁定原因) : num(x.解锁) + '阶解锁'}</span><span class="d">${esc(x.说明)}${x.已解锁 ? `｜体力 ${x.体力} · 灵气 ${x.灵气}${x.伤害 ? ` · 伤害 +${(x.伤害 * 100).toFixed(1)}%` : ''}${x.防护 ? ` · 减伤 ${(x.防护 * 100).toFixed(1)}%` : ''}${x.治疗 ? ` · 恢复 ${(x.治疗 * 100).toFixed(1)}% 生命` : ''}${x.下一阶 ? `<br>下一阶：${esc(觉醒技能成长摘要(x.下一阶))}` : ''}${x.已进化.length ? `<br>已进化：${x.已进化.map(项 => `${esc(项.名称)}—${esc(项.说明)}`).join('；')}` : ''}${x.下次进化 ? `<br>下次进化：${num(x.下次进化.阶位)}阶「${esc(x.下次进化.名称)}」— ${esc(x.下次进化.说明)}` : ''}` : x.锁定原因 ? '｜重新启用对应功法后恢复。' : '｜阶位越高，已解锁技能的效果越强。'}</span></div>`).join('')}</div></details></div>`;

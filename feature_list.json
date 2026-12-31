@@ -1506,6 +1506,36 @@
         }
       ],
       "next_step": "按人物与界面文档人工验收真实模型新建和旧档补录、性别补正与编辑保存，不自动写玩家档。"
+    },
+    {
+      "id": "CARD-MALE-OUTFIT",
+      "name": "移除男性及主角衣着栏与维护",
+      "description": "按新局移除男性衣着显示、开局待补及剧情变量维护，保留女性衣着和其他人物功能。",
+      "status": "awaiting_manual",
+      "scope": ["src/星陨之后", "qa/星陨之后/人物与界面.md", "qa/星陨之后/host", "qa/星陨之后/fixtures/advanced-gameplay.jsonl"],
+      "dependencies": [],
+      "acceptance": [
+        "男性含两条主角路线不显示或保存衣着，开局、待补、人物专题和变量规则不再要求维护男性衣着。",
+        "女性衣着与固有外貌可正常显示编辑，男性装备、内心话、行动及其他字段保持。",
+        "完整检查及手机、底栏和开局浏览器通过，真实TauriTavern人工验收另记，不做旧档迁移。"
+      ],
+      "required_gates": ["local", "browser", "host"],
+      "evidence": [
+        {
+          "gate": "local", "command": "pnpm.cmd check", "result": "PASS",
+          "record": "qa/星陨之后/人物与界面.md"
+        },
+        {
+          "gate": "browser",
+          "command": "node qa/星陨之后/host/phone-browser.mjs; node qa/星陨之后/host/status-browser.mjs; $env:STARFALL_CHROME_NO_SANDBOX='1'; node qa/星陨之后/host/opening-browser.mjs",
+          "result": "PASS", "record": "qa/星陨之后/人物与界面.md"
+        },
+        {
+          "gate": "host", "command": "同版PNG在真实TauriTavern验收新局衣着范围及其他人物功能",
+          "result": "NOT_RUN", "record": "qa/星陨之后/人物与界面.md"
+        }
+      ],
+      "next_step": "按人物与界面文档人工验收真实宿主新局的衣着范围及其他功能，补齐host证据。"
     }
   ]
 }

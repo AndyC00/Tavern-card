@@ -1,4 +1,5 @@
 import { 规范外在, 衣着部位 } from './衣着.ts'; // @inline
+import { 使用衣着记录 } from './衣着范围.ts'; // @inline
 declare const 读快照变量: typeof import('./楼层快照').读快照变量;
 declare const 写快照变量: typeof import('./楼层快照').写快照变量;
 
@@ -23,6 +24,7 @@ function 本楼消息页(楼层: number) {
 function 写入衣着(变量: Record<string, any>, { 名, 部位 }: 衣着编辑目标, 文本: string) {
   const 人 = 变量.stat_data?.人物?.[名];
   if (!人 || typeof 人 !== 'object') return false;
+  if (!使用衣着记录(名, 人.性别)) return false;
   const 外在 = 规范外在(人.外在);
   外在.衣着[部位] = 文本;
   人.外在 = 规范外在(外在);
@@ -82,6 +84,7 @@ export function 挂衣着编辑(列表: HTMLElement, 挂载点: HTMLElement, 读
     const 档 = 读档();
     const 人 = 档?.状态.人物?.[名];
     if (!档 || !人) return;
+    if (!使用衣着记录(名, 人.性别)) return;
     const 楼层 = 档.选项.message_id;
     return { 名, 部位, 聊天: SillyTavern.getCurrentChatId(), 楼层, 页: 本楼消息页(楼层), 原值: 规范外在(人.外在).衣着[部位] };
   };

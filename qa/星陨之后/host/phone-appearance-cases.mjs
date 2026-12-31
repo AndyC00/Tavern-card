@@ -11,7 +11,7 @@ export async function 验证女性外貌(page, activate, close, ball) {
     } } };
     s.人物.空白测试员 = { ...基本, 性别: '女' };
     s.人物.未知来客 = { ...基本, 性别: '未知', 外在: { 外貌备注: '发型：长发' } };
-    s.人物.男性来客 = { ...基本, 性别: '男' };
+    s.人物.男性来客 = { ...基本, 性别: '男', 外在: { 衣着: { 上身: '男性测试外套' } } };
     // 此桥只模拟编辑服务的传输。真实打开、保存与陈旧票据校验由手动编辑.test.mjs覆盖。
     window.星陨数值编辑 = {
       打开(目标, 楼层) {
@@ -59,6 +59,9 @@ export async function 验证女性外貌(page, activate, close, ball) {
   await activate(body.locator('[data-back]'));
   await activate(body.locator('[data-n="男性来客"]'));
   assert.equal(await body.locator('[data-appearance-person]').count(), 0);
+  assert.equal(await body.locator('.outfit-list').count(), 0);
+  assert.doesNotMatch(await body.innerText(), /男性测试外套|双击编辑/);
+  assert.match(await body.innerText(), /忠心/);
   await page.evaluate(() => {
     const 人 = window.rows.at(-1).variables[0].stat_data.人物.外貌测试员;
     人.状态 = '失踪';

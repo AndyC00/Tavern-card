@@ -5,6 +5,7 @@
 import z from 'zod';
 import { 是聚落条目键, 聚落标题上限, 聚落正文上限 } from './共用/聚落条目.ts'; // @inline
 import { 衣着部位, 规范外在 } from './共用/衣着.ts'; // @inline
+import { 使用衣着记录 } from './共用/衣着范围.ts'; // @inline
 import { 库存分类, 是物品分类, 库存品质, 默认物品重量, 物品重量克 } from './共用/库存.ts'; // @inline
 import { 能力池初值, 能力池配对, 生存初值, 默认感染抗性 } from './共用/生存初值.ts'; // @inline
 import { 职业名称列表, 派工职业列表 } from './共用/职业.ts'; // @inline
@@ -308,7 +309,7 @@ const 人物 = object({
   伤势: record(object({ 部位: pick(部位, '全身'), 等级: pick(伤势等级, '轻伤'), 描述: text(''), 受伤天数: number(0) })),
   异常状态: record(object({ 效果: text(''), 剩余: text(''), 来源: text('') })),
   外在: z.preprocess(值 => 规范外在(asObject(值)), z.looseObject({
-    衣着: z.record(z.enum(衣着部位), z.string().regex(/^[^\r\n｜|]*$/)),
+    衣着: z.record(z.enum(衣着部位), z.string().regex(/^[^\r\n｜|]*$/)).optional(),
     外貌备注: text(''),
     _衣着旧记录: z.string().optional(),
   })).prefault({}),
@@ -668,6 +669,11 @@ const 修炼 = z.object({
 // ---------- 十、注册 ----------
 export const Schema = z.object({
   全局, 开局, 世界, 聚落,
-  人物: record(人物),                          // 键 = 姓名
+  人物: record(人物).transform(表 => {
+    for (const [名, 人] of Object.entries(表)) {
+      if (!使用衣着记录(名, 人.性别)) { delete 人.外在.衣着; delete 人.外在._衣着旧记录; }
+    }
+    return 表;
+  }),                                        // 键 = 姓名
   物资, 势力, 通讯, 委托, 记录, 战斗, 修炼,
 });

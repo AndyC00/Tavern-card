@@ -77,7 +77,6 @@ import { 物资所在场景, 同场同行队友 } from '../../共用/地点地�
     h += `<div class="card"><div class="section-row"${改('忠心')}><div class="lbl"><b>忠心<small>效忠：${esc(忠.效忠对象 || s.全局?.当前路线 || '主角')}</small></b><span><em style="color:var(--c-loyal)">${num(忠.忠心, 50)}</em>${num(忠.忠心历史最高) > num(忠.忠心, 50) ? `<small>曾到 ${num(忠.忠心历史最高)}</small>` : ''}</span></div>${进度(忠.忠心 ?? 50, 'var(--c-loyal)')}</div>`;
     h += `<div class="section-row"${改('伴侣')}><div class="lbl"><b>名分伴侣</b><span>${esc(人.名分伴侣 && 人.名分伴侣 !== '无' ? 人.名分伴侣 : '无')}</span></div></div></div>`;
     h += `<div class="card"${改('内心话')}><div class="h-title">内心想法</div><div class="bubble">${人.内心话 ? esc(人.内心话) : '……'}</div></div>`;
-    h += 衣着卡(名, 人);
     return h + 相册卡(名);
   };
   const 男女计数卡 = ({ 男性人数, 女性人数 }, 属性) => `<div class="population-split section-row" data-phone-action="population-split"${属性}>

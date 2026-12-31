@@ -215,12 +215,17 @@ try {
         await frame.locator('#display-settings').click();
         await frame.locator('[name=mode]').selectOption('精简');
         await frame.locator('.star-prefs [type=submit]').click();
-        assert.ok(await frame.locator('#bar.compact [data-module]').count() >= 5);
+        for (const module of ['生存', '实力', '五维', '装备']) {
+          assert.equal(await frame.locator(`#bar.compact [data-module="${module}"]`).count(), 1);
+        }
+        assert.equal(await frame.locator('[data-module="衣着"]').count(), 0);
         assert.equal(await frame.locator('[data-module][open]').count(), 0);
         await frame.locator('#display-settings').click();
         await frame.getByRole('button', { name: '恢复默认' }).click();
         await frame.locator('.star-prefs [type=submit]').click();
-        assert.ok(await frame.locator('[data-module][open]').count() >= 5);
+        for (const module of ['生存', '实力', '五维', '装备']) {
+          assert.equal(await frame.locator(`[data-module="${module}"][open]`).count(), 1);
+        }
         await frame.locator('#bar').evaluate(() => {
           const s = window.fixtureRows[2].variables[0].stat_data;
           s.人物.同行者 = { 状态: '同行', 生存: { 水分: 8 } };
@@ -267,6 +272,7 @@ try {
         await frame.getByRole('button', { name, exact: true }).click();
         assert.equal(await frame.getByRole('button', { name, exact: true }).getAttribute('aria-pressed'), 'true');
         assert.ok((await frame.locator('#panes').textContent()).trim());
+        if (name === '陆知行') assert.equal(await frame.locator('[data-module="衣着"]').count(), 0, '男性主角没有衣着栏');
       }
       await frame.getByRole('button', { name: '基地', exact: true }).click();
       await frame.getByRole('button', { name: '管理基地' }).click();
