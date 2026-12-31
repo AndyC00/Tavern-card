@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
-import { chromium } from 'playwright-core';
+import { gameplayRows, withBrowser } from './browser-fixture.mjs';
 import { defaultPngPath, readCardPng } from '../artifact.mjs';
 import { 建筑蓝图表 } from '../../../src/星陨之后/共用/建筑目录.ts';
 import { 安装图片夹具, 验证人物图片 } from './phone-images-cases.mjs';
@@ -15,11 +15,7 @@ import { 验证女性外貌 } from './phone-appearance-cases.mjs';
 const card = readCardPng(await readFile(process.argv[2] ?? defaultPngPath)).card.data;
 const scripts = card.extensions.tavern_helper.scripts;
 const script = scripts.find(x => x.name.endsWith('状态栏')).content;
-const rows = (await readFile(new URL('../fixtures/advanced-gameplay.jsonl', import.meta.url), 'utf8'))
-  .trim()
-  .split('\n')
-  .slice(1)
-  .map(JSON.parse);
+const rows = await gameplayRows();
 // 本套验证可写新版手机。旧版停写由 resource-browser 的独立场景覆盖。
 for (const row of rows) if (row.variables?.[0]?.stat_data) row.variables[0].stat_data.全局.结构版本 = 2;
 // The fixture contains only the player, so the phone opens directly on the base page.
@@ -118,10 +114,7 @@ const server = createServer((req, res) => {
   });
   res.end(file?.[1] ?? 'Not found');
 });
-await new Promise((ok, fail) => server.once('error', fail).listen(0, '127.0.0.1', ok));
-let browser;
-try {
-  browser = await chromium.launch({ executablePath: process.env.CHROME_BIN, headless: true });
+await withBrowser(server, async (browser, origin) => {
   for (const [width, input] of [
     [1280, 'mouse'],
     [375, 'touch'],
@@ -138,7 +131,7 @@ try {
     page.on('console', message => {
       if (message.type() === 'error') console.error('Console:', message.text());
     });
-    await page.goto(`http://127.0.0.1:${server.address().port}/`);
+    await page.goto(`${origin}/`);
     await page.waitForFunction(() => Boolean(window.星陨之后_建筑));
     await page.evaluate(() => {
       const frame = document.createElement('iframe');
@@ -289,7 +282,4 @@ try {
     );
     await context.close();
   }
-} finally {
-  await browser?.close();
-  await new Promise(resolve => server.close(resolve));
-}
+});

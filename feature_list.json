@@ -184,7 +184,7 @@
           "gate": "local",
           "command": "pnpm.cmd check",
           "result": "PASS",
-          "record": "qa/星陨之后/Harness验证.md"
+          "record": "qa/星陨之后/README.md"
         }
       ],
       "next_step": "清理完成；后续按 QA 入口维护当前领域证据，保留 A 批及其他功能待验状态。"
@@ -895,7 +895,7 @@
           "gate": "local",
           "command": "pnpm.cmd check",
           "result": "PASS",
-          "record": "qa/星陨之后/Harness验证.md"
+          "record": "qa/星陨之后/README.md"
         }
       ],
       "next_step": "按 QA 说明生成正式报告，专项用例按编号记录。"
@@ -931,7 +931,7 @@
           "gate": "local",
           "command": "pnpm.cmd check",
           "result": "PASS",
-          "record": "qa/星陨之后/Harness验证.md"
+          "record": "qa/星陨之后/README.md"
         }
       ],
       "next_step": "启动时运行 pnpm harness:current，收尾时原位更新进度和交接。"
@@ -968,13 +968,13 @@
           "gate": "local",
           "command": "pnpm check",
           "result": "PASS",
-          "record": "qa/星陨之后/Harness验证.md"
+          "record": "qa/星陨之后/README.md"
         },
         {
           "gate": "browser",
           "command": "CHROME_BIN=/usr/bin/google-chrome pnpm qa:base",
           "result": "PASS",
-          "record": "qa/星陨之后/Harness验证.md"
+          "record": "qa/星陨之后/README.md"
         }
       ],
       "next_step": "按根入口恢复，等待用户指定目标。"
@@ -1251,7 +1251,7 @@
           "gate": "local",
           "command": "pnpm.cmd check",
           "result": "PASS",
-          "record": "qa/星陨之后/Harness验证.md"
+          "record": "qa/星陨之后/README.md"
         }
       ],
       "next_step": "按根入口恢复会话。"

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
-import { chromium } from 'playwright-core';
+import { gameplayRows, withBrowser } from './browser-fixture.mjs';
 import { defaultPngPath, readCardPng, sha256 } from '../artifact.mjs';
 
 const png = await readFile(process.argv[2] ?? defaultPngPath),
@@ -38,11 +38,7 @@ nextResources.version = sha256(
 nextResources.bottom = nextResources.bottom.replaceAll('STARFALL_RESOURCE_VERSION', nextResources.version);
 for (const script of nextScripts)
   script.content = script.content.replaceAll('STARFALL_RESOURCE_VERSION', nextResources.version);
-const rows = (await readFile(new URL('../fixtures/advanced-gameplay.jsonl', import.meta.url), 'utf8'))
-  .trim()
-  .split('\n')
-  .slice(1)
-  .map(JSON.parse);
+const rows = await gameplayRows();
 const require = createRequire(import.meta.url);
 const jquery = await readFile(require.resolve('jquery'));
 const lodash = await readFile(require.resolve('lodash/lodash.js'));
@@ -86,14 +82,11 @@ const server = createServer((req, res) => {
   res.writeHead(file ? 200 : 404, { 'Content-Type': `${file?.[0] ?? 'text/plain'}; charset=utf-8` });
   res.end(file?.[1] ?? 'Not found');
 });
-await new Promise((ok, fail) => server.once('error', fail).listen(0, '127.0.0.1', ok));
-let browser;
-try {
-  browser = await chromium.launch({ executablePath: process.env.CHROME_BIN, headless: true });
+await withBrowser(server, async (browser, origin) => {
   const page = await browser.newPage(),
     errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto(`http://127.0.0.1:${server.address().port}`);
+  await page.goto(origin);
   await page.evaluate(
     ({ trees, variables }) => {
       Object.assign(window, {
@@ -262,8 +255,4 @@ try {
       2,
     ),
   );
-} finally {
-  await browser?.close();
-  server.closeAllConnections();
-  await new Promise(ok => server.close(ok));
-}
+});

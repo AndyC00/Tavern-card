@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { mkdir, readFile } from 'node:fs/promises';
-import { chromium } from 'playwright-core';
+import { gameplayRows, withBrowser } from './browser-fixture.mjs';
 import { defaultPngPath, readCardPng, resourceScriptId } from '../artifact.mjs';
 import { 模拟 } from '../../../src/星陨之后/工具/战斗夹具.mjs';
 import { 建筑蓝图表 } from '../../../src/星陨之后/共用/建筑目录.ts';
@@ -20,11 +20,7 @@ await combat.battle.开始战斗(combat.票据(), '自定义', '战报测试敌�
 await combat.battle.执行战斗回合(combat.票据(), '防御');
 const companionView = JSON.parse(JSON.stringify(combat.battle.查看战斗(combat.末层(), combat.票据().楼层)));
 delete companionView.票据;
-const rows = (await readFile(new URL('../fixtures/advanced-gameplay.jsonl', import.meta.url), 'utf8'))
-  .trim()
-  .split('\n')
-  .slice(1)
-  .map(JSON.parse);
+const rows = await gameplayRows();
 const probe = '晴 <img src=x onerror="window.__unexpected=1">';
 rows[2].variables[0].stat_data.世界.天气 = probe;
 function installBridge(rows, scripts) {
@@ -122,16 +118,13 @@ const server = createServer((req, res) => {
       : content,
   );
 });
-await new Promise((ok, fail) => server.once('error', fail).listen(0, '127.0.0.1', ok));
-let browser;
-try {
-  browser = await chromium.launch({ executablePath: process.env.CHROME_BIN, headless: true });
+await withBrowser(server, async (browser, origin) => {
   const page = await browser.newPage({ viewport: { width: 900, height: 900 } }),
     errors = [];
   page.on('pageerror', e => errors.push(e.message));
   for (const mode of ['broken', 'direct', 'message', 'disabled', 'disabled-folder']) {
     const before = errors.length;
-    await page.goto(`http://127.0.0.1:${server.address().port}/?mode=${mode}`);
+    await page.goto(`${origin}/?mode=${mode}`);
     const frame = page.frameLocator('iframe');
     if (mode === 'broken') {
       await frame.locator('#head').filter({ hasText: '状态栏启动失败' }).waitFor();
@@ -309,8 +302,4 @@ try {
   }
   await mkdir('qa-local/status-dom', { recursive: true });
   await page.screenshot({ path: 'qa-local/status-dom/fixed.png', fullPage: true });
-} finally {
-  await browser?.close();
-  server.closeAllConnections();
-  await new Promise(ok => server.close(ok));
-}
+});

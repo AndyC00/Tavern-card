@@ -21,6 +21,7 @@
 | 改动 | 补测 |
 | --- | --- |
 | 规则、结算、MVU、世界书 | `node --test src/星陨之后/工具/<名称>.test.mjs`，按[源码表](../src/星陨之后/AGENTS.md)检查字段和索引 |
+| 用药、分解、空间装备、鉴定与铸造 | `items-browser.mjs`，联动检查见[物品系统](../qa/星陨之后/物品系统.md) |
 | 开局 | `opening-browser.mjs` |
 | 底栏、手机、静态资源 | 按影响选 `status-browser.mjs`、`phone-browser.mjs`、`resource-browser.mjs` |
 | 基地列表、手机派工、计算器 | `pnpm qa:base`，涉及旧工程册加 `building-browser.mjs` |
