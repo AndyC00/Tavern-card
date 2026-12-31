@@ -171,15 +171,16 @@ async function checkMobile(page) {
   const shelf = await fits(body, viewport, '手机内容区');
   const resume = body.locator('[data-base-resume]');
   const suggestion = body.locator('[data-base-suggest="建筑-1"]');
-  await onScreen(resume, shelf, '管理基地');
+  await onScreen(resume, shelf, '设施运营');
   await onScreen(suggestion, shelf, '雨水收集棚派工建议');
-  const dialog = page.locator('dialog[data-starfall-base]');
+  const dialog = body.locator('[data-starfall-base]');
   const nav = dialog.locator('.base-nav');
+  const menu = () => dialog.getByText('切换功能 ▾').tap();
+  const back = () => dialog.getByRole('button', { name: '返回原页面' }).tap();
   await resume.tap();
-  await nav.locator('[aria-current="page"][aria-label="营地"]').waitFor();
-  await dialog.locator('[data-base-suggest="建筑-1"]').waitFor();
-  await dialog.getByRole('button', { name: '返回原页面', exact: true }).tap();
-  await dialog.waitFor({ state: 'detached' });
+  await dialog.locator('.management-row').first().waitFor();
+  assert.equal(await page.locator('dialog[data-starfall-base]').count(), 0);
+  await back();
   await suggestion.tap();
 
   const crew = dialog.locator('.detail-panel .quick-crew');
@@ -192,7 +193,7 @@ async function checkMobile(page) {
       .filter({ hasText: count === 2 ? /余\s*8\s*份/ : /缺\s*2\s*份/ });
     await impact.waitFor();
     const footer = await onScreen(confirm, viewport, '确认运营派工');
-    const room = { ...viewport, height: footer.y };
+    const room = { ...shelf, height: footer.y - shelf.y };
     await fits(impact, room, '明日供水预测');
     const buttons = [await onScreen(minus, room, '减人'), await onScreen(plus, room, '加人')];
     const preview = await page.evaluate(() => qa.previews.at(-1));
@@ -226,24 +227,25 @@ async function checkMobile(page) {
   assert.deepEqual(after.聚落.分工, before.聚落.分工);
   assert.deepEqual(after.物资.库存, before.物资.库存, '派工不应立刻生产或再次扣料');
 
-  const tabs = ['营地', '设施', '工程', '建造', '账目'];
-  await nav.locator('[aria-current="page"][aria-label="营地"]').waitFor();
+  const tabs = ['设施', '建造', '工程', '人口', '账目', '专项'];
   const receipt = dialog.locator('.staffing-receipt').filter({ hasText: '运营派工已保存' });
   await receipt.waitFor();
   assert.match(await receipt.innerText(), /原缺\s*12\s*份/);
   assert.match(await receipt.innerText(), /余\s*8\s*份/);
-  assert.deepEqual(await nav.locator('button').evaluateAll(els => els.map(el => el.getAttribute('aria-label'))), tabs);
-  const bar = await fits(nav, viewport, '底部导航');
-  assert.ok(Math.abs(bar.y + bar.height - viewport.height) <= 1, '手机导航必须位于底部');
-  const project = dialog.locator('[data-base-suggest="工程-6"]');
-  await onScreen(project, { ...viewport, height: bar.y }, '派工完成后的下一项建议');
-  for (const name of ['设施', '工程', '建造', '账目', '营地']) {
+  for (const name of tabs) {
+    await menu();
+    assert.deepEqual(
+      await nav.locator('button').evaluateAll(els => els.map(el => el.getAttribute('aria-label'))),
+      tabs,
+    );
     const tab = nav.getByRole('button', { name, exact: true });
-    await onScreen(tab, viewport, name);
+    await onScreen(tab, shelf, name);
     await tab.tap();
-    await nav.locator(`[aria-current="page"][aria-label="${name}"]`).waitFor();
+    assert.equal(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth), true);
   }
-  await onScreen(project, { ...viewport, height: bar.y }, '拆料场施工建议');
+  await back();
+  const project = body.locator('[data-base-project="工程-6"]');
+  await onScreen(project, shelf, '下一项施工建议');
   await project.tap();
   await onScreen(confirm, viewport, '确认施工派工');
   const next = await page.evaluate(() => qa.previews.at(-1));
@@ -260,9 +262,11 @@ async function checkMobile(page) {
   assert.equal(await page.evaluate(() => qa.commits.length), commits.length + 1);
   assert.equal((await page.evaluate(() => qa.state())).聚落.建筑系统.工程['工程-6'].投入人数, 3);
 
+  await menu();
   await nav.getByRole('button', { name: '建造', exact: true }).tap();
   const blueprint = dialog.locator('[data-row-id="rain"]');
-  await onScreen(blueprint, { ...viewport, height: bar.y }, '选择建造蓝图');
+  await blueprint.scrollIntoViewIfNeeded();
+  await onScreen(blueprint, shelf, '选择建造蓝图');
   await blueprint.tap();
   await dialog.locator('.confirmation').filter({ hasText: '登记工程，暂不施工' }).waitFor();
   await dialog.locator('.quick-impact').filter({ hasText: '暂不施工，工程不会推进' }).waitFor();
@@ -283,6 +287,7 @@ async function checkMobile(page) {
   assert.equal(added[0].蓝图ID, 'rain');
   assert.equal(added[0].投入人数, 0);
   assert.deepEqual(added[0].职业派工, {});
+  await menu();
   await nav.getByRole('button', { name: '设施', exact: true }).tap();
   const wall = dialog.locator('.management-row[data-row-id="建筑-3"]');
   await wall.getByRole('button', { name: '详情', exact: true }).tap();
@@ -304,19 +309,15 @@ async function checkMobile(page) {
 
 async function checkReadonly(page) {
   const { body, errors } = await openPhone(page, '?readonly=1');
-  const open = body.locator('[data-base-open="设施"]').first();
+  const open = body.locator('[data-base-resume]');
   await open.waitFor();
   assert.equal(await body.locator('[data-base-suggest]').count(), 0, '只读手机摘要不应提供派工建议');
   await open.tap();
-  const dialog = page.locator('dialog[data-starfall-base]');
-  await dialog.locator('.base-nav').waitFor();
-  await dialog.locator('.camp-home').waitFor();
+  const dialog = page.locator('[data-starfall-base]');
+  await dialog.locator('.management-row').first().waitFor();
   assert.equal(await dialog.locator('[data-base-suggest]').count(), 0);
   assert.equal(await dialog.locator('.confirmation').count(), 0);
-  await dialog.locator('.camp-main-action').tap();
-  await dialog.locator('.ledger').waitFor();
-  await dialog.locator('.base-nav').getByRole('button', { name: '设施', exact: true }).tap();
-  const staffing = dialog.getByRole('button', { name: /^(安排运营|调整运营)$/ }).first();
+  const staffing = dialog.getByRole('button', { name: /^(预览运营派工|安排运营)$/ }).first();
   await staffing.waitFor();
   assert.equal(await staffing.isDisabled(), true);
   assert.deepEqual(errors, []);
@@ -351,18 +352,16 @@ try {
   ]) {
     await runViewport(width, height, checkMobile);
     console.log(
-      `PASS ${width}×${height}: phone entry / water previews / fixed controls / single commit / bottom nav / construction`,
+      `PASS ${width}×${height}: phone entry / water previews / fixed controls / single commit / inline menu / construction`,
     );
   }
   await runViewport(320, 568, async page => {
     const { body, errors } = await openPhone(page, '?full');
-    await body.locator('[data-base-resume]').tap();
-    const dialog = page.locator('dialog[data-starfall-base]');
-    const warning = dialog.getByLabel('仓容提醒');
-    await fits(warning, { x: 0, y: 0, width: 320, height: 568 }, '营地仓容提醒');
+    const warning = body.locator('[data-warehouse]');
     assert.match(await warning.innerText(), /已满.*1000.*1000.*份/);
     assert.match(await warning.innerText(), /预计下次跨日.*食物 12 份/);
-    await dialog.locator('.base-nav').getByRole('button', { name: '账目', exact: true }).tap();
+    await warning.tap();
+    const dialog = body.locator('[data-starfall-base]');
     assert.match(await dialog.locator('.ledger').getByLabel('仓容提醒').innerText(), /当前待领.*0 份/);
     assert.deepEqual(errors, []);
   });

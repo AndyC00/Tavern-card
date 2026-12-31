@@ -11,13 +11,19 @@ export function ProjectDetails({
   begin(action: RecordData): void;
 }) {
   const readonly = Boolean(snapshot.view.只读原因 || !snapshot.view.票据);
+  const status =
+    project.状态 === '暂停'
+      ? '暂停'
+      : !project.投入人数 || snapshot.view.工期?.[project.ID]?.首日人数 === 0
+        ? '无人施工'
+        : project.状态;
   return (
     <section aria-label="工程详情">
       <h3>
         {blueprint(project.蓝图ID)?.名称} · {project.ID}
       </h3>
       <p>
-        {project.类型} · {project.状态} · 优先级 {project.优先级 ?? 0}
+        {project.类型} · {status} · 优先级 {project.优先级 ?? 0}
       </p>
       <progress value={project.已完成人日} max={Math.max(1, project.总人日)} />
       <p>

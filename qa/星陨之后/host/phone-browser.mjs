@@ -158,9 +158,9 @@ await withBrowser(server, async (browser, origin) => {
       };
       window.__StarfallBasePanoramaVersion = 'outdated';
     });
-    await activate(body.getByRole('button', { name: '管理基地 ↗', exact: true }));
+    await activate(body.getByRole('button', { name: /设施运营|浏览建筑图鉴|核对旧据点迁移|选择营地起点/ }));
     try {
-      await page.locator('dialog[data-starfall-base] .base-list').waitFor();
+      await page.locator('[data-starfall-base] .base-list').waitFor();
     } catch (error) {
       console.error(
         await page.evaluate(() => ({
@@ -173,24 +173,24 @@ await withBrowser(server, async (browser, origin) => {
       );
       throw error;
     }
-    await page.getByRole('button', { name: '建造', exact: true }).click();
+    await page.getByText('切换功能 ▾').click(); await page.getByRole('button', { name: '建造', exact: true }).click();
     assert.equal(
-      await page.locator('dialog[data-starfall-base] .base-list').count(),
+      await page.locator('[data-starfall-base] .base-list').count(),
       1,
       'exactly one management list in the host realm',
     );
     assert.equal(
-      await page.locator('dialog[data-starfall-base] canvas').count(),
+      await page.locator('[data-starfall-base] canvas').count(),
       0,
       'base management must not mount a canvas',
     );
     assert.equal(
-      await page.locator('dialog[data-starfall-base] .minimap, dialog[data-starfall-base] .scene svg').count(),
+      await page.locator('[data-starfall-base] .minimap, [data-starfall-base] .scene svg').count(),
       0,
     );
     assert.equal(await page.locator('.blueprint-card').count(), 建筑蓝图表.length);
     await page.getByRole('button', { name: '返回原页面' }).click();
-    assert.equal(await page.locator('dialog[data-starfall-base]').count(), 0);
+    assert.equal(await page.locator('[data-starfall-base]').count(), 0);
     await close();
     await page.mouse.move(20, 20);
     assert.deepEqual(await position(), before, 'click/open/close/hover must not move the ball');

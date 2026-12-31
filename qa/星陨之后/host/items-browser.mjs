@@ -97,26 +97,30 @@ try {
     assert.doesNotMatch(await page.locator('#panes').innerText(), /秘密火焰|秘密寒冰|4阶|3阶/);
     await tab('基地').click();
     await page.locator('[data-base-resume]').click();
-    await page.getByRole('button', { name: '设施', exact: true }).click();
+
     await page.locator('[data-row-id="identify"]').getByRole('button', { name: '详情', exact: true }).click();
     const relicSection = page.getByRole('region', { name: '遗物鉴定' });
     // section has an accessible label, and is rendered by the production React component.
     await relicSection.getByRole('checkbox').nth(1).check();
     await relicSection.getByRole('checkbox').nth(0).check();
     await relicSection.getByRole('button', { name: /加入鉴定队列/ }).click();
+    await relicSection.getByRole('button',{name:'确认鉴定入队'}).click();
     await page.waitForFunction(() => qa.state().聚落.建筑系统.实例.identify.鉴定队列?.length === 2);
     assert.deepEqual(await page.evaluate(() => qa.state().聚落.建筑系统.实例.identify.鉴定队列.map(item => item.物品)), ['B', 'A']);
     await relicSection.getByRole('button', { name: '取消', exact: true }).first().click();
+    await relicSection.getByRole('button',{name:'确认取消鉴定'}).click();
     await page.waitForFunction(() => qa.state().聚落.建筑系统.实例.identify.鉴定队列.length === 1);
     await page.screenshot({ path: `${evidence}/queue-${width}.png`, fullPage: true });
     await page.getByRole('button', { name: '返回列表', exact: true }).click();
     await page.locator('[data-row-id="workshop"]').getByRole('button', { name: '详情', exact: true }).click();
     const forgeSection = page.getByRole('region', { name: '遗物铸造' });
     await forgeSection.locator('select').first().selectOption('B');
-    await forgeSection.getByRole('button', { name: '确认铸造', exact: true }).click();
+    await forgeSection.getByRole('button', {name:'预览铸造'}).click();
+    await forgeSection.getByRole('button', {name:'确认遗物铸造'}).click();
     await page.waitForFunction(() => Object.values(qa.state().物资.库存).some(item => item.名称 === '赤烬长刀'));
     assert.equal(await page.evaluate(() => qa.state().物资.库存.B), undefined);
     await page.screenshot({ path: `${evidence}/forge-${width}.png`, fullPage: true });
+    await page.getByRole('button', { name: '返回列表', exact: true }).click();
     await page.getByRole('button', { name: '返回原页面', exact: true }).click();
     await tab('背包').click();
     await page.locator('[data-item-action="使用"][data-item-key="丹"]').click();

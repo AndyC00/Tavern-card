@@ -1,9 +1,10 @@
+import { 聚落库存 } from '../../共用/库存';
 import { 建材数量文本 } from '../../共用/物品规则';
 import { Relics } from './Relics';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { art } from './art';
 import { Lists, emptyNavigation, type Navigation } from './Lists';
-import { CampIcon, Home } from './Home';
+import { 基地功能 } from '../../共用/基地列表';
 import { DailyBalance, QuickImpact, StaffingReceipt, type Outcome } from './Decision';
 import { ProjectDetails } from './ProjectDetails';
 import { Occupation, type OccupationSession } from './Occupation';
@@ -12,7 +13,6 @@ import {
   configuration,
   formatMaterials,
   formatResources,
-  materialStock,
   facilityRows,
   projectRows,
   suggestedAssignments,
@@ -156,16 +156,22 @@ function StorageWarning({ view }: { view: RecordData }) {
     const used = storage.已用[unit] ?? 0;
     if (used < capacity) continue;
     const pending = storage.待领.filter((item: RecordData) => item.单位 === unit);
-    lines.push(`公共仓已满（${used} / ${capacity} ${unit}），当前待领 ${pending.length ? formatMaterials(pending) : `0 ${unit}`}`);
+    lines.push(
+      `公共仓已满（${used} / ${capacity} ${unit}），当前待领 ${pending.length ? formatMaterials(pending) : `0 ${unit}`}`,
+    );
   }
   const overflow = (view.收支?.资源 ?? [])
     .filter((row: RecordData) => row.待领 > 0)
     .map((row: RecordData) => ({ ...row, 数量: row.待领 }));
   if (overflow.length) lines.push(`预计下次跨日仓容不足，${formatMaterials(overflow)} 无法入库，将转为待领。`);
-  return lines.length > 0 && (
-    <div className="notice danger" role="status" aria-label="仓容提醒">
-      {lines.map(line => <div key={line}>{line}</div>)}
-    </div>
+  return (
+    lines.length > 0 && (
+      <div className="notice danger" role="status" aria-label="仓容提醒">
+        {lines.map(line => (
+          <div key={line}>{line}</div>
+        ))}
+      </div>
+    )
   );
 }
 function ResourceRows({ rows }: { rows: RecordData[] }) {
@@ -308,7 +314,7 @@ function WorkerFields({
     </section>
   );
 }
-function LaborSummary({ value }: { value?: RecordData }) {
+function LaborSummary({ value, all = true }: { value?: RecordData; all?: boolean }) {
   if (!value) return null;
   return (
     <section aria-label="职业人手去向">
@@ -317,15 +323,17 @@ function LaborSummary({ value }: { value?: RecordData }) {
         {value.施工已派人数 ?? 0} · 施工可用 {value.施工可用人数 ?? 0}
       </p>
       <div className="labor-summary">
-        {workerKeys.map(key => (
-          <p key={key}>
-            <b>{key}</b>
-            <span>
-              总量 {value.职业?.[key]?.总量 ?? 0} · 运营 {value.职业?.[key]?.运营占用 ?? 0} · 施工{' '}
-              {value.职业?.[key]?.施工占用 ?? 0} · 可派 {value.职业?.[key]?.可派 ?? 0}
-            </span>
-          </p>
-        ))}
+        {workerKeys
+          .filter(key => all || value.职业?.[key]?.总量)
+          .map(key => (
+            <p key={key}>
+              <b>{key}</b>
+              <span>
+                总量 {value.职业?.[key]?.总量 ?? 0} · 运营 {value.职业?.[key]?.运营占用 ?? 0} · 施工{' '}
+                {value.职业?.[key]?.施工占用 ?? 0} · 可派 {value.职业?.[key]?.可派 ?? 0}
+              </span>
+            </p>
+          ))}
       </div>
     </section>
   );
@@ -400,21 +408,40 @@ function Quote({ value, action }: { value: RecordData; action: RecordData }) {
           仅按未完成人日比例向下取整退款，不保证全额；仓容不足的退款转入待领，不算可用库存。
         </p>
       )}
-      {value.拆除明细 && <section className="notice danger">
-        <h3>拆除影响</h3>
-        <p>{value.拆除明细.名称} Lv.{value.拆除明细.等级} · 耐久 {value.拆除明细.耐久}%</p>
-        <p>目标：{action.实例ID} · 累计造价：{formatMaterials(value.拆除明细.累计造价)}</p>
-        <p>建筑返还：{formatMaterials(value.拆除明细.建筑返还) || '无'}</p>
-        <p>工程退款：{formatMaterials(value.拆除明细.工程退款) || '无'}</p>
-        {value.拆除明细.关联工程.map((工: RecordData) => <p key={工.ID}>自动取消 {工.ID} · {工.类型} · {工.已完成人日}/{工.总人日} 人日</p>)}
-        <p>释放运营 {value.拆除明细.释放运营人数} 人、施工 {value.拆除明细.释放施工人数} 人。</p>
-        {!!value.拆除明细.鉴定排队数量 && <p>取消全部 {value.拆除明细.鉴定排队数量} 件遗物的鉴定排队，解除锁定，遗物留在公共仓库。</p>}
-        {Object.entries(value.拆除明细.拆除后仓储.容量).map(([单位, 容量]) => <p key={单位}>
-          仓容（{单位}）：{value.拆除明细.拆除前仓储.容量[单位]} → {String(容量)}；含退款库存 {value.拆除明细.拆除后仓储.已用[单位] ?? 0}
-        </p>)}
-        {!!value.拆除明细.受影响蓝图.length && <p>后续建造或升级前置受限：{value.拆除明细.受影响蓝图.join('、')}。已建和在建照常。</p>}
-        <p>确认后立即拆除，停止该建筑的后续产出与能力。重新建造需要材料和施工人日。</p>
-      </section>}
+      {value.拆除明细 && (
+        <section className="notice danger">
+          <h3>拆除影响</h3>
+          <p>
+            {value.拆除明细.名称} Lv.{value.拆除明细.等级} · 耐久 {value.拆除明细.耐久}%
+          </p>
+          <p>
+            目标：{action.实例ID} · 累计造价：{formatMaterials(value.拆除明细.累计造价)}
+          </p>
+          <p>建筑返还：{formatMaterials(value.拆除明细.建筑返还) || '无'}</p>
+          <p>工程退款：{formatMaterials(value.拆除明细.工程退款) || '无'}</p>
+          {value.拆除明细.关联工程.map((工: RecordData) => (
+            <p key={工.ID}>
+              自动取消 {工.ID} · {工.类型} · {工.已完成人日}/{工.总人日} 人日
+            </p>
+          ))}
+          <p>
+            释放运营 {value.拆除明细.释放运营人数} 人、施工 {value.拆除明细.释放施工人数} 人。
+          </p>
+          {!!value.拆除明细.鉴定排队数量 && (
+            <p>取消全部 {value.拆除明细.鉴定排队数量} 件遗物的鉴定排队，解除锁定，遗物留在公共仓库。</p>
+          )}
+          {Object.entries(value.拆除明细.拆除后仓储.容量).map(([单位, 容量]) => (
+            <p key={单位}>
+              仓容（{单位}）：{value.拆除明细.拆除前仓储.容量[单位]} → {String(容量)}；含退款库存{' '}
+              {value.拆除明细.拆除后仓储.已用[单位] ?? 0}
+            </p>
+          ))}
+          {!!value.拆除明细.受影响蓝图.length && (
+            <p>后续建造或升级前置受限：{value.拆除明细.受影响蓝图.join('、')}。已建和在建照常。</p>
+          )}
+          <p>确认后立即拆除，停止该建筑的后续产出与能力。重新建造需要材料和施工人日。</p>
+        </section>
+      )}
       {action.类型.includes('批量') && (
         <p className="notice danger">
           影响同型全部符合条件对象，不是当前页或搜索结果。运营/施工按稳定 ID
@@ -524,7 +551,19 @@ function suggestion(snapshot: Snapshot, value: RecordData): Draft {
   return { action: plan.adjust(plan.max) };
 }
 
-export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolean; shortcut?: RecordData }) {
+export function App({
+  bridge,
+  phone,
+  shortcut,
+  resource,
+  warehouse,
+}: {
+  resource?: string;
+  warehouse?: boolean;
+  bridge: Bridge;
+  phone: boolean;
+  shortcut?: RecordData;
+}) {
   const snapshot = useSyncExternalStore(bridge.subscribe, bridge.snapshot),
     { state, view } = snapshot;
   const restored = useRef(bridge.restore()).current;
@@ -532,18 +571,22 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
   const projectItems = useMemo(() => projectRows(snapshot), [snapshot]);
   const system = view.系统 ?? {};
   const [initial] = useState(() => {
-    if (shortcut && !view.只读原因 && view.票据 && !migrationNeeded(view) && !view.开局?.可初始化 &&
-      (shortcut.实例ID ? items.some(x => x.id === shortcut.实例ID) : projectItems.some(x => x.id === shortcut.工程ID))) {
+    if (
+      shortcut &&
+      !view.只读原因 &&
+      view.票据 &&
+      !migrationNeeded(view) &&
+      !view.开局?.可初始化 &&
+      (shortcut.实例ID ? items.some(x => x.id === shortcut.实例ID) : projectItems.some(x => x.id === shortcut.工程ID))
+    ) {
       return suggestion(snapshot, shortcut);
     }
   });
-  const [tab, setTab] = useState(restored?.tab === '全景' ? '设施' : (restored?.tab ?? (phone ? '营地' : '设施')));
+  const [tab, setTab] = useState(restored?.tab === '全景' ? '设施' : (restored?.tab ?? '设施'));
   const [selected, setSelected] = useState(restored?.selected);
   const [selectedProject, setSelectedProject] = useState(restored?.project);
   const [navigation, setNavigation] = useState<Record<string, Navigation>>(() =>
-    Object.fromEntries(
-      ['营地', '设施', '工程', '建造', '账目'].map(key => [key, restored?.navigation?.[key] ?? emptyNavigation()]),
-    ),
+    Object.fromEntries(Object.keys(基地功能).map(key => [key, restored?.navigation?.[key] ?? emptyNavigation()])),
   );
   const [action, setAction] = useState<RecordData | undefined>((restored?.draft ?? initial)?.action);
   const [parent, setParent] = useState<Draft | undefined>(restored?.parent);
@@ -589,11 +632,34 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
       )
     : {};
   const detail = editing || Boolean(current || project || occupation || replacement);
-  const home = phone && tab === '营地' && !blocks;
-  const plan = phone && editing && action && actionBlueprint && !missingTarget && !action.转派 &&
-    ['派工', '施工派工', '建造'].includes(action.类型) ? staffingPlan(snapshot, action) : undefined;
-  const priced = quote?.actionKey === actionKey && quote?.revision === snapshot.revision && quote.service === snapshot.service
-    ? quote.result : undefined;
+  const [ledger, setLedger] = useState(warehouse ? '仓库与待领' : '收支预测');
+  const [menu, setMenu] = useState(false);
+  const [allJobs, setAllJobs] = useState(false);
+  const [special, setSpecial] = useState('');
+  const specials = {
+    research: '科技研究',
+    identify: '遗物鉴定',
+    workshop: '遗物铸造',
+    signal: '远端联系',
+    forecast: '威胁预警',
+  };
+  const [origin, setOrigin] = useState(false);
+  const [focusResource, setFocusResource] = useState(resource);
+
+  const plan =
+    (phone || action?.类型 === '派工' || action?.类型 === '施工派工') &&
+    editing &&
+    action &&
+    actionBlueprint &&
+    !missingTarget &&
+    !action.转派 &&
+    ['派工', '施工派工', '建造'].includes(action.类型)
+      ? staffingPlan(snapshot, action)
+      : undefined;
+  const priced =
+    quote?.actionKey === actionKey && quote?.revision === snapshot.revision && quote.service === snapshot.service
+      ? quote.result
+      : undefined;
   const [sourcesOpen, setSourcesOpen] = useState(!phone);
   // Scroll position is UI-only memory. Do not re-render/filter thousands of records on every scroll event.
   const scrollPositions = useRef<Record<string, number>>({});
@@ -616,7 +682,13 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
       parent,
       editing,
     });
-  useEffect(remember, [tab, selected, selectedProject, navigation, action, parent, editing]);
+  useLayoutEffect(remember, [tab, selected, selectedProject, navigation, action, parent, editing]);
+  useLayoutEffect(() => {
+    listContent
+      .current!.closest('.base-app')!
+      .querySelector<HTMLElement>('.book-head button')!
+      .focus({ preventScroll: true });
+  }, [detail, tab, editing, occupation]);
   useLayoutEffect(() => {
     if (!listContent.current) return;
     listContent.current.scrollTop = scrollPositions.current[tab] ?? nav.scroll;
@@ -628,6 +700,21 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
       target?.focus({ preventScroll: true });
     }
   }, [tab, detail, nav.page, nav.query, nav.pool, nav.type, nav.status]);
+  useLayoutEffect(() => {
+    const root = listContent.current!.closest('.workspace')!;
+    if (tab === '专项' && current && !editing && !occupation && !replacement) {
+      const panel = root.querySelector<HTMLElement>('.detail-panel .panel-content')!;
+      panel.scrollTop = root.querySelector<HTMLElement>('[data-special]')!.offsetTop - panel.offsetTop;
+    }
+    if (tab === '账目' && focusResource && !detail) {
+      const target = Array.from(root.querySelectorAll<HTMLElement>('[data-balance]')).find(
+        x => x.dataset.balance === focusResource,
+      );
+      if (target)
+        listContent.current!.scrollTop =
+          target.getBoundingClientRect().top - listContent.current!.getBoundingClientRect().top;
+    }
+  }, [selected, tab, editing, focusResource, detail]);
   useEffect(() => {
     const id = ++request.current;
     setQuote(undefined);
@@ -667,6 +754,10 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
     setNotice('');
     setReceipt(undefined);
     setOutcome(undefined);
+    setMenu(false);
+    setFocusResource(undefined);
+    setOrigin(false);
+    setSpecial('');
     setTab(value);
     setEditing(false);
     setSelected(undefined);
@@ -715,8 +806,23 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
   };
   const field = (key: string, value: any) => setAction(old => (old ? { ...old, [key]: value } : old));
   const beginBuild = (id: string) => begin({ 类型: '建造', 蓝图ID: id, 数量: 1, 优先级: 0 });
-  const back = () => {
-    if (action?.类型 === '拆除') { setAction(undefined); setQuote(undefined); }
+  const back = (previous = false) => {
+    if (previous && replacement) {
+      setReplacement(undefined);
+      return;
+    }
+    if (previous && occupation) {
+      setOccupation(undefined);
+      return;
+    }
+    if (previous && editing && (selected || selectedProject) && action?.类型 !== '拆除') {
+      setEditing(false);
+      return;
+    }
+    if (action?.类型 === '拆除') {
+      setAction(undefined);
+      setQuote(undefined);
+    }
     setEditing(false);
     setSelected(undefined);
     setSelectedProject(undefined);
@@ -780,9 +886,13 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
         nav.status !== '全部' &&
         targetID &&
         !(tab === '工程' ? projectRows(bridge.snapshot()) : facilityRows(bridge.snapshot())).some(
-          row => row.id === targetID && (nav.status === '待处理' ? row.reasons.length : row.status === nav.status || row.reasons.includes(nav.status)),
+          row =>
+            row.id === targetID &&
+            (nav.status === '待处理'
+              ? row.reasons.length
+              : row.status === nav.status || row.reasons.includes(nav.status)),
         );
-      const showOutcome = home && ['派工', '施工派工'].includes(action!.类型);
+      const showOutcome = ['派工', '施工派工'].includes(action!.类型);
       if (showOutcome) {
         const next = bridge.snapshot();
         const before = Object.fromEntries(
@@ -790,20 +900,24 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
         );
         setOutcome({ action: action!, revision: next.revision, quote: quote.result, before });
         scrollPositions.current[tab] = 0;
-      } else setReceipt(
-        action!.类型 === '取消' || action!.类型 === '领取产出' || action!.类型 === '拆除'
-          ? { tab: '账目' }
-          : ['建造', '升级', '修缮', '批量升级', '施工派工', '批量施工派工', '暂停', '复工', '调序'].includes(
-                action!.类型,
-              )
-            ? { tab: '工程', id: action!.工程ID, query: actionBlueprint?.名称 }
-            : { tab: '设施', id: action!.实例ID, query: actionBlueprint?.名称 },
-      );
+      } else
+        setReceipt(
+          action!.类型 === '取消' || action!.类型 === '领取产出' || action!.类型 === '拆除'
+            ? { tab: '账目' }
+            : ['建造', '升级', '修缮', '批量升级', '施工派工', '批量施工派工', '暂停', '复工', '调序'].includes(
+                  action!.类型,
+                )
+              ? { tab: '工程', id: action!.工程ID, query: actionBlueprint?.名称 }
+              : { tab: '设施', id: action!.实例ID, query: actionBlueprint?.名称 },
+        );
       setAction(undefined);
       if (parent?.action === action) setParent(undefined);
       setQuote(undefined);
       back();
-      if (action!.类型 === '拆除') { setSelected(undefined); setSelectedProject(undefined); }
+      if (action!.类型 === '拆除') {
+        setSelected(undefined);
+        setSelectedProject(undefined);
+      }
       const facts = (Array.isArray(result.事实) ? result.事实.join('；') : result.事实) || '操作已完成。';
       if (!showOutcome) setNotice(resolved ? `${facts} 已移出当前「${nav.status}」列表。` : facts);
     } catch (error: any) {
@@ -814,10 +928,6 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
       setCommitting(false);
     }
   }
-  const resource = (id: string) =>
-    id === '建材'
-      ? { 库存: materialStock(state), 净额: view.收支?.资源?.find((row: RecordData) => row.资源ID === id)?.净额 }
-      : view.收支?.资源?.find((row: RecordData) => row.资源ID === id);
   const banners = (
     <>
       {notice && (
@@ -880,67 +990,39 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
     </>
   );
   return (
-    <main className={`base-app ${editing || occupation ? 'editing' : ''} ${phone ? 'phone-base' : ''} ${home ? 'at-home' : ''}`}>
-      {!home && (phone ? (
-        <header className="base-header">
-          <h1>{blocks ? '据点' : tab}</h1>
-          <span className="camp-name">{state.聚落?.名称}</span>
-          <span className="day">第 {state.世界?.天数 ?? 0} 天</span>
-          <button className="back" onClick={bridge.close} aria-label="返回原页面">×</button>
-        </header>
-      ) : (
-        <header className="base-header">
-          <button className="back" onClick={bridge.close} aria-label="返回原页面">
-            ‹ 返回
-          </button>
-          <div>
-            <span className="eyebrow">星陨之后 / 管理基地</span>
-            <h1>{state.聚落?.名称 && state.聚落.名称 !== '无' ? state.聚落.名称 : '尚无据点'}</h1>
-          </div>
-          <span className="day">第 {state.世界?.天数 ?? 0} 天</span>
-        </header>
-      ))}
-      {!phone && (
-        <div className="resources">
-          {['食物', '水', '建材'].map(id => {
-            const row = resource(id);
-            return (
-              <button key={id} onClick={() => openTab('账目')}>
-                <span>{id}</span>
-                <b>{row?.库存 === undefined ? '—' : id === '建材' ? 建材数量文本(row.库存) : row.库存}</b>
-                <small>
-                  {row?.净额 !== undefined ? `${signed(row.净额)} / 日 · 预测` : view.预测中 ? '正在核算…' : '查看库存'}
-                </small>
-              </button>
-            );
-          })}
-          <button onClick={() => openTab('设施')}>
-            <span>施工可用</span>
-            <b>
-              {view.劳动力?.施工可用人数 ?? '—'}
-              <small> 人</small>
-            </b>
-            <small>查看派工</small>
-          </button>
-        </div>
+    <main className={`base-app ${editing || occupation ? 'editing' : ''} ${phone ? 'phone-base' : ''} `}>
+      <div className="book-head">
+        <button
+          disabled={committing}
+          aria-label={menu ? '关闭功能菜单' : detail ? '返回列表' : '返回原页面'}
+          onClick={() => {
+            if (menu) setMenu(false);
+            else if (detail) back(true);
+            else if (origin) openTab('专项');
+            else bridge.close();
+          }}
+        >
+          ‹ 返回
+        </button>
+        <b>{基地功能[tab as keyof typeof 基地功能]}</b>
+        <button disabled={committing} aria-expanded={menu} onClick={() => setMenu(!menu)}>
+          切换功能 ▾
+        </button>
+      </div>
+      {menu && (
+        <nav className="base-nav" aria-label="基地功能">
+          {Object.entries(基地功能).map(([key, name]) => (
+            <button
+              key={key}
+              aria-label={key}
+              aria-current={tab === key ? 'page' : undefined}
+              onClick={() => openTab(key)}
+            >
+              {name}
+            </button>
+          ))}
+        </nav>
       )}
-      <nav className="base-nav" aria-label="基地功能">
-        {(phone ? ['营地', '设施', '工程', '建造', '账目'] : ['设施', '工程', '建造', '账目']).map(value => (
-          <button
-            key={value}
-            disabled={committing}
-            aria-label={value}
-            aria-current={tab === value ? 'page' : undefined}
-            onClick={() => openTab(value)}
-          >
-            {phone && <CampIcon name={value} />}{value}
-            {phone
-              ? ((value === '工程' && projectItems.some(row => row.reasons.length)) ||
-                  (value === '设施' && items.some(row => row.reasons.length))) && <i aria-hidden="true" />
-              : value === '工程' && projectItems.length > 0 && <small>{projectItems.length}</small>}
-          </button>
-        ))}
-      </nav>
       {readonly && (
         <div className="status-bar" role="status">
           {readonly}
@@ -954,7 +1036,7 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
       <div className={`workspace${detail ? ' has-detail' : ''}`}>
         <section className="base-list panel" aria-label="基地主列表">
           <div
-            className={`panel-content ${home ? 'home-content' : tab === '账目' ? 'ledger' : ''}`}
+            className={`panel-content ${tab === '账目' ? 'ledger' : ''}`}
             ref={listContent}
             onScroll={event => {
               scrollPositions.current[tab] = event.currentTarget.scrollTop;
@@ -962,7 +1044,11 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
             }}
           >
             {!detail && banners}
-            {!blocks && (home || (!phone && tab === '设施') || tab === '账目') && <StorageWarning view={view} />}
+            {!detail && outcome?.revision === snapshot.revision && (
+              <StaffingReceipt outcome={outcome} snapshot={snapshot} adjust={() => begin(outcome.action)} />
+            )}
+            {tab === '账目' && ledger !== '历史账目' && <StorageWarning view={view} />}
+
             {blocks ? (
               <div className="opening">
                 <p>先确认据点资料，再开始建设。</p>
@@ -986,106 +1072,200 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
                   </>
                 )}
               </div>
-            ) : home ? (
-              <Home snapshot={snapshot} facilities={items} projects={projectItems} openTab={openTab}
-                select={select} selectProject={selectProject} close={bridge.close}
-                suggest={({facility, project}) => begin(suggestion(snapshot, facility
-                  ? { 类型: '派工', 实例ID: facility } : { 类型: '施工派工', 工程ID: project }).action)}
-                outcome={outcome?.revision === snapshot.revision && <StaffingReceipt outcome={outcome}
-                  snapshot={snapshot} adjust={() => begin(outcome.action)} />} />
+            ) : tab === '人口' ? (
+              <>
+                <h3>职业与岗位</h3>
+                <LaborSummary value={view.劳动力} all={allJobs} />
+                <button onClick={() => setAllJobs(!allJobs)}>{allJobs ? '收起空岗位' : '显示全部职业'}</button>
+                <button disabled={!!readonly} onClick={openOccupation}>
+                  配置职业人口
+                </button>
+              </>
+            ) : tab === '专项' ? (
+              <>
+                {Object.entries(specials).map(([id, name]) => {
+                  const targets = items.filter(x => x.blueprint === id);
+                  const job = projectItems.find(x => x.blueprint === id);
+                  const ability = view.能力 ?? {};
+                  const note = (
+                    {
+                      research: (ability.研究点 ?? 0) + ' 研究点',
+                      identify: (targets[0]?.raw.鉴定队列?.length ?? 0) + ' 件排队',
+                      workshop: (view.遗物 ?? []).filter((x: RecordData) => !x.排队).length + ' 件可选',
+                      signal: (ability.绑定?.length ?? 0) + ' / ' + ability.通信上限,
+                      forecast: Array.isArray(ability.预警) ? ability.预警.length + ' 项预警' : ability.预警,
+                    } as RecordData
+                  )[id];
+                  return (
+                    <section key={id}>
+                      <button
+                        className="list-row"
+                        onClick={() => {
+                          if (targets.length === 1) select(targets[0].id);
+                          else if (targets.length) setSpecial(id);
+                          else if (job) selectProject(job.id);
+                          else {
+                            openTab('建造');
+                            setOrigin(true);
+                            beginBuild(id);
+                          }
+                        }}
+                      >
+                        <b>{name}</b>
+                        <span>
+                          {targets.length
+                            ? note
+                            : job
+                              ? '查看工程'
+                              : view.蓝图状态?.[id]?.原因 || '建造' + blueprint(id).名称}{' '}
+                          ›
+                        </span>
+                      </button>
+                      {special === id &&
+                        targets.map(x => (
+                          <button key={x.id} onClick={() => select(x.id)}>
+                            {x.name} · {x.id} · {x.status}
+                          </button>
+                        ))}
+                    </section>
+                  );
+                })}
+              </>
             ) : tab === '账目' ? (
               <>
-                <h3>下一次跨日预测</h3>
-                <DailyBalance snapshot={snapshot} />
-                <details>
-                  <summary>资源生产与消耗明细</summary>
-                  <ResourceRows rows={view.收支?.资源 ?? []} />
-                  <MoraleForecast value={view.收支?.民心预测} />
-                  <p className="muted">{view.收支?.说明}</p>
-                  {view.收支?.资源?.map((r: RecordData) => (
-                    <p key={r.资源ID}>
-                      {r.名称}：基础产出 {r.基础产出} → 实产 {r.产出}；运营 −{r.运行耗材}，居民 −{r.居民消耗}
-                      ；入库 {r.入库}，待领 {r.待领}
-                    </p>
-                  ))}
-                </details>
-                <h3>人手去向</h3>
-                <LaborSummary value={view.劳动力} />
-                <h3>公共仓</h3>
-                <p>建材库存 · {materialStock(state)} 份</p>
-                {Object.entries(view.仓储?.容量 ?? {}).map(([unit, capacity]) => (
-                  <p key={unit}>
-                    {unit}：{view.仓储?.已用?.[unit] ?? 0} / {String(capacity)}
-                  </p>
-                ))}
-                {Object.keys(system.待领产出 ?? {}).length > 0 && (
-                  <>
-                    <h3>待领取产出</h3>
-                    <p>{formatMaterials(Object.values(system.待领产出))}</p>
-                    <button disabled={!!readonly} onClick={() => begin({ 类型: '领取产出' })}>
-                      核对领取
+                <div className="book-jump">
+                  {['收支预测', '仓库与待领', '历史账目'].map(name => (
+                    <button
+                      key={name}
+                      aria-pressed={ledger === name}
+                      onClick={() => {
+                        setLedger(name);
+                        setFocusResource(undefined);
+                      }}
+                    >
+                      {name}
                     </button>
+                  ))}
+                </div>
+                {ledger === '收支预测' ? (
+                  <>
+                    <h3>下一次跨日预测</h3>
+                    <DailyBalance snapshot={snapshot} />
+                    <details>
+                      <summary>资源生产与消耗明细</summary>
+
+                      <MoraleForecast value={view.收支?.民心预测} />
+                      <p className="muted">{view.收支?.说明}</p>
+                      {view.收支?.资源?.map((r: RecordData) => (
+                        <p key={r.资源ID}>
+                          {r.名称} · 库存 {r.库存} · 日净额 {signed(r.净额)} {r.单位}
+                          <br />
+                          基础产出 {r.基础产出} → 实产 {r.产出}；运营 −{r.运行耗材}，居民 −{r.居民消耗}
+                          ；入库 {r.入库}，待领 {r.待领}
+                        </p>
+                      ))}
+                    </details>
+                    <details data-balance="建材" open={focusResource === '建材'}>
+                      <summary>可用建材 · {view.收支?.可用建材?.库存.toFixed(1) ?? '—'} 份</summary>
+                      {view.收支?.可用建材?.来源.map((x: RecordData, i: number) => (
+                        <p key={i}>
+                          {x.名称} × {x.数量} {x.单位}
+                        </p>
+                      ))}
+                      <p>预计可用量每日变化 {view.收支?.可用建材?.净额.toFixed(1) ?? '—'} 份</p>
+                      <p>含可抵扣材料，机件入库后也计入可用量。</p>
+                    </details>
+                  </>
+                ) : ledger === '仓库与待领' ? (
+                  <>
+                    <h3>公共仓</h3>
+                    {Object.entries(view.仓储?.容量 ?? {}).map(([unit, capacity]) => (
+                      <p key={unit}>
+                        {unit}：{view.仓储?.已用?.[unit] ?? 0} / {String(capacity)}
+                      </p>
+                    ))}
+                    {Object.keys(system.待领产出 ?? {}).length > 0 && (
+                      <>
+                        <h3>待领取产出</h3>
+                        <p>{formatMaterials(Object.values(system.待领产出))}</p>
+                        <button disabled={!!readonly} onClick={() => begin({ 类型: '领取产出' })}>
+                          核对领取
+                        </button>
+                      </>
+                    )}
+                    <details>
+                      <summary>库存明细</summary>
+                      {聚落库存(state).map(([key, x]) => (
+                        <p key={key}>
+                          {x.名称} × {x.数量} {x.单位}
+                        </p>
+                      ))}
+                    </details>
+                  </>
+                ) : (
+                  <>
+                    <details open>
+                      <summary>已结算账目</summary>
+                      <RecordPages
+                        rows={Object.values<RecordData>(system.日账 ?? {}).sort((a, b) => b.天数 - a.天数)}
+                        label="日账"
+                        size={7}
+                      >
+                        {day => (
+                          <section key={day.天数}>
+                            <h3>第 {day.天数} 天</h3>
+                            <ResourceRows rows={Object.values(day.资源 ?? {})} />
+                            <details>
+                              <summary>岗位与施工明细</summary>
+                              <RecordPages rows={day.运营 ?? []} label={`第${day.天数}天运营`}>
+                                {x => (
+                                  <p>
+                                    {x.名称} · {x.人手} 人 · {x.状态} · {formatResources(x.产出)}
+                                  </p>
+                                )}
+                              </RecordPages>
+                              <RecordPages rows={day.工程 ?? []} label={`第${day.天数}天施工`}>
+                                {x => (
+                                  <p>
+                                    {x.工程ID} · 实到 {x.实到人数} · {x.已完成人日}/{x.总人日} 人日
+                                  </p>
+                                )}
+                              </RecordPages>
+                            </details>
+                          </section>
+                        )}
+                      </RecordPages>
+                    </details>
+                    <details>
+                      <summary>历史工程与操作回执</summary>
+                      <RecordPages rows={[...(system.历史工程 ?? [])].reverse()} label="历史工程">
+                        {x => (
+                          <p>
+                            第 {x.竣工日} 天 · {blueprint(x.蓝图ID)?.名称} · {x.类型} ·{' '}
+                            {x.提交路线 === '季伯常' ? `提案对象：${x.提案对象 || '据点拥有者'}` : '签发工程单'} · 第{' '}
+                            {x.生效日} 天生效
+                          </p>
+                        )}
+                      </RecordPages>
+                      <RecordPages rows={[...(system.操作记录 ?? [])].reverse()} label="操作回执">
+                        {x => (
+                          <p>
+                            第 {x.天数} 天 · {x.对象} · {x.事实?.join('；')}
+                          </p>
+                        )}
+                      </RecordPages>
+                    </details>
+                    <details>
+                      <summary>保留的旧资料与冻结工程</summary>
+                      <pre>
+                        {JSON.stringify({ 旧设施: system.旧设施 ?? {}, 冻结工程: system.旧工程 ?? {} }, null, 2)}
+                      </pre>
+                    </details>
                   </>
                 )}
-                <details>
-                  <summary>已结算账目</summary>
-                  <RecordPages
-                    rows={Object.values<RecordData>(system.日账 ?? {}).sort((a, b) => b.天数 - a.天数)}
-                    label="日账"
-                    size={7}
-                  >
-                    {day => (
-                      <section key={day.天数}>
-                        <h3>第 {day.天数} 天</h3>
-                        <ResourceRows rows={Object.values(day.资源 ?? {})} />
-                        <details>
-                          <summary>岗位与施工明细</summary>
-                          <RecordPages rows={day.运营 ?? []} label={`第${day.天数}天运营`}>
-                            {x => (
-                              <p>
-                                {x.名称} · {x.人手} 人 · {x.状态} · {formatResources(x.产出)}
-                              </p>
-                            )}
-                          </RecordPages>
-                          <RecordPages rows={day.工程 ?? []} label={`第${day.天数}天施工`}>
-                            {x => (
-                              <p>
-                                {x.工程ID} · 实到 {x.实到人数} · {x.已完成人日}/{x.总人日} 人日
-                              </p>
-                            )}
-                          </RecordPages>
-                        </details>
-                      </section>
-                    )}
-                  </RecordPages>
-                </details>
-                <details>
-                  <summary>历史工程与操作回执</summary>
-                  <RecordPages rows={[...(system.历史工程 ?? [])].reverse()} label="历史工程">
-                    {x => (
-                      <p>
-                        第 {x.竣工日} 天 · {blueprint(x.蓝图ID)?.名称} · {x.类型} ·{' '}
-                        {x.提交路线 === '季伯常' ? `提案对象：${x.提案对象 || '据点拥有者'}` : '签发工程单'} · 第{' '}
-                        {x.生效日} 天生效
-                      </p>
-                    )}
-                  </RecordPages>
-                  <RecordPages rows={[...(system.操作记录 ?? [])].reverse()} label="操作回执">
-                    {x => (
-                      <p>
-                        第 {x.天数} 天 · {x.对象} · {x.事实?.join('；')}
-                      </p>
-                    )}
-                  </RecordPages>
-                </details>
-                <details>
-                  <summary>保留的旧资料与冻结工程</summary>
-                  <pre>{JSON.stringify({ 旧设施: system.旧设施 ?? {}, 冻结工程: system.旧工程 ?? {} }, null, 2)}</pre>
-                </details>
               </>
             ) : (
               <Lists
-                compact={phone}
                 snapshot={snapshot}
                 tab={tab}
                 facilities={items}
@@ -1095,6 +1275,7 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
                 select={select}
                 selectProject={selectProject}
                 begin={begin}
+                suggest={value => begin(suggestion(snapshot, value).action)}
                 build={beginBuild}
               />
             )}
@@ -1112,11 +1293,18 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
                       ? `${action.类型} · ${actionBlueprint?.名称 ?? ''}`
                       : (current?.name ?? '工程详情')}
               </h2>
-              <button disabled={committing} onClick={back} aria-label="返回列表">
-                返回列表
-              </button>
             </div>
-            <div className="panel-content" key={JSON.stringify([occupation ? '职业' : replacement ? '替换' : editing ? action?.类型 : '详情', selected, selectedProject, action?.蓝图ID, action?.实例ID, action?.工程ID])}>
+            <div
+              className="panel-content"
+              key={JSON.stringify([
+                occupation ? '职业' : replacement ? '替换' : editing ? action?.类型 : '详情',
+                selected,
+                selectedProject,
+                action?.蓝图ID,
+                action?.实例ID,
+                action?.工程ID,
+              ])}
+            >
               {banners}
               {replacement ? (
                 <div className="notice">
@@ -1156,13 +1344,15 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
                       目标已不存在；输入保留供核对，但不能提交。可返回列表另选目标。
                     </p>
                   )}
-                  {!plan && <div aria-live="polite" aria-busy={loading}>
-                    {loading ? (
-                      <p className="loading">正在核算花费、工期与收支…</p>
-                    ) : (
-                      priced && <Quote value={priced} action={action} />
-                    )}
-                  </div>}
+                  {!plan && (
+                    <div aria-live="polite" aria-busy={loading}>
+                      {loading ? (
+                        <p className="loading">正在核算花费、工期与收支…</p>
+                      ) : (
+                        priced && <Quote value={priced} action={action} />
+                      )}
+                    </div>
+                  )}
                   {actionBlueprint &&
                     (actionTarget && action.类型 === '升级' ? (
                       <div className="upgrade-comparison" aria-label="升级前后对照">
@@ -1183,10 +1373,13 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
                         <Picture id={actionBlueprint.ID} level={actionTarget?.等级 ?? actionProject?.目标等级 ?? 1} />
                         <div>
                           <b>{actionTarget?.名称 ?? actionBlueprint.名称}</b>
-                          <p>{plan ? action.类型 === '派工'
-                            ? `在岗 ${assignmentTotal(actionExisting)}/${plan.limit} 人 · 满员日产 ${formatResources(plan.config!.产出)}`
-                            : `施工上限 ${plan.limit} 人 · ${actionProject ? `已完成 ${actionProject.已完成人日}/${actionProject.总人日} 人日` : '竣工次日生效'}`
-                            : '确认前可自由调整'}</p>
+                          <p>
+                            {plan
+                              ? action.类型 === '派工'
+                                ? `在岗 ${assignmentTotal(actionExisting)}/${plan.limit} 人 · 满员日产 ${formatResources(plan.config!.产出)}`
+                                : `施工上限 ${plan.limit} 人 · ${actionProject ? `已完成 ${actionProject.已完成人日}/${actionProject.总人日} 人日` : '竣工次日生效'}`
+                              : '确认前可自由调整'}
+                          </p>
                         </div>
                       </div>
                     ))}
@@ -1203,20 +1396,34 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
                       }}
                     />
                   )}
-                  {plan && <>
-                    <QuickImpact action={action} snapshot={snapshot} quote={priced} loading={loading}
-                      error={readonly || validateAction(action) || notice} />
-                    <div className="quick-crew">
-                      <NumberField label={action.类型 === '派工' ? '运营人数' : '施工人数'} value={action.人数}
-                        max={plan.max} onChange={n => { if (n !== '' && Number.isSafeInteger(n) && Number(n) >= 0) setAction(plan.adjust(Number(n))); }} />
-                      <div className="source-choice">
-                        <span>{plan.max === 0 ? '没有可用的合适人手' : formatAssignments(action.职业派工)}</span>
-                        <button aria-expanded={sourcesOpen} onClick={() => setSourcesOpen(!sourcesOpen)}>
-                          {sourcesOpen ? '收起来源 −' : '调整来源 ＋'}
-                        </button>
+                  {plan && (
+                    <>
+                      <QuickImpact
+                        action={action}
+                        snapshot={snapshot}
+                        quote={priced}
+                        loading={loading}
+                        error={readonly || validateAction(action) || notice}
+                      />
+                      <div className="quick-crew">
+                        <NumberField
+                          label={action.类型 === '派工' ? '运营人数' : '施工人数'}
+                          value={action.人数}
+                          max={plan.max}
+                          onChange={n => {
+                            if (n !== '' && Number.isSafeInteger(n) && Number(n) >= 0)
+                              setAction(plan.adjust(Number(n)));
+                          }}
+                        />
+                        <div className="source-choice">
+                          <span>{plan.max === 0 ? '没有可用的合适人手' : formatAssignments(action.职业派工)}</span>
+                          <button aria-expanded={sourcesOpen} onClick={() => setSourcesOpen(!sourcesOpen)}>
+                            {sourcesOpen ? '收起来源 −' : '调整来源 ＋'}
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  </>}
+                    </>
+                  )}
                   {workerActions.includes(action.类型) && (
                     <div className="action-grid" hidden={!!plan && !sourcesOpen && action.类型 !== '建造'}>
                       {action.类型 === '建造' && (
@@ -1261,7 +1468,7 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
                     />
                   )}
                   {plan && priced && (
-                    <details className="quote-details">
+                    <details className="quote-details" open={!phone}>
                       <summary>查看完整报价与说明</summary>
                       <Quote value={priced} action={action} />
                     </details>
@@ -1402,6 +1609,7 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
                   {action.类型 === '建造' && currentBlueprint && (
                     <details>
                       <summary>建设前置与逐级资料</summary>
+                      <p>单座施工上限 {configuration(currentBlueprint.ID, 1)?.最大施工人数} 人</p>
                       <p>{currentBlueprint.锁定原因}</p>
                       <p>
                         {currentBlueprint.技术 && `技术：${currentBlueprint.技术}`}
@@ -1436,67 +1644,24 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
                       <span className="badge">
                         {current.level} 级 · {current.status}
                       </span>
-                      <p>基础日产 {formatResources(selectedConfig?.产出)}</p>
-                      <p>能力 {formatResources(selectedConfig?.效果)}</p>
-                      <p>
-                        运营 {current.raw.投入人手 ?? 0} / {selectedConfig?.所需人手 ?? 0} 人
-                      </p>
-                      <p className="muted">{formatAssignments(current.raw.职业派工)}</p>
+                      {Object.keys(selectedConfig?.产出 ?? {}).length > 0 && (
+                        <p>基础日产 {formatResources(selectedConfig?.产出)}</p>
+                      )}
+                      {Object.keys(selectedConfig?.效果 ?? {}).length > 0 && (
+                        <p>能力 {formatResources(selectedConfig?.效果)}</p>
+                      )}
+                      {!!selectedConfig?.所需人手 && (
+                        <>
+                          <p>
+                            运营 {current.raw.投入人手 ?? 0} / {selectedConfig?.所需人手 ?? 0} 人
+                          </p>
+                          <p className="muted">{formatAssignments(current.raw.职业派工)}</p>
+                        </>
+                      )}
                     </div>
                   </div>
                   {relevantProject ? (
-                    <>
-                      <progress value={current.progress} max="1" />
-                      <p>
-                        {relevantProject.已完成人日} / {relevantProject.总人日} 人日 · {relevantProject.投入人数} 人施工
-                      </p>
-                      <p>
-                        预计竣工：
-                        {view.工期?.[relevantProject.ID]?.预计完工日
-                          ? `第 ${view.工期[relevantProject.ID].预计完工日} 天日末`
-                          : '未定'}
-                      </p>
-                      <div className="action-grid">
-                        <button
-                          disabled={!!readonly}
-                          onClick={() =>
-                            begin({
-                              类型: '施工派工',
-                              工程ID: relevantProject.ID,
-                              人数: relevantProject.投入人数,
-                            })
-                          }
-                        >
-                          调整施工
-                        </button>
-                        <button
-                          disabled={!!readonly}
-                          onClick={() =>
-                            begin({
-                              类型: relevantProject.状态 === '暂停' ? '复工' : '暂停',
-                              工程ID: relevantProject.ID,
-                            })
-                          }
-                        >
-                          {relevantProject.状态 === '暂停' ? '复工' : '暂停'}
-                        </button>
-                        <button
-                          disabled={!!readonly}
-                          onClick={() =>
-                            begin({ 类型: '调序', 工程ID: relevantProject.ID, 优先级: relevantProject.优先级 })
-                          }
-                        >
-                          优先级
-                        </button>
-                        <button
-                          className="danger-text"
-                          disabled={!!readonly}
-                          onClick={() => begin({ 类型: '取消', 工程ID: relevantProject.ID })}
-                        >
-                          取消与退款
-                        </button>
-                      </div>
-                    </>
+                    <ProjectDetails project={relevantProject} snapshot={snapshot} begin={begin} />
                   ) : (
                     <div className="action-grid">
                       {!!selectedConfig?.所需人手 && (
@@ -1516,67 +1681,70 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
                       <button disabled={!!readonly} onClick={() => begin({ 类型: '修缮', 实例ID: current.id })}>
                         修缮
                       </button>
-                      <button className="danger" disabled={!!readonly} onClick={() => begin({ 类型: '拆除', 实例ID: current.id })}>拆除</button>
                     </div>
                   )}
-                  {relevantProject && <button className="danger" disabled={!!readonly} onClick={() => begin({ 类型: '拆除', 实例ID: current.id })}>拆除</button>}
-                  {['identify', 'workshop'].includes(current.blueprint) && <Relics bridge={bridge} snapshot={snapshot} instance={current.raw} readonly={readonly} />}
-                  {current.blueprint === 'research' && (
-                    <section>
-                      <h3>研究 · {view.能力?.研究点 ?? 0} 点</h3>
-                      {view.能力?.研究选项?.map((r: RecordData) => (
-                        <button
-                          className="list-row"
-                          key={r.技术}
-                          disabled={!!readonly || !!r.原因}
-                          onClick={() => begin({ 类型: '研究', 目标: r.技术 })}
-                        >
-                          <b>{r.技术}</b>
-                          <span>{r.原因 || `${r.成本} 研究点`}</span>
-                        </button>
-                      ))}
-                    </section>
-                  )}
-                  {current.blueprint === 'signal' && (
-                    <section>
-                      <h3>远端联系</h3>
-                      {[...new Set<string>([...(view.能力?.绑定 ?? []), ...(view.能力?.远端候选 ?? [])])].map(
-                        target => (
+
+                  <div data-special>
+                    {['identify', 'workshop'].includes(current.blueprint) && (
+                      <Relics bridge={bridge} snapshot={snapshot} instance={current.raw} readonly={readonly} />
+                    )}
+                    {current.blueprint === 'research' && (
+                      <section>
+                        <h3>研究 · {view.能力?.研究点 ?? 0} 点</h3>
+                        {view.能力?.研究选项?.map((r: RecordData) => (
                           <button
                             className="list-row"
-                            key={target}
-                            disabled={!!readonly}
-                            onClick={() =>
-                              begin({
-                                类型: view.能力.绑定?.includes(target) ? '解绑远端' : '绑定远端',
-                                目标: target,
-                              })
-                            }
+                            key={r.技术}
+                            disabled={!!readonly || !!r.原因}
+                            onClick={() => begin({ 类型: '研究', 目标: r.技术 })}
                           >
-                            {target}
-                            <span>{view.能力.绑定?.includes(target) ? '解绑' : '绑定'}</span>
+                            <b>{r.技术}</b>
+                            <span>{r.原因 || `${r.成本} 研究点`}</span>
                           </button>
-                        ),
-                      )}
-                    </section>
-                  )}
-                  {current.blueprint === 'forecast' && (
-                    <section>
-                      <h3>威胁预警</h3>
-                      {Array.isArray(view.能力?.预警) && view.能力.预警.length > 0 ? (
-                        view.能力.预警.map((event: RecordData, index: number) => (
-                          <p className="notice danger" key={index}>
-                            <b>{event.类型}</b> · 第 {event.天数} 天 ·{' '}
-                            {event.剩余天数 === 0 ? '今日到来' : `还有 ${event.剩余天数} 天`}
+                        ))}
+                      </section>
+                    )}
+                    {current.blueprint === 'signal' && (
+                      <section>
+                        <h3>远端联系</h3>
+                        {[...new Set<string>([...(view.能力?.绑定 ?? []), ...(view.能力?.远端候选 ?? [])])].map(
+                          target => (
+                            <button
+                              className="list-row"
+                              key={target}
+                              disabled={!!readonly}
+                              onClick={() =>
+                                begin({
+                                  类型: view.能力.绑定?.includes(target) ? '解绑远端' : '绑定远端',
+                                  目标: target,
+                                })
+                              }
+                            >
+                              {target}
+                              <span>{view.能力.绑定?.includes(target) ? '解绑' : '绑定'}</span>
+                            </button>
+                          ),
+                        )}
+                      </section>
+                    )}
+                    {current.blueprint === 'forecast' && (
+                      <section>
+                        <h3>威胁预警</h3>
+                        {Array.isArray(view.能力?.预警) && view.能力.预警.length > 0 ? (
+                          view.能力.预警.map((event: RecordData, index: number) => (
+                            <p className="notice danger" key={index}>
+                              <b>{event.类型}</b> · 第 {event.天数} 天 ·{' '}
+                              {event.剩余天数 === 0 ? '今日到来' : `还有 ${event.剩余天数} 天`}
+                            </p>
+                          ))
+                        ) : (
+                          <p className="muted">
+                            {typeof view.能力?.预警 === 'string' ? view.能力.预警 : '当前测候窗口内暂无已知威胁。'}
                           </p>
-                        ))
-                      ) : (
-                        <p className="muted">
-                          {typeof view.能力?.预警 === 'string' ? view.能力.预警 : '当前测候窗口内暂无已知威胁。'}
-                        </p>
-                      )}
-                    </section>
-                  )}
+                        )}
+                      </section>
+                    )}
+                  </div>
                   <details>
                     <summary>运行与等级资料</summary>
                     <p>运营耗材 {formatResources(selectedConfig?.日耗)}</p>
@@ -1591,6 +1759,13 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
                       );
                     })}
                   </details>
+                  <button
+                    className="danger"
+                    disabled={!!readonly}
+                    onClick={() => begin({ 类型: '拆除', 实例ID: current.id })}
+                  >
+                    拆除
+                  </button>
                 </>
               ) : project ? (
                 <ProjectDetails project={project} snapshot={snapshot} begin={begin} />
@@ -1598,22 +1773,31 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
             </div>
             {editing && action && !occupation && !replacement && (
               <footer className="confirmation">
-                {plan && <small className="crew-note">
-                  {priced?.可执行 ? action.类型 === '建造'
-                    ? `扣除 ${formatMaterials(priced.材料)} · ${action.人数 ? '竣工后另派运营' : '无人不推进'}`
-                    : `可派人手 ${view.劳动力.施工可用人数} → ${view.劳动力.施工可用人数 + assignmentTotal(actionExisting) - action.人数} 人 · 不改职业`
-                    : loading ? '正在重新核算…' : '请先核对方案'}
-                </small>}
-                <button disabled={committing} onClick={() => {
-                  if (phone) { setAction(undefined); setNotice(''); }
-                  back();
-                }}>
+                {plan && (
+                  <small className="crew-note">
+                    {priced?.可执行
+                      ? action.类型 === '建造'
+                        ? `扣除 ${formatMaterials(priced.材料)} · ${action.人数 ? '竣工后另派运营' : '无人不推进'}`
+                        : `可派人手 ${view.劳动力.施工可用人数} → ${view.劳动力.施工可用人数 + assignmentTotal(actionExisting) - action.人数} 人 · 不改职业`
+                      : loading
+                        ? '正在重新核算…'
+                        : '请先核对方案'}
+                  </small>
+                )}
+                <button
+                  disabled={committing}
+                  onClick={() => {
+                    setAction(undefined);
+                    setNotice('');
+                    back();
+                  }}
+                >
                   {phone ? '取消' : '返回'}
                 </button>
                 <button
                   className={action?.类型 === '拆除' ? 'primary danger' : 'primary'}
                   data-base-confirm
-                  aria-label={plan && action.类型 !== '建造' ? `确认${action.类型}` : undefined}
+                  aria-label={plan && action.类型 !== '建造' ? '确认' + action.类型 : undefined}
                   disabled={
                     !!readonly ||
                     missingTarget ||

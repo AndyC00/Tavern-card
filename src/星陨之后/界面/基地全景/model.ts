@@ -4,7 +4,6 @@ import {
   建筑等级配置 as configuration,
   获取建筑蓝图 as blueprint,
 } from '../../共用/建筑目录';
-import { 聚落库存 } from '../../共用/库存';
 import { 基地设施列表, 基地工程列表 } from '../../共用/基地列表';
 
 export type RecordData = Record<string, any>;
@@ -43,17 +42,6 @@ export type ProjectRow = {
   reasons: string[];
 };
 export { blueprints, configuration, blueprint };
-export function materialStock(state: RecordData) {
-  return 聚落库存(state).reduce((total, [, raw]) => {
-    const item = raw as RecordData;
-    return (
-      total +
-      ((item.资源ID ? item.资源ID === '建材' : item.名称 === '建材') && (item.单位 ?? '份') === '份'
-        ? Number(item.数量 ?? 0)
-        : 0)
-    );
-  }, 0);
-}
 export const formatResources = (value: RecordData = {}) =>
   Object.entries(value)
     .map(([name, amount]) => `${name} ${name === '建材' ? 建材数量文本(Number(amount)) : amount}`)

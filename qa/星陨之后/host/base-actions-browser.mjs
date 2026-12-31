@@ -138,7 +138,15 @@ try {
           state.聚落.攻城 = { 下次兽潮日: 451 };
           if (mode === 'project') {
             state = 提交建筑操作(state, { 类型: '建造', 蓝图ID: 'rain', 人数: 3, 职业派工: { 空闲: 3 } }).新状态;
-            state.物资.库存.水 = { 名称: '水', 资源ID: '水', 分类: '饮水', 归属: '聚落', 位置: '仓库', 数量: 24, 单位: '份' };
+            state.物资.库存.水 = {
+              名称: '水',
+              资源ID: '水',
+              分类: '饮水',
+              归属: '聚落',
+              位置: '仓库',
+              数量: 24,
+              单位: '份',
+            };
           }
           if (['prerequisite-low', 'prerequisite-project'].includes(mode)) {
             system.实例['建筑-6'] = {
@@ -198,11 +206,12 @@ try {
   const button = name => page.getByRole('button', { name, exact: true });
   const reset = async (mode = 'normal') => {
     await page.evaluate(mode => qa.reset(mode), mode);
-    await page.getByRole('button', { name: '管理基地' }).click();
+    await page.getByRole('button', { name: /设施运营|浏览建筑图鉴|核对旧据点迁移|选择营地起点/ }).click();
     await page.locator('.base-list').waitFor();
     assert.equal(await page.locator('canvas').count(), 0);
   };
   const facility = async id => {
+    await button('切换功能 ▾').click();
     await button('设施').click();
     await page.getByRole('searchbox', { name: '搜索设施或工程' }).fill(`建筑-${id}`);
     await page
@@ -212,6 +221,7 @@ try {
   };
   const openRainBatch = async (tab, action) => {
     await reset(tab === '工程' ? 'project' : 'normal');
+    await button('切换功能 ▾').click();
     await button(tab).click();
     await page.getByText('同型建筑批量管理', { exact: true }).click();
     await page.getByRole('combobox', { name: '批量蓝图类型', exact: true }).selectOption('rain');
@@ -228,6 +238,7 @@ try {
   };
   const openParentPrerequisite = async mode => {
     await reset(mode);
+    await button('切换功能 ▾').click();
     await button('建造').click();
     await page
       .locator('.blueprint-card')
@@ -304,7 +315,10 @@ try {
     assert.equal(result.state.聚落.建筑系统.实例['建筑-1'], undefined);
     assert.equal(Object.keys(result.state.聚落.建筑系统.实例).length, 4);
     assert.equal(result.actions.filter(x => x.类型 === '拆除').length, 1);
-    assert.equal(Object.values(result.state.物资.库存).reduce((n, x) => n + x.数量, 0), 112);
+    assert.equal(
+      Object.values(result.state.物资.库存).reduce((n, x) => n + x.数量, 0),
+      112,
+    );
     await reset();
     await facility(1);
     await page.locator('.detail-panel').getByRole('button', { name: '拆除', exact: true }).click();
@@ -313,7 +327,9 @@ try {
     assert.ok((await page.evaluate(() => qa.read())).state.聚落.建筑系统.实例['建筑-1']);
   }
   await page.setViewportSize({ width: 1280, height: 900 });
-  checks.push('desktop and narrow viewport demolition require confirmation, cancellation preserves state, full storage blocks removal');
+  checks.push(
+    'desktop and narrow viewport demolition require confirmation, cancellation preserves state, full storage blocks removal',
+  );
   for (const [control, action] of [
     ['暂停', '暂停'],
     ['优先级', '调序'],
@@ -321,6 +337,7 @@ try {
     ['调整施工', '施工派工'],
   ]) {
     await reset('project');
+    await button('切换功能 ▾').click();
     await button('工程').click();
     const projectRow = page.locator('.management-row').first();
     if (action === '施工派工') await projectRow.getByRole('button', { name: control, exact: true }).click();
@@ -380,7 +397,10 @@ try {
   assert.match(await page.locator('.detail-panel').innerText(), /兽潮 · 第 451 天 · 还有 1 天/);
   checks.push('forecast shows the scheduled event as readable player text');
   await reset('maid');
-  await page.locator('[data-row-id="建筑-3"]').getByRole('button', { name: '安排运营', exact: true }).click();
+  await page
+    .locator('[data-row-id="建筑-3"]')
+    .getByRole('button', { name: /^(安排运营|预览运营派工)$/ })
+    .click();
   await page.getByRole('spinbutton', { name: '研究员', exact: true }).fill('2');
   await page.getByRole('spinbutton', { name: '女仆（女性限定）', exact: true }).fill('1');
   result = await commit('派工');
@@ -414,19 +434,25 @@ try {
   await reset('storage-fit');
   assert.equal(await storage.count(), 0);
   await reset('storage-risk');
+  await button('切换功能 ▾').click();
+  await button('账目').click();
   assert.match(await storage.innerText(), /预计下次跨日.*水 10 份/);
   assert.doesNotMatch(await storage.innerText(), /已满/);
   await reset('ledger');
+  await button('切换功能 ▾').click();
+  await button('账目').click();
   assert.match(await storage.innerText(), /已满.*500.*500.*份/);
   assert.match(await storage.innerText(), /当前待领.*食物 12 份/);
+  await button('切换功能 ▾').click();
   await button('账目').click();
   assert.match(await page.locator('.ledger').getByLabel('仓容提醒').innerText(), /预计下次跨日.*水 20 份/);
   checks.push('warehouse capacity, pending stock and next-day overflow stay distinct');
+  await button('历史账目').click();
   await page.getByText('历史工程与操作回执', { exact: true }).click();
   await button('操作回执下一页').click();
   await button('操作回执下一页').click();
   assert.match(await page.getByRole('region', { name: '操作回执', exact: true }).innerText(), /回执1(?:\s|$)/);
-  await page.getByText('已结算账目', { exact: true }).click();
+  await page.getByText('已结算账目', { exact: true }).waitFor();
   await page.getByText('岗位与施工明细', { exact: true }).click();
   for (let i = 0; i < 6; i++) await button('第450天运营下一页').click();
   assert.match(await page.getByRole('region', { name: '第450天运营', exact: true }).innerText(), /运营125/);

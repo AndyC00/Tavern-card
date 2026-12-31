@@ -98,6 +98,7 @@ import { 创建手机交互状态 } from './手机交互状态.ts'; // @inline
       : '<div class="empty">没有这个人。</div>';
     const 详情 = 人 && 失联(人) ? 失联档案(人, 名, 可编辑, 档案) : 档案;
     const 列表 = 选('#body');
+    if (是基地页 && 建筑面板.活动?.()) return;
     列表.innerHTML = 是基地页 ? 基地页(s, 可编辑, Boolean(基地派工)) : 当前 === 'NPC' ? NPC列表页(s, 可编辑)
       : NPC详情 ? `<button type="button" class="back" data-back="1">‹ 通讯录</button>${详情}` : 详情;
     { const 表 = 改名映射(s); 显名(头像条, 表); 显名(列表, 表); }

@@ -66,6 +66,7 @@ export function 创建基地摘要(容器: HTMLElement, 刷新: () => void, 加�
       console.warn('[星陨之后·基地摘要] 连接失败', error);
     });
   return {
+    活动: () => 全景?.活动(),
     读取,
     渲染,
     销毁: () => {

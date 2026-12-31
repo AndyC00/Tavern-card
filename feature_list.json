@@ -3,6 +3,51 @@
   "project": "星陨之后",
   "features": [
     {
+      "id": "CARD-BASE-HANDBOOK",
+      "name": "基地经营手册",
+      "description": "内嵌首页、状态分组与六个管理入口",
+      "status": "awaiting_manual",
+      "scope": [
+        "src/星陨之后",
+        "qa/星陨之后",
+        "DECISIONS.md",
+        "feature_list.json",
+        "PROGRESS.md",
+        "session-handoff.md"
+      ],
+      "dependencies": [],
+      "acceptance": [
+        "手机与底栏原位浏览经营首页及六个子系统，按状态直达设施、工程与蓝图。",
+        "建材与核料一致，派工建议确认后才提交，保留草稿和只读限制。"
+      ],
+      "required_gates": [
+        "local",
+        "browser",
+        "host"
+      ],
+      "evidence": [
+        {
+          "gate": "local",
+          "command": "pnpm.cmd check",
+          "result": "PASS",
+          "record": "qa/星陨之后/建筑验收.md"
+        },
+        {
+          "gate": "browser",
+          "command": "pnpm.cmd qa:base 及 node qa/星陨之后/host/{items,phone,status,resource}-browser.mjs 分别运行",
+          "result": "PASS",
+          "record": "qa/星陨之后/建筑验收.md"
+        },
+        {
+          "gate": "host",
+          "command": "在专用 TauriTavern 测试档按建筑验收 D-052 核对同版 PNG。",
+          "result": "NOT_RUN",
+          "record": "qa/星陨之后/建筑验收.md"
+        }
+      ],
+      "next_step": "在专用 TauriTavern 测试档按建筑验收 D-052 核对同版 PNG。"
+    },
+    {
       "id": "CARD-ITEM-SYSTEM",
       "name": "物品使用、分解、空间装备及遗物生产",
       "description": "四组功能按关联顺序实现后统一验证，本地819项逻辑及PNG/浏览器通过，用户安排真实宿主自行验收。",

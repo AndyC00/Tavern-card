@@ -21,7 +21,7 @@ export function DailyBalance({ snapshot: { state, view } }: { snapshot: Snapshot
   return <section className="daily-balance">
     <p className="muted">按 {value.口粮人数} 人估算 · {value.可撑天数 === null ? '食水平衡或有结余' : `食水约可撑 ${value.可撑天数} 天`}</p>
     {value.资源.filter((row: RecordData) => ['水', '食物'].includes(row.资源ID)).map((row: RecordData) => (
-      <div key={row.资源ID} className={balance(row) < 0 ? 'shortage' : ''}>
+      <div data-balance={row.资源ID} key={row.资源ID} className={balance(row) < 0 ? 'shortage' : ''}>
         <b><CampIcon name={row.资源ID} />{row.资源ID}
           <span>{balance(row) < 0 ? `明日${remainder(row)}` : row.净额 < 0 ? `可撑 ${row.可撑天数} 天` : row.净额 ? '每日有余' : '收支平衡'}</span>
         </b>

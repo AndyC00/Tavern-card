@@ -22,13 +22,27 @@ function createBridge(container: HTMLElement, refresh: () => void, options: Opti
   let ready = Boolean(options.connected),
     disposed = false,
     root: Root | undefined,
-    dialog: HTMLDialogElement | undefined;
+    panel: HTMLElement | undefined;
   let lastState: RecordData = {},
     lastFloor = -1,
     lastSignature = '',
     commitLock = false;
   let opener: HTMLElement | null = null;
-  let releaseViewport: (() => void) | undefined;
+  let observer: MutationObserver,
+    top = 0;
+  function attach() {
+    if (!panel || panel.isConnected) return;
+    const summary = container.querySelector<HTMLElement>('.base-summary');
+    if (!summary) {
+      close(false);
+      return;
+    }
+    const slot = summary.closest<HTMLElement>('[data-base-phone]') ?? summary;
+    const resume = container.querySelector<HTMLElement>('[data-continue-draft]');
+    if (resume) resume.hidden = true;
+    slot.hidden = true;
+    slot.after(panel);
+  }
   let remembered: ReturnType<Bridge['restore']>;
   let occupationReady = false;
   let occupation:
@@ -61,7 +75,7 @@ function createBridge(container: HTMLElement, refresh: () => void, options: Opti
     if (signature !== lastSignature || service !== snapshot.service) {
       lastSignature = signature;
       if (snapshot.identity && identity !== snapshot.identity) {
-        close();
+        close(false);
         remembered = undefined;
         occupation = undefined;
       }
@@ -70,18 +84,27 @@ function createBridge(container: HTMLElement, refresh: () => void, options: Opti
     }
     return [view, identity, revision];
   }
-  function close() {
-    if (!dialog) return;
+  function close(redraw = true) {
+    if (!panel) return;
     const oldRoot = root,
-      oldDialog = dialog;
+      oldPanel = panel;
     root = undefined;
-    dialog = undefined;
-    releaseViewport?.();
-    releaseViewport = undefined;
-    oldDialog.close();
+    panel = undefined;
+    observer.disconnect();
+    const slot = oldPanel.previousElementSibling as HTMLElement;
+    if (slot) slot.hidden = false;
     oldRoot?.unmount();
-    oldDialog.remove();
-    (opener?.isConnected ? opener : container.querySelector<HTMLElement>('[data-base-resume]'))?.focus({
+    oldPanel.remove();
+    if (slot && !disposed && redraw) refresh();
+    container.scrollTop = top;
+    const buttons = Array.from(container.querySelectorAll<HTMLElement>('[data-base-open]'));
+    const previous = buttons.find(
+      b =>
+        b.dataset.baseOpen === opener?.dataset.baseOpen &&
+        b.dataset.phoneKey === opener?.dataset.phoneKey &&
+        b.dataset.resource === opener?.dataset.resource,
+    );
+    (previous ?? container.querySelector<HTMLElement>('[data-base-resume]'))?.focus({
       preventScroll: true,
     });
     opener = null;
@@ -152,66 +175,48 @@ function createBridge(container: HTMLElement, refresh: () => void, options: Opti
     },
   };
   function open(event?: Event) {
-    if (disposed || dialog || (event && !(event.target as Element).closest('[data-base-open]'))) return;
-    const ownDocument = container.ownerDocument;
-    let document = ownDocument;
-    try {
-      document = ownDocument.defaultView?.parent.document ?? ownDocument;
-    } catch {
-      /* iframe boundary: remain in own document */
-    }
+    if (disposed || panel || (event && !(event.target as Element).closest('[data-base-open]'))) return;
+    const document = container.ownerDocument;
+    top = container.scrollTop;
     opener =
       (event?.target as Element | undefined)?.closest<HTMLElement>('[data-base-open]') ??
       container.querySelector('[data-base-resume]');
     const target = (event?.target as Element | undefined)?.closest<HTMLElement>('[data-base-open]');
     const tab = target?.dataset.baseOpen;
     const phone = Boolean(target?.closest('[data-base-phone]'));
-    const shortcut = target?.dataset.baseSuggest ? { 类型: '派工', 实例ID: target.dataset.baseSuggest }
-      : target?.dataset.baseProject ? { 类型: '施工派工', 工程ID: target.dataset.baseProject } : undefined;
-    if ((tab === '设施' || tab === '工程' || tab === '账目' || tab === '营地' || tab === '建造') && target?.dataset.baseResume !== 'true') {
+    const shortcut = target?.dataset.baseSuggest
+      ? { 类型: '派工', 实例ID: target.dataset.baseSuggest }
+      : target?.dataset.baseProject
+        ? { 类型: '施工派工', 工程ID: target.dataset.baseProject }
+        : undefined;
+    if (target?.dataset.continueDraft && remembered) remembered = { ...remembered, editing: true };
+    const reason = target?.dataset.baseReason ?? (target?.dataset.baseAttention === 'true' ? '待处理' : '');
+    if (tab && !(target?.dataset.continueDraft && remembered?.draft)) {
       remembered = {
         ...remembered,
         tab,
         selected: undefined,
         project: undefined,
         editing: false,
-        navigation: {
-          ...remembered?.navigation,
-          [tab]: {
-            query: '',
-            pool: '全部',
-            type: '全部',
-            status: target?.dataset.baseReason ?? (target?.dataset.baseAttention === 'true' ? '待处理' : '全部'),
-            page: 0,
-            scroll: 0,
-          },
-        },
+        navigation: reason
+          ? {
+              ...remembered?.navigation,
+              [tab]: { query: '', pool: '全部', type: '全部', status: reason, page: 0, scroll: 0 },
+            }
+          : remembered?.navigation,
       };
     }
-    dialog = document.createElement('dialog');
-    dialog.dataset.starfallBase = '';
-    dialog.setAttribute('aria-label', '管理基地');
-    dialog.style.cssText =
-      'position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:#eee5d1;overflow:hidden;';
-    const viewport = document.defaultView?.visualViewport;
-    if (viewport) {
-      const resize = () => {
-        if (dialog) {
-          dialog.style.height = `${viewport.height}px`;
-          dialog.style.top = `${viewport.offsetTop}px`;
-        }
-      };
-      viewport.addEventListener('resize', resize);
-      viewport.addEventListener('scroll', resize);
-      resize();
-      releaseViewport = () => {
-        viewport.removeEventListener('resize', resize);
-        viewport.removeEventListener('scroll', resize);
-      };
-    }
+    panel = document.createElement('section');
+    panel.dataset.starfallBase = '';
+    panel.setAttribute('aria-label', '基地手册');
+    panel.style.cssText = 'width:100%;height:' + (phone ? '100%' : 'clamp(500px, 85cqi, 640px)');
+    observer = new MutationObserver(attach);
+    observer.observe(container, { childList: true });
+    attach();
+    container.scrollTop = 0;
     const shell = document.createElement('div');
     shell.style.cssText = 'width:100%;height:100%;';
-    dialog.append(shell);
+    panel.append(shell);
     const shadow = shell.attachShadow({ mode: 'open' });
     const style = document.createElement('style');
     style.textContent = styles + mobileStyles + homeStyles + listStyles;
@@ -219,18 +224,32 @@ function createBridge(container: HTMLElement, refresh: () => void, options: Opti
     const mount = document.createElement('div');
     mount.style.cssText = 'width:100%;height:100%;';
     shadow.append(mount);
-    dialog.addEventListener('cancel', event => {
-      event.preventDefault();
-      close();
+    panel.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        close();
+      }
     });
-    document.body.append(dialog);
-    dialog.showModal();
+    panel.tabIndex = -1;
+    panel.focus({ preventScroll: true });
     root = createRoot(mount);
-    root.render(<App bridge={bridge} phone={phone} shortcut={shortcut} />);
+    root.render(
+      <App
+        bridge={bridge}
+        phone={phone}
+        shortcut={shortcut}
+        resource={target?.dataset.resource}
+        warehouse={target?.hasAttribute('data-warehouse')}
+      />,
+    );
     console.info('[星陨之后·基地全景] 已打开', snapshot.state.聚落?.名称);
   }
   function render() {
-    return 基地列表摘要(snapshot.state, snapshot.view);
+    const resume =
+      remembered?.draft && !panel
+        ? '<button type="button" style="min-height:44px;width:100%" data-base-open="设施" data-continue-draft="true">继续未提交的工作单 ›</button>'
+        : '';
+    return resume + 基地列表摘要(snapshot.state, snapshot.view);
   }
   container.addEventListener('click', open);
   options
@@ -246,6 +265,7 @@ function createBridge(container: HTMLElement, refresh: () => void, options: Opti
       console.warn('[星陨之后·基地全景] 连接失败', error);
     });
   return {
+    活动: () => Boolean(panel),
     读取: read,
     渲染: render,
     打开: open,

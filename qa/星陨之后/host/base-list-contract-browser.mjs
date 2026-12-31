@@ -41,7 +41,14 @@ try {
         收支: {
           可撑天数: 2,
           资源: ['食物', '水'].map(资源ID => ({
-            资源ID, 名称: 资源ID, 库存: 8, 入库: 0, 运行耗材: 0, 居民消耗: 4, 净额: -4, 可撑天数: 2,
+            资源ID,
+            名称: 资源ID,
+            库存: 8,
+            入库: 0,
+            运行耗材: 0,
+            居民消耗: 4,
+            净额: -4,
+            可撑天数: 2,
           })),
         },
       }),
@@ -60,8 +67,7 @@ try {
     ui.读取({ 聚落: { 名称: '列表契约测试' } }, 4);
     container.innerHTML = ui.渲染();
   });
-  // Accept the previous label only to reach the old artifact and demonstrate the structural failure.
-  await page.getByRole('button', { name: /管理基地|进入聚落全景/ }).click();
+  await page.getByRole('button', { name: /设施运营|浏览建筑图鉴|核对旧据点迁移|选择营地起点/ }).click();
   await page.locator('.base-app').waitFor();
   assert.equal(await page.locator('.base-list').count(), 1, 'default view must be the real facility list (.base-list)');
   assert.equal(
@@ -76,14 +82,23 @@ try {
   await page.locator('.food-forecast summary').click();
   await page.getByRole('button', { name: '查看收支', exact: true }).click();
   await page.getByText('下一次跨日预测', { exact: true }).waitFor();
+  await page.getByText('切换功能 ▾').click();
   assert.equal(await page.getByRole('button', { name: '账目', exact: true }).getAttribute('aria-current'), 'page');
+  await page.getByRole('button', { name: '关闭功能菜单' }).click();
   await page.getByRole('button', { name: '返回原页面', exact: true }).click();
-  await page.getByRole('button', { name: '损坏 1', exact: true }).click();
+  await page.locator('[data-base-reason="损坏"]').click();
+  await page.getByRole('button', { name: '筛选', exact: true }).click();
   assert.equal(await page.getByLabel('筛选状态').inputValue(), '损坏');
   assert.equal(await page.locator('.management-row').count(), 1);
   assert.equal(await page.locator('.management-row').getAttribute('data-row-id'), '建筑-2');
   await page.getByLabel('筛选状态').selectOption('全部');
   assert.equal(await page.locator('.management-row').count(), 30);
+  const jump = page.locator('.book-jump');
+  await jump.getByRole('button', { name: '损坏 1', exact: true }).click();
+  await page.locator('[data-group="损坏"]').waitFor();
+  assert.equal(await page.locator('.management-row').count(), 10);
+  await jump.getByRole('button', { name: /^缺员 / }).click();
+  await page.locator('.management-row').nth(29).waitFor();
   const listContent = () => page.locator('.base-list .panel-content');
   const scroll = await listContent().evaluate(el => {
     el.scrollTop = 300;
@@ -92,7 +107,7 @@ try {
   assert.ok(scroll > 0, 'the untouched default facility list must actually scroll');
   await page.waitForTimeout(100);
   await page.getByRole('button', { name: '返回原页面', exact: true }).click();
-  await page.getByRole('button', { name: /管理基地/ }).click();
+  await page.getByRole('button', { name: /设施运营|浏览建筑图鉴|核对旧据点迁移|选择营地起点/ }).click();
   await listContent().waitFor();
   await page.waitForTimeout(100);
   assert.equal(

@@ -268,18 +268,18 @@ await withBrowser(server, async (browser, origin) => {
         if (name === '陆知行') assert.equal(await frame.locator('[data-module="衣着"]').count(), 0, '男性主角没有衣着栏');
       }
       await frame.getByRole('button', { name: '基地', exact: true }).click();
-      await frame.getByRole('button', { name: '管理基地' }).click();
-      await page.locator('dialog[data-starfall-base] .base-list').waitFor();
-      assert.equal(await page.locator('dialog[data-starfall-base] .base-list').count(), 1);
-      assert.equal(await page.locator('dialog[data-starfall-base] canvas').count(), 0);
+      await frame.getByRole('button', { name: /设施运营|浏览建筑图鉴|核对旧据点迁移|选择营地起点/ }).click();
+      await frame.locator('[data-starfall-base] .base-list').waitFor();
+      assert.equal(await frame.locator('[data-starfall-base] .base-list').count(), 1);
+      assert.equal(await frame.locator('[data-starfall-base] canvas').count(), 0);
       assert.equal(
-        await page.locator('dialog[data-starfall-base] .minimap, dialog[data-starfall-base] .scene svg').count(),
+        await frame.locator('[data-starfall-base] .minimap, [data-starfall-base] .scene svg').count(),
         0,
       );
-      await page.getByRole('button', { name: '建造', exact: true }).click();
-      assert.equal(await page.locator('.blueprint-card').count(), 建筑蓝图表.length);
-      await page.getByRole('button', { name: '返回原页面' }).click();
-      assert.equal(await page.locator('dialog[data-starfall-base]').count(), 0);
+      await frame.getByText('切换功能 ▾').click(); await frame.getByRole('button', { name: '建造', exact: true }).click();
+      assert.equal(await frame.locator('.blueprint-card').count(), 建筑蓝图表.length);
+      await frame.getByRole('button', { name: '返回原页面' }).click();
+      assert.equal(await frame.locator('[data-starfall-base]').count(), 0);
       assert.deepEqual(errors.slice(before), [], 'UI raised an uncaught error');
       assert.equal(
         await page.locator('#星陨手机宿主').count(),

@@ -246,3 +246,175 @@
     column-gap: 7px;
   }
 }
+
+:host {
+  display: block;
+  container-type: inline-size;
+}
+.base-app .book-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  background: #19433c;
+  color: #fffaf0;
+  padding: 0 5px;
+}
+.book-head button {
+  background: transparent;
+  color: inherit;
+  padding: 4px;
+  border: 0;
+  font-size: 13px;
+}
+.book-head button:hover {
+  background: #356353;
+}
+.base-app .base-nav,
+.base-app.phone-base .base-nav {
+  order: 0;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 0;
+}
+.base-app .base-nav button,
+.base-app.phone-base .base-nav button {
+  height: auto;
+  min-height: 44px;
+  padding: 4px;
+}
+.book-jump {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 5px 0;
+}
+.book-jump button {
+  padding: 4px 7px;
+  font-size: 13px;
+  flex: 1 0 auto;
+}
+.book-jump [aria-pressed='true'] {
+  background: #19433c;
+  color: #fffaf0;
+}
+.book-group {
+  grid-column: 1/-1;
+  margin: 6px 0;
+  padding: 6px 8px;
+  border-left: 3px solid #ad803e;
+  color: #19433c;
+  background: #e8e4d1;
+  font-size: 15px;
+}
+.base-app .workspace.has-detail > .base-list {
+  display: none;
+}
+.base-app .workspace .detail-panel {
+  width: 100%;
+  max-width: none;
+  flex: 1;
+  position: static;
+}
+.base-app .panel-heading {
+  min-height: 0;
+  padding: 5px 10px;
+}
+.base-app .panel-heading h2 {
+  font-size: 15px;
+}
+.base-app .workspace .panel-content {
+  padding: 6px 9px 14px;
+}
+.base-app .workspace .confirmation {
+  padding: 5px;
+  gap: 4px;
+}
+.base-app .workspace .confirmation button {
+  padding: 4px 8px;
+}
+.base-app .workspace .blueprint-card {
+  min-height: 0;
+  padding: 8px;
+  gap: 3px 8px;
+}
+@container (max-width:460px) {
+  .base-app .management-list .catalog,
+  .base-app .list-selects {
+    grid-template-columns: 1fr;
+  }
+  .base-app .management-list .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .base-app .filters input {
+    flex: 1;
+    width: 60px;
+  }
+  .base-app .filters button {
+    padding: 4px 6px;
+  }
+  .base-app .workspace .management-row {
+    grid-template-columns: 42px minmax(0, 1fr) 68px;
+    gap: 5px;
+    padding: 6px;
+  }
+  .base-app .management-row .building-art {
+    width: 42px;
+    height: 50px;
+  }
+  .base-app .row-actions button {
+    padding: 2px;
+    font-size: 13px;
+  }
+  .base-app .workspace .action-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .base-app .panel-content .action-hero {
+    display: none;
+  }
+  .base-app .workspace .number-field {
+    flex-wrap: wrap;
+  }
+}
+
+.base-app.phone-base.editing .workspace {
+  padding-top: 0;
+}
+.base-app.phone-base.editing .detail-panel {
+  border-radius: 0;
+}
+.base-app.phone-base .workspace .quick-impact {
+  min-height: 0;
+  padding: 4px 6px;
+  font-size: 12px;
+}
+.base-app.phone-base .quick-impact b {
+  font-size: 16px;
+  margin: 0;
+}
+.base-app.phone-base .workspace .quick-crew .number-field {
+  margin: 3px 0 0;
+}
+.base-app.phone-base.editing .base-nav {
+  display: grid;
+}
+.base-app .base-nav button {
+  font-size: 13px;
+}
+.base-app .panel-content .book-group:focus {
+  outline-offset: -2px;
+}
+.base-app:not(.phone-base) .quick-impact {
+  display: grid;
+  padding: 6px;
+  background: #fffaf0;
+}
+.base-app:not(.phone-base) .camp-icon {
+  height: 16px;
+  width: 16px;
+}
+.base-app:not(.phone-base) .staffing-receipt img {
+  width: 60px;
+  float: right;
+}

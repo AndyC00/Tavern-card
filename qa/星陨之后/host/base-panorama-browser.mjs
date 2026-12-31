@@ -175,6 +175,7 @@ try {
   const confirm = () => page.locator('[data-base-confirm]');
   const row = id => page.locator(`.management-row[data-row-id="${id}"]`);
   const build = async () => {
+    await button('切换功能 ▾').click();
     await button('建造').click();
     await page
       .locator('.blueprint-card')
@@ -198,7 +199,7 @@ try {
     const rect = await page.locator('.detail-panel .panel-content').boundingBox();
     assert.ok(rect.height >= 300, `${width}x${height} work order height ${rect.height} must be >= 300`);
   };
-  await page.getByRole('button', { name: '管理基地' }).click();
+  await page.getByRole('button', { name: /设施运营|浏览建筑图鉴|核对旧据点迁移|选择营地起点/ }).click();
   await page.locator('.base-list').waitFor();
   assert.equal(await row('建筑-1').count(), 1, 'facilities must be the default list, without another tab click');
   await noMap(page);
@@ -209,8 +210,8 @@ try {
   assert.equal(await page.getByRole('spinbutton', { name: '空闲', exact: true }).inputValue(), '0');
   await page.waitForFunction(
     () =>
-      document.querySelector('dialog').firstElementChild.shadowRoot.querySelector('[data-base-confirm]')?.disabled ===
-      false,
+      document.querySelector('[data-starfall-base]').firstElementChild.shadowRoot.querySelector('[data-base-confirm]')
+        ?.disabled === false,
   );
   await confirm().evaluate(button => {
     button.click();
@@ -221,11 +222,14 @@ try {
   assert.equal(built.state.物资.库存.建材.数量, 988);
   assert.equal(Object.values(built.state.聚落.建筑系统.工程)[0].投入人数, 0);
   checks.push('zero-worker registration is explicit; rapid double confirmation deducts exactly once');
+  await button('切换功能 ▾').click();
   await button('设施').click();
   await row('建筑-1').getByRole('button', { name: '详情', exact: true }).click();
   assert.match(await page.locator('.detail-panel .panel-heading').innerText(), /雨水收集棚/);
   await button('返回列表').click();
-  await row('建筑-1').getByRole('button', { name: '安排运营', exact: true }).click();
+  await row('建筑-1')
+    .getByRole('button', { name: /^(安排运营|预览运营派工)$/ })
+    .click();
   await page.getByRole('spinbutton', { name: '空闲', exact: true }).fill('2');
   await button('确认派工').click();
   await page.waitForFunction(() => qa.read().commits === 2);
@@ -242,32 +246,37 @@ try {
   await page.getByRole('spinbutton', { name: '空闲', exact: true }).fill('3');
   await workHeight(375, 900);
   await workHeight(430, 580);
+  await button('切换功能 ▾').click();
   await button('账目').click();
   await button('继续刚才的操作').click();
   assert.equal(await page.getByRole('spinbutton', { name: '数量', exact: true }).inputValue(), '2');
   assert.equal(await page.getByRole('spinbutton', { name: '空闲', exact: true }).inputValue(), '3');
   await page.waitForFunction(
-    () => !document.querySelector('dialog').firstElementChild.shadowRoot.querySelector('[data-base-confirm]').disabled,
+    () =>
+      !document.querySelector('[data-starfall-base]').firstElementChild.shadowRoot.querySelector('[data-base-confirm]')
+        .disabled,
   );
   const previewsBeforeReopen = (await page.evaluate(() => qa.read())).previews;
   await page.evaluate(() => qa.delay(700));
-  await button('返回原页面').click();
-  await page.getByRole('button', { name: '管理基地' }).click();
+  await page.keyboard.press('Escape');
+  await page.locator('[data-continue-draft]').click();
   assert.equal(await page.getByRole('spinbutton', { name: '数量', exact: true }).inputValue(), '2');
   assert.equal(await page.getByRole('spinbutton', { name: '空闲', exact: true }).inputValue(), '3');
   assert.equal(await confirm().isDisabled(), true, 'restored drafts must wait for a fresh quote');
   await page.waitForFunction(previous => qa.read().previews > previous, previewsBeforeReopen);
   assert.equal(await confirm().isDisabled(), true, 'a pending reopened preview must not reuse its old quote');
   await page.waitForFunction(
-    () => !document.querySelector('dialog').firstElementChild.shadowRoot.querySelector('[data-base-confirm]').disabled,
+    () =>
+      !document.querySelector('[data-starfall-base]').firstElementChild.shadowRoot.querySelector('[data-base-confirm]')
+        .disabled,
   );
   await page.evaluate(() => qa.delay(40));
   checks.push(
     '375x900 and 430x580 work orders have >=300px height; ledger return and close/reopen restore quantity and profession drafts',
   );
   await page.evaluate(() => qa.context());
-  assert.equal(await page.locator('dialog').count(), 0, 'context change must close the old dialog');
-  await page.getByRole('button', { name: '管理基地' }).click();
+  assert.equal(await page.locator('[data-starfall-base]').count(), 0, 'context change must close the old dialog');
+  await page.getByRole('button', { name: /设施运营|浏览建筑图鉴|核对旧据点迁移|选择营地起点/ }).click();
   assert.equal(
     await page.getByRole('spinbutton', { name: '数量', exact: true }).count(),
     0,
@@ -290,6 +299,7 @@ try {
   checks.push('late preview cannot overwrite latest quantity; changed state invalidates confirm');
   await button('返回列表').click();
   await page.evaluate(() => qa.large());
+  await button('切换功能 ▾').click();
   await button('设施').click();
   assert.equal(await page.locator('.management-row').count(), 30, 'facility list renders exactly one 30-row page');
   const firstPageIds = await page.locator('.management-row').evaluateAll(rows => rows.map(row => row.dataset.rowId));
@@ -315,6 +325,7 @@ try {
     assert.deepEqual(project.已付材料, [{ 资源ID: '建材', 名称: '建材', 单位: '份', 数量: 12 }]);
   }
   await button('返回列表').click();
+  await button('切换功能 ▾').click();
   await button('设施').click();
   await page.getByRole('searchbox', { name: '搜索设施或工程' }).fill('');
   assert.match(await page.locator('.base-list').innerText(), /2000 座设施 · 2000 项工程 · 匹配 2000 项/);
@@ -323,6 +334,7 @@ try {
     30,
     'project placeholders must not double-count as facilities',
   );
+  await button('切换功能 ▾').click();
   await button('工程').click();
   assert.match(await page.locator('.base-list').innerText(), /2000 座设施 · 2000 项工程 · 匹配 2000 项/);
   assert.equal(await page.locator('.management-row').count(), 30);
@@ -331,12 +343,16 @@ try {
   assert.match(await page.locator('.detail-panel .panel-content').innerText(), /0 \/ 6 人日/);
   checks.push('30-row pagination, separate 2,000-facility/2,000-project counts, and exact project-ID direct details');
   await button('返回列表').click();
-  await row('工程-1999').getByRole('button', { name: '调整施工', exact: true }).click();
+  await row('工程-1999')
+    .getByRole('button', { name: /调整施工|预览施工派工/ })
+    .click();
   await button('替换草稿并继续').click();
   await page.getByRole('spinbutton', { name: '空闲', exact: true }).fill('2');
   const quoteStartedAt = Date.now();
   await page.waitForFunction(
-    () => !document.querySelector('dialog').firstElementChild.shadowRoot.querySelector('[data-base-confirm]').disabled,
+    () =>
+      !document.querySelector('[data-starfall-base]').firstElementChild.shadowRoot.querySelector('[data-base-confirm]')
+        .disabled,
   );
   const quoteWaitMs = Date.now() - quoteStartedAt;
   const clickStartedAt = Date.now();
@@ -359,36 +375,34 @@ try {
   );
   await build();
   await button('返回列表').click();
+  await button('切换功能 ▾').click();
   await button('工程').click();
   await row('工程-1999').getByRole('button', { name: '详情', exact: true }).click();
   await workHeight(430, 580);
   await page.screenshot({ path: resolve(evidence, '430-short.png') });
   checks.push('430px short viewport fits and keeps an independent full-height detail work order');
   await page.setViewportSize({ width: 1280, height: 800 });
-  const listRect = await page.locator('.base-list').boundingBox(),
-    detailRect = await page.locator('.detail-panel').boundingBox();
-  assert.ok(
-    listRect.x + listRect.width <= detailRect.x + 2,
-    'desktop list and independent detail must be side by side',
-  );
+  assert.equal(await page.locator('.base-list').isVisible(), false);
+  assert.equal(await page.locator('.detail-panel').isVisible(), true);
   await noMap(page);
   await page.screenshot({ path: resolve(evidence, '1280-inspector.png') });
   await page.evaluate(() => qa.readonly());
   // The same context retains its draft when it becomes read-only, but can never submit it.
-  if (!(await page.locator('dialog[open]').count())) await page.getByRole('button', { name: '管理基地' }).click();
+  if (!(await page.locator('[data-starfall-base]').count()))
+    await page.getByRole('button', { name: /设施运营|浏览建筑图鉴|核对旧据点迁移|选择营地起点/ }).click();
   await button('继续刚才的操作').click();
   assert.equal(await confirm().isDisabled(), true);
   assert.equal((await page.evaluate(() => qa.read())).commits, 3);
   checks.push('historical snapshot cannot commit');
-  await page.getByRole('button', { name: '返回原页面' }).click();
-  assert.equal(await page.locator('dialog').count(), 0);
-  assert.equal(await page.evaluate(() => document.activeElement?.matches('[data-base-open]')), true);
-  await page.getByRole('button', { name: '管理基地' }).click();
-  await page.locator('dialog[open]').waitFor();
   await page.keyboard.press('Escape');
-  assert.equal(await page.locator('dialog').count(), 0);
+  assert.equal(await page.locator('[data-starfall-base]').count(), 0);
+  assert.equal(await page.evaluate(() => document.activeElement?.matches('[data-base-open]')), true);
+  await page.getByRole('button', { name: /设施运营|浏览建筑图鉴|核对旧据点迁移|选择营地起点/ }).click();
+  await page.locator('[data-starfall-base]').waitFor();
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('[data-starfall-base]').count(), 0);
   await page.evaluate(() => qa.dispose());
-  checks.push('close and Escape dispose dialog; focus returns to summary');
+  checks.push('close and Escape dispose inline panel; focus returns to summary');
   assert.deepEqual(requests, []);
   checks.push('art and list management work without network requests');
   const fallback = await browser.newPage();
@@ -425,7 +439,7 @@ try {
     ui.读取({ 聚落: { 名称: '无图形加速测试' } }, 4);
     container.innerHTML = ui.渲染();
   });
-  await fallback.getByRole('button', { name: '管理基地' }).click();
+  await fallback.getByRole('button', { name: /设施运营|浏览建筑图鉴|核对旧据点迁移|选择营地起点/ }).click();
   await fallback.locator('.base-list').waitFor();
   await fallback
     .locator('.management-row[data-row-id="建筑-1"]')

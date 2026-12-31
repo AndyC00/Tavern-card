@@ -42,7 +42,7 @@ try {
   // A base entry lives in its message iframe, while the modal mounts in the parent document.
   // Neither document loads a phone editor or any parent-realm service implementation.
   await page.setContent(
-    '<main><h1>Isolated host fixture, not a phone</h1><iframe title="base fixture"></iframe></main>',
+    '<main><h1>Isolated host fixture, not a phone</h1><iframe style="width:96%;height:700px" title="base fixture"></iframe></main>',
   );
   const iframe = page.frames()[1];
   await iframe.setContent('<div id="app"></div>');
@@ -85,9 +85,11 @@ try {
         },
       ],
       getVariables: options =>
-        options.type === 'message' && options.message_id === floor ? structuredClone(variables)
+        options.type === 'message' && options.message_id === floor
+          ? structuredClone(variables)
           : options.type === 'message' && options.message_id === 0
-            ? { stat_data: { 开局: { 已完成: true }, 全局: { 结构版本: 2 } } } : {},
+            ? { stat_data: { 开局: { 已完成: true }, 全局: { 结构版本: 2 } } }
+            : {},
       replaceVariables: (value, options) => {
         if (options.type !== 'message' || options.message_id !== floor)
           throw Error('Fixture write targeted the wrong realm/floor');
@@ -329,30 +331,34 @@ try {
     };
   });
 
-  const button = name => page.getByRole('button', { name, exact: true });
-  const editor = () => page.locator('.occupation-editor');
+  const button = name => iframe.getByRole('button', { name, exact: true });
+  const editor = () => iframe.locator('.occupation-editor');
   const field = name => editor().getByRole('textbox', { name, exact: true });
   const save = () => button('保存分工并返回');
   const read = () => iframe.evaluate(() => qa.read());
   const reset = async (options = {}) => {
     await iframe.evaluate(options => qa.reset(options), options);
-    await iframe.getByRole('button', { name: '管理基地' }).click();
-    await page.locator('.base-list').waitFor();
+    await iframe.getByRole('button', { name: /设施运营|浏览建筑图鉴|核对旧据点迁移|选择营地起点/ }).click();
+    await iframe.locator('.base-list').waitFor();
+    await button('切换功能 ▾').click();
     await button('建造').click();
-    await page
+    await iframe
       .locator('.blueprint-card')
-      .filter({ has: page.locator('b', { hasText: /^雨水收集棚$/ }) })
+      .filter({ has: iframe.locator('b', { hasText: /^雨水收集棚$/ }) })
       .click();
-    await page.getByRole('spinbutton', { name: '数量', exact: true }).waitFor();
+    await iframe.getByRole('spinbutton', { name: '数量', exact: true }).waitFor();
   };
   const open = async () => {
     await button('配置职业人口').click();
     await editor().waitFor();
   };
   const awaitQuote = async () => {
-    await page.locator('.quote').waitFor();
-    await page.waitForFunction(
-      () => !document.querySelector('dialog').firstElementChild.shadowRoot.querySelector('[aria-busy="true"]'),
+    await iframe.locator('.quote').waitFor();
+    await iframe.waitForFunction(
+      () =>
+        !document
+          .querySelector('[data-starfall-base]')
+          .firstElementChild.shadowRoot.querySelector('[aria-busy="true"]'),
     );
   };
   const assignments = state => ({
@@ -370,13 +376,13 @@ try {
       await page.screenshot({ path: resolve(evidence, `failure-${index}.png`) });
       await writeFile(
         resolve(evidence, `failure-${index}.txt`),
-        `${error.stack || error}\n\n${await page.locator('body').innerText()}\n\n${JSON.stringify(await read(), null, 2)}`,
+        `${error.stack || error}\n\n${await iframe.locator('body').innerText()}\n\n${JSON.stringify(await read(), null, 2)}`,
       );
       console.error(`FAIL ${name}: ${error.message}`);
     }
   };
 
-  await test('same-realm real service opens eight string fields in a parent modal without phone DOM', async () => {
+  await test('same-realm real service opens eight string fields in the original frame without phone DOM', async () => {
     await reset();
     await open();
     assert.deepEqual(
@@ -388,12 +394,8 @@ try {
     assert.equal(await editor().getByRole('textbox', { name: '空闲', exact: true }).count(), 0);
     assert.match(await editor().locator('output').innerText(), /已分配 22 人 · 空闲 18 人（自动）/);
     assert.match(await editor().innerText(), /不增加人口.*不会自动转派或清除/);
-    assert.equal(await page.locator('.phone-editor, #sf-phone, [data-phone]').count(), 0);
-    assert.equal(
-      await iframe.locator('.occupation-editor').count(),
-      0,
-      'dialog must live in the parent, not the source iframe',
-    );
+    assert.equal(await iframe.locator('.phone-editor, #sf-phone, [data-phone]').count(), 0);
+    assert.equal(await iframe.locator('.occupation-editor').count(), 1, 'editor stays inside the source iframe');
     const result = await read();
     assert.deepEqual(result.opens, [{ target: { 组: '分工', 键: [] }, floor: 4, realm: 'base fixture' }]);
     assert.equal(result.writes.length, 0);
@@ -402,8 +404,8 @@ try {
   for (const adapter of ['lazy', 'direct']) {
     await test(`real ${adapter} adapter source discovers same-iframe services, awaits their original names, and saves`, async () => {
       await reset({ adapter });
-      await page.getByRole('spinbutton', { name: '数量', exact: true }).fill('2');
-      await page.getByRole('spinbutton', { name: '工匠', exact: true }).fill('2');
+      await iframe.getByRole('spinbutton', { name: '数量', exact: true }).fill('2');
+      await iframe.getByRole('spinbutton', { name: '工匠', exact: true }).fill('2');
       const before = await read();
       await open();
       assert.equal(await editor().getByRole('textbox').count(), 8);
@@ -432,15 +434,15 @@ try {
       assert.equal(result.state.聚落.分工.工匠, 10);
       assert.equal(result.state.聚落.分工.空闲, 16);
       assert.deepEqual(assignments(result.state), assignments(before.state));
-      assert.equal(await page.getByRole('spinbutton', { name: '数量', exact: true }).inputValue(), '2');
-      assert.equal(await page.getByRole('spinbutton', { name: '工匠', exact: true }).inputValue(), '2');
+      assert.equal(await iframe.getByRole('spinbutton', { name: '数量', exact: true }).inputValue(), '2');
+      assert.equal(await iframe.getByRole('spinbutton', { name: '工匠', exact: true }).inputValue(), '2');
       assert.equal(result.previews.at(-1).revision, result.revision);
       assert.equal(result.previews.at(-1).occupations.工匠, 10);
       assert.deepEqual(
         await page.evaluate(() => ({ building: '星陨之后_建筑' in globalThis, numeric: '星陨数值编辑' in globalThis })),
         { building: false, numeric: false },
       );
-      assert.equal(await page.locator('.phone-editor, #sf-phone, [data-phone]').count(), 0);
+      assert.equal(await iframe.locator('.phone-editor, #sf-phone, [data-phone]').count(), 0);
       assert.equal(await iframe.locator('.phone-editor, #sf-phone, [data-phone], .occupation-editor').count(), 0);
     });
   }
@@ -474,9 +476,9 @@ try {
 
   await test('save updates actual message variables, returns to unchanged quantity/staffing, and requotes', async () => {
     await reset();
-    await page.getByRole('spinbutton', { name: '数量', exact: true }).fill('3');
-    await page.getByRole('spinbutton', { name: '工匠', exact: true }).fill('2');
-    await page.getByRole('spinbutton', { name: '空闲', exact: true }).fill('4');
+    await iframe.getByRole('spinbutton', { name: '数量', exact: true }).fill('3');
+    await iframe.getByRole('spinbutton', { name: '工匠', exact: true }).fill('2');
+    await iframe.getByRole('spinbutton', { name: '空闲', exact: true }).fill('4');
     await awaitQuote();
     const before = await read();
     await open();
@@ -497,9 +499,9 @@ try {
       'saving must never transfer or clear facility/project assignments',
     );
     assert.equal(result.state.物资.库存.建材.数量, before.state.物资.库存.建材.数量);
-    assert.equal(await page.getByRole('spinbutton', { name: '数量', exact: true }).inputValue(), '3');
-    assert.equal(await page.getByRole('spinbutton', { name: '工匠', exact: true }).inputValue(), '2');
-    assert.equal(await page.getByRole('spinbutton', { name: '空闲', exact: true }).inputValue(), '4');
+    assert.equal(await iframe.getByRole('spinbutton', { name: '数量', exact: true }).inputValue(), '3');
+    assert.equal(await iframe.getByRole('spinbutton', { name: '工匠', exact: true }).inputValue(), '2');
+    assert.equal(await iframe.getByRole('spinbutton', { name: '空闲', exact: true }).inputValue(), '4');
     assert.equal(
       Object.values(result.saves[0].input).every(value => typeof value === 'string'),
       true,
@@ -511,7 +513,7 @@ try {
     assert.equal(preview.occupations.工匠, 10);
     assert.equal(preview.action.数量, 3);
     assert.deepEqual(preview.action.职业派工, { 工匠: 2, 空闲: 4 });
-    assert.match(await page.locator('.quote').innerText(), /建材 36\.0 份/);
+    assert.match(await iframe.locator('.quote').innerText(), /建材 36\.0 份/);
     await page.screenshot({ path: resolve(evidence, 'saved-parent-work-order.png') });
   });
 
@@ -544,13 +546,13 @@ try {
 
   await test('cancel returns to the exact work-order draft without saving', async () => {
     await reset();
-    await page.getByRole('spinbutton', { name: '数量', exact: true }).fill('2');
-    await page.getByRole('spinbutton', { name: '空闲', exact: true }).fill('3');
+    await iframe.getByRole('spinbutton', { name: '数量', exact: true }).fill('2');
+    await iframe.getByRole('spinbutton', { name: '空闲', exact: true }).fill('3');
     await open();
     await field('工匠').fill('10');
     await button('返回工作单').click();
-    assert.equal(await page.getByRole('spinbutton', { name: '数量', exact: true }).inputValue(), '2');
-    assert.equal(await page.getByRole('spinbutton', { name: '空闲', exact: true }).inputValue(), '3');
+    assert.equal(await iframe.getByRole('spinbutton', { name: '数量', exact: true }).inputValue(), '2');
+    assert.equal(await iframe.getByRole('spinbutton', { name: '空闲', exact: true }).inputValue(), '3');
     assert.equal((await read()).writes.length, 0);
     await open();
     assert.equal(await field('工匠').inputValue(), '8', 'a discarded occupation draft must not be remembered globally');
@@ -560,7 +562,7 @@ try {
     await reset({ readonly: '历史楼层只读：请从最新状态楼操作。' });
     assert.equal(await button('配置职业人口').isDisabled(), true);
     assert.match(
-      await page.getByRole('status').filter({ hasText: '历史楼层只读' }).innerText(),
+      await iframe.getByRole('status').filter({ hasText: '历史楼层只读' }).innerText(),
       /历史楼层只读：请从最新状态楼操作。/,
     );
     assert.equal((await read()).opens.length, 0);
@@ -627,29 +629,30 @@ try {
   for (const method of ['identity', 'floor', 'route', 'swipe']) {
     await test(`${method} switch closes the stale editor and cannot restore its ticket or work-order draft`, async () => {
       await reset();
-      await page.getByRole('spinbutton', { name: '数量', exact: true }).fill('3');
-      await page.getByRole('spinbutton', { name: '工匠', exact: true }).fill('2');
+      await iframe.getByRole('spinbutton', { name: '数量', exact: true }).fill('3');
+      await iframe.getByRole('spinbutton', { name: '工匠', exact: true }).fill('2');
       await open();
       await field('工匠').fill('9');
       await iframe.evaluate(method => qa[method](), method);
-      assert.equal(await page.locator('dialog').count(), 0);
+      assert.equal(await iframe.locator('[data-starfall-base]').count(), 0);
       assert.equal((await read()).writes.length, 0);
-      await iframe.getByRole('button', { name: '管理基地' }).click();
-      await page.locator('.base-list').waitFor();
+      await iframe.getByRole('button', { name: /设施运营|浏览建筑图鉴|核对旧据点迁移|选择营地起点/ }).click();
+      await iframe.locator('.base-list').waitFor();
       assert.equal(await editor().count(), 0);
-      assert.equal(await page.getByRole('spinbutton', { name: '数量', exact: true }).count(), 0);
+      assert.equal(await iframe.getByRole('spinbutton', { name: '数量', exact: true }).count(), 0);
       assert.equal(
         (await read()).opens.length,
         1,
         'reopening must not automatically reuse/open an old numeric service session',
       );
+      await button('切换功能 ▾').click();
       await button('建造').click();
-      await page
+      await iframe
         .locator('.blueprint-card')
-        .filter({ has: page.locator('b', { hasText: /^雨水收集棚$/ }) })
+        .filter({ has: iframe.locator('b', { hasText: /^雨水收集棚$/ }) })
         .click();
-      assert.equal(await page.getByRole('spinbutton', { name: '数量', exact: true }).inputValue(), '1');
-      assert.equal(await page.getByRole('spinbutton', { name: '工匠', exact: true }).inputValue(), '0');
+      assert.equal(await iframe.getByRole('spinbutton', { name: '数量', exact: true }).inputValue(), '1');
+      assert.equal(await iframe.getByRole('spinbutton', { name: '工匠', exact: true }).inputValue(), '0');
       await open();
       assert.equal(await field('工匠').inputValue(), '8');
       const result = await read();
@@ -681,7 +684,7 @@ try {
     assert.equal(setup.writes.length, 1);
     assert.equal(setup.state.聚落.分工.医护, 0);
     assert.equal(setup.state.聚落.分工.研究员, 0);
-    const workers = page.getByRole('region', { name: '施工职业来源', exact: true });
+    const workers = iframe.getByRole('region', { name: '施工职业来源', exact: true });
     const advanced = workers.locator('details');
     const medical = workers.getByRole('spinbutton', { name: '医护', exact: true });
     return { workers, advanced, medical };
@@ -690,7 +693,7 @@ try {
   await test('invalid staffing remains visible above closed zero-availability professions and cannot confirm', async () => {
     const { workers, advanced, medical } = await prepareZeroAvailability();
     // Keep the total nonnegative so the real validator reaches the specific medic error.
-    await page.getByRole('spinbutton', { name: '工匠', exact: true }).fill('1');
+    await iframe.getByRole('spinbutton', { name: '工匠', exact: true }).fill('1');
     const primaryMedical = workers
       .locator(':scope > .worker-row')
       .getByRole('spinbutton', { name: '医护', exact: true });
@@ -701,8 +704,8 @@ try {
     assert.equal(await advanced.getAttribute('open'), null);
     assert.equal(await advanced.locator('input[aria-label="研究员"]').isVisible(), false);
     await medical.fill('-1');
-    await page.getByRole('alert').filter({ hasText: '医护派工须为非负整数，不能留空。' }).waitFor();
-    assert.equal(await page.locator('[data-base-confirm]').isDisabled(), true);
+    await iframe.getByRole('alert').filter({ hasText: '医护派工须为非负整数，不能留空。' }).waitFor();
+    assert.equal(await iframe.locator('[data-base-confirm]').isDisabled(), true);
     assert.equal(await advanced.getAttribute('open'), null);
     assert.equal(
       (await read()).writes.length,
@@ -720,58 +723,64 @@ try {
 
   await test('deleted work-order target preserves explicit staffing input, explains the missing target, and cannot commit', async () => {
     await iframe.evaluate(() => qa.reset());
-    await iframe.getByRole('button', { name: '管理基地' }).click();
+    await iframe.getByRole('button', { name: /设施运营|浏览建筑图鉴|核对旧据点迁移|选择营地起点/ }).click();
+    await button('切换功能 ▾').click();
     await button('设施').click();
-    await page.locator('[data-row-id="建筑-2"]').getByRole('button', { name: '安排运营', exact: true }).click();
-    await page.getByRole('spinbutton', { name: '工匠', exact: true }).fill('1');
-    await page.getByRole('spinbutton', { name: '空闲', exact: true }).fill('1');
+    await iframe
+      .locator('[data-row-id="建筑-2"]')
+      .getByRole('button', { name: /^(安排运营|预览运营派工)$/ })
+      .click();
+    await iframe.getByRole('spinbutton', { name: '工匠', exact: true }).fill('1');
+    await iframe.getByRole('spinbutton', { name: '空闲', exact: true }).fill('1');
     await awaitQuote();
     assert.equal(
-      await page.locator('[data-base-confirm]').isEnabled(),
+      await iframe.locator('[data-base-confirm]').isEnabled(),
       true,
       'the explicit staffing draft must be valid before deletion',
     );
     await iframe.evaluate(() => qa.deleteTarget());
-    await page
+    await iframe
       .getByRole('alert')
       .filter({ hasText: '目标已不存在；输入保留供核对，但不能提交。可返回列表另选目标。' })
       .waitFor();
-    assert.equal(await page.getByRole('spinbutton', { name: '工匠', exact: true }).inputValue(), '1');
-    assert.equal(await page.getByRole('spinbutton', { name: '空闲', exact: true }).inputValue(), '1');
-    assert.equal(await page.locator('[data-base-confirm]').isDisabled(), true);
-    await page.locator('[data-base-confirm]').evaluate(button => button.click());
+    assert.equal(await iframe.getByRole('spinbutton', { name: '工匠', exact: true }).inputValue(), '1');
+    assert.equal(await iframe.getByRole('spinbutton', { name: '空闲', exact: true }).inputValue(), '1');
+    assert.equal(await iframe.locator('[data-base-confirm]').isDisabled(), true);
+    await iframe.locator('[data-base-confirm]').evaluate(button => button.click());
     const result = await read();
     assert.equal(Object.hasOwn(result.state.聚落.建筑系统.实例, '建筑-2'), false);
     assert.equal(result.writes.length, 0);
     assert.equal(result.saves.length, 0);
-    assert.equal(await page.locator('.quote').count(), 0, 'the deleted target cannot retain a usable quote');
+    assert.equal(await iframe.locator('.quote').count(), 0, 'the deleted target cannot retain a usable quote');
   });
 
   await test('returning from direct row and catalog work orders restores native list focus without writes', async () => {
     await iframe.evaluate(() => qa.reset());
-    await iframe.getByRole('button', { name: '管理基地' }).click();
+    await iframe.getByRole('button', { name: /设施运营|浏览建筑图鉴|核对旧据点迁移|选择营地起点/ }).click();
+    await button('切换功能 ▾').click();
     await button('设施').click();
-    const row = page.locator('[data-row-id="建筑-2"]');
-    await row.getByRole('button', { name: '安排运营', exact: true }).click();
-    await page.getByRole('spinbutton', { name: '空闲', exact: true }).waitFor();
+    const row = iframe.locator('[data-row-id="建筑-2"]');
+    await row.getByRole('button', { name: /^(安排运营|预览运营派工)$/ }).click();
+    await iframe.getByRole('spinbutton', { name: '空闲', exact: true }).waitFor();
     await button('返回列表').click();
-    await page.locator('.detail-panel').waitFor({ state: 'detached' });
+    await iframe.locator('.detail-panel').waitFor({ state: 'detached' });
     // The real modal uses a ShadowRoot, whose native activeElement identifies the
     // actual focused control; document.activeElement would only identify its host.
     const directRowFocused = await row.evaluate(row => row.contains(row.getRootNode().activeElement));
     assert.equal((await read()).writes.length, 0);
 
     await iframe.evaluate(() => qa.reset());
-    await iframe.getByRole('button', { name: '管理基地' }).click();
+    await iframe.getByRole('button', { name: /设施运营|浏览建筑图鉴|核对旧据点迁移|选择营地起点/ }).click();
+    await button('切换功能 ▾').click();
     await button('建造').click();
-    const card = page.locator('.blueprint-card').filter({ has: page.locator('b', { hasText: /^雨水收集棚$/ }) });
+    const card = iframe.locator('.blueprint-card').filter({ has: iframe.locator('b', { hasText: /^雨水收集棚$/ }) });
     const originalCard = await card.elementHandle();
     let catalogCardFocused;
     try {
       await card.click();
-      await page.getByRole('spinbutton', { name: '数量', exact: true }).waitFor();
+      await iframe.getByRole('spinbutton', { name: '数量', exact: true }).waitFor();
       await button('返回列表').click();
-      await page.locator('.detail-panel').waitFor({ state: 'detached' });
+      await iframe.locator('.detail-panel').waitFor({ state: 'detached' });
       catalogCardFocused = await originalCard.evaluate(card => card.getRootNode().activeElement === card);
     } finally {
       await originalCard.dispose();
@@ -804,7 +813,7 @@ try {
       await workers.locator(':scope > .worker-row').getByRole('spinbutton', { name: '医护', exact: true }).isVisible(),
       true,
     );
-    assert.equal(await page.locator('[data-base-confirm]').isDisabled(), true);
+    assert.equal(await iframe.locator('[data-base-confirm]').isDisabled(), true);
     assert.equal((await read()).writes.length, 1);
     assert.equal((await read()).saves.length, 1);
     assert.deepEqual(
@@ -820,7 +829,7 @@ try {
   });
 
   await iframe.evaluate(() => qa.dispose());
-  assert.equal(await page.locator('dialog').count(), 0);
+  assert.equal(await iframe.locator('[data-starfall-base]').count(), 0);
   assert.deepEqual(errors, [], 'production UI must not emit uncaught browser errors');
 } finally {
   await writeFile(

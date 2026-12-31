@@ -162,17 +162,17 @@ await withBrowser(server, async (browser, origin) => {
     'disabled owner script was never executed',
   );
   await latest.getByRole('button', { name: '基地', exact: true }).click();
-  await latest.getByRole('button', { name: '管理基地' }).waitFor();
+  await latest.getByRole('button', { name: /设施运营|浏览建筑图鉴|核对旧据点迁移|选择营地起点/ }).waitFor();
   assert.equal(await page.evaluate(() => typeof window.__StarfallBasePanorama), 'undefined');
-  await latest.getByRole('button', { name: '管理基地' }).click();
-  await page.locator('dialog[data-starfall-base] .base-list').waitFor();
-  assert.equal(await page.locator('dialog[data-starfall-base] canvas').count(), 0);
+  await latest.getByRole('button', { name: /设施运营|浏览建筑图鉴|核对旧据点迁移|选择营地起点/ }).click();
+  await latest.locator('[data-starfall-base] .base-list').waitFor();
+  assert.equal(await latest.locator('[data-starfall-base] canvas').count(), 0);
   assert.equal(
-    await page.locator('dialog[data-starfall-base] .minimap, dialog[data-starfall-base] .scene svg').count(),
+    await latest.locator('[data-starfall-base] .minimap, [data-starfall-base] .scene svg').count(),
     0,
   );
   assert.equal(await page.evaluate(() => window.__StarfallBasePanoramaVersion), firstBaseVersion);
-  await page.getByRole('button', { name: '返回原页面' }).click();
+  await latest.getByRole('button', { name: '返回原页面' }).click();
   // Retry an invalid new version without reusing the old cached archive.
   await page.evaluate(() => {
     window.__saved = window.trees[0].scripts.at(-1).data.starfall_resources;
@@ -212,19 +212,19 @@ await withBrowser(server, async (browser, origin) => {
     'new metadata must not eagerly execute the new renderer',
   );
   await next.getByRole('button', { name: '基地', exact: true }).click();
-  await next.getByRole('button', { name: '管理基地' }).click();
-  await page.locator('dialog[data-starfall-base] .base-list').waitFor();
-  assert.equal(await page.locator('dialog[data-starfall-base] canvas').count(), 0);
+  await next.getByRole('button', { name: /设施运营|浏览建筑图鉴|核对旧据点迁移|选择营地起点/ }).click();
+  await next.locator('[data-starfall-base] .base-list').waitFor();
+  assert.equal(await next.locator('[data-starfall-base] canvas').count(), 0);
   assert.equal(await page.evaluate(() => window.__StarfallBasePanoramaVersion), nextResources.baseVersion);
   assert.equal(await page.evaluate(() => window.__StarfallBasePanorama === window.__oldRuntime), false);
-  assert.equal(await page.locator('dialog[data-starfall-base]').count(), 1);
-  await page.getByRole('button', { name: '返回原页面' }).click();
+  assert.equal(await next.locator('[data-starfall-base]').count(), 1);
+  await next.getByRole('button', { name: '返回原页面' }).click();
   // An old floor which has not loaded its renderer must reject v2 metadata,
   // not silently acquire another revision. Existing mounted v1 bridges are not rewritten.
   await retry.getByRole('button', { name: '基地', exact: true }).click();
-  await retry.getByRole('button', { name: '管理基地' }).click();
+  await retry.getByRole('button', { name: /设施运营|浏览建筑图鉴|核对旧据点迁移|选择营地起点/ }).click();
   await retry.locator('.base-summary').filter({ hasText: '全景未能启动，请重试。' }).waitFor();
-  assert.equal(await page.locator('dialog[data-starfall-base]').count(), 0);
+  assert.equal(await retry.locator('[data-starfall-base]').count(), 0);
   assert.equal(await page.evaluate(() => window.resourceReads), 5);
   assert.equal(await page.evaluate(() => window.__StarfallCardResources.version), nextResources.version);
   assert.deepEqual(errors, []);
