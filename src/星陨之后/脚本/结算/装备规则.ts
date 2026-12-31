@@ -1,6 +1,6 @@
 const 装备槽位 = ['武器', '防具', '饰品1', '饰品2'] as const;
 type 装备槽 = typeof 装备槽位[number];
-type 装备分类 = '武器' | '防具' | '饰品';
+type 装备分类 = '武器' | '防具' | '饰品' | '空间物品';
 type 装备库存项 = 库存条目 & { 品质?: string; 耐久?: number; 单位?: string };
 type 战斗装备项 = { 键: string; 名称: string; 加成: number; 耐久: number };
 type 战斗装备 = Partial<Record<装备槽, 战斗装备项>>;
@@ -17,7 +17,7 @@ const 装备维修材料 = {
 };
 
 function 物品装备分类(分类?: string): 分类 is 装备分类 {
-  return Boolean(分类 && Object.hasOwn(装备维修材料, 分类));
+  return Boolean(分类 && (分类 === '空间物品' || Object.hasOwn(装备维修材料, 分类)));
 }
 
 function 装备件数(物: 装备库存项) {
@@ -36,13 +36,13 @@ function 装备耐久(物: 装备库存项) {
 function 个人装备(库存: Record<string, 装备库存项>, 名: string, 键: unknown, 分类?: 装备分类) {
   if (typeof 键 !== 'string' || 键 === '无' || !Object.hasOwn(库存, 键) || 键.startsWith('仓库_')) return;
   const 物 = 库存[键];
-  if (可用库存(物) && 物品装备分类(物.分类) && (!分类 || 物.分类 === 分类) &&
+  if (可用库存(物) && 物品装备分类(物.分类) && (!分类 || 物.分类 === 分类 || 分类 === '饰品' && 物.分类 === '空间物品') &&
     物.归属 === 名 && 随身位置(物.位置) && 装备件数(物) > 0) return 物;
 }
 
 function 背包可穿装备(s: 战斗资料, 键: string, 分类?: 装备分类) {
   const 物 = s.物资?.库存?.[键];
-  if (主角闲置物品(s, 键, 物) && 物品装备分类(物.分类) && (!分类 || 物.分类 === 分类) && 装备件数(物) > 0) return 物;
+  if (主角闲置物品(s, 键, 物) && 物品装备分类(物.分类) && (!分类 || 物.分类 === 分类 || 分类 === '饰品' && 物.分类 === '空间物品') && 装备件数(物) > 0) return 物;
 }
 
 function 统一随身归属(s: 战斗资料) {
@@ -78,7 +78,7 @@ function 单件装备(库存: Record<string, 装备库存项>, 键: string, 物:
 }
 
 function 战斗装备加成(槽位: 装备槽, 物: 装备库存项, 人物阶位: number) {
-  if (!装备耐久(物)) return 0;
+  if (物.分类 === '空间物品' || !装备耐久(物)) return 0;
   const 阶 = 战斗数值(物.阶位, 0, 11);
   const 品 = 装备品质档(物);
   const 发挥 = [1, 0.6, 0.3, 0.1][Math.min(3, Math.max(0, 阶 - 人物阶位))];

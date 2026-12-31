@@ -63,9 +63,8 @@ if (觉醒.length) h += `<div class="sec"><details data-module="技能" ${展开
     if (!主角 || 主角 === '待选择') return [];
     return Object.entries(s.物资?.库存 ?? {}).filter(([键, 物品]) => 主角背包物品(s, 键, 物品));
   };
-  const 背包物品行 = (k, it, 操作 = '') =>
-    `<div class="item item-transfer"><span class="n q-${esc(it.品质)}">${esc(it.名称 || k)}</span><span class="q">${esc(it.分类)}${num(it.阶位) ? '·' + it.阶位 + '阶' : ''}${it.品质 && it.品质 !== '无' ? '·' + esc(it.品质) : ''}${num(it.耐久, 100) < 100 ? '·耐久' + it.耐久 : ''}</span><span class="d">${esc(it.说明 || '')}</span><span class="c">×${num(it.数量)}${esc(it.单位 || '')} · ${千克文本(物品重量克(it.重量))}/件</span>${操作}${物资转移按钮(k, it.名称 || k, '入库')}</div>`;
-  const 背包负重 = s => 计算背包负重(s, 同场同行队友(s).length);
+  const 背包物品行 = (k, raw, 操作 = '') => { const it = 物品展示资料(raw); return `<div class="item item-transfer"><span class="n q-${esc(it.品质)}">${esc(it.名称 || k)}</span><span class="q">${esc(it.分类)}${num(it.阶位) ? '·' + it.阶位 + '阶' : ''}${it.品质 && it.品质 !== '无' ? '·' + esc(it.品质) : ''}${num(it.耐久, 100) < 100 ? '·耐久' + it.耐久 : ''}</span><span class="d">${esc(it.说明 || '')}</span><span class="c">×${资源归类(it) === '建材' ? 建材数量文本(num(it.数量)) : num(it.数量)}${esc(it.单位 || '')} · ${千克文本(物品重量克(it.重量))}/件</span>${操作}${物品操作按钮(k, raw)}${物资转移按钮(k, it.名称 || k, '入库')}</div>`; };
+  const 背包负重 = s => 计算背包负重(s, 同场同行队友(s));
   const 背包结算提示 = (s, 楼层) => {
     const { 背包超重, 背包丢弃 } = s.记录?.结算 ?? {};
     if (背包超重) {
@@ -142,10 +141,10 @@ if (觉醒.length) h += `<div class="sec"><details data-module="技能" ${展开
     const 汇 = 汇总库存(项.map(([, 物]) => 物)), 晶 = 汇.晶核, 贡 = s.物资?.贡献点 || {};
     let h = 待确认交易视图(s) + (在基地 ? '' : '<div class="sub">回到基地后可操作仓库。</div>')
       + (可信仓库 ? `<div class="sub">公共库存由可信操作结算，不可直接改数。${s.聚落.建筑系统.版本 === 1 ? '职业与建筑派工待迁移，生产和建筑服务暂停。' : ''}</div>` : '')
-      + `<div class="sec-h">仓库库存汇总</div><div class="tiles">${[['食物', 汇.食物], ['水', 汇.水], ['药品', 汇.药品], ['燃料', 汇.燃料], ['建材', 汇.建材]].map(([k, v]) => `<div class="tile"><b>${num(v)}</b><small>${k}</small></div>`).join('')}
+      + `<div class="sec-h">仓库库存汇总</div><div class="tiles">${[['食物', 汇.食物], ['水', 汇.水], ['药品', 汇.药品], ['燃料', 汇.燃料], ['建材', 汇.建材]].map(([k, v]) => `<div class="tile"><b>${k === '建材' ? 建材数量文本(num(v)) : num(v)}</b><small>${k}</small></div>`).join('')}
       ${[['一阶', 晶.一阶], ['二阶', 晶.二阶], ['三阶', 晶.三阶], ['四阶', 晶.四阶], ['五阶+', 晶.五阶及以上]].map(([k, v]) => `<div class="tile"><b>${num(v)}</b><small>${k}晶核</small></div>`).join('')}</div>
       <div class="sub" style="margin-top:4px"><span${改('贡献点')}>领地贡献点 ${num(贡.领地)}｜官方贡献点 ${num(贡.官方)}</span>${num(s.聚落?.总人口) ? `｜<span${改('人口')}>聚落 ${num(s.聚落.总人口)} 人</span>，每天吃喝各 ${num(s.聚落.总人口)} 份` : ''}</div>`;
-    h += 项.length ? `<div class="sec"><div class="sec-h">聚落仓库</div><div class="list">${项.map(([k, it]) => `<div class="item item-transfer"><span class="n q-${esc(it.品质)}">${esc(it.名称 || k)}</span><span class="q">${esc(it.分类)}${num(it.阶位) ? '·' + it.阶位 + '阶' : ''}</span><span class="d">${esc(it.位置 || '')}</span><span class="c"${改('仓库数量', k)}>×${num(it.数量)}${esc(it.单位 || '')}</span>${物资转移按钮(k, it.名称 || k, '取出')}</div>`).join('')}</div></div>` : `<div class="empty">聚落仓库里没有登记的东西。</div>`;
+    h += 项.length ? `<div class="sec"><div class="sec-h">聚落仓库</div><div class="list">${项.map(([k, raw]) => { const it = 物品展示资料(raw); return `<div class="item item-transfer"><span class="n q-${esc(it.品质)}">${esc(it.名称 || k)}</span><span class="q">${esc(it.分类)}${num(it.阶位) ? '·' + it.阶位 + '阶' : ''}</span><span class="d">${esc(it.位置 || '')}</span><span class="c"${改('仓库数量', k)}>×${资源归类(it) === '建材' ? 建材数量文本(num(it.数量)) : num(it.数量)}${esc(it.单位 || '')}</span>${物品操作按钮(k, raw)}${物资转移按钮(k, it.名称 || k, '取出')}</div>`; }).join('')}</div></div>` : `<div class="empty">聚落仓库里没有登记的东西。</div>`;
     const 交 = s.物资?.交易记录 || [];
     if (交.length) h += `<div class="sec"><details><summary>最近交易（${交.length}）</summary><div class="sub">${交.map(esc).join('<br>')}</div></details></div>`;
     const 运营 = String(s.记录?.结算?.报告 || '').split('\n').filter(行 => /^【(?:派工不足|停产|短缺)】/.test(行));

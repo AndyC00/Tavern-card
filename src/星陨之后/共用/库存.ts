@@ -1,3 +1,4 @@
+import { 十分位, 空间负重克 } from './物品规则.ts'; // @inline
 type 库存条目 = {
   名称?: string;
   分类?: 物品分类值;
@@ -7,7 +8,7 @@ type 库存条目 = {
   数量?: number;
   单位?: string;
   重量?: number;
-  阶位?: number;
+  阶位?: number; 品质?: string;
 };
 
 type 库存状态 = {
@@ -69,14 +70,24 @@ export function 物品负重克(状态: 库存状态, 键: string, 物品: unkno
   if (!主角 || !可用库存(物品) || 物品.归属 !== 主角 || 是聚落库存(状态, 键, 物品) ||
     !/^(随身|已装备)/.test(物品.位置 ?? '') || 物品.位置?.includes('空间储物')) return 0;
   const 数量 = Number(物品.数量 ?? 1);
-  return Number.isSafeInteger(数量) && 数量 > 0 ? 物品重量克(物品.重量) * 数量 : 0;
+  return Number.isFinite(数量) && 数量 > 0 ? 物品重量克(物品.重量) * 数量 : 0;
 }
 
-export function 计算背包负重(状态: 库存状态, 同行人数: number, 库存 = 状态.物资?.库存 ?? {}) {
+export function 计算背包负重(状态: 库存状态, 同行: number | string[], 库存 = 状态.物资?.库存 ?? {}) {
   const 阶位 = Number(状态.人物?.[状态.全局?.当前路线 ?? '']?.实力?.阶位 ?? 0);
-  const 上限 = 35000 + Math.max(0, (Number.isFinite(阶位) ? Math.trunc(阶位) : 0) - 1) * 5000 + 同行人数 * 10000;
+  const 同行人数 = Array.isArray(同行) ? 同行.length : 同行;
+  const 名单 = [状态.全局?.当前路线, ...(Array.isArray(同行) ? 同行 : [])];
+  const 已算 = new Set<string>();
+  const 空间加成 = 名单.reduce((总, 名) => 总 + ['饰品1', '饰品2'].reduce((和, 槽) => {
+    const 键 = 状态.人物?.[名 ?? '']?.装备?.[槽];
+    const 物 = 键 && 库存[键];
+    if (!键 || !物 || 已算.has(键) || 物.分类 !== '空间物品' || 物.归属 !== 名 || 物.位置 !== '已装备' || Number(物.数量) !== 1) return 和;
+    已算.add(键);
+    return 和 + 空间负重克(物.品质 ?? '无');
+  }, 0), 0);
+  const 上限 = 空间加成 + 35000 + Math.max(0, (Number.isFinite(阶位) ? Math.trunc(阶位) : 0) - 1) * 5000 + 同行人数 * 10000;
   const 当前 = Object.entries(库存).reduce((总, [键, 物品]) => 总 + 物品负重克(状态, 键, 物品), 0);
-  return { 当前, 上限, 剩余: Math.max(0, 上限 - 当前), 同行人数 };
+  return { 当前, 上限, 空间加成, 剩余: Math.max(0, 上限 - 当前), 同行人数 };
 }
 
 type 负重结果 = ReturnType<typeof 计算背包负重>;
@@ -89,7 +100,7 @@ export function 更新离队超重警告(s: 离队超重状态, 前: 负重结�
     if (结算) delete 结算.背包超重;
     return;
   }
-  if (结算?.背包超重 || 后.同行人数 >= 前.同行人数 || 后.上限 >= 前.上限) return;
+  if (结算?.背包超重 || 后.上限 >= 前.上限) return;
   ((s.记录 ??= {}).结算 ??= {}).背包超重 = { 楼层, 种子 };
 }
 
@@ -119,7 +130,7 @@ export function 扣除聚落资源(状态: 库存状态, 资源: string, 数量:
   for (const [键, 物] of 候选) {
     if (!剩余) break;
     const 可用 = Math.max(0, Number(物.数量) || 0), 扣 = Math.min(剩余, 可用);
-    物.数量 = 可用 - 扣; 剩余 -= 扣;
+    物.数量 = 十分位(可用 - 扣); 剩余 = 十分位(剩余 - 扣);
     if (物.数量 <= 0 && !键.startsWith('仓库_')) delete 库[键];
   }
   return 剩余;
@@ -139,7 +150,7 @@ export function 汇总库存(库存: Iterable<库存条目>) {
       continue;
     }
     const 资源 = 资源归类(物品);
-    if (资源) 汇总[资源] += 数量;
+    if (资源) 汇总[资源] = 十分位(汇总[资源] + 数量);
   }
   return 汇总;
 }

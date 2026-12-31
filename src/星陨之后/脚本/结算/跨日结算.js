@@ -183,6 +183,7 @@
       stat = variables.stat_data;
     }
     恢复受保护(stat, 前);
+    if (前?.物资) 保护用药结算(stat, 前);
     const 行程 = 读取行程结果(stat, 前);
     const 默认补时 = 通讯查询轮 ? !查询有推进
       : 可默认推进(前, 回复) && !行程 && !已提交时间推进(stat, 前);

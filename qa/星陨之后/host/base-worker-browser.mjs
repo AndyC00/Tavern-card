@@ -8,11 +8,11 @@ import { sourceBundle } from './source-bundle.mjs';
 
 const workerSource = baseWorkerSource();
 const program = await sourceBundle(
-  ['共用/建筑目录.ts', '共用/建筑引擎.ts', '脚本/结算/建筑服务.ts'],
+  ['共用/建筑目录.ts', '共用/建筑引擎.ts', '脚本/结算/建筑服务.ts', '脚本/结算/遗物服务.ts'],
   (source, url) => source.replace(
     "const 建筑预测线程源码 = ''; // @base-worker",
     `const 建筑预测线程源码 = ${JSON.stringify(workerSource)};`,
-  ) + (decodeURIComponent(url.pathname).endsWith('/建筑服务.ts') ? '\nexport { 查看建筑, 预览建筑 };' : ''),
+  ) + (decodeURIComponent(url.pathname).endsWith('/建筑服务.ts') ? '\nexport { 查看建筑, 预览建筑 };' : decodeURIComponent(url.pathname).endsWith('/遗物服务.ts') ? '\nexport { 遗物建筑动作, 遗物建筑选项 };' : ''),
 );
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_BIN || 'C:/Program Files/Google/Chrome/Application/chrome.exe',

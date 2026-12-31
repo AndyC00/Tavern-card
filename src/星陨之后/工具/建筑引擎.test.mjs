@@ -23,6 +23,22 @@ function 跨日(s, 日) {
   r.新状态.世界.天数 = 日;
   return r.新状态;
 }
+
+test('小数建材跨库存凑整支付施工，尾数保留，仓容按十分位汇总', () => {
+  const s = 初始();
+  s.物资.库存 = {
+    a: { 名称: '建材', 分类: '材料', 数量: 0.1, 单位: '份', 归属: '聚落', 位置: '仓库' },
+    b: { 名称: '建材', 分类: '材料', 数量: 0.2, 单位: '份', 归属: '聚落', 位置: '仓库' },
+    c: { 名称: '建材', 分类: '材料', 数量: 12.4, 单位: '份', 归属: '聚落', 位置: '仓库' },
+  };
+  assert.equal(A.读取建筑仓储(s).已用.份, 12.7);
+  const 结果 = A.提交建筑操作(s, { 类型: '建造', 蓝图ID: 'rain', 人数: 0, 职业派工: {} });
+  assert.equal(结果.成功, true, 结果.原因);
+  assert.equal(结果.新状态.物资.库存.a.数量, 0);
+  assert.equal(结果.新状态.物资.库存.b.数量, 0);
+  assert.equal(结果.新状态.物资.库存.c.数量, 0.7);
+  assert.equal(s.物资.库存.c.数量, 12.4);
+});
 function 建成(s, ID, 级 = 1, 人数 = 0) {
   const 系 = s.聚落.建筑系统;
   const id = `现成-${ID}`;
@@ -343,12 +359,13 @@ test('批量派工按单元满员，施工批量设置总额不突破上限', ()
   );
   assert.equal(A.预览建筑操作(s, { 类型: '批量施工派工', 蓝图ID: 'rain', 人数: 7, 职业派工: { 空闲: 7 } }).可执行, false);
 });
-test('鉴定与传送即便伪造前置环境也保持锁定', () => {
+test('鉴定所在研究院后可建，传送仍然锁定', () => {
   const s = 初始();
   建成(s, 'research', 3);
   建成(s, 'power', 3);
   s.聚落.建筑系统.环境 = { 已发现遗迹: true, 已发现残阵: true };
-  for (const id of ['identify', 'teleport']) {
+  assert.equal(A.预览建筑操作(s, { 类型: '建造', 蓝图ID: 'identify' }).可执行, true);
+  for (const id of ['teleport']) {
     const p = A.预览建筑操作(s, { 类型: '建造', 蓝图ID: id });
     assert.equal(p.可执行, false);
     assert.match(p.原因, /尚未开放/);
@@ -419,7 +436,7 @@ test('收支待领不算可用，缺员基础产出不冒充实产', () => {
   assert.equal(p.资源.find(x => x.资源ID === '水').产出, 0);
   assert.ok(p.停产.length);
 });
-test('经过真实Schema.parse的旧新建工程可迁移，锁定建筑工程冻结', () => {
+test('经过真实Schema.parse的旧新建工程可迁移，已开放鉴定工程保留', () => {
   const s = Schema.parse({
     世界: { 天数: 7 },
     聚落: {
@@ -448,9 +465,9 @@ test('经过真实Schema.parse的旧新建工程可迁移，锁定建筑工程�
   });
   assert.equal(s.聚落.建造队列.雨水收集棚.操作, '新建');
   const r = A.迁移建筑旧档(s);
-  assert.equal(Object.values(r.新状态.聚落.建筑系统.工程).length, 1);
+  assert.equal(Object.values(r.新状态.聚落.建筑系统.工程).length, 2);
   assert.equal(Object.values(r.新状态.聚落.建筑系统.工程)[0].已完成人日, 3);
-  assert.ok(r.新状态.聚落.建筑系统.旧工程.遗物鉴定所);
+  assert.ok(Object.values(r.新状态.聚落.建筑系统.工程).some(x => x.蓝图ID === 'identify'));
 });
 test('医院各级固定药品生产及电耗', () => {
   for (let l = 1; l <= 4; l++) {

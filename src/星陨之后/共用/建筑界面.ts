@@ -1,5 +1,6 @@
 // @inline-module
 // @base-panorama
+const 建材数量文本 = (值: number) => Number(值).toFixed(1);
 import { 建筑蓝图表, 获取建筑蓝图, 建筑等级配置 } from './建筑目录.ts'; // @inline
 import { 创建基地摘要 } from './基地摘要.ts'; // @inline
 declare function 加载基地全景运行时(目标窗?: Window): any;
@@ -11,8 +12,8 @@ type 建筑界面服务 = {
   提交: (票据: any, 操作: 建筑界面记录) => string | 建筑界面记录 | Promise<string | 建筑界面记录>;
 };
 const 建筑转义 = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
-const 建筑材料文本 = (表: any[] = []) => 表.map(x => `${x.阶位 ? x.阶位 + '阶' : ''}${x.名称 ?? x.资源ID} ${x.数量} ${x.单位 ?? ''}`).join('、') || '无';
-const 建筑资源文本 = (表: 建筑界面记录 = {}) => Object.entries(表).map(([名, 数]) => `${名} ${数}`).join('、') || '无';
+const 建筑材料文本 = (表: any[] = []) => 表.map(x => `${x.阶位 ? x.阶位 + '阶' : ''}${x.名称 ?? x.资源ID} ${x.资源ID === '建材' ? 建材数量文本(x.数量) : x.数量} ${x.单位 ?? ''}`).join('、') || '无';
+const 建筑资源文本 = (表: 建筑界面记录 = {}) => Object.entries(表).map(([名, 数]) => `${名} ${名 === '建材' ? 建材数量文本(Number(数)) : 数}`).join('、') || '无';
 const 建筑职业 = ['女仆', '妓女', '陪酒女', '战斗人员', '食物收集', '工匠', '研究员', '医护', '空闲'];
 const 建筑施工动作 = ['建造', '升级', '修缮', '施工派工', '批量升级', '批量施工派工'];
 const 建筑派工动作 = [...建筑施工动作, '派工', '批量派工'];
@@ -42,6 +43,7 @@ export function 创建建筑界面(容器: HTMLElement, 刷新: () => void, 等�
   let 上下文 = '', 池 = '基地', 提示 = '', 忙碌 = false, 已销毁 = false;
   let 请求序号 = 0;
   let 报价: { 操作: 建筑界面记录; 结果: 建筑界面记录; 票据: any; 上下文: string } | undefined;
+  const 遗物勾选 = new Map<string, string[]>();
   const 草稿 = new Map<string, Record<string, string>>();
   const 分组页 = new Map<string, number>();
   const 展开组 = new Set<string>();
@@ -128,6 +130,16 @@ export function 创建建筑界面(容器: HTMLElement, 刷新: () => void, 等�
     }).join('');
     const 能力 = 界面?.能力 ?? {};
     const 能力表单 = (项: 建筑界面记录) => {
+      if (['identify', 'workshop'].includes(项.蓝图ID)) {
+        const 鉴定 = 项.蓝图ID === 'identify', 已选 = 遗物勾选.get(项.ID) ?? [];
+        const 遗物 = (界面?.遗物 ?? []).filter((物: any) => !物.排队 && (!鉴定 || !物.已鉴定));
+        if (鉴定) return '<h4>遗物鉴定 · 每运营日跨日一件</h4>' +
+          遗物.map((物: any) => `<label><input type="checkbox" data-relic-pick="${esc(项.ID)}" value="${esc(物.键)}" ${已选.includes(物.键) ? 'checked' : ''}>${已选.includes(物.键) ? 已选.indexOf(物.键) + 1 : ''} ${esc(物.名称)} · ${esc(物.来源)}</label>`).join('') +
+          按钮('鉴定入队', '按顺序加入队列', 项.ID, !已选.length) +
+          (项.鉴定队列 ?? []).map((条: any, i: number) => `<p>${i + 1}. ${esc(状态.物资?.库存?.[条.物品]?.名称)}${按钮('取消鉴定', '取消', 项.ID + ':' + 条.物品)}</p>`).join('');
+        return '<h4>遗物铸造</h4>' + `<select data-building-field="目标" data-building-key="${esc(项.ID)}"><option value="">请选择遗物</option>${遗物.map((物: any) => `<option value="${esc(物.键)}" ${草稿.get(项.ID)?.目标 === 物.键 ? 'selected' : ''}>${esc(物.名称)} · ${物.已鉴定 ? esc(物.阶位 + '阶·' + 物.品质) : '盲铸'}</option>`).join('')}</select>` +
+          `<select data-building-field="分类" data-building-key="${esc(项.ID)}">${['武器', '防具', '饰品'].map(类 => `<option ${草稿.get(项.ID)?.分类 === 类 ? 'selected' : ''}>${类}</option>`).join('')}</select>` + 按钮('遗物铸造', '预览铸造', 项.ID);
+      }
       const 组 = 项.蓝图ID === 'research' ? [{ 类型: '研究', 标签: '选择研究项目', 项: (能力.研究选项 ?? []).filter((x: any) => !x.原因 && !x.已解锁).map((x: any) => [x.技术, `${x.技术}（${x.成本}研究点）`]) }]
         : 项.蓝图ID === 'identify' ? [{ 类型: '鉴定', 标签: '鉴定遗物', 项: (能力.鉴定 ?? []).map((x: any) => [x.键, x.名称]) }]
         : 项.蓝图ID === 'teleport' ? [{ 类型: '传送', 标签: '传送目的地', 项: (能力.锚点 ?? []).map((x: any) => [x.ID, x.地点]) }]
@@ -169,6 +181,11 @@ export function 创建建筑界面(容器: HTMLElement, 刷新: () => void, 等�
 
   const 改输入 = (e: Event) => {
     const 元 = e.target as HTMLInputElement;
+    if (元.dataset.relicPick) {
+      const ID = 元.dataset.relicPick, 旧 = 遗物勾选.get(ID) ?? [];
+      遗物勾选.set(ID, 元.checked ? [...旧, 元.value] : 旧.filter(键 => 键 !== 元.value));
+      报价 = undefined; 刷新(); return;
+    }
     if (!元.matches('[data-building-field]')) return;
     const 键 = 元.dataset.buildingKey!, 字段 = 元.dataset.buildingField!;
     草稿.set(键, { ...草稿.get(键), [字段]: 元.value });
@@ -208,7 +225,10 @@ export function 创建建筑界面(容器: HTMLElement, 刷新: () => void, 等�
     if (类型 === '确认') {
       if (!报价 || 报价.上下文 !== 上下文 || !报价.结果.可执行) return;
       操作 = 报价.操作;
-    } else if (['建造', '批量升级'].includes(类型)) 操作 = { 类型, 蓝图ID: ID, 优先级: Number(人数值(ID, '优先级', 0)), 数量: Number(人数值(ID, '数量', 1)) };
+    } else if (类型 === '鉴定入队') 操作 = { 类型, 实例ID: ID, 物品: 遗物勾选.get(ID) ?? [] };
+    else if (类型 === '取消鉴定') 操作 = { 类型, 实例ID: ID.split(':')[0], 目标: ID.slice(ID.indexOf(':') + 1) };
+    else if (类型 === '遗物铸造') 操作 = { 类型, 实例ID: ID, 目标: 草稿.get(ID)?.目标, 分类: 草稿.get(ID)?.分类 || '武器' };
+    else if (['建造', '批量升级'].includes(类型)) 操作 = { 类型, 蓝图ID: ID, 优先级: Number(人数值(ID, '优先级', 0)), 数量: Number(人数值(ID, '数量', 1)) };
     else if (类型 === '初始化') 操作 = { 类型, 方案: ID };
     else if (['批量派工', '批量施工派工'].includes(类型)) 操作 = { 类型, 蓝图ID: ID };
     else if (类型 === '领取产出') 操作 = { 类型 };

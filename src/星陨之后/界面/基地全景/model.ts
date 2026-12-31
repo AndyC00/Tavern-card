@@ -1,3 +1,4 @@
+import { 建材数量文本 } from '../../共用/物品规则';
 import {
   建筑蓝图表 as blueprints,
   建筑等级配置 as configuration,
@@ -55,10 +56,10 @@ export function materialStock(state: RecordData) {
 }
 export const formatResources = (value: RecordData = {}) =>
   Object.entries(value)
-    .map(([name, amount]) => `${name} ${amount}`)
+    .map(([name, amount]) => `${name} ${name === '建材' ? 建材数量文本(Number(amount)) : amount}`)
     .join(' · ') || '无';
 export const formatMaterials = (value: RecordData[] = []) =>
-  value.map(x => `${x.阶位 ? x.阶位 + '阶' : ''}${x.名称 ?? x.资源ID} ${x.数量} ${x.单位 ?? ''}`).join(' · ') || '无';
+  value.map(x => `${x.阶位 ? x.阶位 + '阶' : ''}${x.名称 ?? x.资源ID} ${x.资源ID === '建材' ? 建材数量文本(x.数量) : x.数量} ${x.单位 ?? ''}`).join(' · ') || '无';
 
 export function facilityRows(snapshot: Snapshot): FacilityRow[] {
   return 基地设施列表(snapshot.state, snapshot.view);

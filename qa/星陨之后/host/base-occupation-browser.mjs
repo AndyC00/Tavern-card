@@ -511,7 +511,7 @@ try {
     assert.equal(preview.occupations.工匠, 10);
     assert.equal(preview.action.数量, 3);
     assert.deepEqual(preview.action.职业派工, { 工匠: 2, 空闲: 4 });
-    assert.match(await page.locator('.quote').innerText(), /建材 36 份/);
+    assert.match(await page.locator('.quote').innerText(), /建材 36\.0 份/);
     await page.screenshot({ path: resolve(evidence, 'saved-parent-work-order.png') });
   });
 

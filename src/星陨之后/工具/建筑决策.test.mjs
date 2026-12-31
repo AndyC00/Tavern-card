@@ -108,7 +108,7 @@ test('新仓和仓库升级不能在完成日提前使用容量；占位建筑�
   Object.assign(s.聚落.建筑系统.实例.仓, { 生效日: 1, 前等级: 1 });
   assert.equal(读取建筑仓储(s).容量.份, 1000);
   s.世界.天数 = 1; assert.equal(读取建筑仓储(s).容量.份, 1400);
-  for (const ID of ['identify', 'teleport']) for (let 等级 = 1; 等级 <= 3; 等级++) assert.deepEqual(建筑等级配置(ID, 等级).效果, {});
+  for (let 等级 = 1; 等级 <= 3; 等级++) { assert.deepEqual(建筑等级配置('teleport', 等级).效果, {}); assert.deepEqual(建筑等级配置('identify', 等级).效果, { 遗物鉴定: 1 }); }
 });
 
 test('取消剩余1/6人日精确退2份材料，不因浮点减法少退一份', () => {

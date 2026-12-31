@@ -33,10 +33,10 @@ const 删除当前NPC资料 = async (票: 待删NPC) => {
   const 楼层变量 = structuredClone(读快照变量(选项)), 状态 = 楼层变量.stat_data;
   const 阻塞 = NPC删除阻塞(状态, 名);
   if (阻塞.length) throw Error(阻塞.join('\n'));
-  const 原负重 = 计算背包负重(状态, 同场同行队友(状态).length);
+  const 原负重 = 计算背包负重(状态, 同场同行队友(状态));
   登记NPC删除(状态, 名, 楼层, 票.消息页, 数据库行.flatMap(行 => 行.别称));
   清理NPC变量(楼层变量, 名, 年龄变量);
-  更新离队超重警告(状态, 原负重, 计算背包负重(状态, 同场同行队友(状态).length), 楼层, JSON.stringify([聊天, 楼层, 票.消息页]));
+  更新离队超重警告(状态, 原负重, 计算背包负重(状态, 同场同行队友(状态)), 楼层, JSON.stringify([聊天, 楼层, 票.消息页]));
   const 聊天选项 = { type: 'chat' } as const;
   const 聊天原值 = getVariables(聊天选项), 聊天新值 = structuredClone(聊天原值);
   清理NPC变量(聊天新值, 名, 年龄变量);

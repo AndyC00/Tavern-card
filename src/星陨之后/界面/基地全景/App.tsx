@@ -1,3 +1,5 @@
+import { 建材数量文本 } from '../../共用/物品规则';
+import { Relics } from './Relics';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { art } from './art';
 import { Lists, emptyNavigation, type Navigation } from './Lists';
@@ -406,6 +408,7 @@ function Quote({ value, action }: { value: RecordData; action: RecordData }) {
         <p>工程退款：{formatMaterials(value.拆除明细.工程退款) || '无'}</p>
         {value.拆除明细.关联工程.map((工: RecordData) => <p key={工.ID}>自动取消 {工.ID} · {工.类型} · {工.已完成人日}/{工.总人日} 人日</p>)}
         <p>释放运营 {value.拆除明细.释放运营人数} 人、施工 {value.拆除明细.释放施工人数} 人。</p>
+        {!!value.拆除明细.鉴定排队数量 && <p>取消全部 {value.拆除明细.鉴定排队数量} 件遗物的鉴定排队，解除锁定，遗物留在公共仓库。</p>}
         {Object.entries(value.拆除明细.拆除后仓储.容量).map(([单位, 容量]) => <p key={单位}>
           仓容（{单位}）：{value.拆除明细.拆除前仓储.容量[单位]} → {String(容量)}；含退款库存 {value.拆除明细.拆除后仓储.已用[单位] ?? 0}
         </p>)}
@@ -904,7 +907,7 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
             return (
               <button key={id} onClick={() => openTab('账目')}>
                 <span>{id}</span>
-                <b>{row?.库存 ?? '—'}</b>
+                <b>{row?.库存 === undefined ? '—' : id === '建材' ? 建材数量文本(row.库存) : row.库存}</b>
                 <small>
                   {row?.净额 !== undefined ? `${signed(row.净额)} / 日 · 预测` : view.预测中 ? '正在核算…' : '查看库存'}
                 </small>
@@ -1517,6 +1520,7 @@ export function App({ bridge, phone, shortcut }: { bridge: Bridge; phone: boolea
                     </div>
                   )}
                   {relevantProject && <button className="danger" disabled={!!readonly} onClick={() => begin({ 类型: '拆除', 实例ID: current.id })}>拆除</button>}
+                  {['identify', 'workshop'].includes(current.blueprint) && <Relics bridge={bridge} snapshot={snapshot} instance={current.raw} readonly={readonly} />}
                   {current.blueprint === 'research' && (
                     <section>
                       <h3>研究 · {view.能力?.研究点 ?? 0} 点</h3>

@@ -12,6 +12,159 @@ import { 读取设施派工, 设施人手比例 } from '../共用/设施派工.t
 import { BUILDING_ATTACKS } from '../../../qa/星陨之后/model.mjs';
 import { 登记NPC删除, 清理NPC变量 } from '../共用/NPC清理.ts';
 
+function 物品系统测试档() {
+  const s = 初值({ 当前地点: '青竹', 天数: 2, 时间: '12:00' }, { 名称: '青竹', 总人口: 80, 分工: { 研究员: 10, 工匠: 10 } }, {
+    人物: { 陆知行: { 状态: '同行', 位置: '青竹', 实力: { 阶位: 2, 主异能: { 系别ID: 'fire', 品级: 'A' } }, 能力池: { 生命: 20, 生命上限: 120 } } }
+  });
+  s.聚落.建筑系统 = { 版本: 2, 实例: {}, 工程: {}, 环境: {}, 序号: 0, 回执: {}, 已解锁: [], 最后结算日: 2, 待领产出: {}, 日账: {}, 研究点: 0 };
+  for (const [ID, 职] of [['identify', '研究员'], ['workshop', '工匠']]) s.聚落.建筑系统.实例[ID] = {
+    ID, 蓝图ID: ID, 名称: ID, 等级: 1, 状态: '完好', 耐久: 100, 投入人手: 2,
+    职业派工: { [职]: 2 }, 实际职业人手: { [职]: 2 }, 实际人手: 2, 运行日: 2, 运行状态: '运行',
+  };
+  return s;
+}
+const 测试遗物 = 名称 => ({ 名称, 分类: '遗物', 阶位: 4, 品质: '紫', 特性: '封存的火焰', 数量: 1, 单位: '件', 重量: 1, 归属: '陆知行', 位置: '随身', 耐久: 100 });
+
+test('物品系统：铸造超时与迟到结果不扣遗物，可以主动重试', async () => {
+  const s = 物品系统测试档(); s.物资.库存.A = 测试遗物('甲');
+  const 环 = 环境(s); await 环.就绪; const 服务 = 环.服务.get('星陨之后_建筑');
+  const 视 = () => 服务.查看(环.末状态(), 0), 操作 = { 类型: '遗物铸造', 实例ID: 'workshop', 目标: 'A', 分类: '饰品' };
+  const 原定时 = 环.ctx.setTimeout;
+  环.ctx.setTimeout = (fn, ms) => ms === 15000 ? setTimeout(fn, 0) : 原定时(fn, ms);
+  let 返回;
+  环.ctx.generateRaw = () => new Promise(resolve => { 返回 = resolve; });
+  await assert.rejects(服务.提交(视().票据, 操作), /请求超时/);
+  返回({ tool_calls: [{ function: { name: 'forge_relic_equipment', arguments: JSON.stringify({ name: '迟到', tier: 1, quality: '白', weight: 1, description: '迟到结果' }) } }] });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.ok(环.末状态().物资.库存.A);
+  assert.equal(Object.values(环.末状态().物资.库存).some(x => x.名称 === '迟到'), false);
+});
+
+test('物品系统：强行觉醒函数拒绝专属系，成功后保留资源存量并永久扣体质', async () => {
+  const s = 物品系统测试档(), 主 = s.人物.陆知行;
+  主.实力.阶位 = 0; 主.实力.主异能 = { 系别ID: '', 名称: '无', 系别: '', 小系: '', 品级: 'F', 品级进度: 0 }; 主.实力.五维.体质 = 15;
+  s.物资.库存.觉醒剂 = { 名称: '强行觉醒药剂', 分类: '药剂', 数量: 1, 归属: '陆知行', 位置: '随身', 重量: 0.1 };
+  const 环 = 环境(s); await 环.就绪; const 服务 = 环.服务.get('星陨之后_物品');
+  const 视 = 服务.查看(环.末状态(), 0), 预 = 服务.用药预览(视.票据, '觉醒剂', '陆知行', '');
+  const 回 = systemId => async 配 => ({ tool_calls: [{ function: { name: 'choose_awakening', arguments: JSON.stringify({ systemId }) } }] });
+  环.ctx.generateRaw = 回('desire');
+  await assert.rejects(服务.使用药物(视.票据, '觉醒剂', '陆知行', '', 预.确认), /系别无效/);
+  assert.ok(环.末状态().物资.库存.觉醒剂);
+  环.ctx.generateRaw = 回('heal');
+  await 服务.使用药物(视.票据, '觉醒剂', '陆知行', '', 预.确认);
+  const 后 = 环.末状态();
+  assert.equal(后.人物.陆知行.实力.阶位, 1); assert.equal(后.人物.陆知行.实力.主异能.系别ID, 'heal');
+  assert.equal(后.人物.陆知行.实力.五维.体质, 6); assert.equal(后.人物.陆知行.药效.体质扣除, 10);
+  assert.equal(后.人物.陆知行.能力池.生命, 20); assert.equal(后.物资.库存.觉醒剂, undefined);
+  const 再后 = await 环.更新('继续', { '/人物/陆知行/实力/五维/体质': 15 });
+  assert.equal(再后.人物.陆知行.实力.五维.体质, 6);
+});
+
+test('物品系统：空间装备卸下即使重量不变也拒绝超重，无战斗磨损', async () => {
+  const s = 物品系统测试档();
+  s.人物.陆知行.装备.饰品1 = '戒指';
+  s.物资.库存.戒指 = { 名称: '空间戒指', 分类: '空间物品', 品质: '蓝', 数量: 1, 重量: 1, 耐久: 100, 归属: '陆知行', 位置: '已装备' };
+  s.物资.库存.重物 = { 名称: '重物', 分类: '其他', 数量: 1, 重量: 45, 归属: '陆知行', 位置: '随身' };
+  const 环 = 环境(s); await 环.就绪; const 服务 = 环.服务.get('星陨之后_装备');
+  const 视 = 服务.查看(环.末状态(), 0, '陆知行'), 操作 = { 类型: '换装', 人物: '陆知行', 槽位: '饰品1', 物品: '无' };
+  assert.equal(视.负重.上限, 60000);
+  const 预 = 服务.预览(视.票据, 操作);
+  assert.equal(预.前负重.上限, 60000); assert.equal(预.后负重.上限, 40000);
+  await assert.rejects(服务.执行(视.票据, 操作, 预.确认), /负重不足/);
+  assert.equal(环.末状态().物资.库存.戒指.位置, '已装备');
+});
+
+test('物品系统：鉴定所停工保序，拆除预告取消队列并释放锁定', async () => {
+  const s = 物品系统测试档(); s.物资.库存.A = 测试遗物('甲');
+  const 环 = 环境(s); await 环.就绪; const 服务 = 环.服务.get('星陨之后_建筑');
+  const 视 = () => 服务.查看(环.末状态(), 环.楼.length - 1);
+  await 服务.提交(视().票据, { 类型: '鉴定入队', 实例ID: 'identify', 物品: ['A'] });
+  await 服务.提交(视().票据, { 类型: '派工', 实例ID: 'identify', 职业派工: {}, 人数: 0 });
+  const 后 = await 环.更新('等到次日', { '/世界/天数': 3, '/世界/时间': '12:00' });
+  assert.equal(后.物资.库存.A.已鉴定, false); assert.equal(后.聚落.建筑系统.实例.identify.鉴定队列.length, 1);
+  const 拆除 = { 类型: '拆除', 实例ID: 'identify' };
+  const 预 = await 服务.预览(视().票据, 拆除);
+  assert.equal(预.拆除明细.鉴定排队数量, 1);
+  await 服务.提交(视().票据, 拆除);
+  assert.equal(环.末状态().物资.库存.A.位置, '仓库');
+  assert.equal(环.末状态().聚落.建筑系统.实例.identify, undefined);
+  const 转 = 环.服务.get('星陨之后_物资转移').查看(环.末状态(), 环.楼.length - 1);
+  assert.equal(转.项目.A.禁用, '');
+});
+
+test('物品系统：分解逐件入仓，0.1累计精确，满仓整笔拒绝', async () => {
+  const s = 物品系统测试档(); s.物资.库存.工具 = { 名称: '打火机', 分类: '工具', 数量: 4, 重量: 0.1, 归属: '陆知行', 位置: '随身' };
+  const 环 = 环境(s); await 环.就绪; const 服务 = 环.服务.get('星陨之后_物品');
+  for (let i = 0; i < 3; i++) {
+    const 视 = 服务.查看(环.末状态(), 0);
+    服务.分解(视.票据, '工具', JSON.stringify(视.状态.物资.库存.工具));
+  }
+  assert.equal(环.末状态().物资.资源汇总.建材, 0.3);
+  assert.equal(环.末状态().物资.库存.工具.数量, 1);
+  环.楼[0].data.stat_data.物资.库存.满仓 = { 名称: '水', 分类: '饮水', 数量: 500, 单位: '份', 归属: '聚落', 位置: '仓库' };
+  const 视 = 服务.查看(环.末状态(), 0);
+  assert.throws(() => 服务.分解(视.票据, '工具', JSON.stringify(视.状态.物资.库存.工具)), /容量不足/);
+  assert.equal(环.末状态().物资.库存.工具.数量, 1);
+});
+
+test('物品系统：队列按点击顺序入仓锁定、取消留仓并跨日只鉴定一件', async () => {
+  const s = 物品系统测试档(); s.物资.库存.A = 测试遗物('甲'); s.物资.库存.B = 测试遗物('乙');
+  s.物资.库存.粮 = { 名称: '粮', 分类: '食物', 数量: 300, 单位: '份', 归属: '聚落', 位置: '仓库' };
+  s.物资.库存.水 = { 名称: '水', 分类: '饮水', 数量: 300, 单位: '份', 归属: '聚落', 位置: '仓库' };
+  const 环 = 环境(s); await 环.就绪; const 服务 = 环.服务.get('星陨之后_建筑');
+  const 视 = () => 服务.查看(环.末状态(), 环.楼.length - 1);
+  const 操作 = { 类型: '鉴定入队', 实例ID: 'identify', 物品: ['B', 'A'] };
+  assert.equal(服务.预览(视().票据, 操作).可执行, false);
+  环.楼[0].data.stat_data.物资.库存.水.数量 = 100;
+  await 服务.提交(视().票据, 操作);
+  let 后 = 环.末状态();
+  assert.equal(JSON.stringify(后.聚落.建筑系统.实例.identify.鉴定队列.map(x => x.物品)), '["B","A"]');
+  assert.equal(后.物资.库存.B.位置, '仓库');
+  const 转 = 环.服务.get('星陨之后_物资转移').查看(后, 0);
+  assert.match(转.项目.B.禁用, /鉴定/);
+  await 服务.提交(视().票据, { 类型: '取消鉴定', 实例ID: 'identify', 目标: 'A' });
+  assert.equal(环.末状态().物资.库存.A.归属, '聚落');
+  await 服务.提交(视().票据, { 类型: '鉴定入队', 实例ID: 'identify', 物品: ['A'] });
+  后 = await 环.更新('等待到明天', { '/世界/天数': 3, '/世界/时间': '12:00' });
+  assert.equal(后.物资.库存.B.已鉴定, true); assert.equal(后.物资.库存.A.已鉴定, false);
+  assert.equal(后.聚落.建筑系统.实例.identify.鉴定队列.length, 1);
+});
+
+test('物品系统：盲铸函数固定结构，越界不消耗，成功原子入仓', async () => {
+  const s = 物品系统测试档(); s.物资.库存.A = 测试遗物('残片');
+  const 环 = 环境(s); await 环.就绪; const 服务 = 环.服务.get('星陨之后_建筑');
+  const 视 = () => 服务.查看(环.末状态(), 0);
+  assert.equal(视().遗物[0].阶位, 0);
+  const 动作 = { 类型: '遗物铸造', 实例ID: 'workshop', 目标: 'A', 分类: '武器' };
+  const 回 = tier => async 配 => ({ tool_calls: [{ function: { name: 配.tool_choice.function.name,
+    arguments: JSON.stringify({ name: '炎刀', tier, quality: '紫', weight: 2, description: '火焰纹路的长刀' }) } }] });
+  环.ctx.generateRaw = 回(5);
+  await assert.rejects(服务.提交(视().票据, 动作), /越界/); assert.ok(环.末状态().物资.库存.A);
+  环.ctx.generateRaw = 回(4);
+  await 服务.提交(视().票据, 动作);
+  const 库 = 环.末状态().物资.库存;
+  assert.equal(库.A, undefined);
+  const 装 = Object.values(库).find(x => x.名称 === '炎刀');
+  assert.equal(装.分类, '武器'); assert.equal(装.耐久, 100); assert.equal(装.归属, '聚落');
+});
+
+test('物品系统：用药自动写玩家行动，回复解析不重复扣药及恢复', async () => {
+  const s = 物品系统测试档();
+  s.物资.库存.丹 = { 名称: '凝神丹', 分类: '丹药', 阶位: 1, 数量: 2, 重量: 0.1, 归属: '陆知行', 位置: '随身' };
+  s.人物.陆知行.生存.理智 = 30;
+  const 环 = 环境(s); await 环.就绪; const 服务 = 环.服务.get('星陨之后_物品');
+  const 视 = 服务.查看(环.末状态(), 0), 预 = 服务.用药预览(视.票据, '丹', '陆知行', '');
+  await 服务.使用药物(视.票据, '丹', '陆知行', '', 预.确认);
+  assert.equal(环.楼.length, 2); assert.equal(环.楼[1].role, 'user'); assert.match(环.楼[1].message, /凝神丹/);
+  assert.equal(环.末状态().人物.陆知行.生存.理智, 50); assert.equal(环.末状态().物资.库存.丹.数量, 1);
+  const 前 = 环.末状态(); 环.新楼('assistant', '服丹后的状态。');
+  const 当前 = { stat_data: structuredClone(前) };
+  当前.stat_data.人物.陆知行.生存.理智 = 70; delete 当前.stat_data.物资.库存.丹;
+  await 环.发事件('开始', { stat_data: structuredClone(前) });
+  await 环.发事件('结束', 当前, { stat_data: structuredClone(前) });
+  assert.equal(当前.stat_data.人物.陆知行.生存.理智, 50); assert.equal(当前.stat_data.物资.库存.丹.数量, 1);
+});
+
 test('测试模型十三种越权补丁经过正式打包脚本后保持建筑与公共库存，天气更新仍有效', async () => {
   for (const [编号, 攻击] of Object.entries(BUILDING_ATTACKS)) {
     const 环 = 环境(初值({ 当前地点: '青竹' }, { 名称: '青竹', 总人口: 120, 控制者: '浦江议事会' },
@@ -324,7 +477,7 @@ function 环境(初 = 初值(), 自动分类 = true) {
       请求.push(配置);
       return '两份史料的先后顺序可核实。';
     },
-    createChatMessages: async 消息 => { for (const { role, message } of 消息) 新楼(role, message); },
+    createChatMessages: async 消息 => { for (const { role, message, data, extra } of 消息) { const i = 新楼(role, message); if (data) 楼[i].data = structuredClone(data); if (extra) 楼[i].extra = structuredClone(extra); } },
     setChatMessages: async 消息 => { for (const { message_id, ...更改 } of 消息) Object.assign(楼[message_id], 更改); },
     triggerSlash: async () => {},
   };

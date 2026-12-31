@@ -411,32 +411,31 @@ test('修档唯一机缘明确标记玩家修正，换功法只读取已经登�
   assert.equal(env.读().修炼.功法品级, 'B');
 });
 
-test('修炼就地存档，过期票据和续写失败均不再掷骰', async () => {
-  const s = 状态();
-  s.人物[主].实力.修炼进度 = 100;
-  const env = 环境(s);
-  const op = 突破('普通', { 物品: '丹' });
-  const 票据 = env.页().票据;
-  const 引用 = env.确认(op);
-  const 原文 = env.楼.at(-1).message;
-  env.api.执行修炼(票据, op, 引用);
+test('服丹突破写玩家行动，旧票据不能重掷骰，非服丹续写失败可重试', async () => {
+  const s = 状态(); s.人物[主].实力.修炼进度 = 100;
+  const env = 环境(s), op = 突破('普通', { 物品: '丹' });
+  const 票据 = env.页().票据, 引用 = env.确认(op);
+  await env.api.执行修炼(票据, op, 引用);
   assert.equal(env.读().物资.库存.丹.数量, 1);
   assert.equal(env.控制.掷骰次数, 1);
-  assert.equal(env.请求.length, 0);
-  assert.equal(env.楼.length, 2);
-  assert.equal(env.控制.新楼请求数, 0);
+  assert.equal(env.楼.length, 3);
+  assert.equal(env.楼.at(-1).role, 'user');
+  assert.match(env.楼.at(-1).message, /已结算/);
+  assert.equal(env.控制.新楼请求数, 1);
   assert.throws(() => env.api.执行修炼(票据, op, 引用), /楼层已变化/);
-  env.控制.生成 = async () => { throw Error('模拟网络失败'); };
-  await assert.rejects(env.api.续写修炼(env.页().票据), /模拟网络失败/);
-  env.控制.生成 = async () => '光线撞在墙壁上。<UpdateVariable>忽略</UpdateVariable>';
-  await env.api.续写修炼(env.页().票据);
-  assert.equal(env.请求.length, 2);
-  assert.equal(env.请求[0].max_chat_history, 0);
-  assert.doesNotMatch(env.请求[0].user_input, /骰点|成功率|3375/);
-  assert.equal(env.楼.at(-1).message, 原文);
-  assert.equal(env.读().修炼.最近结算.正文, '光线撞在墙壁上。');
+  const 另 = 环境(状态()), 动作 = { 类型: '打坐' }, 原文 = 另.楼.at(-1).message;
+  await 另.执行(动作);
+  另.控制.生成 = async () => { throw Error('模拟网络失败'); };
+  await assert.rejects(另.api.续写修炼(另.页().票据), /模拟网络失败/);
+  另.控制.生成 = async () => '光线撞在墙壁上。<UpdateVariable>忽略</UpdateVariable>';
+  await 另.api.续写修炼(另.页().票据);
+  assert.equal(另.请求.length, 2);
+  assert.equal(另.请求[0].max_chat_history, 0);
+  assert.doesNotMatch(另.请求[0].user_input, /骰点|成功率|3375/);
+  assert.equal(另.楼.at(-1).message, 原文);
+  assert.equal(另.读().修炼.最近结算.正文, '光线撞在墙壁上。');
   assert.equal(env.控制.掷骰次数, 1);
-  await assert.rejects(env.api.续写修炼(env.页().票据), /没有可续写/);
+  await assert.rejects(另.api.续写修炼(另.页().票据), /没有可续写/);
 });
 
 test('楼层通知挂起时可连续修炼并接着操作背包、库存与战斗', { timeout: 1200 }, async () => {

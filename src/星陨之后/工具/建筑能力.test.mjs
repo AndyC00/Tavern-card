@@ -73,12 +73,12 @@ test('通信只能绑定已知远端，限额生效，解绑不需再次供电',
  s.聚落.建筑系统.实例.a.运行状态='缺耗材';
  assert.equal(执行建筑能力(s,{类型:'解绑远端',目标:'远城'},{在基地:true}).成功,true);
 });
-test('鉴定锁定期间旧档有建筑和资料也不能绕过；无名额和库存变动',()=>{
+test('旧即时鉴定不能绕过新队列，原库存不变',()=>{
  const s=操作档('identify');s.物资.库存.遗物={名称:'残片',分类:'遗物',数量:1,归属:'聚落',位置:'仓库'};
  s.聚落.建筑系统.隐藏遗物={遗物:{资料:'残片上记录了旧时代的坐标。',来源回执:'探索-1'}};
  const before=structuredClone(s),r=执行建筑能力(s,{类型:'鉴定',目标:'遗物'},{在基地:true});
- assert.equal(r.成功,false);assert.match(r.原因,/尚未开放/);assert.deepEqual(s,before);
- assert.deepEqual(建筑能力选项(s).鉴定,[]);assert.deepEqual(可用建筑能力(s,'鉴定名额'),[]);
+ assert.equal(r.成功,false);assert.match(r.原因,/队列/);assert.deepEqual(s,before);
+assert.deepEqual(可用建筑能力(s,'鉴定名额'),[]);
 });
 test('传送锁定期间旧档有锚点及晶核也不能使用；不得先扣款',()=>{
  const s=操作档('teleport');s.聚落.建筑系统.已激活锚点={港:{地点:'旧港',来源回执:'探索-2'}};

@@ -76,8 +76,8 @@ test('刷新中收到新通知进入下一批；错误不锁死调度器', () =>
   环.时间.推进(); assert.equal(次数, 2);
 });
 
-const 页面 = ['战斗页.js', '修炼页.js', '装备区.ts', '背包食水.ts', '搜刮面板.ts', '背包交易.ts', '物资转移.ts', '攻城决定.ts'];
-const 挂载名 = ['挂战斗页', '挂修炼页', '挂装备区', '挂背包食水', '挂搜刮面板', '挂背包交易', '挂物资转移', '挂攻城决定'];
+const 页面 = ['战斗页.js', '修炼页.js', '装备区.ts', '背包食水.ts', '搜刮面板.ts', '背包交易.ts', '物品操作.ts', '物资转移.ts', '攻城决定.ts'];
+const 挂载名 = ['挂战斗页', '挂修炼页', '挂装备区', '挂背包食水', '挂搜刮面板', '挂背包交易', '挂物品操作', '挂物资转移', '挂攻城决定'];
 const 页面源码 = 名 => stripTypeScriptTypes(readFileSync(new URL(`../界面/底部状态栏/${名}`, import.meta.url), 'utf8'));
 const 清微任务 = async () => { await Promise.resolve(); await Promise.resolve(); await Promise.resolve(); };
 
@@ -127,7 +127,7 @@ function 入口环境({ 楼层 = 8, 末层 = 8, 可编辑 = false } = {}) {
     Mvu: { events: { VARIABLE_UPDATE_ENDED: 'MVU' } }, 数值编辑事件: '数值编辑',
     本楼: () => 楼层, 末楼: () => 末层, 读编辑楼层: () => 可编辑 ? 存档 : null,
     读状态楼层: () => 存档, 读物资状态楼层: () => 存档, getVariables() {},
-    渲染本轮参考: () => 次数++, 已确认年龄: () => null, 读装备界面: () => null, 渲染搜刮面板() {}, 当前搜刮: undefined,
+    渲染本轮参考: () => 次数++, 读物品界面() {}, 物品提示: '', 已确认年龄: () => null, 读装备界面: () => null, 渲染搜刮面板() {}, 当前搜刮: undefined,
     战斗界面提示: '', 战斗提交中: false, 战斗续写中: false, 背包结算提示: () => '',
     读取世界场景: () => ({}), 日期: () => '', 季: () => '', 改名映射: () => ({}), 换名: 文 => 文,
     数值编辑属性: () => '', 更新界面草稿容器() {}, 显名() {}, 挂物资登记表单() {},
@@ -147,8 +147,8 @@ function 入口环境({ 楼层 = 8, 末层 = 8, 可编辑 = false } = {}) {
     建筑刷新: () => 建筑刷新(), 销毁: () => 窗事件.get('pagehide')(), 切末层: 值 => { 末层 = 值; } };
 }
 
-test('真实底栏入口将八路ready与六类Tavern事件合批，用户同步渲染与建筑回调会flush', () => {
-  const 环 = 入口环境(); assert.equal(环.次数, 1); assert.equal(环.挂载.size, 8);
+test('真实底栏入口将九路ready与六类Tavern事件合批，用户同步渲染与建筑回调会flush', () => {
+  const 环 = 入口环境(); assert.equal(环.次数, 1); assert.equal(环.挂载.size, 9);
   环.挂载.forEach(页 => 页.就绪());
   Object.values(环.ctx.tavern_events).forEach(名 => 环.emit(名));
   assert.equal(环.次数, 1); assert.equal(环.时间.待执行, 1);

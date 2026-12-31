@@ -192,6 +192,8 @@ const 聚落 = object({
       实际人手: z.number().nonnegative().optional(), 运行日: z.number().nonnegative().optional(), 运行状态: z.string().optional(),
       生效日: z.number().int().nonnegative().optional(), 前等级: z.number().int().nonnegative().optional(),
       当日产出: z.record(z.string(), z.number().nonnegative()).optional(),
+      鉴定队列: z.array(z.object({ 物品: z.string(), 提交日: z.number().int().nonnegative() })).optional(),
+      最后鉴定日: z.number().int().nonnegative().optional(),
     })),
     工程: record(object({
       ID: text(''), 实例ID: text(''), 蓝图ID: text(''), 类型: pick(['建造', '升级', '修缮'], '建造'),
@@ -301,6 +303,7 @@ const 人物 = object({
     _技能进度: z.record(z.string(), object({ 经验: number(0, 0, 3000) })).optional(), // 【脚本】战斗与学习的十分点经验，只按可信前态恢复
     _传承技能: z.record(z.string(), object({ 编号: z.string(), 来源: z.string(), 楼层: z.number().int().nonnegative(), 功法: z.string().optional() })).optional(), // 【脚本】仅由已核验来源的一次性研读回执写入
   }),
+  药效: z.object({ 体质扣除: z.number().optional(), 驻颜: z.boolean().optional(), 灵气稳定至: z.number().optional() }).optional(),
   装备: object({ 武器: text('无'), 防具: text('无'), 饰品1: text('无'), 饰品2: text('无') }),  // 填库存物品的键
   伤势: record(object({ 部位: pick(部位, '全身'), 等级: pick(伤势等级, '轻伤'), 描述: text(''), 受伤天数: number(0) })),
   异常状态: record(object({ 效果: text(''), 剩余: text(''), 来源: text('') })),
@@ -357,8 +360,9 @@ const 物资 = object({
     数量: number(1), 单位: text('个'), 重量: 单件重量.prefault(默认物品重量),
     归属: text('聚落'), 位置: text('仓库'),
     污染: z.boolean().optional(),                 // 【AI】仅被污染的饮水写 true；净化后清除
-    耐久: percent(100), 说明: text(''),
+    耐久: percent(100), 已鉴定: z.boolean().optional(),
     晶核来源: pick(['非人', '人类已处理', '人类未处理', '特殊', '未知'], '未知').optional(),
+    说明: text(''), 特性: z.string().optional(),
     功法品级: z.enum(['F', 'E', 'D', 'C', 'B', 'A', 'S', 'SS', 'SSS']).optional().catch(undefined),
   })),
   资源汇总: object({                           // 【脚本】由库存汇总
@@ -402,7 +406,8 @@ const 物资变动项 = z.object({
   阶位: z.number().int().min(0).max(11).optional(),
   品质: z.enum(品质).optional(), 来源总量: z.number().int().positive().max(999999999).optional(),
   晶核来源: z.enum(['非人', '人类已处理', '人类未处理', '特殊', '未知']).optional(),
-  功法品级: z.enum(['F', 'E', 'D', 'C', 'B', 'A', 'S', 'SS', 'SSS']).optional(),
+  说明: z.string().optional(), 特性: z.string().optional(),
+    功法品级: z.enum(['F', 'E', 'D', 'C', 'B', 'A', 'S', 'SS', 'SSS']).optional(),
 });
 const 物资操作项 = z.object({
   类型: z.enum(['搜刮', '交易']), 来源: z.string().trim().min(1).max(100),

@@ -283,7 +283,7 @@ try {
   await page.evaluate(() => qa.delay(40));
   await page.getByRole('spinbutton', { name: '数量', exact: true }).fill('3');
   await page.waitForTimeout(800);
-  assert.match(await page.locator('.quote').innerText(), /建材 36 份/);
+  assert.match(await page.locator('.quote').innerText(), /建材 36\.0 份/);
   assert.equal((await page.evaluate(() => qa.read())).commits, 2);
   await page.evaluate(() => qa.bump());
   assert.equal(await confirm().isDisabled(), true);

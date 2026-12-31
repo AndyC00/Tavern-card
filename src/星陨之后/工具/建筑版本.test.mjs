@@ -1,3 +1,4 @@
+import { 建材数量文本, 物品展示资料 } from '../共用/物品规则.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -12,10 +13,10 @@ const { 修炼环境 } = new Function('可用建筑能力', '当前世界场景'
   `${transpile('脚本/结算/修炼判定.ts')}; return { 修炼环境 };`)(可用建筑能力, 当前世界场景);
 const { 联系可达 } = new Function('可用建筑能力', '当前世界场景', '人物在场', '同场地点', '灾变已经发生',
   `${transpile('脚本/结算/通讯委托.ts')}; return { 联系可达 };`)(可用建筑能力, 当前世界场景, () => false, () => false, () => true);
-const { 库存页 } = new Function('数值编辑属性', '物资所在场景', '聚落库存', '汇总库存', 'num', 'esc', '物资转移按钮',
+const { 库存页 } = new Function('数值编辑属性', '物资所在场景', '聚落库存', '汇总库存', 'num', 'esc', '物资转移按钮', '建材数量文本', '物品展示资料', '物品操作按钮', '资源归类',
   `${source('界面/底部状态栏/页签视图.js')}; return { 库存页 };`)(
   (可编辑, 组) => 可编辑 ? ` data-edit="${组}"` : '', () => ({ 在基地: true }), 聚落库存, 汇总库存,
-  (n, fallback = 0) => Number.isFinite(Number(n)) ? Number(n) : fallback, String, () => '');
+  (n, fallback = 0) => Number.isFinite(Number(n)) ? Number(n) : fallback, String, () => '', 建材数量文本, 物品展示资料, () => '', 物 => 物.分类 === '材料' ? '建材' : null);
 
 function 状态(版本 = 2) {
   return { 开局: { 已完成: true }, 世界: { 天数: 20, 灵气浓度: '普通' }, 人物: {},

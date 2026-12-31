@@ -17,6 +17,7 @@ node qa/星陨之后/host/opening-browser.mjs
 | `pnpm qa:base` | 六个基地脚本串行运行：列表与 2,000 设施/2,000 工程、真实 Worker、管理动作、最小桥契约、职业编辑、手机派工 |
 | `opening-browser.mjs` | 正式 PNG 表单、日期、同行者、AI 基地描述、错误焦点与提交，桥已就绪及延迟接入 |
 | `status-browser.mjs` | 实体解码反例、五种挂载/停用模式、页签与转义、搜刮分类和手补晶核、真实服务生成的同行战报与窄屏 |
+| `items-browser.mjs` | 正式 PNG 的物品界面及实际结算服务，900px/375px下分解、空间装备、多选入队顺序、取消、盲铸及用药消息 |
 | `phone-browser.mjs` | PNG 手机鼠标/触屏、拖动取消、服务 iframe 替换；图片、身体同步、NPC 删除用例分别在 `phone-*-cases.mjs` |
 | `resource-browser.mjs` | 200 折叠楼层零读取、消息作用域、停用脚本/目录、资源版本重试与卸载 |
 | `building-browser.mjs` | 仍保留的旧工程册 375px 布局、键盘输入和批量确认 |

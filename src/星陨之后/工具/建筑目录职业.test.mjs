@@ -64,7 +64,7 @@ test('无人手建筑保持零岗，全职业标记不解锁鉴定和传送', ()
     assert.equal(蓝图.允许职业, '全部');
     for (let 等级 = 1; 等级 <= 蓝图.最大等级; 等级++) assert.equal(建筑等级配置(ID, 等级).所需人手, 0);
   }
-  for (const ID of ['identify', 'teleport']) assert.ok(获取建筑蓝图(ID).锁定原因);
+  assert.ok(获取建筑蓝图('teleport').锁定原因); assert.equal(获取建筑蓝图('identify').锁定原因, undefined);
 });
 
 test('返回的逐级收入和效果副本不能反写可信目录', () => {
