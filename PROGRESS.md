@@ -6,7 +6,7 @@
 
 ## 当前状态 / Current State
 
-CARD-PHONE-ARCHIVE 已实现 D-055、D-056。基地仅在随身手机管理，正文第 5 项为同伴。保持 awaiting_manual。NPC 身体记录等原有待验任务保留。
+CARD-PHONE-ARCHIVE 已实现 D-055 至 D-057。正文同伴与参战队友同步，隐藏正文状态栏滚动条。手机保留滚动条，换用暖茶暮色壁纸，修复保存设置后齿轮消失。保持 awaiting_manual。NPC 身体记录等原有待验任务保留。
 
 ## 阻塞事项
 

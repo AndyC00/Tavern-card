@@ -21,6 +21,7 @@ await combat.battle.执行战斗回合(combat.票据(), '防御');
 combat.battle.挂战斗服务();
 const team = combat.模拟状态.选自.get('星陨之后_战斗').同伴(combat.末层());
 const companionView = JSON.parse(JSON.stringify(combat.battle.查看战斗(combat.末层(), combat.票据().楼层)));
+assert.deepEqual(Array.from(team, x => x.名), companionView.队友.map(x => x.人物键));
 delete companionView.票据;
 const rows = await gameplayRows();
 const probe = '晴 <img src=x onerror="window.__unexpected=1">';
@@ -276,6 +277,21 @@ await withBrowser(server, async (browser, origin) => {
         if (name === '同伴') {
           const cards = frame.locator('.party-card');
           assert.equal(await cards.count(), team.length);
+          assert.doesNotMatch(await frame.locator('.party-list').innerText(), /远处|倒地者/);
+          if (mode === 'direct') {
+            const iframe = page.locator('iframe').first();
+            await iframe.evaluate(el => el.style.height = '200px');
+            const scroll = await frame.locator('html').evaluate(root => {
+              const before = root.scrollTop;
+              root.scrollTop = 0;
+              root.scrollTop = 45;
+              const result = [getComputedStyle(root).scrollbarWidth, root.scrollTop, root.clientWidth === innerWidth];
+              root.scrollTop = before;
+              return result;
+            });
+            assert.deepEqual(scroll, ['none', 45, true], '正文末尾无滚动条，仍能纵向滚动');
+            await iframe.evaluate(el => el.style.removeProperty('height'));
+          }
           const first = await cards.first().innerText();
           assert.ok(first.includes('攻击力 ' + team[0].攻击力));
           for (const key of ['生命', '体力', '灵气', '力量', '智力', '体质', '精神', '敏捷']) assert.ok(first.includes(key));

@@ -62,7 +62,11 @@ export function 挂显示偏好(入口: HTMLButtonElement, 刷新: () => void) {
       预警: 输入('alerts').value, 防剧透: 输入('safe').checked, 展开: 模块.filter(项 => 项.checked).map(项 => 项.value) }));
     try { 宿.localStorage.setItem(存储键, JSON.stringify(值)); 临时 = false; }
     catch { 临时 = true; }
-    入口.textContent = 临时 ? '设置（临时）' : '显示设置';
+    const 标签 = 临时 ? '设置（临时）' : '显示设置';
+    if (入口.matches('[aria-label]')) {
+      入口.title = 标签;
+      入口.setAttribute('aria-label', 标签);
+    } else 入口.textContent = 标签;
     对话.close();
     宿.document.dispatchEvent(new CustomEvent(存储键));
   };

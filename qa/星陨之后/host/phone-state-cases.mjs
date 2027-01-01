@@ -21,6 +21,14 @@ export async function 验证身体计数同步(page, activate, close, ball) {
   await activate(phone.locator('#family-app'));
   await activate(phone.locator('#contact-strip [data-n="苏婉"]'));
   await 等计数([0, 2, 3, 4]);
+  const bars = await phone.evaluate(el => {
+    const style = selector => getComputedStyle(el.querySelector(selector), '::-webkit-scrollbar');
+    return [style('#body').width, style('#contact-strip').height];
+  });
+  assert.deepEqual(bars, ['4px', '4px'], '手机滚动条不受正文样式影响');
+  await phone.locator('#display-settings svg').waitFor();
+  await body.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
+  await phone.screenshot({ path: `qa-local/finish-family-${page.viewportSize().width}.png` });
   const 修为行 = body.locator('[data-phone-action="cultivation"]');
   assert.equal(await 修为行.locator('.cultivation-tier').textContent(), '未觉醒');
   assert.equal(await 修为行.locator('.hearts').count(), 0);

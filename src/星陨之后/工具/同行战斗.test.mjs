@@ -188,7 +188,7 @@ test('打包战斗UI展示队友、改名、逐人顺序和未行动原因，并
   assert.ok(html.indexOf('【主角】') < html.indexOf('【队友】'));
 });
 
-test('同伴页列出异地和倒地同行者，按有效五维与耐久预览普攻，不修改存档', () => {
+test('同伴页与参战名单一致，排除异地、倒地及当前对手，按有效五维与耐久预览普攻，不修改存档', () => {
   for (const 路线 of ['陆知行', '季伯常']) {
     const { battle, 末层, 模拟状态 } = 环境(路线);
     battle.挂战斗服务();
@@ -206,9 +206,17 @@ test('同伴页列出异地和倒地同行者，按有效五维与耐久预览�
     const before = JSON.stringify(s);
     const team = 同伴(s);
     assert.equal(JSON.stringify(s), before);
-    assert.deepEqual(Array.from(team, x => x.名), ['甲', '乙', '丙']);
-    assert.equal(team[1].状态, '异地');
-    assert.equal(team[2].状态, '倒地');
+    assert.deepEqual(Array.from(team, x => x.名), ['甲']);
+    const 对战 = { ...s, 战斗: { 结果: '交战中', 对手: { 人物键: '甲' } } };
+    assert.equal(同伴(对战).length, 0);
+    对战.战斗.结果 = '胜利';
+    assert.equal(同伴(对战)[0].名, '甲');
+    s.人物.丙.能力池.生命 = 1;
+    s.人物.丙.派生.有效五维.敏捷 = 50;
+    assert.deepEqual(Array.from(同伴(s), x => x.名), ['丙', '甲']);
+    assert.equal(同伴(s)[0].状态, '体力不足 · 防御');
+    s.人物.丙.身体 = '植物人';
+    assert.equal(同伴(s).length, 1);
     assert.equal(team[0].五维.智力, 33);
     const base = battle.开局阶位数值(team[0].阶位).池.生命 * .2;
     const bonus = battle.战斗装备加成('武器', s.物资.库存.剑, team[0].阶位);

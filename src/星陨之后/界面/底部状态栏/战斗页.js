@@ -31,8 +31,8 @@
   const 读同伴 = s => (globalThis.星陨之后_战斗 ?? 战斗服务)?.同伴(s);
   const 同伴页 = 名册 => {
     if (!名册) return `<div class="empty">${esc(战斗连接提示)}</div>`;
-    if (!名册.length) return '<div class="empty">当前没有随行同伴。</div>';
-    return `<h3 class="sec-h">随行同伴 · ${名册.length} 人</h3>
+    if (!名册.length) return '<div class="empty">当前没有可随队参战的同伴。</div>';
+    return `<h3 class="sec-h">参战同伴 · ${名册.length} 人</h3>
       <p class="sub">攻击力按普攻正常命中、目标无防御计算。计入有效武器，饰品影响命中。</p>
       <div class="party-list">${名册.map(友 => {
         const 池 = 友.能力池;
