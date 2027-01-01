@@ -1,6 +1,7 @@
 const 确定操作键 = 'xingyun_confirmed_operation';
 type 确定操作回执 = {
-  操作: '交易' | '搜刮' | '攻城' | '委托' | '修炼' | '用药';
+  操作: '交易' | '搜刮' | '攻城' | '委托' | '修炼' | '用药' | '战果';
+  掉落编号?: string;
   编号: string; 结果: string; 指令: string; 来源: number; 来源页: number; 来源正文: number;
   用药人物?: string; 药效保护?: string[][]; 条款?: 物资条款; 物品?: 物资手续项[]; 委托操作?: '接取' | '交付';
 };

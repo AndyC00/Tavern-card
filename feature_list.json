@@ -3,6 +3,52 @@
   "project": "星陨之后",
   "features": [
     {
+      "id": "CARD-COMBAT-ENCOUNTER",
+      "name": "战斗遭遇与战后搜刮",
+      "description": "MVU 提取本条敌人、独立手动补录、战果回传和战利品",
+      "status": "awaiting_manual",
+      "scope": [
+        "src/星陨之后",
+        "qa/星陨之后",
+        "DECISIONS.md",
+        "feature_list.json",
+        "PROGRESS.md",
+        "session-handoff.md",
+        "@types/iframe/exported.mvu.d.ts"
+      ],
+      "dependencies": [],
+      "acceptance": [
+        "本条正文可批量生成敌人，手动补录独立可用。",
+        "四种结局可回传，击杀才登记本战掉落，领取不重复。"
+      ],
+      "required_gates": [
+        "local",
+        "browser",
+        "host"
+      ],
+      "evidence": [
+        {
+          "gate": "local",
+          "command": "pnpm.cmd check",
+          "result": "PASS",
+          "record": "qa/星陨之后/同行战斗.md"
+        },
+        {
+          "gate": "browser",
+          "command": "node qa/星陨之后/host/{status,items,resource}-browser.mjs 分别执行",
+          "result": "PASS",
+          "record": "qa/星陨之后/同行战斗.md"
+        },
+        {
+          "gate": "host",
+          "command": "同版 TauriTavern 专用档核对 MVU 生成、战果发送与领取",
+          "result": "NOT_RUN",
+          "record": "qa/星陨之后/同行战斗.md"
+        }
+      ],
+      "next_step": "在专用测试档完成 D-058 和 D-059 实机验收。"
+    },
+    {
       "id": "CARD-PHONE-ARCHIVE",
       "name": "随身手机与幸存者档案册",
       "description": "现代手机、离线夜景、手机基地档案册与正文同伴页",

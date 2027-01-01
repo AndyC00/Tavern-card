@@ -442,6 +442,13 @@ const 修炼事件提案 = z.object({
   品级: z.enum(['F', 'E', 'D', 'C', 'B', 'A', 'S', 'SS', 'SSS']).optional(),
 });
 
+const 遭遇反馈项 = z.object({
+    操作: z.enum(['登记', '处置']), 编号: z.string().optional(),
+    名称: z.string().trim().min(1).max(60).optional(), 人物键: z.string().optional(), 类型: 对手物种.optional(),
+    阶位: z.number().int().min(0).max(11).optional(), 品级: z.enum(品级).optional(),
+    当前生命: z.number().int().nonnegative().optional(), 招式: 感染招式.optional(),
+    证据: z.string().trim().min(2).max(120),
+  });
 const 记录 = object({
   技能传承: z.object({
     编号: z.string(), 主角: z.string(), 楼层: z.number().int().nonnegative(), 页: z.number().int().nonnegative(),
@@ -501,13 +508,7 @@ const 记录 = object({
     来源: z.enum(['剧情', '玩家补录']), 楼层: z.number().int().nonnegative(), 页: z.number().int().nonnegative(),
     证据: z.string(),
   })).optional().catch(undefined),
-  遭遇反馈: z.object({
-    操作: z.enum(['登记', '处置']), 编号: z.string().optional(),
-    名称: z.string().trim().min(1).max(60).optional(), 人物键: z.string().optional(), 类型: 对手物种.optional(),
-    阶位: z.number().int().min(0).max(11).optional(), 品级: z.enum(品级).optional(),
-    当前生命: z.number().int().nonnegative().optional(), 招式: 感染招式.optional(),
-    证据: z.string().trim().min(2).max(120),
-  }).optional().catch(undefined),
+  遭遇反馈: z.union([遭遇反馈项, z.array(遭遇反馈项.optional().catch(undefined)).transform(项 => 项.filter(Boolean))]).optional().catch(undefined),
   修炼事件反馈: 修炼事件提案.optional().catch(undefined),
   修炼事件: z.record(z.string(), 修炼事件提案.extend({
     主角: z.string(), 楼层: z.number().int().nonnegative(), 页: z.number().int().nonnegative(), 地点: z.string(),
@@ -606,7 +607,7 @@ const 战斗 = z.object({
   回合: number(0, 0, Number.MAX_SAFE_INTEGER),
   主角: z.enum(['陆知行', '季伯常']),
   契机对手: flag(false).optional(),
-  遭遇编号: z.string().optional(),
+  遭遇编号: z.string().optional(), 战果已发送: z.boolean().optional(),
   对手: 战斗对手档,
   队友: z.array(战斗对手档.extend({ 武器: z.string().optional() })).optional(),
   结果: z.enum(['交战中', '胜利', '败北', '撤退', '中断']),

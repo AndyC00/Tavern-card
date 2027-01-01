@@ -4,7 +4,7 @@
   let 当前战斗界面 = null;
   let 战斗界面提示 = '';
   let 战斗提交中 = false, 战斗续写中 = false;
-  let 所选对手 = '';
+  let 所选对手 = '', 战果处置 = '', 处置战斗 = '', 正在识别 = false;
   const 空遭遇草稿 = { 名称: '', 类型: '异兽', 阶位: '', 品级: '', 当前生命: '', 招式: '' };
   let 遭遇草稿 = { ...空遭遇草稿 };
   const 技能菜单分组 = 技能组 => {
@@ -78,17 +78,20 @@
     const 单位 = 当前?.单位;
     const 补录选择 = (字段, 值) => 值.map(项 => `<option value="${esc(项)}" ${项 === 遭遇草稿[字段] ? 'selected' : ''}>${esc(项 || '未填写')}</option>`).join('');
     return `<div class="combat-form">
+      <button type="button" data-combat-action="生成" ${禁用}>${正在识别 ? '正在分析本条正文…' : '从本条正文生成对手'}</button>
+      <button type="button" data-combat-action="手动" ${禁用}>手动补录</button>
+      <span class="sub">已登记 ${遭遇对手.length} 名对手</span>
       <label>选择对手 <select data-combat-field="对手" ${禁用}>
         ${遭遇对手.map(项 => `<option value="${esc(项.键)}" ${项.键 === 所选对手 ? 'selected' : ''}>${esc(项.单位.名称)} · 实际遭遇</option>`).join('')}
-        <option value="补录" ${补录 ? 'selected' : ''}>补录剧情对手</option>
+        <option value="补录" ${补录 ? 'selected' : ''}>手动补录独立对手</option>
       </select></label>
-      ${补录 ? `<label>正文中的对手名称 <input data-encounter-field="名称" maxlength="60" value="${esc(遭遇草稿.名称)}" ${禁用}></label>
+      ${补录 ? `<label>对手名称 <input data-encounter-field="名称" maxlength="60" value="${esc(遭遇草稿.名称)}" ${禁用}></label>
         <label>类型 <select data-encounter-field="类型" ${禁用}>${补录选择('类型', ['人类','丧尸','异兽','其他'])}</select></label>
         <label>阶位 <input type="number" min="0" max="11" data-encounter-field="阶位" value="${esc(遭遇草稿.阶位)}" ${禁用}></label>
         <label>品级 <select data-encounter-field="品级" ${禁用}>${补录选择('品级', ['', 'F','E','D','C','B','A','S','SS','SSS','神阶'])}</select></label>
         <label>已知当前生命 <input type="number" min="1" data-encounter-field="当前生命" value="${esc(遭遇草稿.当前生命)}" ${禁用}></label>
         <label>已知招式 <select data-encounter-field="招式" ${禁用}>${补录选择('招式', ['', '抓击', '咬击'])}</select></label>
-        <button type="button" data-combat-action="补录" ${禁用}>补录对手</button>`
+        <button type="button" data-combat-action="补录" ${禁用}>直接生成对手</button>`
         : `<span class="sub">${单位.阶位} 阶 · ${esc(单位.品级)} · 生命 ${单位.能力池.生命}/${单位.能力池.生命上限}${当前.招式 ? ' · ' + esc(当前.招式) : ''}</span>
         <button type="button" data-combat-action="开战" ${禁用}>开战</button>`}
     </div>`;
@@ -99,6 +102,9 @@
     const { 战斗: 存档战斗, 队友 = [], 主角, 票据, 锁定, 动作, 可重写, 提示, 恢复次数 = { 已用: 0, 上限: 0 } } = 界面;
     const 强制终止 = 存档战斗?.结果 === '中断' && 存档战斗.最后动作 === '强制终止';
     const 战斗 = 强制终止 ? undefined : 存档战斗;
+    const 待发送 = 票据 && 存档战斗 && 存档战斗.结果 !== '交战中' && !存档战斗.战果已发送;
+    const 要处置 = 待发送 && 存档战斗.结果 === '胜利' && 存档战斗.遭遇编号;
+    if (处置战斗 !== 存档战斗?.编号) { 处置战斗 = 存档战斗?.编号; 战果处置 = ''; }
     const 续写失败 = 战斗 && 界面.续写失败;
     const 禁用 = 锁定 || 战斗提交中 ? 'disabled' : '';
     const 战报 = 战斗?.战报?.length ? `<details class="combat-log" open><summary>第 ${num(战斗.回合)} 回合战报</summary><ul>${战斗.战报.map(战报行).join('')}</ul></details>` : '';
@@ -125,6 +131,15 @@ return [战斗消耗(项.体力, 项.灵气), 比例, `招式命中 ${有符号(
           `<details class="combat-skill-group" data-open-key="技能组:${esc(系)}"><summary>${esc(系)}系 <small>${技能.length} 项</small></summary>${技能.map(项 =>
             按钮(项.键, 项.名称, 技能预览(项), 项.禁用原因)).join('')}</details>`).join('')}</details>
         <button type="button" data-combat-action="终止" ${禁用}>强制终止战斗</button>
+      </div>` : ''}
+      ${待发送 ? `<div class="combat-form">
+        <b>战斗${esc(存档战斗.结果)} · ${esc(存档战斗.对手.名称)} · ${num(存档战斗.回合)} 回合</b>
+        ${要处置 ? `<label>处置倒地对手 <select data-combat-field="处置" ${禁用}>
+          <option value="">请选择处置方式</option>
+          <option value="击杀" ${战果处置 === '击杀' ? 'selected' : ''}>击杀对手并搜刮</option>
+          <option value="保留" ${战果处置 === '保留' ? 'selected' : ''}>保留倒地状态</option>
+        </select></label>` : ''}
+        <button type="button" data-combat-action="发送" ${要处置 && !战果处置 || 战斗续写中 ? 'disabled' : 禁用}>发送战果到正文</button>
       </div>` : ''}
       ${票据 && 主角 && 战斗?.结果 !== '交战中' ? 对手表单(界面, 禁用) : ''}
       ${!票据 && !战斗 && !提示 ? '<div class="empty">请在最新回复的战斗页选择对手。</div>' : ''}
@@ -158,6 +173,7 @@ return [战斗消耗(项.体力, 项.灵气), 比例, `招式命中 ${有符号(
     容器.addEventListener('change', e => {
       if (e.target.dataset?.encounterField) 遭遇草稿[e.target.dataset.encounterField] = e.target.value;
       const 字段 = e.target.dataset?.combatField;
+      if (字段 === '处置') { 战果处置 = e.target.value; 刷新(); }
       if (字段 === '对手') {
         所选对手 = e.target.value;
         刷新();
@@ -169,6 +185,8 @@ return [战斗消耗(项.体力, 项.灵气), 比例, `招式命中 ${有符号(
       if (!按钮 || 按钮.disabled || !票据 || 战斗提交中) return;
       if (按钮.dataset.combatAction === '终止' && !window.confirm('确认强制终止战斗？已结算的损耗会保留。')) return;
       const { combatAction, combatKey } = 按钮.dataset;
+      if (combatAction === '手动') { 所选对手 = '补录'; 刷新(); return; }
+      正在识别 = combatAction === '生成';
       const 续写 = combatAction === '重写';
       if (续写 && 战斗续写中) return;
       if (续写) 战斗续写中 = true;
@@ -176,6 +194,14 @@ return [战斗消耗(项.体力, 项.灵气), 比例, `招式命中 ${有符号(
       战斗界面提示 = '';
       刷新();
       try {
+        if (combatAction === '发送') await 战斗服务.发送战果(票据, 战果处置);
+        if (combatAction === '生成') {
+          const { 新增, 复用, 失败 } = await 战斗服务.生成对手(票据);
+          所选对手 = 新增[0] ?? 复用[0] ?? 所选对手;
+          战斗界面提示 = 新增.length || 复用.length || 失败.length
+            ? ['新增 ' + 新增.length + ' 名，沿用 ' + 复用.length + ' 名。', ...失败].join(' ')
+            : '本条正文未发现可交战目标。';
+        }
         if (combatAction === '补录') {
           const { 阶位, 当前生命, 招式 } = 遭遇草稿;
           所选对手 = await 战斗服务.补录(票据, { ...遭遇草稿, 阶位: 阶位 === '' ? undefined : Number(阶位),
@@ -200,6 +226,7 @@ return [战斗消耗(项.体力, 项.灵气), 比例, `招式命中 ${有符号(
       } catch (error) {
         战斗界面提示 = typeof error?.message === 'string' ? error.message : '战斗操作失败。';
       } finally {
+        正在识别 = false;
         if (续写) 战斗续写中 = false;
         else 战斗提交中 = false;
         刷新();

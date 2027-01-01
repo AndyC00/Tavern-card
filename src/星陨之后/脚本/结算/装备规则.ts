@@ -48,8 +48,14 @@ function 背包可穿装备(s: 战斗资料, 键: string, 分类?: 装备分类)
 function 统一随身归属(s: 战斗资料) {
   const 主角 = 当前主角(s);
   if (!s.人物?.[主角]) return;
+  const 反馈 = s.记录?.遭遇反馈;
+  const 敌方 = new Set(Object.values<实际遭遇>(s.记录?.遭遇 ?? {}).filter(项 => 项.状态 !== '击杀').map(项 => 项.对手.人物键));
+  for (const 项 of Array.isArray(反馈) ? 反馈 : [反馈]) {
+    if (项?.操作 === '登记') 敌方.add(项.人物键 || 项.名称);
+  }
   const 已装 = new Set(Object.entries<战斗资料>(s.人物).flatMap(([名, 人]) => 读取装备槽(人, 名, s.物资?.库存 ?? {}).map(项 => 项.键)));
   for (const [键, 物] of Object.entries<装备库存项>(s.物资?.库存 ?? {})) {
+    if (物.归属 && 敌方.has(物.归属) && Object.hasOwn(s.人物, 物.归属)) continue;
     if (可用库存(物) && 随身位置(物.位置) && !是聚落库存(s, 键, 物) && !已装.has(键)) 物.归属 = 主角;
   }
 }

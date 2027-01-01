@@ -52,6 +52,11 @@ declare namespace Mvu {
  * 你也可以在酒馆页面按 f12, 在控制台中输入 `window.Mvu` 来查看当前 Mvu 变量框架所提供的接口
  */
 declare const Mvu: {
+  invokeExtraModelWithStrategy(options: {
+    task: string;
+    user_input: string;
+    validate_result: (result: string) => string | Promise<string>;
+  }): Promise<string | null>;
   events: {
     /** 新开聊天对变量初始化时触发的事件  */
     VARIABLE_INITIALIZED: 'mag_variable_initiailized';

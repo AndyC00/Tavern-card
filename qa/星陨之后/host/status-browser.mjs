@@ -263,6 +263,30 @@ await withBrowser(server, async (browser, origin) => {
           assert.ok(await frame.locator('.combat').evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'Combat overflow');
           await frame.locator('.combat').screenshot({ path: `qa-local/companion-dom/combat-${width}.png` });
         }
+        await frame.locator('[data-k="背包"]').click();
+        await frame.locator('#bar').evaluate(() => {
+          const 服务 = window.星陨之后_战斗;
+          const view = 服务.查看();
+          view.票据 = { 楼层: 2, 页: 0, 编号: view.战斗.编号, 回合: view.战斗.回合 };
+          view.战斗.结果 = '胜利';
+          view.战斗.遭遇编号 = '敌';
+          view.对手 = [];
+          服务.发送战果 = (_, 选择) => { window.处置选择 = 选择; };
+          服务.生成对手 = () => ({ 新增: [], 复用: [], 失败: [] });
+        });
+        await frame.locator('[data-k="战斗"]').click();
+        const send = frame.locator('[data-combat-action="发送"]');
+        assert.ok(await send.isDisabled());
+        await frame.locator('[data-combat-field="处置"]').selectOption('击杀');
+        await send.click();
+        assert.equal(await frame.locator('#bar').evaluate(() => window.处置选择), '击杀');
+        await frame.locator('[data-combat-action="生成"]').click();
+        await frame.getByText('本条正文未发现可交战目标').waitFor({ timeout: 4000 });
+        await frame.locator('[data-combat-action="手动"]').click();
+        await frame.locator('[data-encounter-field="名称"]').fill('临时敌人');
+        await page.setViewportSize({ width: 320, height: 900 });
+        assert.ok(await frame.locator('.combat').evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'Encounter overflow');
+        await page.setViewportSize({ width: 900, height: 900 });
       }
       await frame.locator('#bar').evaluate((el, team) => {
         window.星陨之后_战斗 = { 同伴: () => team };

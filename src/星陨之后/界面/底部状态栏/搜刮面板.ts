@@ -163,7 +163,7 @@ function 当前搜刮面板内容() {
     </form>`;
   }).join('');
   const 来源 = 搜刮.点.map(源 => `
-    <section class="loot-source"><header class="loot-source-head"><h3>${esc(源.名称)}</h3>${源.风险 ? `<span class="loot-risk">风险 · ${esc(源.风险)}</span>` : ''}</header>
+    <section class="loot-source"><header class="loot-source-head"><h3>${源.编号 === 搜刮.本战 ? '本战战利品 · ' : ''}${esc(源.名称)}</h3>${源.风险 ? `<span class="loot-risk">风险 · ${esc(源.风险)}</span>` : ''}</header>
     ${源.物品.map(物 => `<div class="loot-item">
       ${搜刮图标(物.分类)}
       <div class="loot-name"><b>${esc(物.名称 || 物.键)}</b>${搜刮分类控件(源.编号, 物, 搜刮.分类中 && 物.分类状态 === '待选' ? ' disabled' : 禁用)}${搜刮晶核表单(源.编号, 物, 禁用)}</div>

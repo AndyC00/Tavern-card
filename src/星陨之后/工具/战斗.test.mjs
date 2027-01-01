@@ -779,11 +779,9 @@ test('精神目录动作经真实服务按双方有效精神结算，重复预�
   assert.equal(末层().物资.库存.戒.耐久, 9);
 });
 
-test('手动补录必须有现场正文，继续同一遭遇沿用损耗和附带效果', async () => {
+test('手动补录无需现场正文，继续同一遭遇沿用损耗和附带效果', async () => {
   const env = 模拟(), { battle } = env;
   const 资料 = { 名称: '水边丧尸', 类型: '丧尸', 阶位: 2, 品级: 'D', 当前生命: 65, 招式: '咬击' };
-  await assert.rejects(battle.补录实际遭遇(env.票据(), 资料), /正文里没有/);
-  env.最后().message = '一只受伤的水边丧尸扑了出来。';
   const 键 = await battle.补录实际遭遇(env.票据(), 资料);
   const 编号 = 键.slice('遭遇:'.length);
   assert.equal(env.末层().战斗, undefined);
@@ -1804,6 +1802,8 @@ test('战斗下拉菜单仅列实际遭遇和补录，强制终止后可再次�
   assert.match(对手选项(), /value="补录" selected/);
   改('input', 'encounterField', '名称', '对练者');
   改('change', 'encounterField', '类型', '人类');
+  改('input', 'encounterField', '阶位', '2');
+  改('change', 'encounterField', '品级', 'D');
   await 点('补录');
   const 遭遇键 = 对手选项().match(/value="(遭遇:[^"]+)" selected/)[1];
   assert.match(对手选项(), /对练者 · 实际遭遇/);

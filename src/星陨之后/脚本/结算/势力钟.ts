@@ -24,7 +24,7 @@ function 势力结果证据(势力: typeof 势力_表[number], 反馈: 状态提
   if (!输入 || /[？?]|能否|是否|要不要|想问|想了解|有可能|^(?:如果|假如|听说|问|查|看看|打听|等|继续|跳过|快进|暂不|先不|拒绝前往)/.test(输入) ||
     !/赴约|应约|赴会|去见|前往|会面|谈判|接触|联络|答应|接受|同意|拒绝|结盟|合作|开战|讨伐|反击|伏击|彻查|提交|交换|交涉|拜访|突袭|攻打|潜入|我去|我们去|挑战/.test(输入)) return;
   if (!指向(输入) && !(事件 && 上文?.role === 'assistant' && !上文.is_hidden && 指向(上文.message.replace(变量块, '')))) return;
-  const 楼层 = getLastMessageId(), 楼 = getChatMessages(楼层, { include_swipes: true })[0];
+  const 楼层 = getLastMessageId(), 楼 = 读当前消息页(楼层);
   const 证据 = typeof 反馈.证据 === 'string' ? 反馈.证据.trim() : '';
   if (!证据 || 楼?.role !== 'assistant' || 楼.is_hidden || 楼层 <= 玩家.message_id || !指向(证据) ||
     !楼.message.replace(变量块, '').includes(证据) ||

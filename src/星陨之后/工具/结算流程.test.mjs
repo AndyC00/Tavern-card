@@ -498,7 +498,9 @@ function 环境(初 = 初值(), 自动分类 = true) {
   };
   const 读消息 = (索引, 筛选) => {
     const 消息 = typeof 索引 === 'string' ? 楼.slice(0, Number(索引.split('-').at(-1)) + 1) : [楼.at(索引)].filter(Boolean);
-    return 筛选?.role ? 消息.filter(项 => 项.role === 筛选.role) : 消息;
+    const 结果 = 筛选?.role ? 消息.filter(项 => 项.role === 筛选.role) : 消息;
+    return 筛选?.include_swipes ? 结果.map(({ message_id, role, is_hidden, swipe_id, swipes }) =>
+      ({ message_id, role, is_hidden, swipe_id, swipes })) : 结果;
   };
   const 读变量 = ({ type, message_id }) => type === 'message' ? structuredClone(楼.at(message_id)?.data ?? {}) : {};
   const 写变量 = (数据, { message_id }) => { 楼.at(message_id).data = structuredClone(数据); };
@@ -551,7 +553,7 @@ function 环境(初 = 初值(), 自动分类 = true) {
     };
     记分类(变更);
     const 原 = 末状态();
-    新楼('user', 输入);
+    if (楼.at(-1).role !== 'user') 新楼('user', 输入);
     const id = 新楼('assistant', 正文);
     const 前 = { stat_data: 原 }, 当前 = structuredClone(前);
     const 命令 = Object.entries(变更).map(([路径, 值]) => ({ type: 'set', args: [路径, JSON.stringify(值)] }));
@@ -4849,4 +4851,118 @@ test('AI基地漏交一次失败，后续不再受理且工程册仍可手动初
   assert.match(后.记录.结算.报告, /未登记/);
   const 服务 = 环.服务.get('星陨之后_建筑');
   assert.equal(服务.查看(后, 环.楼.length - 1).开局.可初始化, true);
+});
+
+test('MVU 批量识别只写本页遭遇，同名合并，手动同名独立，过期响应失效', async () => {
+  const 环 = 环境(初值({ 天数: 90 }));
+  await 环.就绪;
+  const 服务 = 环.服务.get('星陨之后_战斗');
+  const 票据 = () => 服务.查看(环.末状态(), 0).票据;
+  const 证据 = '黑犬和三只丧尸扑来';
+  环.楼[0].message = 证据 + '<UpdateVariable>不可见</UpdateVariable>';
+  const 项 = { 操作: '登记', 名称: '黑犬', 类型: '异兽', 阶位: 1, 品级: 'F', 证据 };
+  const 回复 = JSON.stringify([{ op: 'add', path: '/记录/遭遇反馈', value: [项, 项, { ...项, 名称: '丧尸', 类型: '丧尸' }, { ...项, 名称: '虚构' }] }]);
+  环.ctx.Mvu.invokeExtraModelWithStrategy = async ({ user_input, validate_result }) => {
+    assert.equal(JSON.parse(user_input).正文, 证据);
+    return validate_result('<UpdateVariable><JSONPatch>' + 回复 + '</JSONPatch></UpdateVariable>');
+  };
+  const 结果 = await 服务.生成对手(票据());
+  assert.equal(结果.新增.length, 2);
+  assert.equal(结果.失败.length, 1);
+  assert.equal((await 服务.生成对手(票据())).复用.length, 2);
+  await 服务.补录(票据(), 项);
+  assert.equal(Object.keys(环.末状态().记录.遭遇).length, 3);
+  环.ctx.Mvu.invokeExtraModelWithStrategy = async () => { 环.楼[0].swipe_id++; return '[]'; };
+  await assert.rejects(服务.生成对手(票据()), /变化/);
+});
+
+test('击杀战果落玩家楼，正文追加仅一次，原装备耐久随搜刮保留', async () => {
+  const 初 = 初值({ 天数: 90 });
+  初.人物.劫匪 = { ...structuredClone(初.人物.陆知行), 状态: '外出', 位置: '甲地', 装备: { 武器: '刀' } };
+  初.物资.库存.刀 = { 名称: '短刀', 分类: '武器', 归属: '劫匪', 位置: '已装备', 数量: 1, 单位: '把', 重量: 1, 耐久: 37 };
+  初.物资.库存.罐头 = { 名称: '罐头', 分类: '食物', 归属: '劫匪', 位置: '随身', 数量: 2, 单位: '罐', 重量: 0.2 };
+  const 环 = 环境(初);
+  const 证据 = '劫匪和黑犬扑来';
+  const 项 = { 操作: '登记', 名称: '劫匪', 类型: '人类', 证据 };
+  await 环.更新('看看', { '/记录/遭遇反馈': [项, { ...项, 名称: '黑犬', 类型: '异兽', 阶位: 1, 品级: 'D' }] }, 证据);
+  const s = 环.楼.at(-1).data.stat_data;
+  assert.equal(Object.keys(s.记录.遭遇).length, 2);
+  const [编号, 敌] = Object.entries(s.记录.遭遇)[0];
+  assert.equal(敌.对手.人物键, '劫匪');
+  敌.状态 = '倒地';
+  敌.对手.能力池.生命 = s.人物.劫匪.能力池.生命 = 0;
+  s.战斗 = { 编号: '胜利1', 回合: 1, 主角: '陆知行', 结果: '胜利', 遭遇编号: 编号, 对手: 敌.对手, 战报: [] };
+  const 服务 = 环.服务.get('星陨之后_战斗'), 票据 = 服务.查看(s, 2).票据;
+  let 次数 = 0;
+  环.ctx.triggerSlash = async () => { 次数++; };
+  await assert.rejects(服务.发送战果(票据, ''), /处置/);
+  await 服务.发送战果(票据, '击杀');
+  assert.equal(次数, 1);
+  assert.equal(环.楼.at(-1).role, 'user');
+  await assert.rejects(服务.发送战果(票据, '击杀'), /变化/);
+  const 数据 = 环.末状态();
+  assert.equal(数据.人物.劫匪.状态, '阵亡');
+  assert.equal(数据.物资.库存.刀, undefined);
+  await 环.更新(环.楼.at(-1).message, { '/记录/搜刮反馈': { 操作: '查看', 清单: [
+    { 名称: '短刀', 分类: '武器' }, { 名称: '绷带', 分类: '药品' }, { 名称: '假货' }] } }, '从劫匪身上搜出短刀和绷带。');
+  const 搜刮 = 环.服务.get('星陨之后_搜刮');
+  const 视图 = 搜刮.查看(环.末状态(), 4);
+  assert.equal(视图.点[0].物品.length, 3);
+  assert.equal(数据.物资.库存.罐头, undefined);
+  assert.equal(视图.本战, '掉落-' + 编号);
+  await 搜刮.执行(视图.票据, 视图.指纹);
+  assert.equal(环.末状态().物资.库存.刀.耐久, 37);
+  assert.equal(环.末状态().物资.库存.罐头.数量, 2);
+});
+
+test('从真实战斗结果楼发送战果，击杀与保留分流，不重复结算或补时', async () => {
+  for (const 处置 of ['击杀', '保留', '']) {
+    const 初 = 初值({ 天数: 90 });
+    初.人物.陆知行.实力.阶位 = 4;
+    const 环 = 环境(初);
+    await 环.就绪;
+    const 服务 = 环.服务.get('星陨之后_战斗');
+    const 票据 = () => 服务.查看(环.末状态(), 环.楼.length - 1).票据;
+    环.ctx.Math = Object.assign(Object.create(Math), { random: () => 0.99 });
+    const 键 = await 服务.补录(票据(), { 名称: '变异狼', 类型: '异兽', 阶位: 1, 品级: 'D', 当前生命: 1 });
+    await 服务.开始(票据(), 键);
+    if (!处置) await 服务.终止(票据());
+    else {
+      await 服务.行动(票据(), '攻击');
+      assert.equal(环.末状态().战斗.结果, '胜利');
+    }
+    const 时间 = 环.末状态().世界.时间;
+    await 服务.发送战果(票据(), 处置);
+    const 玩家 = 环.楼.at(-1);
+    const 后 = await 环.更新(玩家.message, { '/记录/搜刮反馈': { 操作: '查看', 清单: [{ 名称: '一阶晶核' }, { 名称: '狼皮' }] } }, '发现一阶晶核和狼皮。');
+    assert.equal(后.世界.时间, 时间);
+    assert.equal(后.战斗.战果已发送, true);
+    assert.equal(后.记录.遭遇[键.slice(3)].状态, 处置 === '击杀' ? '击杀' : 处置 === '保留' ? '倒地' : '遭遇');
+    const 来源 = Object.values(后.记录.搜刮点 ?? {});
+    if (处置 === '击杀') assert.deepEqual(Array.from(来源[0].物品, 项 => 项.名称), ['1阶晶核', '1阶异兽材料', '狼皮']);
+    else assert.equal(来源.length, 0);
+    await assert.rejects(服务.发送战果(票据(), 处置), /没有待发送/);
+  }
+});
+
+test('撤退和败北可发送战果，AI 不得自行制造掉落或重复扣血', async () => {
+  for (const 结果 of ['撤退', '败北']) {
+    const 初 = 初值({ 天数: 90 });
+    const 环 = 环境(初);
+    await 环.就绪;
+    const 服务 = 环.服务.get('星陨之后_战斗');
+    const 票据 = () => 服务.查看(环.末状态(), 环.楼.length - 1).票据;
+    const 键 = await 服务.补录(票据(), { 名称: '劫匪', 类型: '人类', 阶位: 2, 品级: 'D' });
+    await 服务.开始(票据(), 键);
+    const 状态 = 环.楼.at(-1).data.stat_data;
+    状态.战斗.结果 = 结果;
+    const 生命 = 状态.人物.陆知行.能力池.生命 = 结果 === '败北' ? 0 : 35;
+    await assert.rejects(服务.发送战果(票据(), '击杀'), /不能处置/);
+    await 服务.发送战果(票据(), '');
+    const 后 = await 环.更新(环.楼.at(-1).message, { '/人物/陆知行/能力池/生命': 1,
+      '/记录/搜刮反馈': { 操作: '查看', 清单: [{ 名称: '猎刀', 数量: 1 }] } }, '发现猎刀。');
+    assert.equal(后.记录.搜刮点, undefined);
+    assert.equal(后.人物.陆知行.能力池.生命, 生命);
+    assert.equal(后.战斗.结果, 结果);
+  }
 });

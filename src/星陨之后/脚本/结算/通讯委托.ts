@@ -53,7 +53,7 @@ function 委托操作原因(s: 状态提示记录, 项: 状态提示记录 | und
   if (!委托发布方可达(s, 项, 动作 === '交付' && Boolean(项.交付物资?.length))) return '无法联系委托发布者，或需要返回现场交付物资。';
   if (动作 === '交付') {
     const 证据 = 项.完成证据;
-    const 楼 = 证据 && getChatMessages(证据.楼层, { include_swipes: true })[0];
+    const 楼 = 证据 && 读当前消息页(证据.楼层);
     if (!楼 || 楼.role !== 'assistant' || 楼.is_hidden || (楼.swipe_id ?? 0) !== 证据.页 ||
       !楼.message.replace(变量块, '').includes(证据.原句)) return '原完成证据尚未确认或分支已变化。';
     if (项.报酬 && !/^(无|无报酬)$/.test(项.报酬) && !Array.isArray(项.报酬物资) && !项.报酬贡献点) return '报酬仍是文字说明，请先确认实际付款条款。';
@@ -110,7 +110,7 @@ function 结算通讯委托(s: 状态提示记录, 前: 状态提示记录 | nul
   if (反馈.操作 === '完成') {
     if (项.状态 !== '进行中' || !反馈.证据?.trim() ||
       /传闻|尚未|拟将|可能|没能|计划/.test(反馈.证据) || !/完成|收齐|送到|带回|核实|确认|交齐/.test(反馈.证据)) return;
-    const 楼层 = getLastMessageId(), 消息 = getChatMessages(楼层, { include_swipes: true })[0];
+    const 楼层 = getLastMessageId(), 消息 = 读当前消息页(楼层);
     if (消息?.role !== 'assistant' || !消息.message.replace(变量块, '').includes(反馈.证据)) return;
     项.完成证据 = { 楼层, 页: 消息.swipe_id ?? 0, 原句: 反馈.证据 };
     项.状态 = '待交付';

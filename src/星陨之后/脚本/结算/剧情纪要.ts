@@ -7,7 +7,7 @@ const 纪要对照表达 = /冲突|矛盾|谁说的|分别是谁|结合|对照|�
 
 function 纪要源有效(源: 纪要来源, 上限: number) {
   if (!Number.isSafeInteger(源.楼层) || 源.楼层 < 0 || 源.楼层 > 上限) return false;
-  const 楼 = getChatMessages(源.楼层, { include_swipes: true })[0];
+  const 楼 = 读当前消息页(源.楼层);
   if (楼?.role !== 'assistant' || 楼.is_hidden || (楼.swipe_id ?? 0) !== 源.页) return false;
   const 正文 = 楼.message.replace(变量块, '');
   return 源.证据 ? 正文.includes(源.证据) : 源.正文指纹 !== undefined && 源.正文指纹 === 报价正文摘要(楼.message);
@@ -23,7 +23,7 @@ function 归档本轮纪要(s: 状态提示记录, 前: 状态提示记录 | nul
   记.外置纪要关联 = clone(前.记录?.外置纪要关联 ?? {});
   const 楼层 = getLastMessageId();
   if (楼层 <= 0) return;
-  const 消息 = getChatMessages(楼层, { include_swipes: true })[0];
+  const 消息 = 读当前消息页(楼层);
   if (消息?.role !== 'assistant' || 消息.is_hidden || 消息.extra?.[战斗记录键] || 消息.extra?.[修炼楼层键]) return;
   const 页 = 消息.swipe_id ?? 0;
   const 日 = num(s.世界?.天数, 0);
@@ -105,7 +105,7 @@ function 挂纪要服务() {
         const 片段 = 证据.trim();
         if (纪要.length !== 1 || 片段.length < 6 || ![纪要[0].原文, 纪要[0].摘要].some(文 => 文.includes(片段))) throw Error('请填写纪要与原楼层中一致的原句，至少六个字符。');
         if (!Number.isSafeInteger(楼层) || 楼层 < 0 || 楼层 > 票据.楼层) throw Error('请填写当前分支中的来源楼层。');
-        const 页 = getChatMessages(楼层, { include_swipes: true })[0]?.swipe_id ?? 0;
+        const 页 = 读当前消息页(楼层)?.swipe_id ?? 0;
         if (!纪要源有效({ 楼层, 页, 证据: 片段 }, 票据.楼层)) throw Error('当前备选的正文找不到这段原句。');
         const 新 = clone(s);
         ensure(新, ['记录', '外置纪要关联'])[编号] = { 指纹: 纪要[0].指纹, 聊天: 票据.聊天, 楼层, 页, 证据: 片段 };
