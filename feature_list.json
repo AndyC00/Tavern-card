@@ -3,6 +3,52 @@
   "project": "星陨之后",
   "features": [
     {
+      "id": "CARD-COMBAT-UI",
+      "name": "原楼战斗与技能卡",
+      "description": "战斗过程仅在战斗页展示，按系预览并确认施放觉醒技能",
+      "status": "awaiting_manual",
+      "scope": [
+        "src/星陨之后",
+        "qa/星陨之后",
+        "DECISIONS.md",
+        "feature_list.json",
+        "PROGRESS.md",
+        "session-handoff.md"
+      ],
+      "dependencies": [],
+      "acceptance": [
+        "开战、行动和终止不增加或改写正文，战斗页可回看本场战报。",
+        "仅点击发送战果后向正文发送最终摘要。",
+        "技能平铺，按系筛选，点卡可见效果、消耗与禁用原因，点击施放才行动。"
+      ],
+      "required_gates": [
+        "local",
+        "browser",
+        "host"
+      ],
+      "evidence": [
+        {
+          "gate": "local",
+          "command": "pnpm.cmd check",
+          "result": "PASS",
+          "record": "qa/星陨之后/同行战斗.md"
+        },
+        {
+          "gate": "browser",
+          "command": "node qa/星陨之后/host/status-browser.mjs；node qa/星陨之后/host/resource-browser.mjs",
+          "result": "PASS",
+          "record": "qa/星陨之后/同行战斗.md"
+        },
+        {
+          "gate": "host",
+          "command": "专用 TauriTavern 档核对原楼战斗、技能卡和战果",
+          "result": "NOT_RUN",
+          "record": "qa/星陨之后/同行战斗.md"
+        }
+      ],
+      "next_step": "在专用 TauriTavern 档按 D-062 验收本场回看、施放和战果。"
+    },
+    {
       "id": "CARD-WORKSHOP-REPAIR",
       "name": "工匠坊耐久修复",
       "description": "统一装备维修与可用建材核算",

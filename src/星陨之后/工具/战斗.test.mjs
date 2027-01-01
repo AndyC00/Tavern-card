@@ -854,7 +854,7 @@ assert.equal(界面.动作.some(项 => 项.键 === '觉醒技能:fire.burst'), f
   assert.ok(后.人物.对练者.能力池.生命 < 100);
   assert.equal(后.人物.陆知行.实力.技能, undefined);
   assert.equal(后.战斗.回合, 1);
-  assert.match(最后().message, /火球/);
+  assert.doesNotMatch(最后().message, /火球/);
   assert.ok(后.战斗.战报.some(步 => 步.行动者 === '对手' && 步.行动 === '火球'));
   assert.equal(后.战斗.战报.some(步 => 步.行动 === '火矢'), false);
   assert.equal(模拟状态.请求.length, 0);
@@ -1166,7 +1166,7 @@ test('无人物键的敌人不借人类觉醒目录，也不采信自定招式',
   assert.equal(对手行动.行动, '乱击');
   assert.equal(后.战斗.战报.some(步 => 步.行动者 === '对手' && 步.行动 === '火球'), false);
   assert.equal(后.战斗.战报.some(步 => 步.行动 === '自定杀招'), false);
-  assert.match(最后().message, /乱击/);
+  assert.doesNotMatch(最后().message, /乱击/);
 });
 
 test('四套敌种固定技能各自声明攻防且不使用灵气或人类技能编号', () => {
@@ -1660,7 +1660,7 @@ test('对手连续防守两回合后改出攻击，也不能靠恢复绕过每�
   assert.equal(恢复结果.战报.at(-1).行动, '试攻');
 });
 
-test('通过服务开战、保存战果并复用一次短请求', async () => {
+test('通过服务原地开战与施法，不发送消息或请求模型', async () => {
   const { battle, 末层, 票据, 最后, 模拟状态, 聊天 } = 模拟();
   // 旧聊天变量不能作为招式来源；兼容只读取快照内已经存在的配置。
   模拟状态.现有聊天['星陨之后·战斗技能'] = { 陆知行: { 种植: { 类型: '攻击', 体力: 1, 灵气: 1 } } };
@@ -1690,27 +1690,11 @@ test('通过服务开战、保存战果并复用一次短请求', async () => {
   assert.equal(末层().人物.陆知行.能力池.灵气值, 余灵);
   assert.ok(末层().人物.对练者.能力池.生命 < 100 - 伤害);
   assert.ok(末层().战斗.状态.对手.灼烧.层 > 0);
-  assert.equal(聊天.at(-2).data.stat_data.战斗.回合, 1);
+  assert.equal(聊天.length, 1);
+  assert.equal(最后().message, '渡口。');
   assert.equal(模拟状态.请求.length, 0);
-  assert.equal(最后().extra.xingyun_combat.续写失败, false);
-  await battle.重写战斗正文(票据());
-  assert.equal(最后().extra.xingyun_combat.续写失败, true);
-  assert.match(最后().message, new RegExp(`生命-${伤害}`));
   assert.equal(模拟状态.随机次数, 2);
-  assert.equal(模拟状态.请求.length, 1);
-  const [请求] = 模拟状态.请求;
-  assert.equal(请求.max_chat_history, 0);
-  assert.equal(请求.ordered_prompts.length, 2);
-  assert.match(请求.user_input, /陆远山.*火球/);
-  assert.doesNotMatch(请求.user_input, /骰点|修正|骰 70/);
-  assert.notEqual(battle.查看战斗(末层(), 0).票据, 票据());
   await assert.rejects(battle.执行战斗回合(未提交, '攻击'), /已变化/);
-  模拟状态.回答 = async () => '<think>内部分析</think>对练者踉跄了一步。<UpdateVariable>忽略</UpdateVariable>';
-  await battle.重写战斗正文(票据());
-  assert.match(最后().message, /^对练者踉跄了一步。/);
-  assert.equal(最后().extra.xingyun_combat.续写失败, false);
-  assert.equal(模拟状态.请求.length, 2);
-  assert.equal(模拟状态.随机次数, 2);
   assert.equal(末层().人物.陆知行.能力池.灵气值, 余灵);
   const 模型状态 = structuredClone(末层());
   模型状态.人物.陆知行.能力池.灵气值 = 99;
@@ -1731,7 +1715,8 @@ test('自定义名称开战，临时对手沿用战斗流程', async () => {
   assert.equal(末层().战斗.对手.名称, 名称);
   assert.equal(末层().战斗.对手.人物键, '');
   assert.equal(末层().战斗.对手.阶位, 末层().人物.陆知行.实力.阶位);
-  assert.match(最后().message, /陆知行的幻影 &lt;假面&gt;/);
+  assert.equal(最后().message, '渡口。');
+  assert.match(battle.战斗正文事实(末层(), 末层().战斗, battle.转义战斗名称).敌名, /&lt;假面/);
 
   const 对手生命 = 末层().战斗.对手.能力池.生命;
   await battle.执行战斗回合(票据(), '攻击');
@@ -1739,11 +1724,11 @@ test('自定义名称开战，临时对手沿用战斗流程', async () => {
   assert.ok(末层().战斗.对手.能力池.生命 < 对手生命);
   assert.deepEqual(Object.keys(末层().人物), 人物名单);
   assert.equal(模拟状态.请求.length, 0);
-  await battle.重写战斗正文(票据());
-  assert.ok(模拟状态.请求[0].user_input.includes(名称));
+  assert.equal(聊天.length, 1);
+  assert.equal(最后().message, '渡口。');
 });
 
-test('逃脱本地结算并可主动续写，强制终止保留战报', async () => {
+test('逃脱本地结算且不续写，强制终止保留战报', async () => {
   const { battle, 票据, 末层, 模拟状态 } = 模拟();
   battle.挂战斗服务();
   const 服务 = 模拟状态.选自.get('星陨之后_战斗');
@@ -1751,9 +1736,7 @@ test('逃脱本地结算并可主动续写，强制终止保留战报', async ()
   await 服务.行动(票据(), '撤退');
   assert.equal(末层().战斗.结果, '撤退');
   assert.equal(模拟状态.请求.length, 0);
-  await 服务.重写(票据());
-  assert.equal(模拟状态.请求.length, 1);
-  assert.match(模拟状态.请求[0].user_input, /尝试逃脱，已经成功/);
+  assert.equal('重写' in 服务, false);
   await 服务.开始(票据(), '人物:对练者');
   await 服务.行动(票据(), '攻击');
   const 既有战报 = structuredClone(末层().战斗.战报);
@@ -1764,7 +1747,7 @@ test('逃脱本地结算并可主动续写，强制终止保留战报', async ()
   assert.deepEqual(末层().战斗.战报, 既有战报);
   assert.deepEqual(末层().人物, 人物);
   assert.equal(模拟状态.随机次数, 骰数);
-  assert.equal(模拟状态.请求.length, 1);
+  assert.equal(模拟状态.请求.length, 0);
 });
 
 test('战斗下拉菜单仅列实际遭遇和补录，强制终止后可再次开战', async () => {
@@ -1813,7 +1796,8 @@ test('战斗下拉菜单仅列实际遭遇和补录，强制终止后可再次�
   assert.match(html, /回合战报/);
   await 点('终止');
   assert.match(html, /选择对手/);
-  assert.doesNotMatch(html, /回合战报|data-combat-action="重写"/);
+  assert.match(html, /回合战报/);
+  assert.doesNotMatch(html, /data-combat-action="重写"/);
   改('change', 'combatField', '对手', 遭遇键);
   await 点('开战');
   assert.equal(末层().战斗.对手.名称, '对练者');
@@ -1971,50 +1955,36 @@ test('冲击前的零威胁和植物人不出现在对手列表，转场会结�
   assert.equal(后.战斗.结果, '中断');
 });
 
-test('MVU 处理新助手楼时，开战底栏首次渲染就能读取第 0 回合', async () => {
+test('开战原楼读取第 0 回合，多回合可从快照回看，换聊天或换页拒绝旧操作', async () => {
   const { battle, 聊天, 票据, 末层, 最后, 模拟状态 } = 模拟();
-  const 待写回 = [];
-  模拟状态.处理新助手楼 = (本楼, 上楼) => {
-    if (本楼.message.length < 5) return;
-    const 继承 = structuredClone(上楼.data);
-    待写回.push(() => { 本楼.data = 继承; });
-  };
-
   await battle.开始战斗(票据(), '预设:丧尸');
-  待写回.forEach(写回 => 写回());
-  assert.equal(聊天.length, 2);
-  assert.match(最后().message, /^与丧尸的战斗开始。\s+<StatusPlaceHolderImpl\/>$/);
-  assert.equal(最后().data.stat_data.战斗.编号, 最后().extra.xingyun_combat.编号);
-  assert.equal(模拟状态.渲染.length, 1);
-  assert.equal(模拟状态.渲染[0].data.stat_data.战斗.回合, 0);
-  const 界面 = battle.查看战斗(末层(), 1);
-  assert.equal(界面.战斗.结果, '交战中');
+  const 界面 = battle.查看战斗(末层(), 0);
+  assert.equal(界面.战斗.回合, 0);
   assert.ok(界面.动作.some(动作 => 动作.键 === '攻击'));
-  assert.equal(模拟状态.请求.length, 0);
-});
-
-test('生成跨聊天或切换消息页时，正文不得写到另一条消息', async () => {
-  const { battle, 末层, 票据, 最后, 模拟状态, 事件 } = 模拟();
-  battle.挂战斗服务();
-  assert.ok(模拟状态.选自.has('星陨之后_战斗'));
-  await battle.开始战斗(票据(), '预设:丧尸');
-  模拟状态.回答 = async () => {
-    事件.get('changed')();
-    return '旧聊天的正文。';
-  };
+  const 旧票 = 票据();
+  最后().page = 1;
+  await assert.rejects(battle.执行战斗回合(旧票, '攻击'), /变化/);
+  最后().page = 0;
+  模拟状态.聊天名 = '另一个';
+  await assert.rejects(battle.执行战斗回合(旧票, '攻击'), /变化/);
+  模拟状态.聊天名 = 'a';
+  await battle.执行战斗回合(票据(), '防御');
+  const 第一轮 = Schema.parse(末层()).战斗.战报;
   await battle.执行战斗回合(票据(), '攻击');
-  assert.doesNotMatch(最后().message, /旧聊天的正文/);
-  assert.equal(末层().战斗.回合, 1);
-  模拟状态.回答 = async () => { 最后().page = 1; return '旧消息页。'; };
-  await battle.重写战斗正文(票据());
-  assert.doesNotMatch(最后().message, /旧消息页/);
+  const 重开 = Schema.parse(末层()).战斗;
+  assert.equal(重开.回合, 2);
+  assert.deepEqual(重开.历史战报[0].战报, 第一轮);
+  assert.equal(聊天.length, 1);
+  assert.equal(最后().message, '渡口。');
+  assert.equal(模拟状态.渲染.length, 0);
+  assert.equal(模拟状态.请求.length, 0);
 });
 
 function 物品(名称, 分类, 归属, 额外 = {}) {
   return { 名称, 分类, 归属, 阶位: 2, 品质: '绿', 数量: 1, 耐久: 100, 位置: '随身', ...额外 };
 }
 
-test('双方装备影响战果，耐久保存在操作楼且重写正文不会再扣', async () => {
+test('双方装备影响战果，耐久保存在原楼且查看战报不会再扣', async () => {
   const { battle, 末层, 票据, 聊天, 模拟状态 } = 模拟();
   const s = 末层();
   s.人物.陆知行.装备.武器 = '剑';
@@ -2035,16 +2005,14 @@ test('双方装备影响战果，耐久保存在操作楼且重写正文不会�
   assert.equal(带装备.物资.库存[单件键].位置, '已装备');
   assert.equal(带装备.物资.库存[单件键].耐久, 0);
   assert.equal(带装备.物资.库存.甲.耐久, 0);
-  assert.equal(聊天.at(-2).data.stat_data.物资.库存[单件键].耐久, 0);
-  assert.equal(聊天.at(-1).data.stat_data, undefined);
-  assert.equal(聊天.at(-1).data.xingyun_snapshot_ref.楼层, 聊天.length - 2);
+  assert.equal(聊天.length, 1);
+  assert.equal(聊天[0].data.stat_data.物资.库存[单件键].耐久, 0);
   assert.equal(带装备.战斗.战报[0].伤害, 25);
   assert.deepEqual(Schema.parse(带装备).战斗.战报[0].装备.map(项 => [项.槽位, 项.加成, 项.耐久后]), [
     ['武器', 17, 0], ['防具', 12, 0],
   ]);
   assert.equal(模拟状态.请求.length, 0);
-  await battle.重写战斗正文(票据());
-  assert.match(模拟状态.请求[0].user_input, /长剑发挥了效果后损坏.*鳞甲发挥了效果后损坏/);
+  assert.match(battle.战斗正文事实(末层(), 末层().战斗).动作, /长剑发挥了效果后损坏.*鳞甲发挥了效果后损坏/);
   assert.deepEqual(末层().物资.库存, 带装备.物资.库存);
   assert.equal(模拟状态.随机次数, 2);
   await battle.执行战斗回合(票据(), '攻击');

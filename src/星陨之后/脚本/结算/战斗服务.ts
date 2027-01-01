@@ -152,15 +152,12 @@ function 查看战斗(s: 战斗资料, 楼层: number) {
         };
       })
     : [];
-  const 记录 = 票据 && getChatMessages(楼层)[0]?.extra?.[战斗记录键];
   return {
     战斗, 主角, 票据, 锁定, 动作,
     队友: 战斗?.结果 === '交战中' ? 读取参战队友(s, 战斗.对手.人物键).map(友 => ({
       ...友, 武器: 读取装备槽(s.人物[友.人物键], 友.人物键, s.物资?.库存 ?? {}).find(项 => 项.槽位 === '武器')?.物.名称 ?? '徒手',
     })) : 战斗?.队友 ?? [],
     恢复次数: { 已用: 战斗?.状态?.已恢复 ?? 0, 上限: 战斗恢复上限(主角.阶位) },
-    可重写: Boolean(战斗?.回合 && 记录?.编号 === 战斗.编号 && 记录?.回合 === 战斗.回合),
-    续写失败: Boolean(记录?.续写失败),
     开战禁用: 缺项 || 战斗受限(人),
     对手: 票据 && 战斗?.结果 !== '交战中' && !战斗受限(人) ? 可选对手(s) : [],
   };
@@ -233,20 +230,9 @@ async function 执行结果续写<T>(票据: Pick<战斗票据, '聊天' | '楼�
 
 type BattleMvuData = ReturnType<typeof Mvu.getMvuData>;
 
-function 战斗记录(战斗: 战斗状态, 续写失败 = false) {
-  return { [战斗记录键]: { 编号: 战斗.编号, 回合: 战斗.回合, 续写失败 } };
-}
-
 function 同一场地(票据: 战斗票据, 版本: number) {
   聊天写入中();
   return 战斗聊天版本 === 版本 && SillyTavern.getCurrentChatId() === 票据.聊天;
-}
-
-function 校验战斗落点(票据: 战斗票据, 版本: number, 楼层: number, 战斗: 战斗状态) {
-  if (!同一场地(票据, 版本) || getLastMessageId() !== 楼层) return false;
-  const 消息 = 读当前消息页(楼层);
-  const 记录 = 消息?.extra?.[战斗记录键];
-  return 消息?.role === 'assistant' && 记录?.编号 === 战斗.编号 && 记录?.回合 === 战斗.回合;
 }
 
 function 落战斗能力池(s: 战斗资料, 单位: 战斗单位) {
@@ -307,44 +293,8 @@ function 战斗正文事实(s: 战斗资料, 战斗: 战斗状态, 格式化 = (
   return { 主名, 敌名, 动作, 结尾 };
 }
 
-async function 续写战斗(票据: 战斗票据, 版本: number, 楼层: number, s: 战斗资料, 战斗: 战斗状态) {
-  if (!校验战斗落点(票据, 版本, 楼层, 战斗)) return;
-  const 原回复 = 读当前消息页(楼层);
-  const 事实 = 战斗正文事实(s, 战斗);
-  const 逃脱 = 战斗.最后动作 === '逃脱' ? `本次主角尝试逃脱，${战斗.结果 === '撤退' ? '已经成功' : '未能成功'}。承接逃脱的成败与损耗。` : '';
-  const 输入 = `地点：${String(s.世界?.当前地点 || '当前场景').slice(0, 60)}。主角：${事实.主名}。对手：${事实.敌名}。${逃脱}${事实.动作}${事实.结尾}`;
-  const 指令 = '用第三人称写两到四句，承接给定战果，描写对手和环境。主角台词、内心和新的自愿行动由玩家提供。倒地者仍可获救。写到玩家可接手时停笔，只输出正文。';
-  const 同页 = () => {
-    const 当前 = 读当前消息页(楼层);
-    return !脚本操作锁定() && 校验战斗落点(票据, 版本, 楼层, 战斗) &&
-      (当前?.swipe_id ?? 0) === (原回复?.swipe_id ?? 0) && 当前?.message === 原回复?.message;
-  };
-  try {
-    const raw = await generateRaw({
-      user_input: 输入,
-      ordered_prompts: [{ role: 'system', content: 指令 }, 'user_input'],
-      max_chat_history: 0,
-      overrides: { chat_history: { with_depth_entries: false, author_note: '', prompts: [] } },
-      should_stream: false,
-    });
-    if (!同页()) return;
-    const 正文 = raw
-      .replace(/<(think|thought|analysis)>[\s\S]*?<\/\1>/gi, '')
-      .replace(/<(?:StatusPlaceHolderImpl\s*\/|\/?(?:UpdateVariable|JSONPatch|Analysis|think|thought|recall|supplement)\b)[^>]*>[\s\S]*$/i, '')
-      .trim();
-    if (!正文) throw Error('未收到可用的战斗正文。');
-    const 消息 = getChatMessages(楼层)[0];
-    await setChatMessages([{ message_id: 楼层, swipe_id: 原回复?.swipe_id ?? 0, message: 正文 + '\n\n' + 战斗占位, extra: { ...消息.extra, ...战斗记录(战斗) } }]);
-  } catch (error) {
-    console.warn('[星陨之后·战斗] 正文生成失败', error);
-    if (!同页()) return;
-    const 消息 = getChatMessages(楼层)[0];
-    await setChatMessages([{ message_id: 楼层, swipe_id: 原回复?.swipe_id ?? 0, message: 消息.message, extra: { ...消息.extra, ...战斗记录(战斗, true) } }]);
-  }
-}
-
 function 开始战斗(票据: 战斗票据, 对手键: string, 自定义名称?: string) {
-  return 执行战斗操作(票据, async (mv, s, 版本) => {
+  return 执行战斗操作(票据, async (mv, s) => {
     if (!s.开局?.已完成 || s.战斗?.结果 === '交战中') throw Error('当前无法开启新战斗。');
     const 缺项 = 开局待补操作(s, '战斗');
     if (缺项) throw Error(缺项);
@@ -360,32 +310,18 @@ function 开始战斗(票据: 战斗票据, 对手键: string, 自定义名称?:
       对手 = 可选对手(s).find(项 => 项.键 === 对手键)?.单位;
     }
     if (!对手) throw Error('这个对手已不在可选列表。');
-    const 名 = 转义战斗名称(对手.人物键 ? 换名(对手.名称, 改名映射(s)) : 对手.名称);
     const 遭遇编号 = 对手键.startsWith('遭遇:') ? 对手键.slice('遭遇:'.length) : undefined;
-const 战斗: 战斗状态 = { 编号: crypto.randomUUID(), 回合: 0, 主角, 对手, 队友: 读取参战队友(s, 对手.人物键), 结果: '交战中', 战报: [], 状态: { 主角: {}, 对手: {} }, 契机对手: Boolean(遭遇编号), 遭遇编号,
+    const 战斗: 战斗状态 = { 编号: crypto.randomUUID(), 回合: 0, 主角, 对手, 队友: 读取参战队友(s, 对手.人物键), 结果: '交战中', 战报: [], 状态: { 主角: {}, 对手: {} }, 契机对手: Boolean(遭遇编号), 遭遇编号,
       地点: 当前世界场景(s).地点 };
     const 新 = clone(s);
     新.战斗 = 战斗;
     记录脚本行动(新, '与' + 对手.名称 + '交战');
-    const data = { ...mv, stat_data: 新 };
-    const 楼层 = 票据.楼层 + 1;
-    // MVU 会跳过不足 5 字的助手占位。先建楼，再同时写入战斗变量和可渲染的底栏。
-    const 同一战斗 = () => 校验战斗落点(票据, 版本, 楼层, 战斗);
-    await 等待读回写入(() => createChatMessages([{ role: 'assistant', message: '开战中…', extra: 战斗记录(战斗) }]),
-      同一战斗, () => 同一场地(票据, 版本) && (getLastMessageId() === 票据.楼层 || 同一战斗()));
-    if (!同一战斗()) throw Error('开战楼层已变化，请从最新状态栏操作。');
-    const message = `与${名}的战斗开始。\n\n${战斗占位}`;
-    const 读回完成 = () => 同一战斗() && getChatMessages(楼层)[0]?.message === message &&
-      读快照变量({ type: 'message', message_id: 楼层 }).stat_data?.战斗?.编号 === 战斗.编号;
-    await 等待读回写入(() => setChatMessages([{ message_id: 楼层, message, data: 压缩快照档案(data, 楼层) }]), 读回完成, 同一战斗);
-    if (同一战斗() && !读回完成()) {
-      throw Error('开战状态未写入，请从最新状态栏重试。');
-    }
+    写快照变量({ ...mv, stat_data: 新 }, { type: 'message', message_id: 票据.楼层 });
   });
 }
 
 function 执行战斗回合(票据: 战斗票据, 动作键: string) {
-  return 执行战斗操作(票据, async (mv, s, 版本) => {
+  return 执行战斗操作(票据, async (mv, s) => {
     const 原战斗 = s.战斗 as 战斗状态 | undefined;
     if (原战斗?.结果 !== '交战中' || 原战斗.主角 !== 当前主角(s)) throw Error('当前没有可操作的战斗。');
     const 主角人物 = s.人物?.[原战斗.主角];
@@ -443,33 +379,20 @@ function 执行战斗回合(票据: 战斗票据, 动作键: string) {
     保存遭遇战况(新状态, 战斗);
     派生全部(新状态);
     结算战斗契机(新状态, 战斗, 主角);
-    const data = { ...mv, stat_data: 新状态 };
-    const 事实 = 战斗正文事实(新状态, 战斗, 转义战斗名称);
-    const 结果文本 = 事实.动作 + 事实.结尾 + '\n\n' + 战斗占位;
-    const 成功 = await 创建操作结果楼(票据, 版本, data, `[战斗操作] ${事实.主名}：${动作.名称}（${事实.敌名}）`, 结果文本,
-      战斗记录(战斗), { 类型: '战斗', 编号: 战斗.编号, 回合: 战斗.回合 });
-    if (!成功 && 同一场地(票据, 版本)) throw Error('无法确认战斗结果楼，请重新查看最新楼层。');
+    if (原战斗.战报.length) {
+      战斗.历史战报 = [...(原战斗.历史战报 ?? []), { 回合: 原战斗.回合, 战报: 原战斗.战报 }];
+    }
+    写快照变量({ ...mv, stat_data: 新状态 }, { type: 'message', message_id: 票据.楼层 });
   });
 }
 
 function 强制终止战斗(票据: 战斗票据) {
-  return 执行战斗操作(票据, async (mv, s, 版本) => {
+  return 执行战斗操作(票据, async (mv, s) => {
     const 原战 = s.战斗 as 战斗状态 | undefined;
     if (原战?.结果 !== '交战中') throw Error('当前没有正在进行的战斗。');
     const 战斗: 战斗状态 = { ...原战, 结果: '中断', 结束原因: '玩家强制终止', 最后动作: '强制终止' };
     清战终状态(战斗);
-    const 新 = { ...s, 战斗 }, 数据 = { ...mv, stat_data: 新 };
-    await 创建操作结果楼(票据, 版本, 数据, '[系统操作] 强制终止战斗。',
-      '战斗已中断。已结算的损耗仍然有效。\n\n' + 战斗占位, 战斗记录(战斗), { 类型: '战斗', 编号: 战斗.编号, 回合: 战斗.回合 });
-  });
-}
-
-function 重写战斗正文(票据: 战斗票据) {
-  return 执行结果续写(票据, async 版本 => {
-    const { s } = 校验战斗楼层(票据);
-    const 战斗 = s.战斗 as 战斗状态 | undefined;
-    if (!战斗?.回合 || !校验战斗落点(票据, 版本, 票据.楼层, 战斗)) throw Error('没有可重写的战斗正文。');
-    await 续写战斗(票据, 版本, 票据.楼层, s, 战斗);
+    写快照变量({ ...mv, stat_data: { ...s, 战斗 } }, { type: 'message', message_id: 票据.楼层 });
   });
 }
 
@@ -505,7 +428,7 @@ function 恢复脚本战斗(s: 战斗资料, 前: 战斗资料) {
   for (const 名 of [战斗.主角, 战斗.对手.人物键, ...(战斗.队友 ?? []).map(友 => 友.人物键)].filter(Boolean)) {
     const 原 = 前.人物?.[名];
     if (!原) continue;
-    if (重写当回合 || 战果轮) for (const { 键, 物 } of 读取装备槽(原, 名, 前.物资?.库存 ?? {})) {
+    for (const { 键, 物 } of 读取装备槽(原, 名, 前.物资?.库存 ?? {})) {
       ensure(s, ['物资', '库存'])[键] = clone(物);
       if (plain(s.人物?.[名])) s.人物[名].装备 = clone(原.装备);
     }
@@ -524,7 +447,7 @@ function 恢复脚本战斗(s: 战斗资料, 前: 战斗资料) {
 }
 
 function 挂战斗服务() {
-  initializeGlobal(战斗服务名, { 查看: 查看战斗, 生成对手: 生成正文对手, 发送战果, 同伴: 查看同伴, 开始: 开始战斗, 补录: 补录实际遭遇, 行动: 执行战斗回合, 终止: 强制终止战斗, 重写: 重写战斗正文 });
+  initializeGlobal(战斗服务名, { 查看: 查看战斗, 生成对手: 生成正文对手, 发送战果, 同伴: 查看同伴, 开始: 开始战斗, 补录: 补录实际遭遇, 行动: 执行战斗回合, 终止: 强制终止战斗 });
   const 停止 = [
     eventOn(tavern_events.GENERATION_STARTED, (_类型, _设置, dryRun) => {
       if (dryRun) return;
@@ -562,7 +485,7 @@ async function 发送战果(票据: 装备票据, 处置: '击杀' | '保留' | 
     } else if (处置) throw Error('本场不能处置对手。');
     战斗.战果已发送 = true;
     派生全部(新);
-    const { 主名, 敌名, 动作, 结尾 } = 战斗正文事实(新, 战斗, 转义战斗名称);
+    const { 主名, 敌名, 结尾 } = 战斗正文事实(新, 战斗, 转义战斗名称);
     const 成员 = [战斗.主角, ...(战斗.队友 ?? []).map(友 => 友.人物键)].map(名 => {
       const 人 = 新.人物[名], 池 = 人.能力池;
       const 损坏 = 读取装备槽(人, 名, 新.物资.库存).filter(项 => 项.物.耐久 === 0).map(项 => 项.物.名称);
@@ -572,7 +495,7 @@ async function 发送战果(票据: 装备票据, 处置: '击杀' | '保留' | 
         (损坏.length ? '，损坏装备：' + 转义战斗名称(损坏.join('、')) : '');
     });
     const 指令 = '【战斗结果】' + 主名 + '与' + 敌名 + '交战' + 战斗.回合 + '回合，' + 战斗.结果 + '。' +
-      (战斗.最后动作 === '强制终止' ? '' : 动作) + 结尾 + 成员.join('；') + '。' +
+      结尾 + 成员.join('；') + '。' +
       (掉落编号 ? '我选择击杀对手并清点战利品。' : 处置 === '保留' ? '我选择保留对手倒地状态。' : '') +
       '损耗已结算，请承接现场继续剧情。';
     const 物品 = 掉落编号 ? 新.记录.搜刮点[掉落编号].物品 : [];

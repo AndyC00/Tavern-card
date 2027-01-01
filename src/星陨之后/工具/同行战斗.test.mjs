@@ -140,7 +140,7 @@ test('敌方防御反伤对每名攻击者生效，队友倒地不导致主角�
   assert.equal(果.战报.at(-1).行动, '反击护体');
 });
 
-test('队友装备加成、耐久与能力池保存，正文重写及过期操作不会重复扣取', async () => {
+test('队友装备加成、耐久与能力池保存，查看战报及过期操作不会重复扣取', async () => {
   const { battle, 末层, 票据, 模拟状态 } = 环境();
   const s = 末层();
   s.人物.甲.装备.武器 = '剑'; s.人物.甲.装备.饰品1 = '戒';
@@ -158,8 +158,7 @@ test('队友装备加成、耐久与能力池保存，正文重写及过期操�
   assert.equal(后.物资.库存.戒.耐久, 69);
   assert.ok(后.战斗.战报[1].伤害 > 24);
   await assert.rejects(battle.执行战斗回合(旧票, '攻击'), /已变化/);
-  await battle.重写战斗正文(票据());
-  assert.match(模拟状态.请求[0].user_input, /甲使用攻击/);
+  assert.match(battle.战斗正文事实(末层(), 末层().战斗).动作, /甲使用攻击/);
   assert.equal(模拟状态.随机次数, 骰数);
   assert.deepEqual(末层().物资.库存, 后.物资.库存);
   const 篡改 = structuredClone(后);

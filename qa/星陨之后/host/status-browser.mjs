@@ -18,6 +18,7 @@ combat.末层().人物.同行长名称测试人员 = structuredClone(combat.末�
 combat.末层().人物.同行长名称测试人员.能力池.体力 = 3;
 await combat.battle.开始战斗(combat.票据(), '自定义', '战报测试敌人');
 await combat.battle.执行战斗回合(combat.票据(), '防御');
+await combat.battle.执行战斗回合(combat.票据(), '防御');
 combat.battle.挂战斗服务();
 const team = combat.模拟状态.选自.get('星陨之后_战斗').同伴(combat.末层());
 const companionView = JSON.parse(JSON.stringify(combat.battle.查看战斗(combat.末层(), combat.票据().楼层)));
@@ -251,12 +252,16 @@ await withBrowser(server, async (browser, origin) => {
         }, companionView);
         await frame.getByRole('button', { name: '战斗', exact: true }).click();
         await frame.locator('.combat-companions').waitFor({ timeout: 9000 });
-        assert.match(await frame.locator('.combat-log').innerText(), /【队友】季伯常/);
-        assert.match(await frame.locator('.combat-log').innerText(), /体力不足/);
-        const actors = await frame.locator('.combat-log li b').allTextContents();
+        assert.match(await frame.locator('.combat > .combat-log').innerText(), /【队友】季伯常/);
+        assert.match(await frame.locator('.combat-history').textContent(), /体力不足/);
+        const actors = await frame.locator('.combat > .combat-log li b').allTextContents();
         assert.match(actors[0], /【主角】/);
         assert.match(actors.at(-1), /【对手】/);
         assert.equal(actors.length, 4);
+        await frame.locator('.combat-history > summary').click();
+        await frame.locator('.combat-history .combat-log summary').click();
+        assert.match(await frame.locator('.combat-history').innerText(), /第 1 回合战报/);
+        await frame.locator('.combat-history > summary').click();
         await mkdir('qa-local/companion-dom', { recursive: true });
         for (const width of [320, 900]) {
           await page.setViewportSize({ width, height: 900 });
@@ -268,6 +273,34 @@ await withBrowser(server, async (browser, origin) => {
           const 服务 = window.星陨之后_战斗;
           const view = 服务.查看();
           view.票据 = { 楼层: 2, 页: 0, 编号: view.战斗.编号, 回合: view.战斗.回合 };
+          const 技能 = { 技能: true, 类型: '攻击', 体力: 4, 灵气: 3, 预览: { 命中修正: 5, 伤害比例: .19 } };
+          view.动作 = [
+            { ...技能, 系: '火', 名称: '火星引燃', 键: '火招' },
+            { ...技能, 系: '水', 名称: '水箭', 键: '水招', 禁用原因: '灵气不足' },
+          ];
+          服务.行动 = (_, 键) => { window.施放记录 = 键; };
+        });
+        await frame.locator('[data-k="战斗"]').click();
+        assert.equal(await frame.locator('.combat-card').count(), 2);
+        await page.setViewportSize({ width: 320, height: 900 });
+        await frame.locator('.combat-filters [data-combat-key="水"]').click();
+        await frame.locator('.combat-card').click();
+        const cast = frame.locator('.combat-preview button');
+        assert.ok(await cast.isDisabled());
+        assert.match(await cast.innerText(), /灵气不足/);
+        await frame.locator('.combat-filters [data-combat-key="火"]').click();
+        assert.equal(await cast.count(), 0);
+        await frame.locator('.combat-card').click();
+        assert.match(await frame.locator('.combat-preview').innerText(), /基础伤害 19%/);
+        assert.equal(await frame.locator('#bar').evaluate(() => window.施放记录), undefined);
+        assert.ok(await frame.locator('.combat').evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'Skill overflow');
+        await cast.click();
+        assert.equal(await frame.locator('#bar').evaluate(() => window.施放记录), '火招');
+        await page.setViewportSize({ width: 900, height: 900 });
+        await frame.locator('[data-k="背包"]').click();
+        await frame.locator('#bar').evaluate(() => {
+          const 服务 = window.星陨之后_战斗;
+          const view = 服务.查看();
           view.战斗.结果 = '胜利';
           view.战斗.遭遇编号 = '敌';
           view.对手 = [];

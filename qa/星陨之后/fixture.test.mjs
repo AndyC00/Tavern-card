@@ -202,6 +202,7 @@ test('actual encounter starts at round zero and fixed flame guard settles withou
   const env = await boot();
   const service = env.services.get('星陨之后_战斗');
   const read = chat => chat.services.get('星陨之后_战斗').查看(chat.state(), chat.rows.length - 1);
+  const messages = env.rows.map(row => row.mes);
   const before = read(env);
   const choice = before.对手.find(item => item.单位.名称 === opponent);
   assert.match(choice.键, /^遭遇:/);
@@ -219,9 +220,9 @@ test('actual encounter starts at round zero and fixed flame guard settles withou
   assert.ok(lead(after).能力池.生命 <= 100 && after.战斗.对手.能力池.生命 < 100);
   assert.equal(after.战斗.战报[0].行动, skill);
   assert.ok(after.战斗.战报.every(step => step.骰点.length === 0));
-  assert.equal(env.rows.at(-1).variables[0].xingyun_snapshot_ref.楼层, env.rows.length - 2);
+  assert.deepEqual(env.rows.map(row => row.mes), messages);
   const reopened = await boot(env.save());
-  assert.equal(reopened.rows.length, 6);
+  assert.deepEqual(reopened.rows.map(row => row.mes), messages);
   assert.deepEqual(plain(reopened.state()), plain(after));
   assert.equal(read(reopened).战斗.回合, 1);
 });

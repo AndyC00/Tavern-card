@@ -602,27 +602,7 @@ const 记录 = object({
   }),
 });
 
-const 战斗 = z.object({
-  编号: z.string(),
-  回合: number(0, 0, Number.MAX_SAFE_INTEGER),
-  主角: z.enum(['陆知行', '季伯常']),
-  契机对手: flag(false).optional(),
-  遭遇编号: z.string().optional(), 战果已发送: z.boolean().optional(),
-  对手: 战斗对手档,
-  队友: z.array(战斗对手档.extend({ 武器: z.string().optional() })).optional(),
-  结果: z.enum(['交战中', '胜利', '败北', '撤退', '中断']),
-  地点: z.string().optional(), 结束原因: z.string().optional(), 最后动作: z.string().optional(),
-  状态: z.object({
-     主角: z.record(z.string(), z.object({ 层: z.number().int().positive(), 余: z.number().int().positive() })),
-     对手: z.record(z.string(), z.object({ 层: z.number().int().positive(), 余: z.number().int().positive() })),
-     上招: z.object({ 主角: z.string().optional(), 对手: z.string().optional() }).optional(),
-     已恢复: z.number().int().nonnegative().optional(),
-      对手恢复: z.number().int().nonnegative().optional(),
-      连续防御: z.object({ 主角: z.number().int().nonnegative(), 对手: z.number().int().nonnegative() }).optional(),
-      护盾: z.object({ 主角: z.number().int().nonnegative(), 对手: z.number().int().nonnegative() }).optional(),
-      上轮损失: z.object({ 主角: z.number().int().nonnegative(), 对手: z.number().int().nonnegative() }).optional(),
-  }).optional(),
-  战报: list(z.object({
+const 回合战报 = list(z.object({
      反噬: z.number().int().nonnegative().optional(),
      治疗: z.number().int().nonnegative().optional(), 自损: z.number().int().nonnegative().optional(),
      吸血: z.number().int().nonnegative().optional(),
@@ -646,7 +626,29 @@ const 战斗 = z.object({
       物品键: z.string(), 名称: z.string(), 槽位: z.enum(['武器', '防具', '饰品1', '饰品2']),
       加成: z.number().min(0).max(35), 耐久前: percent(), 耐久后: percent(),
     })).optional(),
-  })),
+  }));
+const 战斗 = z.object({
+  编号: z.string(),
+  回合: number(0, 0, Number.MAX_SAFE_INTEGER),
+  主角: z.enum(['陆知行', '季伯常']),
+  契机对手: flag(false).optional(),
+  遭遇编号: z.string().optional(), 战果已发送: z.boolean().optional(),
+  对手: 战斗对手档,
+  队友: z.array(战斗对手档.extend({ 武器: z.string().optional() })).optional(),
+  结果: z.enum(['交战中', '胜利', '败北', '撤退', '中断']),
+  地点: z.string().optional(), 结束原因: z.string().optional(), 最后动作: z.string().optional(),
+  状态: z.object({
+     主角: z.record(z.string(), z.object({ 层: z.number().int().positive(), 余: z.number().int().positive() })),
+     对手: z.record(z.string(), z.object({ 层: z.number().int().positive(), 余: z.number().int().positive() })),
+     上招: z.object({ 主角: z.string().optional(), 对手: z.string().optional() }).optional(),
+     已恢复: z.number().int().nonnegative().optional(),
+      对手恢复: z.number().int().nonnegative().optional(),
+      连续防御: z.object({ 主角: z.number().int().nonnegative(), 对手: z.number().int().nonnegative() }).optional(),
+      护盾: z.object({ 主角: z.number().int().nonnegative(), 对手: z.number().int().nonnegative() }).optional(),
+      上轮损失: z.object({ 主角: z.number().int().nonnegative(), 对手: z.number().int().nonnegative() }).optional(),
+  }).optional(),
+  历史战报: z.array(z.object({ 回合: z.number().int().positive(), 战报: 回合战报 })).optional(),
+  战报: 回合战报,
 }).optional().catch(undefined);
 
 const 修炼 = z.object({

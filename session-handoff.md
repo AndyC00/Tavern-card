@@ -6,11 +6,11 @@
 
 ## 当前目标 / Current Objective
 
-CARD-WORKSHOP-REPAIR 已实现 D-061，保持 awaiting_manual。装备修复统一由工匠坊消耗可用建材。原 D-060、战斗和手机任务仍待实机验收。
+CARD-COMBAT-UI 已实现 D-062，保持 awaiting_manual。战斗在原楼结算，仅点击发送战果才进入正文。技能按系筛选、预览后施放。工匠坊、遭遇与手机任务仍待实机验收。
 
 ## 涉及文件 / Files
 
-建筑服务、装备规则、基地专项、正文装备、世界书与测试。`pnpm.cmd check` 通过（Harness 15、逻辑 841、QA 24、插画 91）。基地、物品、手机、底栏和资源浏览器通过。见[物品系统](qa/星陨之后/物品系统.md)。
+战斗服务、战报结构、底栏战斗页、世界书和回归测试。`pnpm.cmd check` 通过（Harness 15、逻辑 840、QA 24）。底栏和资源浏览器通过。见[同行战斗](qa/星陨之后/同行战斗.md)。
 
 ## 阻塞 / Blockers
 
@@ -18,4 +18,4 @@ CARD-WORKSHOP-REPAIR 已实现 D-061，保持 awaiting_manual。装备修复统�
 
 ## 下次会话 / Next Session
 
-1. 用同版 PNG 在专用测试档核对修复清单、单件修复前后建材和耐久、穿戴状态及重开。
+1. 用同版 PNG 在专用测试档核对正文不变、回合回看、技能预览与扣费、最终摘要和搜刮。

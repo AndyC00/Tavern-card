@@ -3,7 +3,7 @@
   let 战斗连接提示 = '正在连接战斗脚本…';
   let 当前战斗界面 = null;
   let 战斗界面提示 = '';
-  let 战斗提交中 = false, 战斗续写中 = false;
+  let 战斗提交中 = false, 技能系 = '', 已选技能 = '', 技能回合 = '';
   let 所选对手 = '', 战果处置 = '', 处置战斗 = '', 正在识别 = false;
   const 空遭遇草稿 = { 名称: '', 类型: '异兽', 阶位: '', 品级: '', 当前生命: '', 招式: '' };
   let 遭遇草稿 = { ...空遭遇草稿 };
@@ -99,15 +99,18 @@
 
   const 战斗页 = 界面 => {
     if (!界面) return '';
-    const { 战斗: 存档战斗, 队友 = [], 主角, 票据, 锁定, 动作, 可重写, 提示, 恢复次数 = { 已用: 0, 上限: 0 } } = 界面;
-    const 强制终止 = 存档战斗?.结果 === '中断' && 存档战斗.最后动作 === '强制终止';
-    const 战斗 = 强制终止 ? undefined : 存档战斗;
+    const { 战斗: 存档战斗, 队友 = [], 主角, 票据, 锁定, 动作, 提示, 恢复次数 = { 已用: 0, 上限: 0 } } = 界面;
+    const 战斗 = 存档战斗;
+    const 当前回合 = JSON.stringify([票据?.聊天, 票据?.页, 战斗?.编号, 战斗?.回合]);
+    if (技能回合 !== 当前回合) { 技能回合 = 当前回合; 已选技能 = ''; }
     const 待发送 = 票据 && 存档战斗 && 存档战斗.结果 !== '交战中' && !存档战斗.战果已发送;
     const 要处置 = 待发送 && 存档战斗.结果 === '胜利' && 存档战斗.遭遇编号;
-    if (处置战斗 !== 存档战斗?.编号) { 处置战斗 = 存档战斗?.编号; 战果处置 = ''; }
-    const 续写失败 = 战斗 && 界面.续写失败;
+    if (处置战斗 !== 存档战斗?.编号) { 处置战斗 = 存档战斗?.编号; 战果处置 = ''; 技能系 = ''; }
     const 禁用 = 锁定 || 战斗提交中 ? 'disabled' : '';
-    const 战报 = 战斗?.战报?.length ? `<details class="combat-log" open><summary>第 ${num(战斗.回合)} 回合战报</summary><ul>${战斗.战报.map(战报行).join('')}</ul></details>` : '';
+    const 回合记录 = (项, 展开) => `<details class="combat-log" data-open-key="战报:${项.回合}" ${展开 ? 'open' : ''}><summary>第 ${num(项.回合)} 回合战报</summary><ul>${项.战报.map(战报行).join('')}</ul></details>`;
+    const 历史 = 战斗?.历史战报 ?? [];
+    const 战报 = (战斗?.战报?.length ? 回合记录(战斗, true) : '') +
+      (历史.length ? `<details class="combat-history"><summary>以往回合 · ${历史.length}</summary>${历史.slice().reverse().map(项 => 回合记录(项, false)).join('')}</details>` : '');
     const 同行 = 队友.length ? `<details class="combat-companions" open><summary>同行参战 · ${队友.length} 人</summary>
       <div class="combat-units">${队友.map((友, i) => `<div>${战斗单位卡(友)}
         <div class="sub">${i + 1}. 敏捷 ${num(友.五维?.敏捷)} · ${esc(友.武器 || '')} · ${友.能力池.生命 <= 0 ? '已倒地' : 战斗?.结果 !== '交战中' ? '战斗已结束' : 友.能力池.体力 >= 6 ? '自动普攻' : '体力不足·防御'}</div></div>`).join('')}</div></details>` : '';
@@ -115,21 +118,51 @@
         ${esc(标签)}<small>${esc(原因 || 消耗)}</small></button>`;
     const 技能组 = 动作?.filter(项 => 项.技能) ?? [];
     const 技能分组 = 技能菜单分组(技能组);
-    const 技能预览 = 项 => {
+    const 技能效果 = 项 => {
       const 治疗比例 = (项.治疗 ?? 0) + (项.连携就绪 ? 项.连携.治疗 : 0);
       const 比例 = 项.类型 === '恢复' ? '治疗 ' + Math.round(治疗比例 * 100) + '% 生命'
         : 项.类型 === '防御' ? '防护 ' + Math.round(项.预览.防护 * 100) + '%' : '基础伤害 ' + Math.round(项.预览.伤害比例 * 100) + '%';
-return [战斗消耗(项.体力, 项.灵气), 比例, `招式命中 ${有符号(项.预览.命中修正)}`, 项.预览.命中率 === undefined ? '' : `正常命中 ${有符号(项.预览.正常命中)}（${项.预览.命中率}%）`, 项.拟态 ? '拟态 · 固定 A 级 · 单骰 · 独立熟练' : '', 项.技能熟练 ? `熟练 ${项.技能熟练} ${(项.技能经验 / 10).toFixed(1)}点` + (项.技能下一档 === undefined ? ' · 已达圆满' : `/${项.技能下一档 / 10}点`) : '', 项.类型 === '恢复' ? `回复 ${Math.round((项.回复体力 ?? 0) * 100)}% 体力、${Math.round((项.回复灵气 ?? 0) * 100)}% 灵气` : '', 项.护盾 ? `护盾 ${Math.round(项.护盾 * 100)}% 标准生命` : '', 项.反伤 ? `反震 ${Math.round(项.反伤 * 100)}% 实际承伤` : '', 项.附加 ? `附加${项.附加} ${项.附加层 + (项.连携就绪 ? 项.连携.额外层 : 0)} 层` : '', 项.连携 ? `${项.连携就绪 ? '连携就绪' : '连携'}「${项.连携.名称}」：${项.连携.说明}` : '', 项.引爆 ? `${项.引爆就绪 ? '引爆就绪' : '引爆'}：命中持有${项.引爆.异常}的目标时消耗 1 层并提高伤害（+${项.引爆.伤害基点}基点）` : '', 项.反应提示 ?? '', 项.预览.越阶 ? '越阶 ' + 项.预览.越阶 + ' · 可能反噬' : ''].filter(Boolean).join(' · ');
+      return 比例;
     };
+    const 技能预览 = 项 => [
+      技能效果(项), `招式命中 ${有符号(项.预览.命中修正)}`,
+      项.预览.命中率 === undefined ? '' : `正常命中 ${有符号(项.预览.正常命中)}（${项.预览.命中率}%）`,
+      项.拟态 ? '拟态 · 固定 A 级 · 单骰 · 独立熟练' : '',
+      项.技能熟练 ? `熟练 ${项.技能熟练} ${(项.技能经验 / 10).toFixed(1)}点` + (项.技能下一档 === undefined ? ' · 已达圆满' : `/${项.技能下一档 / 10}点`) : '',
+      项.类型 === '恢复' ? `回复 ${Math.round((项.回复体力 ?? 0) * 100)}% 体力、${Math.round((项.回复灵气 ?? 0) * 100)}% 灵气` : '',
+      项.护盾 ? `护盾 ${Math.round(项.护盾 * 100)}% 标准生命` : '',
+      项.反伤 ? `反震 ${Math.round(项.反伤 * 100)}% 实际承伤` : '',
+      项.附加 ? `附加${项.附加} ${项.附加层 + (项.连携就绪 ? 项.连携.额外层 : 0)} 层` : '',
+      项.连携 ? `${项.连携就绪 ? '连携就绪' : '连携'}「${项.连携.名称}」：${项.连携.说明}` : '',
+      项.引爆 ? `${项.引爆就绪 ? '引爆就绪' : '引爆'}：命中持有${项.引爆.异常}的目标时消耗 1 层并提高伤害（+${项.引爆.伤害基点}基点）` : '',
+      项.反应提示 ?? '',
+      项.预览.越阶 ? '越阶 ' + 项.预览.越阶 + ' · 可能反噬' : ''
+    ].filter(Boolean);
+    const 当前组 = 技能分组.find(组 => 组.系 === 技能系);
+    if (!当前组) 技能系 = '';
+    const 可见技能 = 当前组 ? 当前组.技能 : 技能组;
+    const 选中 = 可见技能.find(项 => 项.键 === 已选技能);
+    const 技能面板 = () => `<section class="combat-deck">
+      <div class="row"><b>觉醒技能</b><span class="sub">${技能组.length ? '选择技能查看效果，再确认施放' : '本阶暂无战斗技能'}</span></div>
+      ${技能分组.length > 1 ? `<div class="combat-filters">${[{ 系: '', 技能: 技能组 }, ...技能分组].map(({ 系, 技能 }) =>
+        `<button type="button" data-combat-action="筛选" data-combat-key="${esc(系)}" aria-pressed="${技能系 === 系}">${系 ? esc(系) + '系' : '全部'} · ${技能.length}</button>`).join('')}</div>` : ''}
+      <div class="combat-grid">${可见技能.map(项 => `<button type="button" class="combat-card" data-combat-action="选技能" data-combat-key="${esc(项.键)}" aria-pressed="${项 === 选中}" data-kind="${esc(项.类型)}">
+        <span>${esc(项.系 || '其他')}系 · ${esc(项.类型)}</span><b>${esc(项.名称)}</b>
+        <small>${esc(技能效果(项))}${项.预览.命中率 === undefined ? '' : ' · 命中 ' + 项.预览.命中率 + '%'}</small>
+        <small>${esc(战斗消耗(项.体力, 项.灵气))}</small>
+        ${项.禁用原因 ? `<strong>${esc(项.禁用原因)}</strong>` : 项.连携就绪 || 项.引爆就绪 ? '<em>联动就绪</em>' : ''}
+      </button>`).join('')}</div>
+      ${选中 ? `<div class="combat-preview"><div class="row"><b>${esc(选中.名称)}</b><span>${esc(战斗消耗(选中.体力, 选中.灵气))}</span></div>
+        <div class="combat-effects">${技能预览(选中).map(文 => `<span>${esc(文)}</span>`).join('')}</div>
+        ${按钮(选中.键, '施放 · ' + 选中.名称, 战斗消耗(选中.体力, 选中.灵气), 选中.禁用原因)}</div>` : ''}
+    </section>`;
     return `<div class="combat">
       ${提示 ? `<div class="empty">${esc(提示)}</div>` : ''}
       ${战斗 ? `<div class="row"><b>${esc(战斗.结果)}</b><span class="sub">第 ${num(战斗.回合)} 回合${战斗.结果 === '交战中' ? ` · 恢复 ${num(恢复次数.已用)}/${num(恢复次数.上限)}` : ''}</span></div>
         <div class="combat-units">${战斗单位卡(主角, 战斗.状态?.主角, 战斗.状态?.护盾?.主角)}${战斗单位卡(战斗.对手, 战斗.状态?.对手, 战斗.状态?.护盾?.对手)}</div>${同行}${战斗.结束原因 ? `<div class="sub">${esc(战斗.结束原因)}</div>` : ''}${战报}` : ''}
       ${票据 && 战斗?.结果 === '交战中' ? `<div class="combat-actions">
         ${动作.filter(项 => !项.技能).map(项 => 按钮(项.键, 项.名称, 战斗消耗(项.体力, 项.灵气), 项.禁用原因)).join('')}
-        <details class="combat-skill-menu"><summary>觉醒技能 <small>${技能组.length ? `本阶可用 ${技能组.length} 项 · ${技能分组.length} 系` : '无可用技能'} </small></summary>${技能分组.map(({系, 技能}) =>
-          `<details class="combat-skill-group" data-open-key="技能组:${esc(系)}"><summary>${esc(系)}系 <small>${技能.length} 项</small></summary>${技能.map(项 =>
-            按钮(项.键, 项.名称, 技能预览(项), 项.禁用原因)).join('')}</details>`).join('')}</details>
+        ${技能面板()}
         <button type="button" data-combat-action="终止" ${禁用}>强制终止战斗</button>
       </div>` : ''}
       ${待发送 ? `<div class="combat-form">
@@ -139,12 +172,11 @@ return [战斗消耗(项.体力, 项.灵气), 比例, `招式命中 ${有符号(
           <option value="击杀" ${战果处置 === '击杀' ? 'selected' : ''}>击杀对手并搜刮</option>
           <option value="保留" ${战果处置 === '保留' ? 'selected' : ''}>保留倒地状态</option>
         </select></label>` : ''}
-        <button type="button" data-combat-action="发送" ${要处置 && !战果处置 || 战斗续写中 ? 'disabled' : 禁用}>发送战果到正文</button>
+        <button type="button" data-combat-action="发送" ${要处置 && !战果处置 ? 'disabled' : 禁用}>发送战果到正文</button>
       </div>` : ''}
       ${票据 && 主角 && 战斗?.结果 !== '交战中' ? 对手表单(界面, 禁用) : ''}
       ${!票据 && !战斗 && !提示 ? '<div class="empty">请在最新回复的战斗页选择对手。</div>' : ''}
-      ${战斗 && 可重写 ? `<button type="button" data-combat-action="重写" ${战斗续写中 ? 'disabled' : 禁用}>${战斗续写中 ? '正在续写…' : 续写失败 ? '重试正文' : '续写战况'}</button>` : ''}
-      <div class="sub combat-status" role="status">${esc(战斗界面提示 || (战斗提交中 || 锁定 ? '正在处理，请稍候。' : 续写失败 ? '正文生成失败，战果已保存。' : ''))}</div>
+      <div class="sub combat-status" role="status">${esc(战斗界面提示 || (战斗提交中 || 锁定 ? '正在处理，请稍候。' : ''))}</div>
     </div>`;
   };
 
@@ -187,10 +219,14 @@ return [战斗消耗(项.体力, 项.灵气), 比例, `招式命中 ${有符号(
       const { combatAction, combatKey } = 按钮.dataset;
       if (combatAction === '手动') { 所选对手 = '补录'; 刷新(); return; }
       正在识别 = combatAction === '生成';
-      const 续写 = combatAction === '重写';
-      if (续写 && 战斗续写中) return;
-      if (续写) 战斗续写中 = true;
-      else 战斗提交中 = true;
+      if (combatAction === '筛选') { 技能系 = combatKey; 已选技能 = ''; 刷新(); return; }
+      if (combatAction === '选技能') {
+        已选技能 = combatKey;
+        刷新();
+        容器.querySelector('.combat-preview').scrollIntoView({ block: 'nearest' });
+        return;
+      }
+      战斗提交中 = true;
       战斗界面提示 = '';
       刷新();
       try {
@@ -211,10 +247,6 @@ return [战斗消耗(项.体力, 项.灵气), 比例, `招式命中 ${有符号(
         if (combatAction === '开战') {
           try { localStorage.setItem(存键, '战斗'); } catch (err) { /* 忽略 */ }
           await 战斗服务.开始(票据, 所选对手);
-          const 新楼层 = 票据.楼层 + 1;
-          if (SillyTavern.getCurrentChatId() === 票据.聊天 && 末楼() === 新楼层) {
-            retrieveDisplayedMessage(新楼层).get(0)?.scrollIntoView({ block: 'end' });
-          }
         }
         if (combatAction === '行动') await 战斗服务.行动(票据, combatKey);
         if (combatAction === '终止') {
@@ -222,13 +254,11 @@ return [战斗消耗(项.体力, 项.灵气), 比例, `招式命中 ${有符号(
           所选对手 = '';
           遭遇草稿 = { ...空遭遇草稿 };
         }
-        if (combatAction === '重写') await 战斗服务.重写(票据);
       } catch (error) {
         战斗界面提示 = typeof error?.message === 'string' ? error.message : '战斗操作失败。';
       } finally {
         正在识别 = false;
-        if (续写) 战斗续写中 = false;
-        else 战斗提交中 = false;
+        战斗提交中 = false;
         刷新();
       }
     });
