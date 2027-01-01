@@ -142,6 +142,18 @@ async function main() {
         }
         await click('#加同行者');
         assert.equal(await form(`d.querySelectorAll('#同行者列表 .ally').length`), 1, 'Companion was not added');
+        await form(`(() => {
+          for (const [键, 值] of Object.entries({姓名:'林悦',心爱之人:'陈默',心爱之人爱意:'72',心上人:'陈默 52 恋人 未公开'})) {
+            const el = d.querySelector('.a-' + 键);
+            el.value = 值;
+            el.dispatchEvent(new d.defaultView.Event('input', { bubbles:true }));
+          }
+        })()`);
+        if (ready) {
+          await form("new Promise(resolve => { f.onload = () => resolve(true); f.contentWindow.location.reload(); })");
+          assert.equal(await form("d.querySelector('.a-心爱之人爱意').value"), '72');
+          assert.equal(await form("d.querySelector('.a-心爱之人').value"), '陈默');
+        }
         await click('.tab[data-tab="ono"]');
         assert.ok(await form(`d.getElementById('page-ono').getClientRects().length`), '季 dossier is not visible after click');
         await click('.tab[data-tab="wang"]');
@@ -162,6 +174,9 @@ async function main() {
           assert.match(await evaluate(`document.querySelector('aside .user').textContent`), /基地开局描述：工业园改建，建材丰富但缺粮/);
           assert.match(await evaluate(`document.querySelector('aside .user').textContent`), /基地开局反馈/);
         }
+        const 情 = await form(`d.defaultView.getVariables({type:'message',message_id:1}).stat_data.人物.林悦.情感`);
+        assert.equal(情.爱意, undefined);
+        assert.deepEqual(情.心上人.陈默, { 爱意: 72, 关系: '恋人', 公开: false });
         assert.match(await form(`d.getElementById('开局进度').textContent`), /第一幕已写入/);
         for (const key of ['王', '季伯']) {
           assert.match(await form(`d.getElementById('开局原因-${key}').textContent`), /设定已保存.*重试第一幕/);

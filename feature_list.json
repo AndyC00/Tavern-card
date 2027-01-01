@@ -1665,18 +1665,22 @@
     },
     {
       "id": "CARD-EMOTION-STAGES",
-      "name": "爱意与堕落二十阶段动态反应",
+      "name": "爱意与堕落二十阶段动态反应及自加同行女性爱意",
       "description": "阶段在本地选择，模型只见当前定性反应，文案与审查索引集中管理。",
       "status": "awaiting_manual",
       "scope": [
         "src/星陨之后",
-        "qa/星陨之后/人物与界面.md"
+        "qa/星陨之后/人物与界面.md",
+        "qa/星陨之后/开局验证.md",
+        "qa/星陨之后/host/opening-browser.mjs",
+        "qa/星陨之后/host/phone-browser.mjs"
       ],
       "dependencies": [],
       "acceptance": [
         "爱意、心上人及堕落按二十段读取，相关在场人物只载入当段及正确回落，保留个性与分支。",
         "模型状态快照隐藏总值和阶段；标准增量及错误写法按D-047兼容并限幅，保留只读计数、初始化、手动编辑和新动心规则。",
-        "集中资料及未迁移剧情范围可审查，本地检查通过，同版正式PNG在指定TauriTavern完成真实请求与玩家验收。"
+        "集中资料及未迁移剧情范围可审查，本地检查通过，同版正式PNG在指定TauriTavern完成真实请求与玩家验收。",
+        "按 D-065 判定堕落正增长，D-064 自加同行女性主栏、其他对象与编辑同步。"
       ],
       "required_gates": [
         "local",
@@ -1694,9 +1698,21 @@
           "command": "同版PNG在指定专用TauriTavern验证情感请求、自然反应及MVU实际写回",
           "result": "NOT_RUN",
           "record": "qa/星陨之后/人物与界面.md"
+        },
+        {
+          "gate": "local",
+          "command": "D-065 pnpm.cmd check 通过（Harness 15、逻辑 841、QA 24、素材 91），专项 277/277，node qa/星陨之后/host/ 下 opening、phone、status、resource 四组浏览器通过",
+          "result": "PASS",
+          "record": "qa/星陨之后/人物与界面.md"
+        },
+        {
+          "gate": "host",
+          "command": "D-065 同版 PNG 由用户手动验证模型增长、开局与手机编辑",
+          "result": "NOT_RUN",
+          "record": "qa/星陨之后/人物与界面.md"
         }
       ],
-      "next_step": "用户审查共用/情感剧情资料.json；指定专用资料后按人物与界面验证，不自动写玩家档。"
+      "next_step": "用户在 TauriTavern 按人物与界面 D-065 清单手动验收。"
     },
     {
       "id": "CARD-NPC-APPEARANCE",

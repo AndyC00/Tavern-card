@@ -85,9 +85,9 @@
       </div>
       <div class="only-female">
         <div class="grid" style="margin-top:8px">
-          <label class="f"><span>对陆知行的爱意</span><input type="number" min="0" max="100" class="a-爱意" placeholder="由 AI 定"></label>
+          <label class="f"><span>心爱之人</span><input type="text" class="a-心爱之人" placeholder="没有请留空"></label>
+          <label class="f"><span>对心爱之人的爱意（0–100）</span><input type="number" min="0" max="100" class="a-心爱之人爱意" placeholder="有姓名时可由 AI 补分"></label>
           <label class="f"><span>堕落</span><input type="number" min="0" max="100" class="a-堕落" placeholder="由 AI 定"></label>
-          <label class="f"><span>心爱之人</span><input type="text" class="a-心爱之人" placeholder="由 AI 定"></label>
           <label class="f wide"><span>心上人（每行一人：姓名 爱意 关系，可加「公开」或「未公开」）</span><textarea class="a-心上人"></textarea></label>
           ${['口腔', '阴道', '肛门', '无保护内射'].map(k => `<label class="f"><span>${k}（次）</span><input type="number" min="0" class="a-${k}" placeholder="由 AI 定"></label>`).join('')}
         </div>
@@ -106,7 +106,7 @@
   };
   const 读同行者 = () => 选全('#同行者列表 .ally').map(d => {
     const o = {};
-    ['姓名', '性别', '年龄', '状态', '身份', '阶位', '异能', '品级', '开局状态', '爱意', '堕落', '心爱之人', '名分伴侣', '心上人', '忠心', '口腔', '阴道', '肛门', '无保护内射'].forEach(k => { const el = d.querySelector('.a-' + k); o[k] = el ? String(el.value ?? '').trim() : ''; });
+    ['姓名', '性别', '年龄', '状态', '身份', '阶位', '异能', '品级', '开局状态', '心爱之人爱意', '堕落', '心爱之人', '名分伴侣', '心上人', '忠心', '口腔', '阴道', '肛门', '无保护内射'].forEach(k => { const el = d.querySelector('.a-' + k); o[k] = el ? String(el.value ?? '').trim() : ''; });
     return o;
   });
   选('#加同行者').onclick = () => { 加同行者(); 刷新(); 存草稿(); };

@@ -292,6 +292,40 @@ await withBrowser(server, async (browser, origin) => {
     );
     await 验证NPC删除(page, activate, close, ball);
     await 验证女性外貌(page, activate, close, ball);
+    await page.evaluate(() => {
+      const s = window.rows.at(-1).variables[0].stat_data;
+      s.开局.同行 = [...(s.开局.同行 || []), '林悦'];
+      s.人物.林悦 = { 性别: '女', 状态: '同行', 情感: { 心爱之人: '陈默', 爱意: 15,
+        心上人: { 陈默: { 爱意: 72, 历史最高: 80, 关系: '恋人', 公开: false }, 周宁: { 爱意: 18 } } } };
+    });
+    await activate(ball);
+    await activate(phone.locator('#family-app'));
+    const 林 = phone.locator('#contact-strip [data-n="林悦"]');
+    await activate(林);
+    const 栏 = phone.locator('[data-phone-action="affection"]');
+    const 检查 = async (名, 分, 组, 其他) => {
+      await 栏.locator('b').filter({ hasText: '对' + 名 + '的爱意' }).waitFor();
+      assert.equal(await 栏.locator('em').textContent(), 分);
+      assert.deepEqual(JSON.parse(decodeURIComponent(await 栏.getAttribute('data-xy-stat'))),
+        { 组, 键: 组 === '心上人' ? ['林悦', 名] : ['林悦'] });
+      assert.deepEqual(await phone.locator('.other em').allTextContents(), 其他);
+    };
+    await 检查('陈默', '72', '心上人', ['18', '15']);
+    assert.match(await 栏.textContent(), /曾到 80/);
+    const 切换 = async 名 => {
+      await page.evaluate(名 => { window.rows.at(-1).variables[0].stat_data.人物.林悦.情感.心爱之人 = 名; }, 名);
+      await activate(林);
+    };
+    await 切换('周宁');
+    await 检查('周宁', '18', '心上人', ['72', '15']);
+    await 切换('陆知行');
+    await 检查('陆知行', '15', '情感', ['72', '18']);
+    for (const 名 of ['新人', '无']) {
+      await 切换(名);
+      await 栏.locator('em').waitFor({ state: 'detached' });
+      assert.equal(await 栏.getAttribute('data-xy-stat'), null);
+    }
+    await close();
     await 验证身体计数同步(page, activate, close, ball);
     assert.deepEqual(errors, []);
     console.log(

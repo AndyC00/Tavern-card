@@ -127,6 +127,14 @@ test('刺激和骚扰及时展开情感更新细则与人物反应，连续新�
     assert.ok(chat.some(x => typeof x.content === 'string' && x.content.includes('<星陨之后·当前情感反应>')));
   }
   assert.match(条目(121), /每轮检查实际发生的刺激或骚扰/);
+  assert.match(条目(53), /自愿参与不增加堕落/);
+  assert.match(条目(16), /自愿或主动安抚不增加堕落/);
+  for (const 文 of [条目(119), 条目(121)]) {
+    assert.match(文, /本人不情愿且非本人主动发起/);
+    assert.match(文, /仍坚守底线时仅有明确身体反应才可\+1，未见反应不涨/);
+    assert.match(文, /两种情况不叠加/);
+    assert.doesNotMatch(文, /发生即提交堕落变化|只要本轮实际受到/);
+  }
 });
 
 test('情感请求聊天、多模态及纯文本都只载入当前反应，更新侧不演出并隐藏当前数值', () => {
