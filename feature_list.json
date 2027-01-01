@@ -3,6 +3,52 @@
   "project": "星陨之后",
   "features": [
     {
+      "id": "CARD-WORKSHOP-REPAIR",
+      "name": "工匠坊耐久修复",
+      "description": "统一装备维修与可用建材核算",
+      "status": "awaiting_manual",
+      "scope": [
+        "src/星陨之后",
+        "qa/星陨之后",
+        "DECISIONS.md",
+        "feature_list.json",
+        "PROGRESS.md",
+        "session-handoff.md"
+      ],
+      "dependencies": [],
+      "acceptance": [
+        "基地专项功能列出背包、主角及参战队友穿戴、仓库受损装备，按武器、防具和饰品筛选。",
+        "基地内运营中的工匠坊按品质单件修复，预览确认扣可用建材，保留穿戴和其余堆叠。",
+        "正文装备保留换装和修复路径，旧维修操作停用。"
+      ],
+      "required_gates": [
+        "local",
+        "browser",
+        "host"
+      ],
+      "evidence": [
+        {
+          "gate": "local",
+          "command": "pnpm.cmd check",
+          "result": "PASS",
+          "record": "qa/星陨之后/物品系统.md"
+        },
+        {
+          "gate": "browser",
+          "command": "pnpm.cmd qa:base；node qa/星陨之后/host/{items,phone,status,resource}-browser.mjs 分别执行",
+          "result": "PASS",
+          "record": "qa/星陨之后/物品系统.md"
+        },
+        {
+          "gate": "host",
+          "command": "专用 TauriTavern 档核对工匠坊耐久修复",
+          "result": "NOT_RUN",
+          "record": "qa/星陨之后/物品系统.md"
+        }
+      ],
+      "next_step": "在专用 TauriTavern 档按 D-061 核对同版修复清单、扣料及重开。"
+    },
+    {
       "id": "CARD-COMBAT-ENCOUNTER",
       "name": "战斗遭遇与战后搜刮",
       "description": "MVU 提取本条敌人、独立手动补录、战果回传和战利品",

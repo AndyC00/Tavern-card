@@ -243,9 +243,6 @@ details > summary { cursor: pointer; font-size: 12px; color: var(--c-ink-soft); 
 .xingyun-equipment .equipment-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 6px 12px; }
 .xingyun-equipment .equipment-control { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 3px 0; }
 .xingyun-equipment select { min-width: 0; flex: 1; color: var(--c-ink); background: var(--c-field); border: 1px solid var(--c-line); border-radius: 5px; padding: 3px 5px; }
-.xingyun-equipment .equipment-repair { display: grid; justify-items: start; gap: 5px; margin-top: 8px; }
-.xingyun-equipment .equipment-repair label { width: 100%; }
-.xingyun-equipment .equipment-repair ul { margin: 0; padding-inline-start: 1.45em; }
 
 .combat-unit, .combat-log, .combat-skills, .wave, .tile, .ability { border-radius: 8px; }
 .combat-unit, .wave, .tile { background: #f6ecde; }

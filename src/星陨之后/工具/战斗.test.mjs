@@ -2103,7 +2103,7 @@ test('跨阶折扣、防御叠加与饰品判定上限按固定骰序结算', ()
   assert.equal(主角.装备.武器.耐久, 10);
 });
 
-test('在场队友换装、公共仓库部分维修和过期确认走同一个装备服务', async () => {
+test('在场队友换装与过期确认仍有效，原维修操作不可绕过工匠坊', async () => {
   const { battle, 末层, 最后, 模拟状态, 事件 } = 模拟();
   battle.挂战斗服务();
   battle.挂装备服务();
@@ -2128,7 +2128,7 @@ test('在场队友换装、公共仓库部分维修和过期确认走同一个�
     return 服务.执行(票据, 操作, 服务.预览(票据, 操作).确认);
   };
   assert.equal(查().人员.includes(队友), false);
-  assert.throws(() => 服务.预览(查('陆知行').票据, { 类型: '维修', 人物: '陆知行', 物品: '蓝甲' }), /回到基地/);
+  assert.throws(() => 服务.预览(查('陆知行').票据, { 类型: '维修', 人物: '陆知行', 物品: '蓝甲' }), /工匠坊/);
   s.世界.当前地点 = '山河基地·外围';
   assert.equal(查('陆知行').在基地, true);
   s.世界.当前地点 = '山河基地·指挥室';
@@ -2144,16 +2144,13 @@ test('在场队友换装、公共仓库部分维修和过期确认走同一个�
   const 键 = 末层().人物[队友].装备.防具;
   assert.notEqual(键, '蓝甲');
   assert.equal(末层().物资.库存[键].位置, '已装备');
-  const 操作 = { 类型: '维修', 人物: 队友, 物品: 键 };
+  assert.throws(() => 服务.预览(查().票据, { 类型: '维修', 人物: 队友, 物品: 键 }), /工匠坊/);
+  const 操作 = { 类型: '换装', 人物: 队友, 槽位: '防具', 物品: '无' };
   const { 票据 } = 查();
   const 预览 = 服务.预览(票据, 操作);
-  assert.equal(预览.耐久后, 67);
-  assert.deepEqual(Array.from(预览.扣料, 项 => 项.键), ['a', 'b']);
-  assert.equal(服务.预览(票据, { ...操作, 份数: 1 }).耐久后, 51);
-  末层().物资.库存.a.数量 = 2;
+  末层().物资.库存[键].耐久 = 40;
   await assert.rejects(服务.执行(票据, 操作, 预览.确认), /重新预览/);
-  assert.equal(末层().物资.库存[键].耐久, 35);
-  末层().物资.库存.a.数量 = 1;
+  末层().物资.库存[键].耐久 = 35;
   最后().page = 1;
   await assert.rejects(服务.执行(票据, 操作, 预览.确认), /已变化/);
   最后().page = 0;
@@ -2161,18 +2158,10 @@ test('在场队友换装、公共仓库部分维修和过期确认走同一个�
   await assert.rejects(服务.执行(票据, 操作, 预览.确认), /已变化/);
   const 新票 = 查().票据;
   await assert.rejects(服务.执行(新票, 操作, 预览.确认), /重新预览/);
-  const 新确认 = 服务.预览(新票, 操作).确认;
-  const 提交 = 服务.执行(新票, 操作, 新确认);
-  await assert.rejects(服务.执行(新票, 操作, 新确认), /仓库缺少/);
-  await 提交;
-  assert.equal(末层().物资.库存[键].耐久, 67);
-  assert.equal(末层().物资.库存.a, undefined);
-  assert.equal(末层().物资.库存.b, undefined);
-  assert.equal(末层().物资.库存.低阶.数量, 8);
+  assert.equal(末层().物资.库存[键].耐久, 35);
   assert.equal(末层().物资.库存.蓝甲.耐久, 35);
   assert.equal(模拟状态.请求.length, 0);
-  await assert.rejects(服务.执行(新票, 操作, 新确认), /仓库缺少/);
-  await 用({ 类型: '换装', 人物: 队友, 槽位: '防具', 物品: '无' });
+  await 用(操作);
   assert.equal(末层().人物[队友].装备.防具, '无');
   assert.equal(末层().物资.库存[键].位置, '随身');
 });
@@ -2197,7 +2186,7 @@ test('AI 可改耐久，装备槽由脚本维护并清理遗失的引用', () =>
   assert.equal(今.物资.库存.剑.位置, '遗失');
 });
 
-test('打包后的底栏从角色选择、穿戴、预览到确认部分维修', async () => {
+test('打包后的底栏保留角色选择和穿戴，损耗仅提示工匠坊路径', async () => {
   const { battle, 末层, 模拟状态 } = 模拟();
   battle.挂装备服务();
   const s = 末层();
@@ -2231,7 +2220,6 @@ test('打包后的底栏从角色选择、穿戴、预览到确认部分维修',
   const 刷新完成 = () => new Promise(resolve => setImmediate(resolve));
   await 刷新完成();
   const 改 = (字段, value, slot) => 控件.get('change')({ target: { dataset: { equipmentField: 字段, slot }, value } });
-  const 点 = 动作 => 控件.get('click')({ target: { closest: () => ({ dataset: { equipmentAction: 动作 } }) } });
   assert.match(html, /data-equipment-field="人物"\s*>/);
   assert.match(html, /<option value="季伯常"/);
   改('人物', '季伯常');
@@ -2239,15 +2227,9 @@ test('打包后的底栏从角色选择、穿戴、预览到确认部分维修',
   改('槽位', '甲', '防具');
   await 刷新完成();
   assert.equal(末层().人物.季伯常.装备.防具, '甲');
-  点('预览');
-  assert.match(html, /耐久 35 → 67/);
-  改('份数', '1');
-  assert.match(html, /耐久 35 → 51/);
-  点('维修');
-  await 刷新完成();
-  assert.equal(末层().物资.库存.甲.耐久, 51);
-  assert.equal(末层().物资.库存.素材.数量, 1);
-  assert.match(html, /耐久已从 35 修到 51/);
+  assert.match(html, /前往手机 → 基地 → 专项功能 → 耐久修复/);
+  assert.doesNotMatch(html, /预览扣料|确认维修/);
+  assert.equal(末层().物资.库存.甲.耐久, 35);
   末层().世界.当前地点 = '山河基地外围临时房间';
   末层().人物.陆知行.位置 = '山河基地外围临时房间';
   改('人物', '陆知行');
@@ -2260,7 +2242,7 @@ test('内存打包含底栏脚本及世界书条目', () => {
   new Script(js);
   assert.match(js, /页签 = \['人物', '战斗', '修炼', '背包'/);
   assert.match(js, /人物页\(s, 主角, 可编辑, 登记表\)/);
-  assert.match(js, /data-equipment-action="维修"/);
+  assert.doesNotMatch(js, /data-equipment-action="维修"/);
   assert.equal(card.character_book.entries.some(item => item.id === 47), false);
   assert.match(card.character_book.entries.find(item => item.id === 46).content, /战斗由底部状态栏/);
   assert.doesNotMatch([结算脚本, ...card.character_book.entries.map(item => item.content)].join('\n'), /战斗骰|按战斗规则判定|用战斗规则判定/);

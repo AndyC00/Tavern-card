@@ -68,7 +68,7 @@ function install({ state, scripts }) {
   localStorage.setItem('星陨之后·底栏页签', '背包');
 }
 try {
-  for (const width of [900, 375]) {
+  for (const width of [900, 375, 320]) {
     const page = await browser.newPage({ viewport: { width, height: 1000 } });
     activePage = page; page.setDefaultTimeout(10000);
     page.on('pageerror', error => errors.push(error.message));
@@ -90,6 +90,11 @@ try {
     await page.locator('[data-item-action="分解"]').click();
     assert.equal(await page.evaluate(() => qa.state().物资.资源汇总.建材), 0.1);
     await tab('库存').click(); assert.match(await page.locator('#panes').innerText(), /0\.1/);
+    await page.evaluate(() => Object.assign(qa.state().物资.库存, {
+      修复料: { 名称: '建材', 分类: '材料', 数量: 3, 位置: '仓库', 归属: '聚落', 单位: '份' },
+      修复甲: { 名称: '破旧板甲', 分类: '防具', 数量: 1, 位置: '仓库', 归属: '聚落', 品质: '蓝', 耐久: 35 },
+      修复刀: { 名称: '磨损短刀', 分类: '武器', 数量: 1, 位置: '随身', 归属: '陆知行', 品质: '绿', 耐久: 79 },
+    }));
     await tab('人物').click();
     await page.locator('[data-equipment-field="槽位"][data-slot="饰品1"]').selectOption('空间');
     await page.waitForFunction(() => qa.state().人物.陆知行.装备.饰品1 === '空间');
@@ -124,6 +129,28 @@ try {
     assert.equal(await page.evaluate(() => qa.state().物资.库存.B), undefined);
     await page.screenshot({ path: `${evidence}/forge-${width}.png`, fullPage: true });
     await page.getByRole('button', { name: '返回列表', exact: true }).click();
+    await page.getByText('切换功能 ▾').click();
+    await page.getByRole('button', { name: '专项', exact: true }).click();
+    await page.getByRole('button', { name: /耐久修复/ }).click();
+    const repair = page.getByRole('region', { name: '工匠坊耐久修复' });
+    await repair.waitFor();
+    assert.match(await repair.innerText(), /磨损短刀/);
+    await repair.getByRole('button', { name: '防具', exact: true }).click();
+    assert.doesNotMatch(await repair.innerText(), /磨损短刀/);
+    await repair.getByRole('button', { name: /破旧板甲/ }).click();
+    await repair.getByText('预览修复').click();
+    await repair.getByText(/35 → 83/).waitFor();
+    await repair.getByRole('combobox').selectOption('1');
+    assert.equal(await repair.getByText('确认修复').count(), 0);
+    await repair.getByText('预览修复').click();
+    await repair.getByText(/35 → 51/).waitFor();
+    assert.equal(await page.evaluate(() => qa.state().物资.库存.修复甲.耐久), 35);
+    assert.equal(await repair.evaluate(el => el.scrollWidth <= el.clientWidth), true);
+    await page.locator('#星陨手机宿主 #phone').screenshot({ path: `${evidence}/repair-${width}.png` });
+    await repair.getByText('确认修复').click();
+    await page.waitForFunction(() => qa.state().物资.库存.修复甲.耐久 === 51);
+    assert.equal(await page.evaluate(() => qa.state().物资.资源汇总.建材), 2.1);
+    await page.getByRole('button', { name: '返回列表', exact: true }).click();
     await page.getByRole('button', { name: '返回原页面', exact: true }).click();
     await page.locator('#星陨手机宿主 #close').click();
     await tab('背包').click();
@@ -132,7 +159,7 @@ try {
     await page.waitForFunction(() => qa.rows.length === 3);
     assert.equal(await page.evaluate(() => qa.state().人物.陆知行.生存.理智), 50);
     assert.match(await page.evaluate(() => qa.rows[1].message), /凝神丹/);
-    checks.push({ width, decomposition: true, spaceEquipment: true, queueOrder: ['B', 'A'], cancel: true, forge: true, medicineMessage: true });
+    checks.push({ width, decomposition: true, spaceEquipment: true, queueOrder: ['B', 'A'], cancel: true, forge: true, repair: true, medicineMessage: true });
     await page.close();
   }
   assert.deepEqual(errors, []);

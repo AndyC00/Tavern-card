@@ -779,3 +779,20 @@ button.danger {
     padding-bottom: 4px;
   }
 }
+
+.repair { display: grid; gap: 8px; font-variant-numeric: tabular-nums; }
+.repair-line { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.repair-filters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.repair-filters button { padding-inline: 2px; }
+.repair-filters button[aria-pressed=true] { background: #325448; color: #fff9eb; }
+.repair article { border-bottom: 1px solid #cbb998; }
+.repair .repair-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px;
+  width: 100%; text-align: left; padding: 8px; overflow-wrap: anywhere;
+  background: transparent; border: 0; box-shadow: none;
+}
+.repair-row > :nth-child(even) { text-align: right; }
+.repair-row strong { color: #903e2c; }
+.repair-form { display: grid; gap: 8px; background: #efe4cf; padding: 10px; }
+.repair-form select { width: auto; }
+.repair [role=status]:empty { display: none; }

@@ -1,5 +1,6 @@
 import { 聚落库存 } from '../../共用/库存';
 import { 建材数量文本 } from '../../共用/物品规则';
+import { Repair } from './Repair';
 import { Relics } from './Relics';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { art } from './art';
@@ -663,10 +664,12 @@ export function App({
   const [menu, setMenu] = useState(false);
   const [allJobs, setAllJobs] = useState(false);
   const [special, setSpecial] = useState('');
+  const repairing = tab === '专项' && special === 'repair' && !!view.耐久修复;
   const specials = {
     research: '科技研究',
     identify: '遗物鉴定',
     workshop: '遗物铸造',
+    repair: '耐久修复',
     signal: '远端联系',
     forecast: '威胁预警',
   };
@@ -718,7 +721,7 @@ export function App({
   }, [detail, tab, editing, occupation]);
   useLayoutEffect(() => {
     if (!listContent.current) return;
-    listContent.current.scrollTop = scrollPositions.current[tab] ?? nav.scroll;
+    listContent.current.scrollTop = repairing ? 0 : scrollPositions.current[tab] ?? nav.scroll;
     if (!detail && nav.focus) {
       const row = [...listContent.current.querySelectorAll<HTMLElement>('[data-row-id]')].find(
         row => row.dataset.rowId === nav.focus,
@@ -726,7 +729,7 @@ export function App({
       const target = row?.matches('button') ? row : row?.querySelector('button');
       target?.focus({ preventScroll: true });
     }
-  }, [tab, detail, nav.page, nav.query, nav.pool, nav.type, nav.status]);
+  }, [tab, detail, repairing, nav.page, nav.query, nav.pool, nav.type, nav.status]);
   useLayoutEffect(() => {
     const root = listContent.current!.closest('.workspace')!;
     if (tab === '专项' && current && !editing && !occupation && !replacement) {
@@ -1021,9 +1024,10 @@ export function App({
       <div className="book-head">
         <button
           disabled={committing}
-          aria-label={menu ? '关闭功能菜单' : detail ? '返回列表' : '返回原页面'}
+          aria-label={menu ? '关闭功能菜单' : detail || repairing ? '返回列表' : '返回原页面'}
           onClick={() => {
             if (menu) setMenu(false);
+            else if (repairing) setSpecial('');
             else if (detail) back(true);
             else if (origin) openTab('专项');
             else bridge.close();
@@ -1031,7 +1035,7 @@ export function App({
         >
           ‹ 返回
         </button>
-        <b>{基地功能[tab as keyof typeof 基地功能]}</b>
+        <b>{repairing ? '耐久修复' : 基地功能[tab as keyof typeof 基地功能]}</b>
         <button disabled={committing} aria-expanded={menu} onClick={() => setMenu(!menu)}>
           切换功能 ▾
         </button>
@@ -1108,16 +1112,20 @@ export function App({
                   配置职业人口
                 </button>
               </>
+            ) : repairing ? (
+              <Repair key={snapshot.identity} bridge={bridge} snapshot={snapshot} readonly={readonly} />
             ) : tab === '专项' ? (
               <>
                 {Object.entries(specials).map(([id, name]) => {
-                  const targets = items.filter(x => x.blueprint === id);
-                  const job = projectItems.find(x => x.blueprint === id);
+                  const facility = id === 'repair' ? 'workshop' : id;
+                  const targets = items.filter(x => x.blueprint === facility);
+                  const job = projectItems.find(x => x.blueprint === facility);
                   const ability = view.能力 ?? {};
                   const note = (
                     {
                       research: (ability.研究点 ?? 0) + ' 研究点',
                       identify: (targets[0]?.raw.鉴定队列?.length ?? 0) + ' 件排队',
+                      repair: (view.耐久修复?.清单.length ?? 0) + ' 项待修',
                       workshop: (view.遗物 ?? []).filter((x: RecordData) => !x.排队).length + ' 件可选',
                       signal: (ability.绑定?.length ?? 0) + ' / ' + ability.通信上限,
                       forecast: Array.isArray(ability.预警) ? ability.预警.length + ' 项预警' : ability.预警,
@@ -1128,13 +1136,14 @@ export function App({
                       <button
                         className="list-row"
                         onClick={() => {
-                          if (targets.length === 1) select(targets[0].id);
+                          if (id === 'repair' && view.耐久修复) setSpecial(id);
+                          else if (targets.length === 1) select(targets[0].id);
                           else if (targets.length) setSpecial(id);
                           else if (job) selectProject(job.id);
                           else {
                             openTab('建造');
                             setOrigin(true);
-                            beginBuild(id);
+                            beginBuild(facility);
                           }
                         }}
                       >
@@ -1144,11 +1153,11 @@ export function App({
                             ? note
                             : job
                               ? '查看工程'
-                              : view.蓝图状态?.[id]?.原因 || '建造' + blueprint(id).名称}{' '}
+                              : view.蓝图状态?.[facility]?.原因 || '建造' + blueprint(facility).名称}{' '}
                           ›
                         </span>
                       </button>
-                      {special === id &&
+                      {!repairing && special === id &&
                         targets.map(x => (
                           <button key={x.id} onClick={() => select(x.id)}>
                             {x.name} · {x.id} · {x.status}

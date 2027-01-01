@@ -102,11 +102,11 @@ function 建筑匹配材料(stat, 键, 物, 料) {
         (料.资源ID === '食物' && 物.名称 === '存粮'))
   );
 }
-function 核料总量(stat, 料) {
+export function 核料总量(stat, 料) {
   return Object.entries(stat.物资?.库存 ?? {}).filter(([键, 物]) => 建筑匹配材料(stat, 键, 物, 料))
     .reduce((和, [, 物]) => 十分位(和 + 物.数量), 0);
 }
-function 建筑扣料(stat, 材料) {
+export function 建筑扣料(stat, 材料) {
   const 库 = stat.物资?.库存 ?? {};
   for (const 料 of 材料) {
     let 余 = 料.数量;
