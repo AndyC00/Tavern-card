@@ -45,17 +45,11 @@ function 过滤身体记录命令(commands: Mvu.CommandInfo[], 前: 状态提示
   };
   for (let i = commands.length - 1; i >= 0; i--) {
     const 命令 = commands[i];
-    const 路径们 = 命令.type === 'move' ? 命令.args.slice(0, 2) : 命令.args.slice(0, 1);
-    if (命令.type === 'insert' && 命令.args.length === 3 || 命令.type === 'delete' && 命令.args.length === 2) {
-      try {
-        const 键 = JSON.parse(命令.args[1]);
-        路径们[0] = 合路径([...拆路径(路径们[0]), String(键)]);
-      } catch { 路径们[0] = 合路径([...拆路径(路径们[0]), String(命令.args[1]).replace(/^['"]|['"]$/g, '')]); }
-    }
-    if (路径们.some(路径 => 受限(拆路径(路径), 命令))) {
+    const 路径们 = 命令目标路径(命令, 前);
+    if (路径们.some(路径 => 受限(路径, 命令))) {
       通报.push('【身体记录】累计值、最近与回执只读，直接修改或父级覆盖已忽略；请提交身体记录反馈。');
       commands.splice(i, 1);
-    } else if (_.isEqual(拆路径(路径们[0]), ['记录', '身体记录反馈']) && ['set', 'insert'].includes(命令.type)) {
+    } else if (_.isEqual(路径们[0], ['记录', '身体记录反馈']) && ['set', 'insert'].includes(命令.type)) {
       try {
         const 值 = JSON.parse(命令.args.at(-1)!);
         if (!Array.isArray(值) || 值.length > 64 || !值.every(是身体记录申请)) 通报.push('【身体记录】申请格式或数量无效，请提交最多64项合法事件数组。');

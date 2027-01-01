@@ -1693,7 +1693,7 @@
         { "gate": "browser", "command": "node qa/星陨之后/host/phone-browser.mjs", "result": "PASS", "record": "qa/星陨之后/人物与界面.md" },
         { "gate": "host", "command": "同版PNG真实TauriTavern自然MVU反馈及手机刷新重开", "result": "NOT_RUN", "record": "qa/星陨之后/人物与界面.md" }
       ],
-      "next_step": "真实宿主按人物与界面文档验收自然反馈及NPC计数。"
+      "next_step": "按人物与界面 D-060 在同版真实宿主验收自然反馈、NPC 计数、最近记录与时间推进。"
     }
   ]
 }

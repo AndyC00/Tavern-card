@@ -17,6 +17,22 @@
   };
   const 合路径 = ks => ks.join('.');
 
+  // MVU 将 JSONPatch add 拆为父路径、键、值。附加键是单个路径段，不能按点号再拆。
+  const 命令目标路径 = ({ type, args }, stat) => {
+    if (type === 'move') return args.slice(0, 2).map(拆路径);
+    const 路 = 拆路径(args[0]);
+    const 按键删除 = type === 'delete' && args.length === 2 && plain(get(stat, 路));
+    if (按键删除 || type === 'insert' && args.length === 3) {
+      try {
+        const 键 = JSON.parse(args[1]);
+        // 对象的数字删除参数按枚举顺序选项，前面的命令可能改变顺序，保留父级保护。
+        if (typeof 键 === 'string') 路.push(按键删除 ? 键.replace(/^[\\"'` ]+|[\\"'` ]+$/g, '') : 键);
+        else if (!按键删除 && Number.isInteger(键)) 路.push(String(键));
+      } catch { /* 无法确定子键时仍按父路径保护。 */ }
+    }
+    return [路];
+  };
+
 
   // ---------- 主角改名：开局页填的姓/名 → 显示用的替换表（内部变量键始终是 陆知行 / 季伯常） ----------
 // @include ../../共用/主角改名.js

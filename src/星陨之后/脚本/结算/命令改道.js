@@ -8,9 +8,7 @@
     for (let i = commands.length - 1; i >= 0; i--) {
       const 命令 = commands[i];
       if (!Array.isArray(命令?.args)) continue;
-      const 路径们 = 命令.type === 'move' ? 命令.args.slice(0, 2) : 命令.args.slice(0, 1);
-      if (路径们.some(路径 => {
-        const 键 = 拆路径(路径);
+      if (命令目标路径(命令, stat).some(键 => {
         if (键[0] === '开局' && (键.length === 1 || 键[1] === 'AI基地生成')) return true;
         if ((stat?.开局?.AI基地生成 || [1, 2].includes(stat?.聚落?.建筑系统?.版本)) && 键[0] === '物资') {
           if (键.length === 1 || 键[1] === '库存' && 键.length === 2) return true;
@@ -109,7 +107,7 @@
     for (let i = commands.length - 1; i >= 0; i--) {
       const 命令 = commands[i];
       if (!Array.isArray(命令?.args)) continue;
-      const 路径 = (命令.type === 'move' ? 命令.args.slice(0, 2) : 命令.args.slice(0, 1)).map(拆路径);
+      const 路径 = 命令目标路径(命令, stat);
       if (路径.some(键 => 命中技能禁区(键) && !(键[0] === '人物' && 键.length === 2 && !Object.hasOwn(stat?.人物 ?? {}, 键[1])))) commands.splice(i, 1);
     }
   };
