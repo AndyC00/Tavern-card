@@ -1,7 +1,7 @@
 type 身体记录项目 = '口腔' | '阴道' | '肛门' | '无保护内射';
-type 身体记录申请 = { 人物: string; 项目: 身体记录项目; 增加?: number; 对象?: string; 地点?: string; 依据: string };
+type 身体记录申请 = { 人物: string; 项目: 身体记录项目; 增加?: number; 对象?: string; 地点?: string; 时间?: string };
 type 身体记录回执 = { 轮次: string; 额度: Record<string, number>; 近期: string[]; 欲系修为?: 欲系修为回执 };
-type 身体记录上下文 = { 前: 状态提示记录; 正文: string; 初始化: Set<string>; 匹配依据?: ReturnType<typeof 创建身体依据匹配> };
+type 身体记录上下文 = { 前: 状态提示记录; 初始化: Set<string> };
 const 身体记录项目表: 身体记录项目[] = ['口腔', '阴道', '肛门', '无保护内射'];
 const 身体记录数值上界 = 999999999;
 
@@ -12,7 +12,7 @@ function 是身体记录申请(值: unknown): 值 is 身体记录申请 {
     (值.增加 === undefined || Number.isInteger(值.增加) && 值.增加 >= 1 && 值.增加 <= 3) &&
     (值.对象 === undefined || typeof 值.对象 === 'string') &&
     (值.地点 === undefined || typeof 值.地点 === 'string') &&
-    typeof 值.依据 === 'string' && 值.依据.trim().length >= 2 && 值.依据.trim().length <= 240;
+    (值.时间 === undefined || typeof 值.时间 === 'string');
 }
 
 function 身体记录初始化项(前: 状态提示记录, 路径: string[]) {
@@ -110,27 +110,15 @@ function 保护身体记录(s: 状态提示记录, 前: 状态提示记录, 写�
   return 初始化;
 }
 
-function 身体记录有效依据(s: 状态提示记录, 前: 状态提示记录, 申请: 身体记录申请, 正文: string,
-  场景: 状态提示记录, 匹配: ReturnType<ReturnType<typeof 创建身体依据匹配>>) {
-  const { 人物: 名 } = 申请;
-  const 原 = 前.人物?.[名], 人 = 场景.人物?.[名];
-  const 女性 = plain(原) && (原.性别 === '女' || 原.性别 !== '男' && 已知人物.includes(名) && !已知男.includes(名));
-  if (!plain(原)) return '未找到已建档人物';
-  if (!女性 || ['阵亡', '未出现'].includes(原.状态)) return '前状态身份或状态不符合记录条件';
-  if (!plain(人) || ['阵亡', '未出现'].includes(人.状态)) return '事件时人物状态不符合记录条件';
-  if (typeof 匹配 === 'string') return 匹配;
-  const 输入 = 人物输入正文(本轮玩家输入()?.message ?? '');
-  const 独立 = /暗线|切换视角|独立场景|镜头转向/.test(输入) && 世界动态点名(s, 输入, 名);
-  if (独立) return;
-  if (!人物实际在场(场景, 人)) return '事件时人物未确认在场';
-  if (人物实际在场(前, 原)) return;
-  if (['失散', '失踪', '被俘'].includes(原.状态) || !身体具名到场(场景, 前, 名, 正文, 匹配.起点)) {
-    return '缺少先于事件的具名到场依据，单改位置不能授权';
-  }
+function 身体记录身份限制(s: 状态提示记录, 前: 状态提示记录, 名: string) {
+  const 原 = 前.人物?.[名], 人 = s.人物?.[名];
+  const 新建 = !plain(原), 身份 = 新建 ? 人 : 原;
+  if (!plain(人)) return '人物未建档';
+  if (身份.性别 !== '女' && (新建 || 身份.性别 === '男' || !已知人物.includes(名) || 已知男.includes(名))) return '未确认女性身份';
+  if (['阵亡', '未出现'].includes(人.状态)) return '事件时人物状态不符合记录条件';
 }
 
-function 结算身体记录反馈(s: 状态提示记录, 前: 状态提示记录, 反馈: unknown, 正文: string,
-  初始化: Set<string>, 通报: string[], 场景 = s, 匹配依据 = 创建身体依据匹配(正文, Object.keys(前.人物 ?? {}))) {
+function 结算身体记录反馈(s: 状态提示记录, 前: 状态提示记录, 反馈: unknown, 初始化: Set<string>, 通报: string[]) {
   if (!Array.isArray(反馈) || 反馈.length > 64) {
     if (反馈 !== undefined) 通报.push('【身体记录】申请格式或数量无效，未入账。');
     return;
@@ -139,9 +127,9 @@ function 结算身体记录反馈(s: 状态提示记录, 前: 状态提示记录
   for (const 申请 of 反馈) {
     if (!是身体记录申请(申请)) { 通报.push('【身体记录】事件格式无效，未入账。'); continue; }
     const 键 = JSON.stringify([申请.人物, 申请.项目]);
-    const 指纹 = JSON.stringify([回执.轮次, 人物场景地点(场景), 申请.人物, 申请.项目, 身体标准化(申请.依据)]);
+    const 指纹 = JSON.stringify([回执.轮次, 人物场景地点(s), 申请.人物, 申请.项目]);
     if (回执.近期.some(旧 => 旧.normalize('NFKC') === 指纹)) continue;
-    const 拒绝 = 身体记录有效依据(s, 前, 申请, 正文, 场景, 匹配依据(申请.依据));
+    const 拒绝 = 身体记录身份限制(s, 前, 申请.人物);
     if (拒绝) { 通报.push(`【身体记录】${申请.人物}的${申请.项目}${拒绝}，未入账。`); continue; }
     const 记 = s.人物[申请.人物].身体记录, 已用 = 回执.额度[键] ?? 0;
     if (已用 >= 1 || 记[申请.项目] >= 身体记录数值上界) {
@@ -153,8 +141,8 @@ function 结算身体记录反馈(s: 状态提示记录, 前: 状态提示记录
       通报.push(`【身体记录】${申请.人物}的${申请.项目}历史初值尚未补齐，已沿用现有数值计入本次事件。`);
     }
     记[申请.项目] += 1;
-    const { 对象 = '', 地点 = '' } = 申请;
-    记.最近 = `时间　第 ${s.世界.天数} 天 ${s.世界.时间}\n对象　${对象.trim() || '未知'}\n地点　${地点.trim() || 人物场景地点(场景)}`;
+    const { 对象 = '', 地点 = '', 时间 = '' } = 申请;
+    记.最近 = `时间　${时间.trim() || `第 ${s.世界.天数} 天 ${s.世界.时间}`}\n对象　${对象.trim() || '未知'}\n地点　${地点.trim() || 人物场景地点(s)}`;
     回执.额度[键] = 1;
     回执.近期 = [...回执.近期, 指纹].slice(-64);
     结算欲系事件(s, 前, 申请, 通报);

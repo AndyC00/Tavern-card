@@ -534,8 +534,7 @@ const 记录 = object({
   身体记录反馈: z.array(z.object({
     人物: z.string().trim().min(1), 项目: z.enum(['口腔', '阴道', '肛门', '无保护内射']),
     增加: z.number().int().min(1).max(3).optional(), // 兼容旧反馈，脚本固定 +1
-    对象: z.string().optional(), 地点: z.string().optional(),
-    依据: z.string().trim().min(2).max(240),
+    对象: z.string().optional(), 地点: z.string().optional(), 时间: z.string().optional(),
   }).catch(undefined)).max(64).optional().catch(undefined),
   身体记录回执: z.object({
     轮次: z.string(), 额度: z.record(z.string(), z.number().int().min(0).max(3)),

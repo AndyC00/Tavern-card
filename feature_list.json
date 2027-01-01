@@ -1581,6 +1581,26 @@
         }
       ],
       "next_step": "按人物与界面文档人工验收真实宿主新局的衣着范围及其他功能，补齐host证据。"
+    },
+    {
+      "id": "CARD-NPC-BODY-RECORDS",
+      "name": "修复普通女性NPC首次身体记录与最近记录",
+      "description": "MVU反馈由AI自主判断，同轮新建女性可计首次事件，已有未知性别补正后从下一轮计数。",
+      "status": "awaiting_manual",
+      "scope": ["src/星陨之后", "qa/星陨之后/人物与界面.md", "qa/星陨之后/host/phone-state-cases.mjs"],
+      "dependencies": [],
+      "acceptance": [
+        "固定及普通女性统一反馈，新建女性同轮即可通过MVU反馈更新累计和最近，无到场及摘录校验，已有未知性别按D-053从下一轮计数。",
+        "已有男性、事件时未出现和阵亡不授权，历史总值保护与每楼防重、时间节点和手动编辑保持。",
+        "完整检查、手机桌面与触屏普通NPC显示及重开通过，真实宿主自然模型反馈另行验收。"
+      ],
+      "required_gates": ["local", "browser", "host"],
+      "evidence": [
+        { "gate": "local", "command": "pnpm.cmd check", "result": "PASS", "record": "qa/星陨之后/人物与界面.md" },
+        { "gate": "browser", "command": "node qa/星陨之后/host/phone-browser.mjs", "result": "PASS", "record": "qa/星陨之后/人物与界面.md" },
+        { "gate": "host", "command": "同版PNG真实TauriTavern自然MVU反馈及手机刷新重开", "result": "NOT_RUN", "record": "qa/星陨之后/人物与界面.md" }
+      ],
+      "next_step": "真实宿主按人物与界面文档验收自然反馈及NPC计数。"
     }
   ]
 }

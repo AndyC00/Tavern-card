@@ -90,10 +90,34 @@ export async function 验证身体计数同步(page, activate, close, ball) {
   await activate(ball);
   await 等计数([11, 8, 9, 10]);
   assert.match(await 最近.textContent(), /旧档自由格式的最近记录/);
+
+  // 通讯录中的新女性使用同一读数与刷新链路，不能只验证固定家人。
+  await page.evaluate(() => {
+    const s = window.rows.at(-1).variables[0].stat_data;
+    s.人物.林晓雨 = { 性别: '女', 年龄: 26, 状态: '同行', 位置: s.世界.当前地点,
+      身体记录: { 口腔: 0, 阴道: 0, 肛门: 0, 无保护内射: 0, 最近: '' } };
+  });
+  await activate(phone.locator('#contacts-app'));
+  await activate(body.locator('[data-n="林晓雨"]'));
+  await 等计数([0, 0, 0, 0]);
+  assert.match(await 最近.textContent(), /暂无记录/);
+  const NPC最近 = '时间　第 8 天 22:35\n对象　陈明\n地点　甲地';
+  await page.evaluate(async 最近 => {
+    Object.assign(window.rows.at(-1).variables[0].stat_data.人物.林晓雨.身体记录,
+      { 口腔: 1, 阴道: 1, 肛门: 1, 无保护内射: 1, 最近 });
+    for (const f of window.__phoneEvents['message-updated']) await f(window.rows.length - 1);
+  }, NPC最近);
+  await 等计数([1, 1, 1, 1]);
+  assert.equal((await 最近.innerText()).replace('最近一次', '').trim(), NPC最近);
+  await close();
+  await page.evaluate(() => { window.rows = JSON.parse(JSON.stringify(window.rows)); });
+  await activate(ball);
+  await 等计数([1, 1, 1, 1]);
+  assert.equal((await 最近.innerText()).replace('最近一次', '').trim(), NPC最近);
   await page.evaluate(() => window.__星陨手机__.销毁());
   const 销毁读取 = await page.evaluate(() => window.__phoneReads);
   await page.waitForTimeout(2200);
   assert.equal(await page.evaluate(() => window.__phoneReads), 销毁读取, '销毁后停止读取');
   assert.equal(await page.evaluate(() => Object.values(window.__phoneEvents).every(项 => 项.size === 0)), true, '销毁后解绑事件');
-  console.log('PASS 身体计数：同楼四项、延迟写回、丢失事件、无变化不重绘、关闭/销毁、JSON重开');
+  console.log('PASS 身体计数：固定与新女性NPC四项及最近记录、延迟写回、丢失事件、无变化不重绘、关闭/销毁、JSON重开');
 }

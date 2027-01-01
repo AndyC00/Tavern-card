@@ -437,8 +437,10 @@ test('身体反馈核心常驻，增量协议、初始化例外与时间节点�
   const 核心 = 预览世界书(测试世界书轮次(测试状态(400), '我在窗边听风。'))[87];
   assert.match(核心, /add \/记录\/身体记录反馈/);
   assert.match(核心, /最多\s*64\s*项数组/);
-  for (const 字段 of ['人物', '项目', '对象', '地点', '依据', '口腔', '阴道', '肛门', '无保护内射']) assert.ok(核心.includes(字段), 字段);
-  assert.match(核心, /逐字\s*2[～~–—-]240\s*字/);
+  for (const 字段 of ['人物', '项目', '对象', '地点', '时间', '口腔', '阴道', '肛门', '无保护内射']) assert.ok(核心.includes(字段), 字段);
+  assert.match(核心, /MVU Function Calling 或 JSONPatch/);
+  assert.match(核心, /可选时间.*省略用事件时钟/);
+  assert.match(核心, /未出现或阵亡不计，不要求到场或正文摘录/);
   assert.match(核心, /每助手楼层[／/]备选.*最多\s*\+1/);
   assert.match(核心, /脚本固定\+1/);
   assert.match(核心, /最近.*脚本.*AI不可直接修改/);
@@ -450,6 +452,10 @@ test('身体反馈核心常驻，增量协议、初始化例外与时间节点�
   for (const 操作 of ['replace', 'add', 'delta', 'remove', 'move']) assert.ok(核心.includes(操作), 操作);
   assert.match(核心, /可信前状态.*具体开局待补字段.*一次.*末级.*非负整数初值/);
   assert.match(核心, /每轮提交前检查女性四项身体事件/);
+  assert.match(核心, /身体反馈覆盖所有女性/);
+  assert.match(核心, /已存在的未知性别本轮仅补正.*下一轮计数/);
+  assert.match(条目(121), /首次建档须明确写性别为「女」/);
+  assert.match(条目(121), /同轮即可提交反馈并计数/);
   assert.match(核心, /历史初值与本轮事件分别提交.*另加本次/);
   assert.match(核心, /漏补时脚本沿用现值或0/);
   for (const 文 of [核心, 条目(88), 条目(119), 条目(121)]) assert.doesNotMatch(文, /初始化同轮不叠增|不和同轮增量叠加/);
@@ -463,7 +469,7 @@ test('身体反馈核心常驻，增量协议、初始化例外与时间节点�
   assert.match(细则, /截断.*不入账/);
   const 格式 = 条目(88);
   const 反馈 = JSON.parse(格式.match(/身体反馈示例：(\[.+\])/)[1]);
-  assert.deepEqual(反馈, [{ op: 'add', path: '/记录/身体记录反馈', value: [{ 人物: '苏婉', 项目: '阴道', 对象: '伴侣', 地点: '卧室', 依据: '苏婉与伴侣在卧室完成了一次同房。' }] }]);
+  assert.deepEqual(反馈, [{ op: 'add', path: '/记录/身体记录反馈', value: [{ 人物: '苏婉', 项目: '阴道', 对象: '陈明', 地点: '卧室' }] }]);
   const 时间 = JSON.parse(格式.match(/身体时间节点示例：(\[.+\])/)[1]);
   assert.equal(时间[0].path, '/记录/时间推进');
   assert.equal(时间[0].value.节点[0].变化[0].路径, '/记录/身体记录反馈');

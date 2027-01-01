@@ -61,7 +61,6 @@ import { 情感阶段, 情感回落, 隐藏情感数值 } from '../../共用/情
 // @include 命令改道.js
 // @include 玩家声明.ts
 // @include 开局补全结算.ts
-// @include 身体正文.ts
 // @include 欲系修为.ts
 // @include 身体记录.ts
 // @include 衣着记录.ts

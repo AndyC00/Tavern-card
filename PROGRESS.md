@@ -6,7 +6,7 @@
 
 ## 当前状态 / Current State
 
-CARD-BASE-HANDBOOK 内嵌基地手册已打包，awaiting_manual。人物衣着、外貌、物品系统等仍待人工验收，觉醒技能 A 批维持 blocked。状态见[任务表](feature_list.json)。
+CARD-NPC-BODY-RECORDS awaiting_manual，按D-053、D-054修复同轮新女性计数与最近记录。已有未知性别本轮仅补正，从下一轮计数。其他待验任务与觉醒技能A批blocked保留，见[任务表](feature_list.json)。
 
 ## 阻塞事项
 
@@ -14,10 +14,8 @@ CARD-BASE-HANDBOOK 内嵌基地手册已打包，awaiting_manual。人物衣着�
 
 ## 验证证据
 
-`pnpm.cmd check` 通过，Harness 15、逻辑 828、QA 24、素材 91，基地、物品、手机、底栏、资源浏览器回归通过，见[建筑验收](qa/星陨之后/建筑验收.md)。
+基线check通过。修复前回归已复现，修复后专项227/227通过，手机1280px鼠标及375px触屏通过普通NPC四项和最近记录刷新重开。check通过（Harness 15、逻辑831、QA 24、素材91），见[人物与界面](qa/星陨之后/人物与界面.md)。
 
 ## 下一步 / Next steps
 
-1. 用同版 PNG 按 D-052 核对基地操作、跨日与重开。
-2. 按[人物与界面](qa/星陨之后/人物与界面.md)核对两条主角路线的新局衣着范围与女性外貌。
-3. 按[物品系统](qa/星陨之后/物品系统.md)完成六项手测，按同版构件记录实际观察后更新对应任务。
+1. 真实宿主按人物与界面QA核对自然反馈与NPC计数，其他待验任务按原清单验收。
