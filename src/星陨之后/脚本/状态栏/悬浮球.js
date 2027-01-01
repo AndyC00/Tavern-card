@@ -15,10 +15,11 @@
   };
   const 开关 = 开 => {
     if (!开) 手机交互状态.收起();
+    机.inert = !开;
     机.classList.toggle('on', 开);
     设置自动刷新(开);
     球.classList.toggle('hide', 开);   // 窄屏时手机打开就藏起小球，用右上角的 ✕ 收起
-    if (开) { 球.classList.remove('new'); 摆机(); 渲染(true); }
+    if (开) { 装入手机装饰(); 球.classList.remove('new'); 摆机(); 渲染(true); }
   };
   let 拖 = null;
   const 屏蔽兼容点击 = e => {
@@ -34,6 +35,8 @@
   };
   球.addEventListener('pointerdown', e => {
     if (!e.isPrimary || e.button !== 0) return;
+    // 再次触碰悬浮球时立即结束收起动效，拖动不带走残留机身。
+    if (!机.classList.contains('on')) for (const 动画 of 机.getAnimations()) 动画.finish();
     拖 = { id: e.pointerId, sx: e.clientX, sy: e.clientY, x: 位.x, y: 位.y, 动: false };
     球.setPointerCapture(e.pointerId);
   });
@@ -60,6 +63,7 @@
   球.addEventListener('click', e => {
     if (e.detail === 0) 开关(!机.classList.contains('on'));
   });
+  选('.home').addEventListener('click', () => 开关(false));
   选('#close').addEventListener('click', () => 开关(false));
   const 改尺寸 = () => { 摆球(); if (机.classList.contains('on')) 摆机(); };
   宿窗.addEventListener('resize', 改尺寸);

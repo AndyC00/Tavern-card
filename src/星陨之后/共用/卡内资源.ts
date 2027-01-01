@@ -2,7 +2,7 @@
 // Only immutable program text is shared. Never cache game state, services or tickets here.
 const 卡内资源版本 = 'STARFALL_RESOURCE_VERSION';
 const 卡内资源身份 = getCurrentCharacterId();
-type 卡内资源档案 = { version: string; baseVersion: string; base: string; bottom: string };
+type 卡内资源档案 = { version: string; baseVersion: string; base: string; bottom: string; wallpaper: string; stamps: string };
 
 export function 读取卡内资源(): 卡内资源档案 {
   if (getCurrentCharacterId() !== 卡内资源身份) throw Error('角色已切换，请重新打开当前楼层。');

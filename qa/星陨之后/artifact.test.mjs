@@ -115,6 +115,8 @@ function fixtureCard() {
       version: 'STARFALL_RESOURCE_VERSION',
       baseVersion: sha256('void 0;'),
       base: 'void 0;',
+      wallpaper: 'mock-wallpaper',
+      stamps: 'mock-stamps',
       bottom: status.replace(/^```html\n/, '').replace(/\n```$/, ''),
     },
   };
@@ -134,6 +136,8 @@ function stampResources(card) {
   resources.version = createHash('sha256')
     .update(resources.base)
     .update(resources.bottom)
+    .update(resources.wallpaper)
+    .update(resources.stamps)
     .update(scripts.map(script => script.content).join('\n'))
     .digest('hex');
   const stamp = text => text.replaceAll('STARFALL_RESOURCE_VERSION', resources.version);
@@ -270,6 +274,11 @@ test('rejects missing, unexported, stale or syntactically broken resource archiv
     change(card, owner, owner.data.starfall_resources);
     return fixturePng(card);
   };
+  for (const key of ['wallpaper', 'stamps']) {
+    assert.throws(() => validateArtifact(mutate((_card, _owner, resources) => {
+      resources[key] += 'changed';
+    })), /content version mismatch/);
+  }
   assert.throws(
     () =>
       validateArtifact(

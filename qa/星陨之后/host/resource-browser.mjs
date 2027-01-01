@@ -33,7 +33,7 @@ nextResources.bottom = unstamp(nextResources.bottom).replace(
 );
 for (const script of nextScripts) script.content = unstamp(script.content);
 nextResources.version = sha256(
-  nextResources.base + nextResources.bottom + nextScripts.map(script => script.content).join('\n'),
+  nextResources.base + nextResources.bottom + nextResources.wallpaper + nextResources.stamps + nextScripts.map(script => script.content).join('\n'),
 );
 nextResources.bottom = nextResources.bottom.replaceAll('STARFALL_RESOURCE_VERSION', nextResources.version);
 for (const script of nextScripts)
@@ -67,7 +67,8 @@ function bridge() {
     }),
   );
 }
-const frameHtml = shell.replace(
+// 基地入口仅在手机。通过夹具暴露同版轻入口中的加载器，独立验证缓存和版本隔离。
+const frameHtml = shell.replace('function 加载基地全景运行时(', 'window.testLoadBase = 加载基地全景运行时; function 加载基地全景运行时(').replace(
   '<head>',
   '<head><script src="/jquery.js"></script><script src="/lodash.js"></script><script src="/bridge.js"></script>',
 );
@@ -161,18 +162,11 @@ await withBrowser(server, async (browser, origin) => {
     'undefined',
     'disabled owner script was never executed',
   );
-  await latest.getByRole('button', { name: '基地', exact: true }).click();
-  await latest.getByRole('button', { name: /设施运营|浏览建筑图鉴|核对旧据点迁移|选择营地起点/ }).waitFor();
+  assert.equal(await latest.locator('#tabs [data-k="基地"]').count(), 0);
+  await latest.getByRole('button', { name: '同伴', exact: true }).click();
   assert.equal(await page.evaluate(() => typeof window.__StarfallBasePanorama), 'undefined');
-  await latest.getByRole('button', { name: /设施运营|浏览建筑图鉴|核对旧据点迁移|选择营地起点/ }).click();
-  await latest.locator('[data-starfall-base] .base-list').waitFor();
-  assert.equal(await latest.locator('[data-starfall-base] canvas').count(), 0);
-  assert.equal(
-    await latest.locator('[data-starfall-base] .minimap, [data-starfall-base] .scene svg').count(),
-    0,
-  );
+  await latest.locator('body').evaluate(() => { window.testLoadBase(); });
   assert.equal(await page.evaluate(() => window.__StarfallBasePanoramaVersion), firstBaseVersion);
-  await latest.getByRole('button', { name: '返回原页面' }).click();
   // Retry an invalid new version without reusing the old cached archive.
   await page.evaluate(() => {
     window.__saved = window.trees[0].scripts.at(-1).data.starfall_resources;
@@ -211,19 +205,12 @@ await withBrowser(server, async (browser, origin) => {
     firstBaseVersion,
     'new metadata must not eagerly execute the new renderer',
   );
-  await next.getByRole('button', { name: '基地', exact: true }).click();
-  await next.getByRole('button', { name: /设施运营|浏览建筑图鉴|核对旧据点迁移|选择营地起点/ }).click();
-  await next.locator('[data-starfall-base] .base-list').waitFor();
-  assert.equal(await next.locator('[data-starfall-base] canvas').count(), 0);
+  await next.locator('body').evaluate(() => { window.testLoadBase(); });
   assert.equal(await page.evaluate(() => window.__StarfallBasePanoramaVersion), nextResources.baseVersion);
   assert.equal(await page.evaluate(() => window.__StarfallBasePanorama === window.__oldRuntime), false);
-  assert.equal(await next.locator('[data-starfall-base]').count(), 1);
-  await next.getByRole('button', { name: '返回原页面' }).click();
   // An old floor which has not loaded its renderer must reject v2 metadata,
   // not silently acquire another revision. Existing mounted v1 bridges are not rewritten.
-  await retry.getByRole('button', { name: '基地', exact: true }).click();
-  await retry.getByRole('button', { name: /设施运营|浏览建筑图鉴|核对旧据点迁移|选择营地起点/ }).click();
-  await retry.locator('.base-summary').filter({ hasText: '全景未能启动，请重试。' }).waitFor();
+  await assert.rejects(retry.locator('body').evaluate(() => { window.testLoadBase(); }), /卡内资源版本不一致/);
   assert.equal(await retry.locator('[data-starfall-base]').count(), 0);
   assert.equal(await page.evaluate(() => window.resourceReads), 5);
   assert.equal(await page.evaluate(() => window.__StarfallCardResources.version), nextResources.version);

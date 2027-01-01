@@ -121,5 +121,7 @@ test('React迁移报价展示正式职业派工与缺口，民心说明和劳动
   assert.match(quote, /采集 → 女仆/); assert.match(quote, /工匠 1 人/); assert.match(quote, /需求 2 · 可派 1 · 缺口 1/);
   assert.match(quote, /预计民心 63/); assert.match(quote, /经营奖励待跨日结算/); assert.doesNotMatch(quote, /冻结待核对/);
   const labor = renderToStaticMarkup(React.createElement(components.LaborSummary, { value: snapshot().view.劳动力 }));
-  assert.match(labor, /可用人数 8/); assert.match(labor, /总量 5/); assert.doesNotMatch(labor, /独立岗位/);
+  assert.match(labor, /可用人数 <b>8<\/b>/);
+  assert.match(labor, /<th>职业<\/th><th>总量<\/th>/);
+  assert.match(labor, /<th scope="row">[^<]+<\/th><td>5<\/td>/); assert.doesNotMatch(labor, /独立岗位/);
 });

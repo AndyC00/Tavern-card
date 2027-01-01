@@ -28,6 +28,24 @@
     return 当前战斗界面;
   };
 
+  const 读同伴 = s => (globalThis.星陨之后_战斗 ?? 战斗服务)?.同伴(s);
+  const 同伴页 = 名册 => {
+    if (!名册) return `<div class="empty">${esc(战斗连接提示)}</div>`;
+    if (!名册.length) return '<div class="empty">当前没有随行同伴。</div>';
+    return `<h3 class="sec-h">随行同伴 · ${名册.length} 人</h3>
+      <p class="sub">攻击力按普攻正常命中、目标无防御计算。计入有效武器，饰品影响命中。</p>
+      <div class="party-list">${名册.map(友 => {
+        const 池 = 友.能力池;
+        return `<article class="party-card">
+          <div class="row"><b>${esc(友.名)}</b><span class="tag">${友.阶位} 阶</span><span class="sub">${esc(友.状态)}</span></div>
+          <strong>攻击力 ${友.攻击力}</strong>
+          <div class="meters">${条('生命', 池.生命, 池.生命上限, 'var(--c-hp)')}${条('体力', 池.体力, 池.体力上限, 'var(--c-sta)')}${条('灵气', 池.灵气值, 池.灵气上限, 'var(--c-qi)')}</div>
+          <div class="grid5">${['力量','智力','体质','精神','敏捷'].map(项 => `<div><b>${num(友.五维[项])}</b>${项}</div>`).join('')}</div>
+          <div class="sub">装备 · ${esc(友.装备.join('、') || '无')}</div>
+        </article>`;
+      }).join('')}</div>`;
+  };
+
   const 战斗单位卡 = (单位, 异常 = {}, 护盾 = 0) => {
     if (!单位) return '';
     const 池 = 单位.能力池;

@@ -8,10 +8,10 @@ const source = readFileSync(new URL('../脚本/状态栏/悬浮球.js', import.m
 function harness(render = () => {}) {
   const events = {}, classes = new Set(), refresh = [];
   const ball = { style: {}, classList: { toggle() {}, remove() {} }, setPointerCapture() {}, addEventListener: (name, fn) => { events[name] = fn; } };
-  const phone = { style: {}, classList: { contains: name => classes.has(name), toggle: (name, on) => on ? classes.add(name) : classes.delete(name) }, getBoundingClientRect: () => ({ width: 360, height: 700 }) };
+  const phone = { style: {}, getAnimations: () => [], classList: { contains: name => classes.has(name), toggle: (name, on) => on ? classes.add(name) : classes.delete(name) }, getBoundingClientRect: () => ({ width: 360, height: 700 }) };
   const ctx = {
     宿窗: { innerWidth: 1000, innerHeight: 900, addEventListener() {}, removeEventListener() {}, setTimeout, clearTimeout }, 球: ball, 机: phone,
-    存: { 取: () => null, 放() {} }, 手机交互状态: { 收起() {} }, 渲染: render,
+    存: { 取: () => null, 放() {} }, 手机交互状态: { 收起() {} }, 装入手机装饰() {}, 渲染: render,
     设置自动刷新: open => refresh.push(open),
     选: () => ({ addEventListener() {} }),
   };

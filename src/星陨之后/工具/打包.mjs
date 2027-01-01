@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { crc32 } from 'node:zlib';
 import { parse } from 'yaml';
 import ts from 'typescript';
+import { 图章样式 } from './基地图章.mjs';
 import { baseBundle, baseWorkerSource } from './打包基地全景.mjs';
 import { createInlineModuleGraph } from './内联模块.mjs';
 
@@ -162,15 +163,17 @@ export function buildCard() {
   card.first_mes = card.data.first_mes;
   const rule = card.data.extensions.regex_scripts.find(item => item.id === '8d43f8bc-486d-4644-9dcf-448e5d1954e5');
   const bottom = rule.replaceString.replace(/^```html\r?\n/, '').replace(/\r?\n```$/, '');
+  const wallpaper = 'data:image/webp;base64,' + readFileSync(resolve(root, '界面/随身手机/夜景.webp')).toString('base64');
+  const stamps = 图章样式;
   const base = baseBundle();
   const baseVersion = createHash('sha256').update(base).digest('hex');
   // Hash the unversioned sources to avoid a circular content hash; embed the resulting
   // identity into all consumers. Script.data already exports with the existing PNG.
-  const version = createHash('sha256').update(base).update(bottom)
+  const version = createHash('sha256').update(base).update(bottom).update(wallpaper).update(stamps)
     .update(card.data.extensions.tavern_helper.scripts.map(item => item.content).join('\n')).digest('hex');
   const stamp = text => text.replaceAll('STARFALL_RESOURCE_VERSION', version);
   const owner = card.data.extensions.tavern_helper.scripts.find(item => item.id === '39edec81-94c7-4e46-9b2c-e98ccec7c1b4');
-  owner.data.starfall_resources = { version, baseVersion, base, bottom: stamp(bottom) };
+  owner.data.starfall_resources = { version, baseVersion, base, wallpaper, stamps, bottom: stamp(bottom) };
   rule.replaceString = '```html\n' + stamp(load(resolve(root, '界面/底部状态栏/轻入口.html'))) + '\n```';
   for (const script of card.data.extensions.tavern_helper.scripts) script.content = stamp(script.content);
   return card;

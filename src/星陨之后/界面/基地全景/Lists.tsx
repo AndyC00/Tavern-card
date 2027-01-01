@@ -107,6 +107,7 @@ export function Lists({
           .sort((a, b) => groups.indexOf(category(a.ID)) - groups.indexOf(category(b.ID)))
       : [];
   const sections = tab === '建造' ? catalog.map(b => category(b.ID)) : filtered.map(statusOf);
+  const sectionNames = [...new Set(sections)];
   const jump = React.useRef('');
   const list = React.useRef<HTMLDivElement>(null);
   const locate = () => {
@@ -127,9 +128,9 @@ export function Lists({
     }
   }, [page]);
   const heading = (i: number) =>
-    i % 30 === 0 || sections[i] !== sections[i - 1] ? (
+    (tab !== '建造' && i % 30 === 0) || sections[i] !== sections[i - 1] ? (
       <h3 className="book-group" tabIndex={-1} data-group={sections[i]}>
-        {sections[i]}
+        <span aria-hidden="true">{String(sectionNames.indexOf(sections[i]) + 1).padStart(2, '0')}</span> {sections[i]}
       </h3>
     ) : null;
   const activeFilters = [nav.pool, nav.type, nav.status].filter(value => value !== '全部' && value !== '待处理');
@@ -201,7 +202,7 @@ export function Lists({
         )
       )}
       <div className="book-jump">
-        {[...new Set(sections)].map(name => (
+        {sectionNames.map(name => (
           <button
             key={name}
             onClick={() => {
@@ -251,8 +252,16 @@ export function Lists({
                       ? `满员日产 ${formatResources(cfg.产出)}`
                       : `能力 ${formatResources(cfg.效果)}`}
                   </span>
-                  <small className={available?.可执行 ? 'build-ready' : 'build-locked'}>
-                    {b.锁定原因 ? '尚未开放' : available?.可执行 ? '建造 ›' : (available?.原因 ?? '查看条件')}
+                  <small className={available?.可执行 ? 'build-ready' : 'build-locked'} data-reason={category(b.ID)}>
+                    {b.锁定原因
+                      ? '尚未开放'
+                      : available?.可执行
+                        ? '建造 ›'
+                        : category(b.ID) === '缺少物资'
+                          ? available.原因
+                              .split(/(\d+(?:\.\d+)?)/)
+                              .map((text: string, i: number) => (i % 2 ? <strong key={i}>{text}</strong> : text))
+                          : (available?.原因 ?? '查看条件')}
                   </small>
                 </button>
               </React.Fragment>
@@ -345,9 +354,10 @@ export function Lists({
                         )}
                         <button
                           disabled={readonly}
+                          aria-label={state === '无人施工' ? '预览施工派工' : undefined}
                           onClick={() => (state === '无人施工' ? suggest : begin)({ 类型: '施工派工', 工程ID: row.id })}
                         >
-                          {state === '无人施工' ? '预览施工派工' : '调整施工'}
+                          {state === '无人施工' ? '预览派工' : '调整施工'}
                         </button>
                       </>
                     ) : row.status === '损坏' && !('project' in row && row.project) ? (
@@ -358,21 +368,22 @@ export function Lists({
                       Boolean(所需人手) && (
                         <button
                           disabled={readonly}
+                          aria-label={state === '缺员' ? '预览运营派工' : undefined}
                           onClick={() => (state === '缺员' ? suggest : begin)({ 类型: '派工', 实例ID: row.id })}
                         >
-                          {state === '缺员' ? '预览运营派工' : '安排运营'}
+                          {state === '缺员' ? '预览派工' : '安排运营'}
                         </button>
                       )
                     )}
                     <button
                       className="row-detail"
+                      aria-label="详情"
                       onClick={() => (tab === '工程' ? selectProject(row.id) : select(row.id))}
-                    >
-                      详情
-                    </button>
+                    />
                   </div>
-                  {tab === '工程' && (
+                  {tab === '工程' && 'instance' in row && (
                     <div className="row-progress">
+                      <span>{Math.floor(row.progress * 100)}%</span>
                       <progress aria-label={`${row.name}施工进度`} value={row.progress} max="1" />
                       <p>
                         预计竣工：

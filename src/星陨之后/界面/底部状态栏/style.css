@@ -280,3 +280,10 @@ button:is([data-combat-action="开战"], [data-cultivation-action="执行"]) { b
 .risk-row button { flex:none }
 
 .combat-unit, .combat-log li, .combat-companions { min-width: 0; overflow-wrap: anywhere; }
+
+.party-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:10px; margin-top:10px }
+.party-card { min-width:0; background:var(--c-field); padding:12px; border:1px solid var(--c-line); border-radius:8px }
+.party-card .row { flex-wrap:wrap; gap:6px }
+.party-card .row b { font:700 18px var(--f-serif); margin-right:auto }
+.party-card strong { display:block; color:var(--c-accent); margin:6px 0; font-variant-numeric:tabular-nums }
+.party-card .grid5 { margin-block:10px; border-block:1px solid var(--c-line); padding:6px 0 }

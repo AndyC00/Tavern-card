@@ -1,8 +1,5 @@
 .base-app.phone-base {
-  --pine: #19433c;
-  --ink: #273630;
-  --paper: #f6efdf;
-  --line: #dccaac;
+  --line: var(--rule);
   color: var(--ink);
   background: var(--paper);
   font-variant-numeric: tabular-nums;
@@ -22,35 +19,6 @@
 .base-app.phone-base .base-header .camp-name, .base-app.phone-base .base-header .day { font-size: 13px; color: #f1e4c5; }
 .base-app.phone-base .base-header .day, .base-app.phone-base .base-header .back { flex-shrink: 0; }
 .base-app.phone-base .base-header .back { color: inherit; padding: 0; font-size: 24px; }
-.base-app.phone-base .base-nav, .base-app.phone-base.editing .base-nav {
-  order: 2;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  border: 0;
-  border-top: 1px solid #cbb995;
-  background: #fdf8e9;
-  padding: 0 6px env(safe-area-inset-bottom);
-  box-shadow: 0 -2px 8px #492b1008;
-}
-.base-app.phone-base .base-nav button {
-  flex-direction: column;
-  flex-wrap: nowrap;
-  position: relative;
-  gap: 3px;
-  font-size: 12px;
-  color: #736854;
-  padding: 7px 0 5px;
-  border-radius: 0;
-  height: 60px;
-}
-.base-app.phone-base .base-nav button .camp-icon { width: 23px; height: 23px; }
-.base-app.phone-base .base-nav button[aria-current] { background: linear-gradient(#e8ebdc,transparent); color: var(--pine); }
-.base-app.phone-base .base-nav button[aria-current]::before {
-  content: ''; position: absolute; inset: 0 14% auto; height: 3px; background: #356551;
-}
-.base-app.phone-base .base-nav button i {
-  position: absolute; left: calc(50% + 8px); top: 5px; width: 8px; height: 8px;
-  background: #bc5225; border-radius: 50%; border: 1px solid #fff2d4;
-}
 .base-app.phone-base button.primary {
   color: #fffae9;
   background: linear-gradient(120deg,#275f51,#173f38);
@@ -127,7 +95,7 @@
 .base-app.phone-base .confirmation button { min-height: 48px; }
 .base-app.phone-base .crew-note { grid-column: 1/-1; color: #63533f; font-size: 13px; }
 @media (max-width: 1023px) {
-  .base-app.phone-base.editing :is(.base-header,.base-nav) { display: none; }
+  .base-app.phone-base.editing .base-header { display: none; }
   .base-app.phone-base.editing .detail-panel .panel-heading { padding-top: max(env(safe-area-inset-top),4px); }
   .base-app.phone-base.editing .workspace { background: linear-gradient(#142e2ae8,#1a322d); padding-top: 10px; }
   .base-app.phone-base.editing .detail-panel { border-radius: 20px 20px 0 0; }

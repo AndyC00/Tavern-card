@@ -149,6 +149,23 @@ await withBrowser(server, async (browser, origin) => {
     await activate(ball);
     await body.getByText('服务代数 1', { exact: false }).waitFor();
     assert.equal(图片夹具.目录次数, 0, '基地页面不读取人物图片目录');
+    const bar = phone.locator('.home');
+    const night = await phone.locator('.screen').evaluate(async el => {
+      const src = getComputedStyle(el).backgroundImage.slice(5, -2);
+      const image = new Image();
+      image.src = src;
+      await image.decode();
+      return [src.startsWith('data:image/webp;base64,'), image.naturalWidth, image.naturalHeight];
+    });
+    assert.deepEqual(night, [true, 720, 1440]);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await activate(bar);
+    await phone.waitFor({ state: 'hidden' });
+    await activate(ball);
+    await phone.waitFor({ state: 'visible' });
+    assert.equal(await phone.evaluate(el => el.getAnimations().length), 0);
+    assert.equal(await phone.locator('#base-app').getAttribute('aria-current'), 'page');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     assert.match(await body.innerText(), /青竹/);
     await page.evaluate(() => {
       window.__StarfallBasePanorama = {

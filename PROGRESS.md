@@ -6,16 +6,16 @@
 
 ## 当前状态 / Current State
 
-CARD-NPC-BODY-RECORDS awaiting_manual，按D-053、D-054修复同轮新女性计数与最近记录。已有未知性别本轮仅补正，从下一轮计数。其他待验任务与觉醒技能A批blocked保留，见[任务表](feature_list.json)。
+CARD-PHONE-ARCHIVE 已实现 D-055、D-056。基地仅在随身手机管理，正文第 5 项为同伴。保持 awaiting_manual。NPC 身体记录等原有待验任务保留。
 
 ## 阻塞事项
 
-真实 TauriTavern 与实际模型 NOT_RUN，由用户手动验收。未访问玩家档。
+真实 TauriTavern 未验收，未访问玩家档。
 
 ## 验证证据
 
-基线check通过。修复前回归已复现，修复后专项227/227通过，手机1280px鼠标及375px触屏通过普通NPC四项和最近记录刷新重开。check通过（Harness 15、逻辑831、QA 24、素材91），见[人物与界面](qa/星陨之后/人物与界面.md)。
+`pnpm.cmd check` 通过（Harness 15、逻辑 832、QA 24、插画 91）。基地、手机、底栏、物品和资源浏览器通过。版本和清单见[人物与界面](qa/星陨之后/人物与界面.md)。
 
 ## 下一步 / Next steps
 
-1. 真实宿主按人物与界面QA核对自然反馈与NPC计数，其他待验任务按原清单验收。
+1. 在同版 PNG 的专用 TauriTavern 测试档核对随身手机、基地和同伴页，再补录实机证据。

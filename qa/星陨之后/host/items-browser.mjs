@@ -95,7 +95,10 @@ try {
     await page.waitForFunction(() => qa.state().人物.陆知行.装备.饰品1 === '空间');
     await tab('背包').click();
     assert.doesNotMatch(await page.locator('#panes').innerText(), /秘密火焰|秘密寒冰|4阶|3阶/);
-    await tab('基地').click();
+    assert.equal(await tab('基地').count(), 0);
+    await page.addScriptTag({ content: '(() => {\n' + scripts.at(-1).content + '\n})();' });
+    await page.locator('#星陨手机宿主 #ball').click();
+    await page.locator('#星陨手机宿主 #base-app').click();
     await page.locator('[data-base-resume]').click();
 
     await page.locator('[data-row-id="identify"]').getByRole('button', { name: '详情', exact: true }).click();
@@ -122,6 +125,7 @@ try {
     await page.screenshot({ path: `${evidence}/forge-${width}.png`, fullPage: true });
     await page.getByRole('button', { name: '返回列表', exact: true }).click();
     await page.getByRole('button', { name: '返回原页面', exact: true }).click();
+    await page.locator('#星陨手机宿主 #close').click();
     await tab('背包').click();
     await page.locator('[data-item-action="使用"][data-item-key="丹"]').click();
     await page.locator('[data-medicine-confirm]').click();

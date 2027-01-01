@@ -3,6 +3,52 @@
   "project": "星陨之后",
   "features": [
     {
+      "id": "CARD-PHONE-ARCHIVE",
+      "name": "随身手机与幸存者档案册",
+      "description": "现代手机、离线夜景、手机基地档案册与正文同伴页",
+      "status": "awaiting_manual",
+      "scope": [
+        "src/星陨之后",
+        "qa/星陨之后",
+        "DECISIONS.md",
+        "feature_list.json",
+        "PROGRESS.md",
+        "session-handoff.md"
+      ],
+      "dependencies": [],
+      "acceptance": [
+        "手机保留上次应用和三项直切，双入口收起，夜景离线显示。",
+        "基地首页和六项功能共用档案排版，窄屏可操作，草稿和结算语义不变。",
+        "正文第 5 页仅提供同伴，列出所有同行者的有效五维、能力池和含武器的正常普攻伤害。"
+      ],
+      "required_gates": [
+        "local",
+        "browser",
+        "host"
+      ],
+      "evidence": [
+        {
+          "gate": "local",
+          "command": "pnpm.cmd check",
+          "result": "PASS",
+          "record": "qa/星陨之后/人物与界面.md"
+        },
+        {
+          "gate": "browser",
+          "command": "pnpm.cmd qa:base；node qa/星陨之后/host/{phone,status,items,resource}-browser.mjs 分别执行",
+          "result": "PASS",
+          "record": "qa/星陨之后/人物与界面.md"
+        },
+        {
+          "gate": "host",
+          "command": "在专用 TauriTavern 档按 D-055、D-056 核对手机、基地和正文同伴。",
+          "result": "NOT_RUN",
+          "record": "qa/星陨之后/人物与界面.md"
+        }
+      ],
+      "next_step": "在专用 TauriTavern 档按 D-055 核对手机和基地。"
+    },
+    {
       "id": "CARD-BASE-HANDBOOK",
       "name": "基地经营手册",
       "description": "内嵌首页、状态分组与六个管理入口",

@@ -169,6 +169,13 @@ async function checkMobile(page) {
   await phone.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
   const before = await page.evaluate(() => qa.state());
   const shelf = await fits(body, viewport, '手机内容区');
+  if (viewport.width === 320 && viewport.height === 568) assert.ok(shelf.height >= 321);
+  for (const id of ['#display-settings', '#close', '.home', '#family-app', '#contacts-app', '#base-app'])
+    await onScreen(phone.locator(id), viewport, id);
+  const masks = await body.locator('.entries i').evaluateAll(icons =>
+    icons.map(icon => getComputedStyle(icon, '::before').maskImage));
+  assert.equal(new Set(masks).size, 6);
+  assert.ok(masks.every(mask => mask.includes('data:image/svg+xml')));
   const resume = body.locator('[data-base-resume]');
   const suggestion = body.locator('[data-base-suggest="建筑-1"]');
   await onScreen(resume, shelf, '设施运营');
@@ -205,6 +212,12 @@ async function checkMobile(page) {
     assert.deepEqual(await page.evaluate(() => qa.state()), before, '预览不应改变存档');
     return buttons;
   };
+  await quote(2);
+  await menu();
+  const head = await dialog.locator('.book-head').boundingBox();
+  const menuBox = await nav.boundingBox();
+  assert.ok(Math.abs(menuBox.y - head.y - head.height) < 2, '功能菜单应紧随工作单标题');
+  await menu();
   const initial = await quote(2);
   for (const [button, count] of [
     [minus, 1],

@@ -7,6 +7,9 @@ import { 创建手机交互状态 } from './手机交互状态.ts'; // @inline
   const 手机交互状态 = 创建手机交互状态(根, 宿主);
   const 导航手机 = (页面, 键盘 = false) => {
     手机交互状态.导航(键盘);
+    if (当前 !== 页面 && !宿窗.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      选('#body').animate([{ opacity: .65, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], 140);
+    }
     当前 = 页面;
     存.放('星陨手机·当前', 当前);
     渲染(true);

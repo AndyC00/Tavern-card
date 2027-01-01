@@ -318,23 +318,50 @@ function LaborSummary({ value, all = true }: { value?: RecordData; all?: boolean
   if (!value) return null;
   return (
     <section aria-label="职业人手去向">
-      <p>
-        总人口 {value.总人口 ?? 0} · 可用人数 {value.可用人数 ?? 0} · 运营 {value.运营已派人数 ?? 0} · 施工{' '}
-        {value.施工已派人数 ?? 0} · 施工可用 {value.施工可用人数 ?? 0}
-      </p>
-      <div className="labor-summary">
-        {workerKeys
-          .filter(key => all || value.职业?.[key]?.总量)
-          .map(key => (
-            <p key={key}>
-              <b>{key}</b>
-              <span>
-                总量 {value.职业?.[key]?.总量 ?? 0} · 运营 {value.职业?.[key]?.运营占用 ?? 0} · 施工{' '}
-                {value.职业?.[key]?.施工占用 ?? 0} · 可派 {value.职业?.[key]?.可派 ?? 0}
-              </span>
-            </p>
-          ))}
+      <div className="labor-overview">
+        <span>
+          总人口 <b>{value.总人口 ?? 0}</b>
+        </span>
+        <span>
+          可用人数 <b>{value.可用人数 ?? 0}</b>
+        </span>
+        <span>
+          运营 <b>{value.运营已派人数 ?? 0}</b>
+        </span>
+        <span>
+          施工 <b>{value.施工已派人数 ?? 0}</b>
+        </span>
+        <span>
+          施工可用 <b>{value.施工可用人数 ?? 0}</b>
+        </span>
       </div>
+      <table className="archive-grid">
+        <thead>
+          <tr>
+            <th>职业</th>
+            <th>总量</th>
+            <th>运营</th>
+            <th>施工</th>
+            <th>可派</th>
+          </tr>
+        </thead>
+        <tbody>
+          {workerKeys
+            .filter(key => all || value.职业?.[key]?.总量)
+            .map(key => {
+              const job = value.职业?.[key];
+              return (
+                <tr key={key}>
+                  <th scope="row">{key}</th>
+                  <td>{job?.总量 ?? 0}</td>
+                  <td>{job?.运营占用 ?? 0}</td>
+                  <td>{job?.施工占用 ?? 0}</td>
+                  <td>{job?.可派 ?? 0}</td>
+                </tr>
+              );
+            })}
+        </tbody>
+      </table>
     </section>
   );
 }
@@ -1077,7 +1104,7 @@ export function App({
                 <h3>职业与岗位</h3>
                 <LaborSummary value={view.劳动力} all={allJobs} />
                 <button onClick={() => setAllJobs(!allJobs)}>{allJobs ? '收起空岗位' : '显示全部职业'}</button>
-                <button disabled={!!readonly} onClick={openOccupation}>
+                <button className="primary" disabled={!!readonly} onClick={openOccupation}>
                   配置职业人口
                 </button>
               </>
@@ -1097,7 +1124,7 @@ export function App({
                     } as RecordData
                   )[id];
                   return (
-                    <section key={id}>
+                    <section key={id} className="special-entry">
                       <button
                         className="list-row"
                         onClick={() => {
@@ -1156,14 +1183,38 @@ export function App({
 
                       <MoraleForecast value={view.收支?.民心预测} />
                       <p className="muted">{view.收支?.说明}</p>
-                      {view.收支?.资源?.map((r: RecordData) => (
-                        <p key={r.资源ID}>
-                          {r.名称} · 库存 {r.库存} · 日净额 {signed(r.净额)} {r.单位}
-                          <br />
-                          基础产出 {r.基础产出} → 实产 {r.产出}；运营 −{r.运行耗材}，居民 −{r.居民消耗}
-                          ；入库 {r.入库}，待领 {r.待领}
-                        </p>
-                      ))}
+                      <table className="archive-grid">
+                        <thead>
+                          <tr>
+                            <th>物资</th>
+                            <th>库存</th>
+                            <th>入库</th>
+                            <th>消耗</th>
+                            <th>日净额</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {view.收支?.资源?.map((r: RecordData) => (
+                            <React.Fragment key={r.资源ID}>
+                              <tr>
+                                <th scope="row">
+                                  {r.名称} <small>({r.单位})</small>
+                                </th>
+                                <td>{r.库存}</td>
+                                <td>{r.入库}</td>
+                                <td>{Number((r.运行耗材 + r.居民消耗).toFixed(1))}</td>
+                                <td className={r.净额 < 0 ? 'danger-text' : ''}>{signed(r.净额)}</td>
+                              </tr>
+                              <tr>
+                                <td colSpan={5}>
+                                  基础产出 {r.基础产出} → 实产 {r.产出} · 运营 −{r.运行耗材} · 居民 −{r.居民消耗} · 待领{' '}
+                                  {r.待领}
+                                </td>
+                              </tr>
+                            </React.Fragment>
+                          ))}
+                        </tbody>
+                      </table>
                     </details>
                     <details data-balance="建材" open={focusResource === '建材'}>
                       <summary>可用建材 · {view.收支?.可用建材?.库存.toFixed(1) ?? '—'} 份</summary>
@@ -1188,7 +1239,7 @@ export function App({
                       <>
                         <h3>待领取产出</h3>
                         <p>{formatMaterials(Object.values(system.待领产出))}</p>
-                        <button disabled={!!readonly} onClick={() => begin({ 类型: '领取产出' })}>
+                        <button className="primary" disabled={!!readonly} onClick={() => begin({ 类型: '领取产出' })}>
                           核对领取
                         </button>
                       </>

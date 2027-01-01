@@ -2,7 +2,7 @@ import React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { App, type Bridge } from './App';
 import { publicContext, type BaseService, type RecordData, type Snapshot } from './model';
-import { 基地列表摘要 } from '../../共用/基地列表';
+import { 基地列表摘要, 档案主题 } from '../../共用/基地列表';
 import type { 数值编辑服务 } from '../../共用/数值编辑字段';
 import type { OccupationSession } from './Occupation';
 import styles from './style.css';
@@ -219,7 +219,7 @@ function createBridge(container: HTMLElement, refresh: () => void, options: Opti
     panel.append(shell);
     const shadow = shell.attachShadow({ mode: 'open' });
     const style = document.createElement('style');
-    style.textContent = styles + mobileStyles + homeStyles + listStyles;
+    style.textContent = styles + mobileStyles + homeStyles + listStyles + `.base-app { ${档案主题} }`;
     shadow.append(style);
     const mount = document.createElement('div');
     mount.style.cssText = 'width:100%;height:100%;';

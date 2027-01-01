@@ -131,36 +131,52 @@ export const 基地功能 = {
   账目: '仓库收支',
   专项: '专项功能',
 };
-const 基地摘要样式 = `.base-summary{container-type:inline-size;background:#f6efdf;color:#253c34;font:14px/1.45 system-ui;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;border-radius:10px;overflow:hidden}
-.base-summary *{box-sizing:border-box;min-width:0}
-.base-summary button,.base-summary summary{cursor:pointer;color:#19433c;font:inherit;min-height:44px;background:#fffaf0;border:0;padding:6px;border-radius:7px}
-.base-summary summary{padding:12px;background:transparent}
-.base-summary button:hover,.base-summary button:focus-visible{background:#e1ecde;outline:2px solid #427367;outline-offset:-2px}
-.base-summary .title{background:linear-gradient(115deg,#143c34,#356353);color:#fff4d6;display:flex;justify-content:space-between;gap:8px;padding:5px 8px;align-items:center}
-.base-summary .title b{font:700 18px serif}
-.base-summary .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:6px}
-.base-summary .grid b{display:block;font-size:17px}
-.base-summary .stats{padding:1px 6px;border-block:1px solid #dbceb7;line-height:1.35;font-size:13px}
-.base-summary .grid:not(.entries){align-items:stretch}
-.base-summary .grid:not(.entries) button{display:flex;flex-direction:column;align-items:center}
-.base-summary .grid br{display:none}
-.base-summary .grid:not(.entries){padding:3px}
-.base-summary .grid:not(.entries) button{padding:2px;font-size:13px;line-height:1.24}
+export const 档案主题 = `
+  --pine:#243f35;--paper:#f4eddc;--leaf:#fcf8ee;--ink:#342f26;--dim:#706554;
+  --gold:#b39760;--rule:#d9cbae;--seal:#a33f32;--gain:#37664a;
+  --song:"Songti SC","Source Han Serif SC","Noto Serif CJK SC",STSong,SimSun,serif;
+  --hei:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+  color:var(--ink);font:14px/1.45 var(--hei);font-variant-numeric:tabular-nums;
+`;
 
-.base-summary .alert{width:100%;background:#fae6ce;color:#963d20;text-align:left;padding-inline:10px}
-.base-summary .entries{grid-template-columns:repeat(2,1fr)}
-.base-summary .entries button{font-weight:650;border:1px solid #dacbad}
-.base-summary .entries i{color:#966832;margin-right:6px;font-style:normal}
-.base-summary .grid:not(.entries) button{font-variant-numeric:tabular-nums}
-.base-summary .up{color:#24704b}
-.base-summary .down{color:#99411d}
-.base-summary details p{margin:0;padding:4px 10px}
+const 基地摘要样式 = `
+.base-summary{${档案主题}container-type:inline-size;background:var(--paper);overflow-wrap:anywhere;border-radius:6px;overflow:hidden}
+.base-summary *{box-sizing:border-box;min-width:0}
+.base-summary button,.base-summary summary{cursor:pointer;color:var(--pine);font:inherit;font-variant-numeric:tabular-nums;min-height:44px;background:var(--leaf);border:0;padding:5px;border-radius:4px}
+.base-summary .title{background:linear-gradient(105deg,#203e34,#365646);color:#fff8e6;display:flex;justify-content:space-between;gap:6px;padding:5px 9px;align-items:center;border-bottom:2px solid var(--gold)}
+.base-summary .title b{font:700 20px/1.25 var(--song);letter-spacing:.06em}
+.base-summary .title span{font-size:12px;color:#f8e8c9}
+.base-summary .grid{display:grid;grid-template-columns:repeat(3,1fr)}
+.base-summary .stores{padding:3px 0;background:var(--leaf);border-bottom:1px solid var(--rule)}
+.base-summary .stores button{display:flex;flex-direction:column;align-items:center;padding:0 2px;font-size:13px;line-height:1.25;border-radius:0}
+.base-summary .stores button+button{border-left:1px solid var(--rule)}
+.base-summary .stores b{font:700 20px/1.2 ui-monospace,Consolas,monospace}
+.base-summary .stores small{font-size:12px;color:var(--dim)}
+.base-summary .grid br{display:none}
+.base-summary .up{color:var(--gain)}
+.base-summary .down{color:var(--seal)}
+.base-summary .food-forecast summary{padding:12px 10px;background:transparent;font-size:13px;line-height:20px;color:var(--pine)}
+.base-summary details p,.base-summary [role=status]{margin:0;padding:4px 10px}
+.base-summary .stats{padding:2px 6px;border-block:1px solid var(--rule);line-height:1.4;font-size:13px}
+.base-summary .stats div{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.base-summary .stats span:first-child{color:var(--pine);font-weight:650}
+.base-summary .stats div:not(:first-child) span:last-child{grid-column:span 2}
+.base-summary .alert{display:flex;gap:7px;align-items:center;width:100%;background:transparent;color:var(--seal);text-align:left;padding:4px 7px;font-size:13px}
+.base-summary .alert:before{content:"!";flex:none;font:bold 14px/17px var(--song);border:1.5px solid;width:17px;text-align:center;transform:rotate(-6deg);border-radius:2px}
+.base-summary .alert:after{content:"›";font-size:19px;margin-left:auto}
+.base-summary .entries{grid-template-columns:repeat(2,1fr);gap:6px;padding:1px 4px 4px}
+.base-summary .entries button{display:flex;align-items:center;justify-content:center;gap:9px;font-weight:650;border:1px solid var(--rule);border-bottom-color:var(--gold);padding:4px 2px;background:linear-gradient(105deg,#fffaf0,#f7efda)}
+.base-summary .entries i{width:30px;height:30px;padding:2px;border:1.5px solid;box-shadow:inset 0 0 0 1px var(--leaf),inset 0 0 0 2px #243f3540;border-radius:6px 4px 5px 4px;transform:rotate(-3deg)}
+.base-summary .entries i:before{content:"";display:block;width:100%;height:100%;background:currentColor}
+.base-summary .entries button:nth-child(even) i{transform:rotate(3deg)}
+.base-summary button:is(:hover,:focus-visible),.base-summary summary:focus-visible{background:#e1ecde;outline:2px solid #427367;outline-offset:-2px}
 @container (min-width:315px){
-.base-summary .stats{padding:6px 12px;line-height:1.75;font-size:14px}
-.base-summary .title{padding:7px 12px}
-.base-summary .grid:not(.entries){padding:8px}
-.base-summary .grid:not(.entries) button{padding:6px;line-height:1.4}
-.base-summary .grid b{font-size:21px}
+.base-summary .stats{padding:7px 10px;line-height:1.65;font-size:14px}
+.base-summary .title{padding:8px 12px}
+.base-summary .stores{padding:9px 0}
+.base-summary .stores b{font-size:22px;margin:2px 0}
+.base-summary .entries button{padding:8px 4px;gap:12px}
+.base-summary .entries i{width:34px;height:34px}
 }
 @container (min-width:480px){.base-summary .entries{grid-template-columns:repeat(3,1fr)}}`;
 
@@ -224,7 +240,7 @@ export function 基地列表摘要(状态: any, 视图: any): string {
     .sort((a, b) => 视图.工期[a.id].预计完工日 - 视图.工期[b.id].预计完工日)[0];
   const 提醒: string[] = [];
   const 提示 = (页: string, 文: string, 属性 = '') =>
-    提醒.push(动作(页, '⚠ ' + esc(文) + ' ›', 'class="alert" ' + 属性));
+    提醒.push(动作(页, esc(文), 'class="alert" ' + 属性));
   const 目标 = 设施.find(x => x.id === 要事.设施ID && 视图.票据);
   if (目标) 提示('设施', 目标.name + ' · 预览运营派工', 'data-base-suggest="' + esc(目标.id) + '"');
   else if (要事.缺口) 提示('账目', '粮水不足 · 查看收支');
@@ -257,11 +273,12 @@ export function 基地列表摘要(状态: any, 视图: any): string {
   if (要事.工程ID && 视图.票据 && 人.施工可用人数 > 0)
     提示('工程', '无人施工 · 预览施工派工', 'data-base-project="' + esc(要事.工程ID) + '"');
   else if (工程.some(x => x.reasons.length)) 提示('工程', '查看停工项目', 'data-base-attention="true"');
+  const 数据行 = (...列: string[]) => '<div>' + 列.map(文 => '<span>' + esc(文) + '</span>').join('') + '</div>';
   const 入口 = Object.entries(基地功能)
     .map(([页, 名], i) =>
       动作(
         页,
-        '<i aria-hidden="true">' + ['▦', '✦', '⚒', '♙', '▤', '◈'][i] + '</i>' + 名,
+        '<i aria-hidden="true"></i>' + 名,
         'data-phone-key="base-' + 页 + '"' + (i ? '' : ' data-base-resume="true"'),
       ),
     )
@@ -269,7 +286,7 @@ export function 基地列表摘要(状态: any, 视图: any): string {
   return (
     头 +
     只读 +
-    `<div class="grid" aria-label="库存与每日预测">${明细(资源[0], '食物')}${明细(资源[1], '水')}${明细(收支?.可用建材, '建材')}</div>
+    `<div class="grid stores" aria-label="库存与每日预测">${明细(资源[0], '食物')}${明细(资源[1], '水')}${明细(收支?.可用建材, '建材')}</div>
   ${收支 ? '' : esc(视图.预测错误 || (视图.预测中 ? '正在核算日净额…' : '等待收支记录'))}
   <details data-phone-key="base-food" class="food-forecast"><summary>更多资源与预测</summary>
   ${瓶颈.length ? 瓶颈.map(x => esc(x.资源ID)).join('、') + '下次日结不足 · ' + 瓶颈.map(x => esc(x.资源ID) + '下次缺 ' + (-x.库存 - x.净额)).join(' · ') : 收支?.可撑天数 === null ? '粮水平衡或有结余' : ''}
@@ -277,10 +294,11 @@ export function 基地列表摘要(状态: any, 视图: any): string {
   ${其他.join('')}
   ${待领.length ? '<p>待领未计入库存 · ' + 待领.map((x: any) => esc(x.名称 + x.数量 + x.单位)).join('、') + '</p>' : ''}
   ${动作('账目', '查看收支')}</details>
-  <div class="stats">人口 ${esc(人.总人口 ?? '—')} · 运营 ${esc(人.运营已派人数 ?? '—')} · 施工 ${esc(人.施工已派人数 ?? '—')} · 可派 ${esc(人.施工可用人数 ?? '—')}<br>
-  设施 ${设施.length} 座 · ${设施.filter(x => x.status === '运行').length} 运行 · ${异常.length} 待处理<br>
-  ${工程.length ? '工程 ' + 工程.length + ' 项 · ' + 工程.filter(x => x.reasons.length).length + ' 项停工' : '暂无在建工程'}
-  ${近期 ? '<br>' + esc(近期.name) + ' ' + Math.floor(近期.progress * 100) + '% · 预计第 ' + esc(视图.工期[近期.id].预计完工日) + ' 天竣工' : ''}</div>
+  <div class="stats">
+  ${数据行('人口 ' + (人.总人口 ?? '—'), '运营 ' + (人.运营已派人数 ?? '—'), '施工 ' + (人.施工已派人数 ?? '—'), '可派 ' + (人.施工可用人数 ?? '—'))}
+  ${数据行('设施 ' + 设施.length + ' 座', 设施.filter(x => x.status === '运行').length + ' 运行', 异常.length + ' 待处理')}
+  ${工程.length ? 数据行('工程 ' + 工程.length + ' 项', 工程.filter(x => x.reasons.length).length + ' 项停工') : '暂无在建工程'}
+  ${近期 ? esc(近期.name) + ' ' + Math.floor(近期.progress * 100) + '% · 预计第 ' + esc(视图.工期[近期.id].预计完工日) + ' 天竣工' : ''}</div>
   ${提醒.slice(0, 1).join('')}<div class="grid entries">${入口}</div>${提醒.slice(1).join('')}</section>`
   );
 }

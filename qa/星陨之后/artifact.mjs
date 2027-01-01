@@ -126,16 +126,16 @@ function validateResources(scripts, shell) {
   for (const key of ['version', 'baseVersion']) {
     requireCheck(typeof resources[key] === 'string' && /^[a-f0-9]{64}$/.test(resources[key]), `Invalid resource ${key}`);
   }
-  for (const key of ['base', 'bottom']) {
+  for (const key of ['base', 'bottom', 'wallpaper', 'stamps']) {
     requireCheck(typeof resources[key] === 'string' && resources[key].trim(), `Missing resource ${key}`);
   }
   requireCheck(sha256(resources.base) === resources.baseVersion, 'Resource base hash mismatch');
   const unstamp = text => text.replaceAll(resources.version, 'STARFALL_RESOURCE_VERSION');
-  const version = createHash('sha256').update(resources.base).update(unstamp(resources.bottom))
+  const version = createHash('sha256').update(resources.base).update(unstamp(resources.bottom)).update(resources.wallpaper).update(resources.stamps)
     .update(scripts.map(script => unstamp(script.content)).join('\n')).digest('hex');
   requireCheck(version === resources.version, 'Resource content version mismatch');
   requireCheck(!/STARFALL_RESOURCE_VERSION/.test(shell + resources.bottom + owner.content), 'Unstamped resource consumer');
-  for (const [name, source] of [['status shell', shell], ['status archive', resources.bottom], ['phone', owner.content]]) {
+  for (const [name, source] of [['status shell', shell], ['phone', owner.content]]) {
     requireCheck(source.includes(resources.version) && source.includes(resourceScriptId) && source.includes('getScriptTrees') && source.includes('getCurrentCharacterId'), `Missing resource connection in ${name}`);
   }
   requireCheck(shell.includes('__StarfallStatusActive') && shell.includes('DOMParser'), 'Status shell does not install the archived UI in its original realm');

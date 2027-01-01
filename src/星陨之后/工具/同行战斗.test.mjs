@@ -187,3 +187,35 @@ test('打包战斗UI展示队友、改名、逐人顺序和未行动原因，并
   assert.doesNotMatch(html, /<强敌>/);
   assert.ok(html.indexOf('【主角】') < html.indexOf('【队友】'));
 });
+
+test('同伴页列出异地和倒地同行者，按有效五维与耐久预览普攻，不修改存档', () => {
+  for (const 路线 of ['陆知行', '季伯常']) {
+    const { battle, 末层, 模拟状态 } = 环境(路线);
+    battle.挂战斗服务();
+    const { 同伴 } = 模拟状态.选自.get('星陨之后_战斗');
+    const s = 末层(), 甲 = s.人物.甲;
+    甲.派生.有效五维.智力 = 33;
+    s.人物.乙.位置 = '山顶';
+    s.人物.丙.能力池.生命 = 0;
+    甲.装备.武器 = '剑';
+    甲.装备.饰品1 = '戒';
+    s.物资.库存 = Object.fromEntries(['剑', '戒'].map((键, i) => [键, {
+      名称: 键, 分类: i ? '饰品' : '武器', 归属: '甲', 位置: '已装备', 已装备: true,
+      阶位: 2, 品质: '蓝', 数量: 1, 单位: '件', 重量: 1, 耐久: 70,
+    }]));
+    const before = JSON.stringify(s);
+    const team = 同伴(s);
+    assert.equal(JSON.stringify(s), before);
+    assert.deepEqual(Array.from(team, x => x.名), ['甲', '乙', '丙']);
+    assert.equal(team[1].状态, '异地');
+    assert.equal(team[2].状态, '倒地');
+    assert.equal(team[0].五维.智力, 33);
+    const base = battle.开局阶位数值(team[0].阶位).池.生命 * .2;
+    const bonus = battle.战斗装备加成('武器', s.物资.库存.剑, team[0].阶位);
+    assert.equal(team[0].攻击力, Math.round(base * (1 + bonus / 100)));
+    s.物资.库存.戒.耐久 = 0;
+    assert.equal(同伴(s)[0].攻击力, team[0].攻击力);
+    s.物资.库存.剑.耐久 = 0;
+    assert.equal(同伴(s)[0].攻击力, Math.round(base));
+  }
+});

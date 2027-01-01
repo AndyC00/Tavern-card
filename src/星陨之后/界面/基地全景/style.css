@@ -24,7 +24,7 @@ button {
   border: 1px solid #c8bea7;
   background: #f5efdf;
   color: #3a3b2d;
-  border-radius: 8px;
+  border-radius: 5px;
   padding: 8px 12px;
   cursor: pointer;
   touch-action: manipulation;
@@ -514,15 +514,6 @@ button.danger {
 .worker-row .danger-text {
   font-size: 12px;
   margin-top: 5px;
-}
-.labor-summary > p {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px 10px;
-  border-bottom: 1px solid #d4c9af;
-  padding: 7px 0;
-  font-size: 12px;
 }
 .morale-forecast {
   margin: 12px 0;

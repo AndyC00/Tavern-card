@@ -6,7 +6,7 @@ import { mkdir, readFile } from 'node:fs/promises';
 import { gameplayRows, withBrowser } from './browser-fixture.mjs';
 import { defaultPngPath, readCardPng, resourceScriptId } from '../artifact.mjs';
 import { 模拟 } from '../../../src/星陨之后/工具/战斗夹具.mjs';
-import { 建筑蓝图表 } from '../../../src/星陨之后/共用/建筑目录.ts';
+
 
 const card = readCardPng(await readFile(process.argv[2] ?? defaultPngPath)).card.data;
 const rule = card.extensions.regex_scripts.find(x => x.scriptName.endsWith('底部状态栏'));
@@ -18,6 +18,8 @@ combat.末层().人物.同行长名称测试人员 = structuredClone(combat.末�
 combat.末层().人物.同行长名称测试人员.能力池.体力 = 3;
 await combat.battle.开始战斗(combat.票据(), '自定义', '战报测试敌人');
 await combat.battle.执行战斗回合(combat.票据(), '防御');
+combat.battle.挂战斗服务();
+const team = combat.模拟状态.选自.get('星陨之后_战斗').同伴(combat.末层());
 const companionView = JSON.parse(JSON.stringify(combat.battle.查看战斗(combat.末层(), combat.票据().楼层)));
 delete companionView.票据;
 const rows = await gameplayRows();
@@ -78,7 +80,7 @@ const server = createServer((req, res) => {
     // Put the original double-decoded quote failure in the REAL archived script,
     // not in a now-unrelated shell. The shell must install this negative control.
     const bottom = owner.data.starfall_resources.bottom;
-    owner.data.starfall_resources.bottom = bottom.replaceAll('\\u0026#39;', "'");
+    owner.data.starfall_resources.bottom = bottom.replace('<script>', "<script>const invalidQuote = ''';");
     assert.notEqual(owner.data.starfall_resources.bottom, bottom, 'Missing archived entity-escaping negative control');
   }
   if (mode === 'disabled' || mode === 'disabled-folder') owner.enabled = false;
@@ -261,25 +263,33 @@ await withBrowser(server, async (browser, origin) => {
           await frame.locator('.combat').screenshot({ path: `qa-local/companion-dom/combat-${width}.png` });
         }
       }
-      for (const name of ['背包', '基地', '陆知行']) {
+      await frame.locator('#bar').evaluate((el, team) => {
+        window.星陨之后_战斗 = { 同伴: () => team };
+      }, team);
+      assert.equal(await frame.locator('#tabs button').nth(4).innerText(), '同伴');
+      assert.equal(await frame.locator('#tabs [data-k="基地"]').count(), 0);
+      for (const name of ['背包', '同伴', '陆知行']) {
         await frame.getByRole('button', { name, exact: true }).click();
         assert.equal(await frame.getByRole('button', { name, exact: true }).getAttribute('aria-pressed'), 'true');
         assert.ok((await frame.locator('#panes').textContent()).trim());
         if (name === '陆知行') assert.equal(await frame.locator('[data-module="衣着"]').count(), 0, '男性主角没有衣着栏');
+        if (name === '同伴') {
+          const cards = frame.locator('.party-card');
+          assert.equal(await cards.count(), team.length);
+          const first = await cards.first().innerText();
+          assert.ok(first.includes('攻击力 ' + team[0].攻击力));
+          for (const key of ['生命', '体力', '灵气', '力量', '智力', '体质', '精神', '敏捷']) assert.ok(first.includes(key));
+          assert.equal(await cards.locator('[data-xy-stat]').count(), 0);
+          if (mode === 'direct') {
+            for (const width of [320, 900]) {
+              await page.setViewportSize({ width, height: 900 });
+              assert.ok(await cards.evaluateAll(nodes => nodes.every(el => el.scrollWidth <= el.clientWidth + 1)));
+              await frame.locator('#panes').screenshot({ path: `qa-local/companion-dom/party-${width}.png` });
+            }
+          }
+        }
       }
-      await frame.getByRole('button', { name: '基地', exact: true }).click();
-      await frame.getByRole('button', { name: /设施运营|浏览建筑图鉴|核对旧据点迁移|选择营地起点/ }).click();
-      await frame.locator('[data-starfall-base] .base-list').waitFor();
-      assert.equal(await frame.locator('[data-starfall-base] .base-list').count(), 1);
-      assert.equal(await frame.locator('[data-starfall-base] canvas').count(), 0);
-      assert.equal(
-        await frame.locator('[data-starfall-base] .minimap, [data-starfall-base] .scene svg').count(),
-        0,
-      );
-      await frame.getByText('切换功能 ▾').click(); await frame.getByRole('button', { name: '建造', exact: true }).click();
-      assert.equal(await frame.locator('.blueprint-card').count(), 建筑蓝图表.length);
-      await frame.getByRole('button', { name: '返回原页面' }).click();
-      assert.equal(await frame.locator('[data-starfall-base]').count(), 0);
+      assert.equal(await page.evaluate(() => typeof window.__StarfallBasePanorama), 'undefined');
       assert.deepEqual(errors.slice(before), [], 'UI raised an uncaught error');
       assert.equal(
         await page.locator('#星陨手机宿主').count(),
@@ -289,7 +299,7 @@ await withBrowser(server, async (browser, origin) => {
       assert.equal(
         await page.evaluate(() => window.__resourceReads),
         1,
-        'Status and base management must reuse one persisted archive read',
+        'Status must only read the archive once',
       );
     }
     console.log(

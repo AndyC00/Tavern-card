@@ -110,7 +110,7 @@ for (const [名, 函数] of [['战斗页.js', '挂战斗页'], ['修炼页.js', 
 // Real entry wiring with a minimal DOM/service protocol, not a real Tavern or browser acceptance.
 function 入口环境({ 楼层 = 8, 末层 = 8, 可编辑 = false } = {}) {
   const 时间 = 时钟(), 事件 = new Map(), 挂载 = new Map(), 窗事件 = new Map(), 间隔 = new Map();
-  let 次数 = 0, 建筑刷新, 清理次数 = 0, 间隔号 = 0;
+  let 次数 = 0, 清理次数 = 0, 间隔号 = 0;
   const 节点 = () => ({ innerHTML: '', hidden: false, textContent: '', addEventListener() {},
     classList: { add() {}, toggle() {} }, setAttribute() {}, querySelectorAll: () => [] });
   const tabs = 节点(), 控件事件 = new Map();
@@ -135,7 +135,6 @@ function 入口环境({ 楼层 = 8, 末层 = 8, 可编辑 = false } = {}) {
     创建服务恢复: () => ({ 销毁() {} }),
     挂预警: () => () => {},
     挂显示偏好: () => ({ 值: { 首屏: '记住上次' }, 销毁() {} }),
-    创建建筑界面(_容器, fn) { 建筑刷新 = fn; return { 销毁: () => 清理次数++ }; },
     ...Object.fromEntries(挂载名.map(名 => [名, (渲染, 就绪) => 挂载.set(名, { 渲染, 就绪 })])),
   };
   const entry = readFileSync(new URL('../界面/底部状态栏/index.js', import.meta.url), 'utf8')
@@ -144,10 +143,10 @@ function 入口环境({ 楼层 = 8, 末层 = 8, 可编辑 = false } = {}) {
   return { 时间, ctx, 挂载, 间隔, 控件事件, get 次数() { return 次数; }, get 清理次数() { return 清理次数; },
     emit(名, ...输入) { [...(事件.get(名) ?? [])].forEach(fn => fn(...输入)); },
     get 活动监听() { return [...事件.values()].reduce((总, 组) => 总 + 组.size, 0); },
-    建筑刷新: () => 建筑刷新(), 销毁: () => 窗事件.get('pagehide')(), 切末层: 值 => { 末层 = 值; } };
+    销毁: () => 窗事件.get('pagehide')(), 切末层: 值 => { 末层 = 值; } };
 }
 
-test('真实底栏入口将九路ready与六类Tavern事件合批，用户同步渲染与建筑回调会flush', () => {
+test('真实底栏入口将九路ready与六类Tavern事件合批，用户同步渲染与装备回调会flush', () => {
   const 环 = 入口环境(); assert.equal(环.次数, 1); assert.equal(环.挂载.size, 9);
   环.挂载.forEach(页 => 页.就绪());
   Object.values(环.ctx.tavern_events).forEach(名 => 环.emit(名));
@@ -155,7 +154,7 @@ test('真实底栏入口将九路ready与六类Tavern事件合批，用户同步
   环.时间.推进(); assert.equal(环.次数, 2);
   环.挂载.get('挂战斗页').就绪(); 环.挂载.get('挂战斗页').渲染();
   assert.equal(环.次数, 3); assert.equal(环.时间.待执行, 0);
-  环.挂载.get('挂装备区').就绪(); 环.建筑刷新();
+  环.挂载.get('挂装备区').就绪(); 环.挂载.get('挂装备区').渲染();
   assert.equal(环.次数, 4); assert.equal(环.时间.待执行, 0);
   环.控件事件.get('click')({ target: { closest: () => ({ dataset: { k: '人物' } }) } });
   assert.equal(环.次数, 5);
@@ -181,8 +180,8 @@ test('真实入口数值编辑事件保持同步，MVU仍等50ms，pagehide取�
   环.时间.推进(1); assert.equal(环.次数, 3);
   环.emit('MVU'); 环.emit('MESSAGE_UPDATED');
   环.销毁(); assert.equal(环.时间.待执行, 0); assert.equal(环.间隔.size, 0); assert.equal(环.活动监听, 0);
-  环.时间.推进(100); 环.挂载.forEach(页 => { 页.就绪(); 页.渲染(); }); 环.建筑刷新();
-  assert.equal(环.次数, 3); assert.equal(环.清理次数, 3);
+  环.时间.推进(100); 环.挂载.forEach(页 => { 页.就绪(); 页.渲染(); }); 环.挂载.get('挂装备区').渲染();
+  assert.equal(环.次数, 3); assert.equal(环.清理次数, 2);
   环.切末层(20); 环.emit('MVU'); assert.equal(环.时间.待执行, 0);
 });
 
